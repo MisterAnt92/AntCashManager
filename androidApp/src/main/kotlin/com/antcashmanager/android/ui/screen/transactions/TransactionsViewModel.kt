@@ -26,6 +26,7 @@ import com.antcashmanager.domain.usecase.transaction.GetTransactionSuggestionsUs
 import com.antcashmanager.domain.usecase.transaction.GetTransactionsUseCase
 import com.antcashmanager.domain.usecase.transaction.InsertTransactionUseCase
 import com.antcashmanager.domain.usecase.transaction.TransactionFilterParams
+import com.antcashmanager.domain.model.Category
 import com.antcashmanager.domain.model.TransactionDisplayType
 import com.antcashmanager.domain.usecase.transaction.UpdateTransactionUseCase
 import kotlinx.coroutines.CoroutineDispatcher
@@ -40,6 +41,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
@@ -131,11 +133,15 @@ class TransactionsViewModel(
     // ── Internal filter state ──
     private val _filterState = MutableStateFlow(FilterState())
 
+    // ── Loading gate: flips true on the first real Room emission ──
+    private val _transactionsLoaded = MutableStateFlow(false)
+
     // ── Transactions & Categories flows ──
     private val transactionsFlow =
         getTransactionsUseCase()
             .map { it.getOrElse { emptyList() }.withCorrectAmounts() }
-            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+            .onEach { _transactionsLoaded.value = true }
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(30_000), emptyList())
 
     private val categoriesFlow =
         getCategoriesUseCase()
@@ -271,7 +277,7 @@ class TransactionsViewModel(
             Triple(transactions, categories, filtered)
         }
 
-    // Layer 2: Combine Layer1 + filter + suggestions + displayType + dateFilterExpanded
+    // Layer 2: Combine Layer1 + filter + suggestions + displayType + dateFilterExpanded + loadedFlag
     override val state: StateFlow<TransactionsState> =
         combine(
             dataLayer,
@@ -279,7 +285,20 @@ class TransactionsViewModel(
             _filterState,
             transactionDisplayTypeFlow,
             dateFilterExpandedFlow,
-        ) { (transactions, categories, filtered), suggestions, filterState, displayType, dateFilterExpanded ->
+            _transactionsLoaded,
+        ) { args: Array<Any?> ->
+            @Suppress("UNCHECKED_CAST")
+            val triple = args[0] as Triple<List<Transaction>, List<Category>, List<Transaction>>
+            val transactions = triple.first
+            val categories = triple.second
+            val filtered = triple.third
+            @Suppress("UNCHECKED_CAST")
+            val suggestions = (args[1] as? List<String>) ?: emptyList()
+            val filterState = (args[2] as? FilterState) ?: FilterState()
+            val displayType = (args[3] as? TransactionDisplayType) ?: TransactionDisplayType.TREND
+            val dateFilterExpanded = (args[4] as? Boolean) ?: true
+            val transactionsLoaded = (args[5] as? Boolean) ?: false
+
             val categoryCache = categories.associateBy { it.name }
 
             // Enrich transactions with category icon and color from cache
@@ -303,7 +322,7 @@ class TransactionsViewModel(
                 transactions = transactions,
                 filteredTransactions = enrichedFiltered,
                 categories = categories,
-                isLoading = false,
+                isLoading = !transactionsLoaded,
                 selectedPresetIndex = filterState.selectedPresetIndex,
                 dateRangeFrom = filterState.dateRangeFrom,
                 dateRangeTo = filterState.dateRangeTo,

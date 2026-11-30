@@ -31,6 +31,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.mapNotNull
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -87,6 +88,8 @@ class ChartsViewModel(
     // Locale tag supplied by the Screen via UpdateLocale event; avoids JVM-default locale bug.
     private val _localeTag = MutableStateFlow(java.util.Locale.getDefault().toLanguageTag())
 
+    private val _chartDataLoaded = MutableStateFlow(false)
+
     val chartData: StateFlow<ChartData> =
         kotlinx.coroutines.flow.combine(_dateRange, _localeTag) { range, localeTag ->
             range to localeTag
@@ -101,7 +104,9 @@ class ChartsViewModel(
                     val previous = prevResult.getOrElse { emptyList() }.withCorrectAmounts()
                     buildChartData(current, previous, localeTag)
                 }
-            }.stateIn(
+            }
+            .onEach { _chartDataLoaded.value = true }
+            .stateIn(
                 scope = viewModelScope,
                 started = SharingStarted.WhileSubscribed(30_000),
                 initialValue = ChartData(),
@@ -134,16 +139,18 @@ class ChartsViewModel(
             chartData,
             chartsZoomEnabled,
             chartsCardOrder,
+            _chartDataLoaded,
         ) { args ->
             @Suppress("UNCHECKED_CAST")
             val values = args
+            val chartDataLoaded = (values[6] as? Boolean) ?: false
             ChartsState(
                 dateRange = values[0] as DateRange,
                 selectedPresetIndex = values[1] as Int,
                 selectedChartDetails = values[2] as ChartDetailsData?,
                 chartData = values[3] as ChartData,
                 errorState = ErrorState(),
-                isLoading = false,
+                isLoading = !chartDataLoaded,
             )
         }.stateIn(
             viewModelScope,

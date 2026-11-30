@@ -42,6 +42,7 @@ import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.take
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
@@ -140,11 +141,15 @@ class HomeViewModel(
     // ── Top cards order being edited in the reorder dialog (null = dialog closed) ──
     private val _editingTopCardsOrder = MutableStateFlow<List<HomeTopCardType>?>(null)
 
+    // ── Loading gate: flips true on the first real Room emission ──
+    private val _transactionsLoaded = MutableStateFlow(false)
+
     // ── Transactions Flow ──
     private val transactionsFlow =
         getTransactionsUseCase()
             .map { it.getOrElse { emptyList() }.withCorrectAmounts() }
-            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+            .onEach { _transactionsLoaded.value = true }
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(30_000), emptyList())
 
     // ── Search query with debounce for performance ──
     private val debouncedSearchQuery =
@@ -332,6 +337,7 @@ class HomeViewModel(
             mealVoucherValueFlow,
             savingsGoalRateFlow,
             previousPeriodFlow,
+            _transactionsLoaded,
         ) { args: Array<Any?> ->
             @Suppress("UNCHECKED_CAST")
             val transactions = (args[0] as? List<Transaction>) ?: emptyList()
@@ -355,6 +361,7 @@ class HomeViewModel(
             val prevPeriod = (args[14] as? Pair<Double, Double>) ?: (0.0 to 0.0)
             val previousPeriodIncome = prevPeriod.first
             val previousPeriodExpense = prevPeriod.second
+            val transactionsLoaded = (args[15] as? Boolean) ?: false
 
             val totalIncome = enrichedFiltered.calculateTotalIncome()
             val totalExpense = enrichedFiltered.calculateTotalExpense() // This will be negative
@@ -437,7 +444,7 @@ class HomeViewModel(
                 totalExpense = totalExpense, // Will be negative for display
                 balance = balance,
                 balanceByPaymentType = balanceByPaymentType,
-                isLoading = false,
+                isLoading = !transactionsLoaded,
                 selectedPresetIndex = filterState.selectedPresetIndex,
                 dateRangeFrom = filterState.dateRangeFrom,
                 dateRangeTo = filterState.dateRangeTo,
