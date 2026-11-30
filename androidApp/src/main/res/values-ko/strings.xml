@@ -634,7 +634,7 @@
     <!-- Chart Cards - New Visualizations -->
     <string name="chart_spending_forecast_title">지출 예측</string>
     <string name="chart_avg_monthly">월평균</string>
-    <string name="chart_projected_month_end">Projected month end</string>
+    <string name="chart_projected_month_end">예상 월말</string>
     <string name="home_vs_previous_period">vs. previous period</string>
     <string name="home_savings_rate">저축률</string>
     <string name="home_savings_goal">목표</string>

@@ -635,7 +635,7 @@
     <!-- Chart Cards - New Visualizations -->
     <string name="chart_spending_forecast_title">Prognoza wydatków</string>
     <string name="chart_avg_monthly">Średnia miesięczna</string>
-    <string name="chart_projected_month_end">Projected month end</string>
+    <string name="chart_projected_month_end">Prognozowany koniec miesiąca</string>
     <string name="home_vs_previous_period">vs. previous period</string>
     <string name="home_savings_rate">Wskaźnik oszczędności</string>
     <string name="home_savings_goal">Cel</string>
