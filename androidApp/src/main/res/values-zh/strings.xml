@@ -626,6 +626,8 @@
     <string name="preview_app_text_clickable">可点击文本</string>
     <string name="preview_app_text_all_caps">此文本全为大写</string>
     <string name="home_balance_negative">📉 负数</string>
+    <string name="home_balance_stats_transactions">%d 笔</string>
+    <string name="home_balance_stats_daily_avg">均 %s/天</string>
     <string name="transactions_title">交易</string>
 
     <string name="dialog_cancel">取消</string>

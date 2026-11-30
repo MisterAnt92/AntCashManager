@@ -624,6 +624,8 @@
     <string name="preview_app_text_clickable">Текст, на який можна натиснути</string>
     <string name="preview_app_text_all_caps">цей текст написаний великими літерами</string>
     <string name="home_balance_negative">📉 Негативно</string>
+    <string name="home_balance_stats_transactions">%d операцій</string>
+    <string name="home_balance_stats_daily_avg">Сер. %s/день</string>
     <string name="transactions_title">Транзакції</string>
 
     <string name="dialog_cancel">Скасувати</string>

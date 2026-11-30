@@ -622,6 +622,8 @@
     <string name="preview_app_text_clickable">Klikalny tekst</string>
     <string name="preview_app_text_all_caps">ten tekst jest wielkimi literami</string>
     <string name="home_balance_negative">📉 Ujemne</string>
+    <string name="home_balance_stats_transactions">%d transakcji</string>
+    <string name="home_balance_stats_daily_avg">Śr. %s/dzień</string>
     <string name="transactions_title">Transakcje</string>
 
     <string name="dialog_cancel">Anuluj</string>

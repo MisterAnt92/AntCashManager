@@ -618,6 +618,8 @@
     <string name="preview_app_text_clickable">क्लिक करने योग्य टेक्स्ट</string>
     <string name="preview_app_text_all_caps">यह टेक्स्ट सभी बड़े अक्षरों में है</string>
     <string name="home_balance_negative">📉 ऋणात्मक</string>
+    <string name="home_balance_stats_transactions">%d लेनदेन</string>
+    <string name="home_balance_stats_daily_avg">औसत %s/दिन</string>
     <string name="transactions_title">लेनदेन</string>
 
     <string name="dialog_cancel">रद्द करें</string>

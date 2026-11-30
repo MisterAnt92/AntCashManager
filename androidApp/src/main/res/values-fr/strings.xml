@@ -550,6 +550,8 @@
     <string name="tutorial_finish">Compris!</string>
     <string name="tutorial_progress_cd">Étape du tutoriel %1$d sur %2$d</string>
     <string name="home_balance_negative">📉 Négatif</string>
+    <string name="home_balance_stats_transactions">%d transactions</string>
+    <string name="home_balance_stats_daily_avg">Moy. %s/j</string>
     <string name="transactions_title">Transactions</string>
     <string name="common_close">Fermer</string>
     <string name="common_click_here">Cliquez ici</string>

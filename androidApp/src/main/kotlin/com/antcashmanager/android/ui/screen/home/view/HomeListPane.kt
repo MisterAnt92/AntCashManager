@@ -206,6 +206,8 @@ private fun TopCard(
                 showPaymentTypeBreakdown = state.showPaymentTypeBreakdown,
                 balanceByPaymentType = state.balanceByPaymentTypeOrdered,
                 reduceMotion = state.reduceMotion,
+                transactionCount = state.transactionCount,
+                dailyAverageExpense = state.dailyAverageExpense,
             )
 
         HomeTopCardType.INCOME_EXPENSE ->

@@ -622,6 +622,8 @@
     <string name="preview_app_text_clickable">Кликабельный текст</string>
     <string name="preview_app_text_all_caps">ЭТОТ ТЕКСТ ВЕРХНИМ РЕГИСТРОМ</string>
     <string name="home_balance_negative">📉 Отрицательно</string>
+    <string name="home_balance_stats_transactions">%d операций</string>
+    <string name="home_balance_stats_daily_avg">Ср. %s/день</string>
     <string name="transactions_title">Транзакции</string>
 
     <string name="dialog_cancel">Отмена</string>

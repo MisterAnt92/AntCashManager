@@ -621,6 +621,8 @@
     <string name="preview_app_text_clickable">クリック可能なテキスト</string>
     <string name="preview_app_text_all_caps">このテキストは大文字です</string>
     <string name="home_balance_negative">📉 赤字</string>
+    <string name="home_balance_stats_transactions">%d 件</string>
+    <string name="home_balance_stats_daily_avg">平均 %s/日</string>
     <string name="transactions_title">取引</string>
 
     <string name="dialog_cancel">キャンセル</string>

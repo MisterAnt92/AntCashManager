@@ -562,6 +562,8 @@
     <string name="receipt_scan_nav_label">Scansiona Scontrino</string>
     <string name="receipt_scan_select_payment_type">Seleziona Tipo Pagamento</string>
     <string name="home_balance_negative">📉 Negativo</string>
+    <string name="home_balance_stats_transactions">%d transazioni</string>
+    <string name="home_balance_stats_daily_avg">Media %s/g</string>
     <string name="transactions_title">Transazioni</string>
     <string name="settings_easter_egg_message">🐜 Ehi! Grazie per usare AntCashManager app!</string>
     <string name="common_close">Chiudi</string>
