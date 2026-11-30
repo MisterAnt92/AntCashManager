@@ -144,6 +144,14 @@ class HomeViewModel(
     // ── Loading gate: flips true on the first real Room emission ──
     private val _transactionsLoaded = MutableStateFlow(false)
 
+    // Pre-warmed Eagerly so the saved filter is ready before the first transactionsFlow emission,
+    // eliminating the default-filter → saved-filter double compute cycle on cold start.
+    private val savedDateFilterFlow: StateFlow<SavedDateFilter?> =
+        getHomeDateFilterStateUseCase()
+            .map { it.getOrNull() }
+            .filterNotNull()
+            .stateIn(viewModelScope, SharingStarted.Eagerly, null)
+
     // ── Transactions Flow ──
     private val transactionsFlow =
         getTransactionsUseCase()
@@ -276,13 +284,13 @@ class HomeViewModel(
             val duration = to - from
             val prevFrom = maxOf(0L, from - duration)
             val prevTo   = from - 1L
-            val previousFiltered = filterTransactionsUseCase(
-                FilterTransactionsUseCase.Params(
-                    transactions = transactions.withCorrectAmounts(),
-                    filterParams = TransactionFilterParams(dateFrom = prevFrom, dateTo = prevTo),
-                ),
-            ).getOrElse { emptyList() }
-            previousFiltered.calculateTotalIncome() to previousFiltered.calculateTotalExpense()
+            val prevIncome = transactions
+                .filter { it.timestamp in prevFrom..prevTo && it.type == TransactionType.INCOME }
+                .sumOf { it.amount }
+            val prevExpense = transactions
+                .filter { it.timestamp in prevFrom..prevTo && it.type == TransactionType.EXPENSE }
+                .sumOf { it.amount }
+            prevIncome to prevExpense
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), 0.0 to 0.0)
 
     // ── DataStore preference flows — pre-warmed as hot StateFlows so the main
@@ -587,8 +595,7 @@ class HomeViewModel(
 
     private fun observeSavedDateFilter() {
         viewModelScope.launch {
-            getHomeDateFilterStateUseCase()
-                .map { result: Result<SavedDateFilter> -> result.getOrNull() }
+            savedDateFilterFlow
                 .filterNotNull()
                 .collect { savedFilter: SavedDateFilter ->
                     // Per i preset relativi (non-custom) ricalcola sempre i bound in modo

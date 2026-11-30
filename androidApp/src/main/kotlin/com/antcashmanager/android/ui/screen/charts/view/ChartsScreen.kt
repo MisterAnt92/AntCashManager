@@ -111,24 +111,16 @@ fun ChartsScreen() {
     LaunchedEffect(appLocale) {
         viewModel.emitEvent(ChartEvent.UpdateLocaleEvent(appLocale.toLanguageTag()))
     }
-    val chartData by viewModel.chartData.collectAsStateWithLifecycle()
-    val dateRange by viewModel.dateRange.collectAsStateWithLifecycle()
-    val selectedPresetIndex by viewModel.selectedPresetIndex.collectAsStateWithLifecycle()
-    val chartsZoomEnabled by viewModel.chartsZoomEnabled.collectAsStateWithLifecycle(initialValue = false)
-    val chartsCardOrder by viewModel.chartsCardOrder.collectAsStateWithLifecycle()
-    val errorState by viewModel.state.map { it.errorState }
-        .collectAsStateWithLifecycle(initialValue = ErrorState())
-    val isLoading by viewModel.state.map { it.isLoading }
-        .collectAsStateWithLifecycle(initialValue = true)
+    val state by viewModel.state.collectAsStateWithLifecycle()
 
     ChartsContent(
-        chartData = chartData,
-        dateRange = dateRange,
-        initialPresetIndex = selectedPresetIndex,
-        zoomEnabled = chartsZoomEnabled,
-        chartsCardOrderRaw = chartsCardOrder,
-        errorState = errorState,
-        isLoading = isLoading,
+        chartData = state.chartData,
+        dateRange = state.dateRange,
+        initialPresetIndex = state.selectedPresetIndex,
+        zoomEnabled = state.chartsZoomEnabled,
+        chartsCardOrderRaw = state.chartsCardOrder,
+        errorState = state.errorState,
+        isLoading = state.isLoading,
         onDateRangeChanged = { from, to -> viewModel.emitEvent(ChartEvent.SetDateRangeEvent(from, to)) },
         onPresetSelected = { preset -> viewModel.emitEvent(ChartEvent.SetPresetRangeEvent(preset)) },
         onEvent = viewModel::emitEvent,

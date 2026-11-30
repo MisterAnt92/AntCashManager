@@ -37,6 +37,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.flatMapLatest
@@ -136,6 +137,14 @@ class TransactionsViewModel(
     // ── Loading gate: flips true on the first real Room emission ──
     private val _transactionsLoaded = MutableStateFlow(false)
 
+    // Pre-warmed Eagerly so the saved filter is ready before the first transactionsFlow emission,
+    // eliminating the default-filter → saved-filter double compute cycle on cold start.
+    private val savedDateFilterFlow: StateFlow<SavedDateFilter?> =
+        getTransactionsDateFilterStateUseCase()
+            .map { it.getOrNull() }
+            .filterNotNull()
+            .stateIn(viewModelScope, SharingStarted.Eagerly, null)
+
     // ── Transactions & Categories flows ──
     private val transactionsFlow =
         getTransactionsUseCase()
@@ -221,6 +230,7 @@ class TransactionsViewModel(
         _filterState
             .map { it.searchQuery }
             .distinctUntilChanged()
+            .debounce(300L)
             .flatMapLatest { query ->
                 if (query.isBlank()) {
                     flowOf(emptyList<String>())
@@ -413,8 +423,7 @@ class TransactionsViewModel(
     // ── Private Methods - Date Range ──
     private fun observeSavedDateFilter() {
         viewModelScope.launch {
-            getTransactionsDateFilterStateUseCase()
-                .map { result: Result<SavedDateFilter> -> result.getOrNull() }
+            savedDateFilterFlow
                 .filterNotNull()
                 .collect { savedFilter: SavedDateFilter ->
                     // Per i preset relativi (non-custom) ricalcola sempre i bound in modo
