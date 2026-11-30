@@ -518,7 +518,7 @@ fun AntCashManagerNavHost() {
                                         modifier =
                                             Modifier
                                                 .fillMaxWidth()
-                                                .padding(start = 16.dp, top = 8.dp, end = 16.dp, bottom = 8.dp),
+                                                .padding(start = 16.dp, top = 4.dp, end = 16.dp, bottom = 4.dp),
                                         verticalAlignment = Alignment.CenterVertically,
                                         horizontalArrangement = Arrangement.SpaceBetween,
                                     ) {
@@ -526,7 +526,7 @@ fun AntCashManagerNavHost() {
                                         if (screenHeaderConfig.title.isNotEmpty()) {
                                             AppText(
                                                 text = screenHeaderConfig.title,
-                                                style = MaterialTheme.typography.headlineSmall,
+                                                style = MaterialTheme.typography.titleLarge,
                                                 fontWeight = FontWeight.Bold,
                                                 color = MaterialTheme.colorScheme.onBackground,
                                             )
@@ -711,7 +711,7 @@ fun AntCashManagerNavHost() {
                                                 modifier =
                                                     Modifier
                                                         .fillMaxWidth()
-                                                        .padding(start = 16.dp, top = 8.dp, end = 16.dp, bottom = 8.dp),
+                                                        .padding(start = 16.dp, top = 4.dp, end = 16.dp, bottom = 4.dp),
                                                 verticalAlignment = Alignment.CenterVertically,
                                                 horizontalArrangement = Arrangement.SpaceBetween,
                                             ) {
@@ -745,7 +745,7 @@ fun AntCashManagerNavHost() {
                                                     if (screenHeaderConfig.title.isNotEmpty()) {
                                                         AppText(
                                                             text = screenHeaderConfig.title,
-                                                            style = MaterialTheme.typography.headlineSmall,
+                                                            style = MaterialTheme.typography.titleLarge,
                                                             fontWeight = FontWeight.Bold,
                                                             color = MaterialTheme.colorScheme.onBackground,
                                                         )

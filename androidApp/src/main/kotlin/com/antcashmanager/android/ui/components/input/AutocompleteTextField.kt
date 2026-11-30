@@ -20,6 +20,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.antcashmanager.android.ui.components.text.AppText
@@ -46,6 +47,7 @@ fun AutocompleteTextField(
 ) {
     var expanded by remember { mutableStateOf(false) }
     var hasFocus by remember { mutableStateOf(false) }
+    val keyboardController = LocalSoftwareKeyboardController.current
 
     // Filtra i suggerimenti in base al testo inserito
     val filteredSuggestions =
@@ -101,6 +103,7 @@ fun AutocompleteTextField(
                                     onValueChange(suggestion)
                                     onSuggestionSelected?.invoke(suggestion)
                                     expanded = false
+                                    keyboardController?.hide()
                                 }
                                 .padding(horizontal = 16.dp, vertical = 12.dp),
                         style = MaterialTheme.typography.bodyMedium,

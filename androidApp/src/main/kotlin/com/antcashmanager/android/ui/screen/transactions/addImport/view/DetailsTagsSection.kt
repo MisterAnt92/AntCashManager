@@ -27,6 +27,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.unit.dp
 import com.antcashmanager.android.R
 import com.antcashmanager.android.ui.components.layout.SpacingSize
@@ -56,6 +57,7 @@ internal fun DetailsTagsSection(
     modifier: Modifier = Modifier,
 ) {
     var tagInput by remember { mutableStateOf("") }
+    val keyboardController = LocalSoftwareKeyboardController.current
     val currentTags =
         remember(tags) {
             tags.split(",").map { it.trim() }.filter { it.isNotBlank() }
@@ -162,6 +164,7 @@ internal fun DetailsTagsSection(
                             val newTags = (currentTags + suggestion).joinToString(", ")
                             onTagsChange(newTags)
                             tagInput = ""
+                            keyboardController?.hide()
                         },
                         label = {
                             AppText(

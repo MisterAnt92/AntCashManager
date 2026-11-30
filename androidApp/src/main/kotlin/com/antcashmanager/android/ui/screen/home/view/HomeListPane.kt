@@ -108,7 +108,7 @@ fun HomeListPane(
                     .fillMaxSize()
                     .padding(innerPadding)
                     .padding(horizontal = horizontalPadding, vertical = 0.dp)
-                    .padding(top = if (isExpanded) 16.dp else 12.dp),
+                    .padding(top = 4.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             if (!state.isSearchExpanded) {

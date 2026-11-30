@@ -522,7 +522,7 @@ internal fun ChartsContent(
                     .fillMaxSize()
                     .padding(
                         start = padding.calculateStartPadding(LayoutDirection.Ltr) + 16.dp,
-                        top = 12.dp,
+                        top = 4.dp,
                         end = padding.calculateEndPadding(LayoutDirection.Ltr) + 16.dp,
                         bottom = padding.calculateBottomPadding(),
                     )
