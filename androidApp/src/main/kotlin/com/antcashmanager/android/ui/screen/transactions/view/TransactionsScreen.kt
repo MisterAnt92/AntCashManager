@@ -256,7 +256,7 @@ internal fun TransactionsContent(params: TransactionsContentParams) {
     // FASE 1: Composable for list pane (used in both single-pane and split-pane layouts)
     @Composable
     fun TransactionListPane() {
-        val isGridLayout = adaptiveLayoutInfo.isExpanded && !adaptiveLayoutInfo.hasFold
+        val isGridLayout = false
         Box(
             modifier =
                 modifier
@@ -274,7 +274,7 @@ internal fun TransactionsContent(params: TransactionsContentParams) {
                                 horizontal = adaptiveLayoutInfo.horizontalPadding,
                                 vertical = 0.dp,
                             )
-                            .padding(top = 16.dp),
+                            .padding(top = 4.dp),
                     horizontalArrangement = Arrangement.spacedBy(TransactionsScreenDefaults.CardSpacing),
                     verticalArrangement = Arrangement.spacedBy(TransactionsScreenDefaults.CardSpacing),
                     contentPadding = PaddingValues(bottom = TransactionsScreenDefaults.ListBottomSpacer),
@@ -356,7 +356,7 @@ internal fun TransactionsContent(params: TransactionsContentParams) {
                                 horizontal = adaptiveLayoutInfo.horizontalPadding,
                                 vertical = 0.dp,
                             )
-                            .padding(top = if (adaptiveLayoutInfo.isExpanded) 16.dp else 12.dp),
+                            .padding(top = 4.dp),
                     state = listState,
                     verticalArrangement = Arrangement.spacedBy(TransactionsScreenDefaults.CardSpacing),
                     contentPadding = PaddingValues(bottom = TransactionsScreenDefaults.ListBottomSpacer),

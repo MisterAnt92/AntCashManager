@@ -103,7 +103,7 @@ class ChartsViewModel(
                 }
             }.stateIn(
                 scope = viewModelScope,
-                started = SharingStarted.WhileSubscribed(5_000),
+                started = SharingStarted.WhileSubscribed(30_000),
                 initialValue = ChartData(),
             )
 
@@ -112,7 +112,7 @@ class ChartsViewModel(
             .getChartsZoomEnabled()
             .stateIn(
                 scope = viewModelScope,
-                started = SharingStarted.WhileSubscribed(5_000),
+                started = SharingStarted.Eagerly,
                 initialValue = false,
             )
 
@@ -121,7 +121,7 @@ class ChartsViewModel(
             .getChartCardsOrder()
             .stateIn(
                 scope = viewModelScope,
-                started = SharingStarted.WhileSubscribed(5_000),
+                started = SharingStarted.Eagerly,
                 initialValue = ChartsConstant.DEFAULT_CHARTS_CARDS_ORDER,
             )
 
@@ -147,7 +147,7 @@ class ChartsViewModel(
             )
         }.stateIn(
             viewModelScope,
-            SharingStarted.WhileSubscribed(5_000),
+            SharingStarted.WhileSubscribed(30_000),
             ChartsState(
                 dateRange = getDefaultDateRange(),
                 selectedPresetIndex = 1,

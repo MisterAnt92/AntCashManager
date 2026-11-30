@@ -280,6 +280,40 @@ class HomeViewModel(
             previousFiltered.calculateTotalIncome() to previousFiltered.calculateTotalExpense()
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), 0.0 to 0.0)
 
+    // ── DataStore preference flows — pre-warmed as hot StateFlows so the main
+    // combine does not block on disk I/O before emitting its first value. ──
+    private val homeTopCardsOrderFlow =
+        settingsRepository.getHomeTopCardsOrder()
+            .stateIn(viewModelScope, SharingStarted.Eagerly, "")
+
+    private val dateFilterExpandedFlow =
+        settingsRepository.getDateFilterExpanded()
+            .stateIn(viewModelScope, SharingStarted.Eagerly, true)
+
+    private val showPaymentTypeBreakdownFlow =
+        settingsRepository.getShowPaymentTypeBreakdown()
+            .stateIn(viewModelScope, SharingStarted.Eagerly, false)
+
+    private val showQuickInsightsCardFlow =
+        settingsRepository.getShowQuickInsightsCard()
+            .stateIn(viewModelScope, SharingStarted.Eagerly, true)
+
+    private val reduceMotionFlow =
+        settingsRepository.getReduceMotion()
+            .stateIn(viewModelScope, SharingStarted.Eagerly, false)
+
+    private val transactionDisplayTypeFlow =
+        settingsRepository.getTransactionDisplayType()
+            .stateIn(viewModelScope, SharingStarted.Eagerly, TransactionDisplayType.TREND)
+
+    private val mealVoucherValueFlow =
+        settingsRepository.getMealVoucherValue()
+            .stateIn(viewModelScope, SharingStarted.Eagerly, DisplayConstant.DEFAULT_MEAL_VOUCHER_VALUE)
+
+    private val savingsGoalRateFlow =
+        settingsRepository.getSavingsGoalRate()
+            .stateIn(viewModelScope, SharingStarted.Eagerly, 20f)
+
     // ── Combined UI State ──
     override val state: StateFlow<HomeState> =
         combine(
@@ -288,15 +322,15 @@ class HomeViewModel(
             searchSuggestionsFlow,
             _filterState,
             _selectedTransactionState,
-            settingsRepository.getHomeTopCardsOrder(),
-            settingsRepository.getDateFilterExpanded(),
-            settingsRepository.getShowPaymentTypeBreakdown(),
-            settingsRepository.getShowQuickInsightsCard(),
-            settingsRepository.getReduceMotion(),
-            settingsRepository.getTransactionDisplayType(),
+            homeTopCardsOrderFlow,
+            dateFilterExpandedFlow,
+            showPaymentTypeBreakdownFlow,
+            showQuickInsightsCardFlow,
+            reduceMotionFlow,
+            transactionDisplayTypeFlow,
             _editingTopCardsOrder,
-            settingsRepository.getMealVoucherValue(),
-            settingsRepository.getSavingsGoalRate(),
+            mealVoucherValueFlow,
+            savingsGoalRateFlow,
             previousPeriodFlow,
         ) { args: Array<Any?> ->
             @Suppress("UNCHECKED_CAST")
@@ -426,7 +460,7 @@ class HomeViewModel(
             )
         }.stateIn(
             scope = viewModelScope,
-            started = SharingStarted.WhileSubscribed(5_000),
+            started = SharingStarted.WhileSubscribed(30_000),
             initialValue = HomeState(isLoading = true),
         )
 

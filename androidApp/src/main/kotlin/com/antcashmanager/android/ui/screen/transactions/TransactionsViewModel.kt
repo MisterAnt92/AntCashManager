@@ -26,6 +26,7 @@ import com.antcashmanager.domain.usecase.transaction.GetTransactionSuggestionsUs
 import com.antcashmanager.domain.usecase.transaction.GetTransactionsUseCase
 import com.antcashmanager.domain.usecase.transaction.InsertTransactionUseCase
 import com.antcashmanager.domain.usecase.transaction.TransactionFilterParams
+import com.antcashmanager.domain.model.TransactionDisplayType
 import com.antcashmanager.domain.usecase.transaction.UpdateTransactionUseCase
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
@@ -249,6 +250,16 @@ class TransactionsViewModel(
                 }
             }
 
+    // ── DataStore preference flows — pre-warmed so the main combine does not
+    // block on disk I/O before emitting its first value. ──
+    private val transactionDisplayTypeFlow =
+        settingsRepository.getTransactionDisplayType()
+            .stateIn(viewModelScope, SharingStarted.Eagerly, TransactionDisplayType.TREND)
+
+    private val dateFilterExpandedFlow =
+        settingsRepository.getDateFilterExpanded()
+            .stateIn(viewModelScope, SharingStarted.Eagerly, true)
+
     // ── Combined UI State (2-layer combine to avoid type inference issues) ──
     // Layer 1: Combine data flows (transactions, categories, filtered)
     private val dataLayer =
@@ -266,8 +277,8 @@ class TransactionsViewModel(
             dataLayer,
             searchSuggestionsFlow,
             _filterState,
-            settingsRepository.getTransactionDisplayType(),
-            settingsRepository.getDateFilterExpanded(),
+            transactionDisplayTypeFlow,
+            dateFilterExpandedFlow,
         ) { (transactions, categories, filtered), suggestions, filterState, displayType, dateFilterExpanded ->
             val categoryCache = categories.associateBy { it.name }
 
@@ -312,7 +323,7 @@ class TransactionsViewModel(
             )
         }.stateIn(
             scope = viewModelScope,
-            started = SharingStarted.WhileSubscribed(5_000),
+            started = SharingStarted.WhileSubscribed(30_000),
             initialValue = TransactionsState(isLoading = true),
         )
 
