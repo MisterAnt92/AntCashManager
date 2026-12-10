@@ -84,6 +84,13 @@ sealed class AppRoute(
         object ReceiptScan : ReceiptRoute("receipt_scan")
     }
 
+    // Hidden section reached by 7 taps on the drawer version (not a bottom/settings destination)
+    sealed class SecretRoute(
+        route: String,
+    ) : AppRoute(route) {
+        object Animations : SecretRoute("secret_animations")
+    }
+
     companion object {
         fun isSettingsRoute(route: String?): Boolean =
             when (route) {
@@ -109,7 +116,8 @@ sealed class AppRoute(
                 route == TransactionRoute.ReceiptScan.route ||
                 route == SettingsRoute.Display.route ||
                 route == SettingsRoute.DataManagement.route ||
-                route == SettingsRoute.Profiles.route)
+                route == SettingsRoute.Profiles.route ||
+                route == SecretRoute.Animations.route)
         }
     }
 }

@@ -751,4 +751,15 @@
     <string name="add_transaction_discard_dialog_message">У вас є незбережені зміни. Ви впевнені, що хочете їх відмінити?</string>
     <string name="add_transaction_discard_dialog_confirm">Відмінити</string>
     <string name="add_transaction_discard_dialog_cancel">Продовжити редагування</string>
+    <!-- Hidden animations section (7 taps on the drawer version) -->
+    <string name="secret_animations_title">Приховані анімації</string>
+    <string name="secret_animations_hat_sample">Санта-Клаус</string>
+    <string name="secret_animations_button_hat">Капелюх</string>
+    <string name="secret_animations_button_snow">Сніг</string>
+    <string name="secret_animations_button_ice">Крижані кристали</string>
+    <string name="secret_animations_button_gift">Подарунок</string>
+    <string name="secret_animations_button_santa">Санта з мішком</string>
+    <string name="secret_animations_button_easter_egg">Пасхалка з мурашкою</string>
+    <string name="secret_animations_button_splash">Заставка</string>
+    <string name="secret_animations_button_skeleton">Завантаження</string>
 </resources>

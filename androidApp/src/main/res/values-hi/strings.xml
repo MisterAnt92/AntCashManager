@@ -745,4 +745,15 @@
     <string name="add_transaction_discard_dialog_message">आपके पास सहेजे नहीं गए बदलाव हैं। क्या आप उन्हें रद्द करना चाहते हैं?</string>
     <string name="add_transaction_discard_dialog_confirm">रद्द करें</string>
     <string name="add_transaction_discard_dialog_cancel">संपादन जारी रखें</string>
+    <!-- Hidden animations section (7 taps on the drawer version) -->
+    <string name="secret_animations_title">गुप्त एनिमेशन</string>
+    <string name="secret_animations_hat_sample">सांता क्लॉज़</string>
+    <string name="secret_animations_button_hat">टोपी</string>
+    <string name="secret_animations_button_snow">बर्फ़</string>
+    <string name="secret_animations_button_ice">बर्फ़ के क्रिस्टल</string>
+    <string name="secret_animations_button_gift">उपहार</string>
+    <string name="secret_animations_button_santa">बोरे वाले सांता</string>
+    <string name="secret_animations_button_easter_egg">चींटी ईस्टर एग</string>
+    <string name="secret_animations_button_splash">स्प्लैश</string>
+    <string name="secret_animations_button_skeleton">लोड हो रहा है</string>
 </resources>

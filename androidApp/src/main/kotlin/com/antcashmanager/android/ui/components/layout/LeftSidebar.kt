@@ -47,6 +47,7 @@ import com.antcashmanager.android.R
 import com.antcashmanager.android.navigation.BottomNavItem
 import com.antcashmanager.android.ui.components.profile.ProfileAvatar
 import com.antcashmanager.android.ui.components.text.AppText
+import com.antcashmanager.android.ui.secret.SecretTapCounter
 import com.antcashmanager.android.ui.theme.AntCashManagerTheme
 import com.antcashmanager.domain.model.Profile
 
@@ -68,6 +69,7 @@ fun LeftSidebar(
     onProfileClick: () -> Unit = {},
     modifier: Modifier = Modifier,
     onHeaderClick: () -> Unit = {},
+    onSecretUnlocked: () -> Unit = {},
 ) {
     Surface(
         modifier = modifier
@@ -110,7 +112,7 @@ fun LeftSidebar(
             }
 
             // ── Footer — sempre ancorato in fondo ──
-            SidebarFooter()
+            SidebarFooter(onSecretUnlocked = onSecretUnlocked)
         }
     }
 }
@@ -361,9 +363,20 @@ private fun SidebarEmptySlot() {
  * Footer della sidebar: versione centrata.
  */
 @Composable
-private fun SidebarFooter() {
+private fun SidebarFooter(onSecretUnlocked: () -> Unit) {
+    // Seven quick taps on the version open the hidden animations section.
+    val secretCounter = remember { SecretTapCounter() }
     Box(
-        modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp),
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .padding(vertical = 12.dp)
+                .clickable(
+                    indication = null,
+                    interactionSource = remember { MutableInteractionSource() },
+                ) {
+                    if (secretCounter.onTap(System.currentTimeMillis())) onSecretUnlocked()
+                },
         contentAlignment = Alignment.Center,
     ) {
         AppText(

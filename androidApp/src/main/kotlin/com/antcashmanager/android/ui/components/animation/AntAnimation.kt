@@ -36,9 +36,12 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.antcashmanager.android.R
+import com.antcashmanager.android.ui.components.festive.FestiveOverlay
 import com.antcashmanager.android.ui.components.layout.SpacingSize
 import com.antcashmanager.android.ui.components.layout.VerticalSpacer
 import com.antcashmanager.android.ui.components.text.AppText
+import com.antcashmanager.android.ui.festive.FestiveVariant
+import com.antcashmanager.android.ui.festive.isFestiveSeason
 import com.antcashmanager.android.ui.theme.AntCashManagerTheme
 import com.antcashmanager.android.ui.theme.LocalReduceMotion
 import kotlinx.coroutines.delay
@@ -229,6 +232,20 @@ fun AntEasterEggAnimation(
                     AppText(
                         text = stringResource(R.string.common_close),
                         style = MaterialTheme.typography.labelLarge,
+                    )
+                }
+            }
+
+            // Festive (December only): one random variant when the thanks dialog opens.
+            // dismissOnTap = false so the ant and the close button stay clickable meanwhile.
+            if (isFestiveSeason()) {
+                val festiveVariant = remember { FestiveVariant.entries.random() }
+                var showFestive by remember { mutableStateOf(true) }
+                if (showFestive) {
+                    FestiveOverlay(
+                        variant = festiveVariant,
+                        onFinished = { showFestive = false },
+                        dismissOnTap = false,
                     )
                 }
             }

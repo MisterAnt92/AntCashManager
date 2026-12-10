@@ -688,4 +688,15 @@
     <string name="add_transaction_discard_dialog_message">Tiene cambios sin guardar. ¿Desea descartarlos?</string>
     <string name="add_transaction_discard_dialog_confirm">Descartar</string>
     <string name="add_transaction_discard_dialog_cancel">Seguir editando</string>
+    <!-- Hidden animations section (7 taps on the drawer version) -->
+    <string name="secret_animations_title">Animaciones secretas</string>
+    <string name="secret_animations_hat_sample">Papá Noel</string>
+    <string name="secret_animations_button_hat">Gorro</string>
+    <string name="secret_animations_button_snow">Nieve</string>
+    <string name="secret_animations_button_ice">Cristales de hielo</string>
+    <string name="secret_animations_button_gift">Regalo</string>
+    <string name="secret_animations_button_santa">Papá Noel con saco</string>
+    <string name="secret_animations_button_easter_egg">Easter egg de la hormiga</string>
+    <string name="secret_animations_button_splash">Splash</string>
+    <string name="secret_animations_button_skeleton">Carga</string>
 </resources>

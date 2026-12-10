@@ -748,4 +748,15 @@
     <string name="add_transaction_discard_dialog_message">저장되지 않은 변경 사항이 있습니다. 삭제하시겠습니까?</string>
     <string name="add_transaction_discard_dialog_confirm">삭제</string>
     <string name="add_transaction_discard_dialog_cancel">계속 편집</string>
+    <!-- Hidden animations section (7 taps on the drawer version) -->
+    <string name="secret_animations_title">숨겨진 애니메이션</string>
+    <string name="secret_animations_hat_sample">산타클로스</string>
+    <string name="secret_animations_button_hat">모자</string>
+    <string name="secret_animations_button_snow">눈</string>
+    <string name="secret_animations_button_ice">얼음 결정</string>
+    <string name="secret_animations_button_gift">선물</string>
+    <string name="secret_animations_button_santa">선물 자루 든 산타</string>
+    <string name="secret_animations_button_easter_egg">개미 이스터 에그</string>
+    <string name="secret_animations_button_splash">스플래시</string>
+    <string name="secret_animations_button_skeleton">로딩</string>
 </resources>

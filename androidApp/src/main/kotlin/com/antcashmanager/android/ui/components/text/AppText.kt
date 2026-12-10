@@ -25,6 +25,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.isSpecified
+import androidx.compose.ui.unit.sp
 import com.antcashmanager.android.R
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -85,6 +87,8 @@ fun AppText(
     iconPadding: Dp? = null,
     onClick: (() -> Unit)? = null,
     allCaps: Boolean = false,
+    // Demo only (secret animations section): draws the Santa hat on the first letter regardless of date/probability.
+    forceFestiveHat: Boolean = false,
 ) {
     val finalText = if (allCaps) text.uppercase() else text
     val finalStyle = if (fontWeight != null) style.copy(fontWeight = fontWeight) else style
@@ -94,7 +98,12 @@ fun AppText(
 
     // Festive trick (December only): a Santa hat on one letter of a sparse subset of labels.
     // Decided once per text value; null means no hat.
-    val festiveLetterIndex = remember(finalText) { festiveHatLetterIndex(finalText) }
+    // Titles are the preferred spot: the Material title/headline styles are 18 sp or larger, body text is not.
+    val isTitle = style.fontSize.isSpecified && style.fontSize >= 18.sp
+    val festiveLetterIndex =
+        remember(finalText, isTitle, forceFestiveHat) {
+            if (forceFestiveHat) 0 else festiveHatLetterIndex(finalText, isTitle = isTitle)
+        }
     var textLayout by remember { mutableStateOf<TextLayoutResult?>(null) }
 
     if (icon != null) {

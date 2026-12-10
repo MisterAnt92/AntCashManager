@@ -80,6 +80,7 @@ import com.antcashmanager.android.ui.screen.categories.view.CategoriesScreen
 import com.antcashmanager.android.ui.screen.charts.view.ChartsScreen
 import com.antcashmanager.android.ui.screen.home.HomeScreen
 import com.antcashmanager.android.ui.screen.receiptScan.view.ReceiptScanScreen
+import com.antcashmanager.android.ui.screen.secret.SecretAnimationsScreen
 import com.antcashmanager.android.ui.screen.settings.dataManagement.SettingsDataScreen
 import com.antcashmanager.android.ui.screen.settings.displaySettings.DisplayScreen
 import com.antcashmanager.android.ui.screen.settings.view.SettingsScreen
@@ -502,6 +503,9 @@ fun AntCashManagerNavHost() {
                                         navController = navController,
                                     )
                                 }
+                                composable(AppRoute.SecretRoute.Animations.route) {
+                                    SecretAnimationsScreen(navController = navController)
+                                }
                             }
                         }
                     }
@@ -907,6 +911,10 @@ fun AntCashManagerNavHost() {
                             isSidebarOpen = false
                         },
                         onHeaderClick = { showAntAnimation = true },
+                        onSecretUnlocked = {
+                            navController.navigateToSecretAnimations()
+                            isSidebarOpen = false
+                        },
                         modifier = Modifier.padding(top = 8.dp, bottom = 8.dp),
                     )
                 }

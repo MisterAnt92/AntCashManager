@@ -686,4 +686,15 @@
     <string name="add_transaction_discard_dialog_message">Hai modifiche non salvate. Vuoi davvero annullarle?</string>
     <string name="add_transaction_discard_dialog_confirm">Annulla</string>
     <string name="add_transaction_discard_dialog_cancel">Continua a modificare</string>
+    <!-- Hidden animations section (7 taps on the drawer version) -->
+    <string name="secret_animations_title">Animazioni segrete</string>
+    <string name="secret_animations_hat_sample">Babbo Natale</string>
+    <string name="secret_animations_button_hat">Cappello</string>
+    <string name="secret_animations_button_snow">Neve</string>
+    <string name="secret_animations_button_ice">Cristalli di ghiaccio</string>
+    <string name="secret_animations_button_gift">Regalo</string>
+    <string name="secret_animations_button_santa">Babbo Natale con sacco</string>
+    <string name="secret_animations_button_easter_egg">Easter egg formica</string>
+    <string name="secret_animations_button_splash">Splash</string>
+    <string name="secret_animations_button_skeleton">Caricamento</string>
 </resources>

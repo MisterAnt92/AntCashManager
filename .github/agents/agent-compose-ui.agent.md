@@ -58,7 +58,8 @@ internal fun HomeContent(state: HomeState, onEvent: (HomeEvent) -> Unit, onAddTr
 | Dialogs | `AppHelpDialog`, `HelpDialogContent`, `AppExitConfirmationDialog`, `AnalyticsConsentDialog` |
 | Layout | `FoldableAwareLayout`, `rememberAdaptiveLayoutInfo()`, `VerticalSpacer`, `HorizontalSpacer`, `AppDivider`, `NavigationRailTablet`, `LeftSidebar` |
 | Motion | `FadeInOnAppear`, `SlideInOnAppear`, `PulsingElement`, `BouncingElement` (respect `LocalReduceMotion`) |
-| Festive (dicembre) | `FestiveOverlay` (montato in `NavGraph`), `SnowFall`, `GiftBox`, `drawSantaHat` (usato da `AppText`, nessuna azione richiesta) |
+| Festive (dicembre) | `FestiveOverlay` (param `dismissOnTap`, usato da `NavGraph` e dal dialog dei ringraziamenti), `SnowFall` (`FlakeShape.DOT`/`CRYSTAL`), `GiftBox`, `SantaPassing`, `drawSantaHat` (usato da `AppText`, nessuna azione richiesta) |
+| Demo / sezione segreta | `SecretAnimationsScreen` (7 tap sulla versione nel drawer; replay di tutte le animazioni). `AppText(forceFestiveHat = true)` solo per la demo del cappello |
 
 ### Screen-specific composables (non in `ui/components/`, ma riusabili come pattern)
 

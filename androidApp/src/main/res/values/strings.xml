@@ -752,4 +752,15 @@
     <string name="add_transaction_discard_dialog_message">You have unsaved changes. Are you sure you want to discard them?</string>
     <string name="add_transaction_discard_dialog_confirm">Discard</string>
     <string name="add_transaction_discard_dialog_cancel">Keep editing</string>
+    <!-- Hidden animations section (7 taps on the drawer version) -->
+    <string name="secret_animations_title">Secret animations</string>
+    <string name="secret_animations_hat_sample">Santa Claus</string>
+    <string name="secret_animations_button_hat">Hat</string>
+    <string name="secret_animations_button_snow">Snow</string>
+    <string name="secret_animations_button_ice">Ice crystals</string>
+    <string name="secret_animations_button_gift">Gift</string>
+    <string name="secret_animations_button_santa">Santa with sack</string>
+    <string name="secret_animations_button_easter_egg">Ant easter egg</string>
+    <string name="secret_animations_button_splash">Splash</string>
+    <string name="secret_animations_button_skeleton">Loading</string>
 </resources>

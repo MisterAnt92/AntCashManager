@@ -1,6 +1,6 @@
 # AntCashManager — App Spec
 
-## Versione corrente: v1.9.5  
+## Versione corrente: v1.9.7  
 _Aggiornato: 2026-12-10_
 
 ---
@@ -29,7 +29,7 @@ Seguire questo ciclo per ogni nuova feature:
 - `[DONE]` Material You (dynamic color), multi-tema (light/dark/system), accessibilità
 - `[DONE]` Foldable support (split-pane Home/Transactions/Categories) + tablet grid layouts
 - `[DONE]` Widget per saldo rapido
-- `[DONE]` Trick natalizio (1–31 dicembre): overlay casuale ad ogni avvio a freddo (neve o regalo che si apre) e cappellino di Babbo Natale su una lettera di alcuni `AppText` (~10%, solo testi senza cifre)
+- `[DONE]` Trick natalizio (1–31 dicembre): overlay casuale ad ogni avvio a freddo tra neve bianca, cristalli di ghiaccio rotanti, regalo che si apre e Babbo Natale che attraversa con il sacco dei doni; cappellino di Babbo Natale su una lettera di alcuni `AppText` senza cifre (40% sui titoli, 10% sul resto); a dicembre il dialog dei ringraziamenti (card Versione nelle Impostazioni, Home, drawer) riproduce una variante casuale all'apertura
 
 ---
 
@@ -54,6 +54,7 @@ Seguire questo ciclo per ogni nuova feature:
 - `[DONE]` Transaction icon display (trend / category / none)
 - `[DONE]` Payment type breakdown toggle
 - `[DONE]` Quick insights card toggle
+- `[DONE]` Sezione segreta "Animazioni": 7 tap consecutivi (pausa max 2 s) sulla versione nel footer del drawer aprono una schermata con pulsanti per riprodurre neve, cristalli, regalo, Babbo Natale, easter egg, splash, caricamento e il cappello di prova
 - `[PLANNED]` Savings goal rate setting (default 20%)
 
 ---

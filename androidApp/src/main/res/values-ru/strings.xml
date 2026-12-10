@@ -749,4 +749,15 @@
     <string name="add_transaction_discard_dialog_message">У вас есть несохранённые изменения. Вы уверены, что хотите их отменить?</string>
     <string name="add_transaction_discard_dialog_confirm">Отменить</string>
     <string name="add_transaction_discard_dialog_cancel">Продолжить редактирование</string>
+    <!-- Hidden animations section (7 taps on the drawer version) -->
+    <string name="secret_animations_title">Скрытые анимации</string>
+    <string name="secret_animations_hat_sample">Санта-Клаус</string>
+    <string name="secret_animations_button_hat">Шапка</string>
+    <string name="secret_animations_button_snow">Снег</string>
+    <string name="secret_animations_button_ice">Ледяные кристаллы</string>
+    <string name="secret_animations_button_gift">Подарок</string>
+    <string name="secret_animations_button_santa">Санта с мешком</string>
+    <string name="secret_animations_button_easter_egg">Пасхалка с муравьём</string>
+    <string name="secret_animations_button_splash">Заставка</string>
+    <string name="secret_animations_button_skeleton">Загрузка</string>
 </resources>

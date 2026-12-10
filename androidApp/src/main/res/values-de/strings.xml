@@ -737,4 +737,15 @@
     <string name="add_transaction_discard_dialog_message">Sie haben ungespeicherte Änderungen. Möchten Sie diese verwerfen?</string>
     <string name="add_transaction_discard_dialog_confirm">Verwerfen</string>
     <string name="add_transaction_discard_dialog_cancel">Weiter bearbeiten</string>
+    <!-- Hidden animations section (7 taps on the drawer version) -->
+    <string name="secret_animations_title">Geheime Animationen</string>
+    <string name="secret_animations_hat_sample">Weihnachtsmann</string>
+    <string name="secret_animations_button_hat">Mütze</string>
+    <string name="secret_animations_button_snow">Schnee</string>
+    <string name="secret_animations_button_ice">Eiskristalle</string>
+    <string name="secret_animations_button_gift">Geschenk</string>
+    <string name="secret_animations_button_santa">Weihnachtsmann mit Sack</string>
+    <string name="secret_animations_button_easter_egg">Ameisen-Easter-Egg</string>
+    <string name="secret_animations_button_splash">Splash</string>
+    <string name="secret_animations_button_skeleton">Ladeanimation</string>
 </resources>

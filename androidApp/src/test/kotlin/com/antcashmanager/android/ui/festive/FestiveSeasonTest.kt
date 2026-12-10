@@ -55,6 +55,22 @@ class FestiveSeasonTest {
         assertEquals(0, festiveHatLetterIndex("Totale", DECEMBER, FixedRandom(roll = 0)))
     }
 
+    @Test
+    fun festiveHatLetterIndex_shouldReturnLetterIndex_whenTitleAndRollBelowTitleProbability() {
+        assertEquals(0, festiveHatLetterIndex("Totale", DECEMBER, FixedRandom(roll = FESTIVE_HAT_TITLE_PROBABILITY_PERCENT - 1), isTitle = true))
+    }
+
+    @Test
+    fun festiveHatLetterIndex_shouldReturnNull_whenTitleAndRollAtTitleProbability() {
+        assertNull(festiveHatLetterIndex("Totale", DECEMBER, FixedRandom(roll = FESTIVE_HAT_TITLE_PROBABILITY_PERCENT), isTitle = true))
+    }
+
+    @Test
+    fun festiveHatLetterIndex_shouldReturnNull_whenBodyRollOnlyHitsTitleRange() {
+        // A roll that would hit the title range (e.g. 20) must not decorate a body label.
+        assertNull(festiveHatLetterIndex("Totale", DECEMBER, FixedRandom(roll = 20), isTitle = false))
+    }
+
     private companion object {
         val DECEMBER: LocalDate = LocalDate.of(2026, 12, 10)
     }
