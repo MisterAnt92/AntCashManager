@@ -71,6 +71,15 @@ class FestiveSeasonTest {
         assertNull(festiveHatLetterIndex("Totale", DECEMBER, FixedRandom(roll = 20), isTitle = false))
     }
 
+    @Test
+    fun festiveHatLetterIndex_shouldReturnSameResult_whenSameTextAndSeed() {
+        // AppText seeds the roll from the text, so a recycled list item keeps its hat across scrolling.
+        val text = "Riepilogo"
+        val first = festiveHatLetterIndex(text, DECEMBER, Random(text.hashCode()), isTitle = true)
+        val second = festiveHatLetterIndex(text, DECEMBER, Random(text.hashCode()), isTitle = true)
+        assertEquals(first, second)
+    }
+
     private companion object {
         val DECEMBER: LocalDate = LocalDate.of(2026, 12, 10)
     }

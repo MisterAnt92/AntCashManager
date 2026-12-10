@@ -18,6 +18,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -27,6 +28,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
+import androidx.navigation.compose.rememberNavController
 import com.antcashmanager.android.BuildConfig
 import com.antcashmanager.android.R
 import com.antcashmanager.android.navigation.safePopBackStack
@@ -70,11 +72,14 @@ internal fun SecretAnimationsContent(
 ) {
     // Only one animation plays at a time.
     var playing by remember { mutableStateOf<SecretAnimation?>(null) }
-    // The hat demo shows the hat on a sample label for a few seconds.
+    // The hat demo shows the hat on a sample label for a few seconds. Each tap bumps the id, so a
+    // second tap restarts the timer instead of being ignored while the hat is already visible.
+    var hatDemoId by remember { mutableIntStateOf(0) }
     var showHat by remember { mutableStateOf(false) }
 
-    LaunchedEffect(showHat) {
-        if (showHat) {
+    LaunchedEffect(hatDemoId) {
+        if (hatDemoId > 0) {
+            showHat = true
             delay(HAT_DEMO_MILLIS)
             showHat = false
         }
@@ -112,7 +117,7 @@ internal fun SecretAnimationsContent(
             AppButton(
                 text = stringResource(R.string.secret_animations_button_hat),
                 modifier = Modifier.fillMaxWidth(),
-                onClick = { showHat = true },
+                onClick = { hatDemoId++ },
             )
 
             SecretAnimation.entries.forEach { animation ->
@@ -152,6 +157,30 @@ internal fun SecretAnimationsContent(
 
 private const val HAT_DEMO_MILLIS = 3_000L
 private const val SKELETON_DEMO_MILLIS = 2_500L
+
+@Preview(showBackground = true, name = "SecretAnimationsScreen - Light")
+@Composable
+private fun SecretAnimationsScreenLightPreview() {
+    AntCashManagerTheme(dynamicColor = false) {
+        SecretAnimationsScreen(navController = rememberNavController())
+    }
+}
+
+@Preview(showBackground = true, name = "SecretAnimationsScreen - Dark", uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Composable
+private fun SecretAnimationsScreenDarkPreview() {
+    AntCashManagerTheme(darkTheme = true, dynamicColor = false) {
+        SecretAnimationsScreen(navController = rememberNavController())
+    }
+}
+
+@Preview(showBackground = true, name = "SecretAnimationsScreen - 2x", fontScale = 2.0f)
+@Composable
+private fun SecretAnimationsScreenLargeTextPreview() {
+    AntCashManagerTheme(dynamicColor = false) {
+        SecretAnimationsScreen(navController = rememberNavController())
+    }
+}
 
 @Preview(showBackground = true, name = "SecretAnimations - Light")
 @Composable

@@ -1,6 +1,7 @@
 package com.antcashmanager.android.ui.components.layout
 
 import android.content.res.Configuration
+import android.os.SystemClock
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -38,6 +39,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
@@ -366,6 +369,7 @@ private fun SidebarEmptySlot() {
 private fun SidebarFooter(onSecretUnlocked: () -> Unit) {
     // Seven quick taps on the version open the hidden animations section.
     val secretCounter = remember { SecretTapCounter() }
+    val haptics = LocalHapticFeedback.current
     Box(
         modifier =
             Modifier
@@ -375,7 +379,11 @@ private fun SidebarFooter(onSecretUnlocked: () -> Unit) {
                     indication = null,
                     interactionSource = remember { MutableInteractionSource() },
                 ) {
-                    if (secretCounter.onTap(System.currentTimeMillis())) onSecretUnlocked()
+                    // Monotonic clock: a wall-clock change (NTP, manual time) must not alter the 2 s gap.
+                    if (secretCounter.onTap(SystemClock.elapsedRealtime())) {
+                        haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                        onSecretUnlocked()
+                    }
                 },
         contentAlignment = Alignment.Center,
     ) {

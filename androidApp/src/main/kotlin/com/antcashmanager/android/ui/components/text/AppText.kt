@@ -31,6 +31,7 @@ import com.antcashmanager.android.R
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import kotlin.random.Random
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.text.TextLayoutResult
@@ -98,11 +99,16 @@ fun AppText(
 
     // Festive trick (December only): a Santa hat on one letter of a sparse subset of labels.
     // Decided once per text value; null means no hat.
+    // Seeded from the text, so a label keeps the same hat when a lazy list recycles it while scrolling.
     // Titles are the preferred spot: the Material title/headline styles are 18 sp or larger, body text is not.
     val isTitle = style.fontSize.isSpecified && style.fontSize >= 18.sp
     val festiveLetterIndex =
         remember(finalText, isTitle, forceFestiveHat) {
-            if (forceFestiveHat) 0 else festiveHatLetterIndex(finalText, isTitle = isTitle)
+            if (forceFestiveHat) {
+                0
+            } else {
+                festiveHatLetterIndex(finalText, isTitle = isTitle, random = Random(finalText.hashCode()))
+            }
         }
     var textLayout by remember { mutableStateOf<TextLayoutResult?>(null) }
 

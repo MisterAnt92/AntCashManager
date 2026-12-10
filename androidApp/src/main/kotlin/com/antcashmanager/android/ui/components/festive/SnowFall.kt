@@ -17,7 +17,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.antcashmanager.android.ui.theme.AntCashManagerTheme
@@ -125,26 +124,35 @@ private fun DrawScope.drawIceCrystal(
     color: Color,
     strokeWidth: Float,
 ) {
-    val stroke = Stroke(width = strokeWidth)
+    // No per-call collections: this runs for every crystal on every frame.
+    val branchLength = radius * 0.35f
     for (arm in 0 until 6) {
         val a = angle + arm * PI.toFloat() / 3f
         val dirX = cos(a)
         val dirY = sin(a)
-        val tip = Offset(center.x + dirX * radius, center.y + dirY * radius)
-        drawLine(color = color, start = center, end = tip, strokeWidth = stroke.width)
+        drawLine(
+            color = color,
+            start = center,
+            end = Offset(center.x + dirX * radius, center.y + dirY * radius),
+            strokeWidth = strokeWidth,
+        )
 
         // One branch pair near the tip of each arm.
         val branchStart = Offset(center.x + dirX * radius * 0.6f, center.y + dirY * radius * 0.6f)
-        val branchLength = radius * 0.35f
-        for (side in listOf(-1f, 1f)) {
-            val b = a + side * PI.toFloat() / 4f
-            drawLine(
-                color = color,
-                start = branchStart,
-                end = Offset(branchStart.x + cos(b) * branchLength, branchStart.y + sin(b) * branchLength),
-                strokeWidth = stroke.width,
-            )
-        }
+        val leftAngle = a - PI.toFloat() / 4f
+        val rightAngle = a + PI.toFloat() / 4f
+        drawLine(
+            color = color,
+            start = branchStart,
+            end = Offset(branchStart.x + cos(leftAngle) * branchLength, branchStart.y + sin(leftAngle) * branchLength),
+            strokeWidth = strokeWidth,
+        )
+        drawLine(
+            color = color,
+            start = branchStart,
+            end = Offset(branchStart.x + cos(rightAngle) * branchLength, branchStart.y + sin(rightAngle) * branchLength),
+            strokeWidth = strokeWidth,
+        )
     }
 }
 

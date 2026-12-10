@@ -141,8 +141,10 @@ internal fun ChartsContent(
     onPresetSelected: (RangePreset) -> Unit = {},
     onEvent: (ChartEvent) -> Unit = {},
 ) {
+    // Computed before the early return so the skeleton matches the real grid layout
+    val skeletonAdaptive = rememberAdaptiveLayoutInfo(displayFeatures = LocalDisplayFeatures.current)
     if (isLoading) {
-        ChartsSkeletonLoader()
+        ChartsSkeletonLoader(isExpanded = skeletonAdaptive.isExpanded && !skeletonAdaptive.hasFold)
         return
     }
 

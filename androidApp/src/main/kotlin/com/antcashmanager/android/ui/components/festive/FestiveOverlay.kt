@@ -69,7 +69,7 @@ fun FestiveOverlay(
             FestiveVariant.SNOW -> SnowFall(particleCount = 70, shape = FlakeShape.DOT)
             FestiveVariant.ICE -> SnowFall(particleCount = 30, shape = FlakeShape.CRYSTAL)
             FestiveVariant.GIFT -> GiftBox()
-            FestiveVariant.SANTA -> SantaPassing(durationMillis = duration.toInt())
+            FestiveVariant.SANTA -> SantaPassing(durationMillis = duration)
         }
     }
 }

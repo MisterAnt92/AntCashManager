@@ -47,11 +47,13 @@ private val SantaBoot = Color(0xFF3E2723)
 @Composable
 fun SantaPassing(
     modifier: Modifier = Modifier,
-    durationMillis: Int = 5000,
+    durationMillis: Long = 5000L,
 ) {
     val xFraction = remember { Animatable(-0.2f) }
     LaunchedEffect(Unit) {
-        xFraction.animateTo(1.2f, tween(durationMillis, easing = LinearEasing))
+        // tween takes an Int: clamp so very long durations (e.g. previews) cannot overflow.
+        val crossingMillis = durationMillis.coerceIn(1L, Int.MAX_VALUE.toLong()).toInt()
+        xFraction.animateTo(1.2f, tween(crossingMillis, easing = LinearEasing))
     }
     val bob by rememberInfiniteTransition(label = "santaBob").animateFloat(
         initialValue = 0f,
@@ -143,7 +145,7 @@ private fun DrawScope.drawSantaWithSack(centerX: Float, centerY: Float, unit: Fl
 private fun SantaPassingLightPreview() {
     AntCashManagerTheme(dynamicColor = false) {
         Box(modifier = Modifier.size(320.dp, 480.dp)) {
-            SantaPassing(durationMillis = Int.MAX_VALUE)
+            SantaPassing(durationMillis = Long.MAX_VALUE)
         }
     }
 }
@@ -153,7 +155,7 @@ private fun SantaPassingLightPreview() {
 private fun SantaPassingDarkPreview() {
     AntCashManagerTheme(darkTheme = true, dynamicColor = false) {
         Box(modifier = Modifier.size(320.dp, 480.dp)) {
-            SantaPassing(durationMillis = Int.MAX_VALUE)
+            SantaPassing(durationMillis = Long.MAX_VALUE)
         }
     }
 }
@@ -163,7 +165,7 @@ private fun SantaPassingDarkPreview() {
 private fun SantaPassingLargeTextPreview() {
     AntCashManagerTheme(dynamicColor = false) {
         Box(modifier = Modifier.size(320.dp, 480.dp)) {
-            SantaPassing(durationMillis = Int.MAX_VALUE)
+            SantaPassing(durationMillis = Long.MAX_VALUE)
         }
     }
 }
