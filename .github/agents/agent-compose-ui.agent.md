@@ -58,6 +58,7 @@ internal fun HomeContent(state: HomeState, onEvent: (HomeEvent) -> Unit, onAddTr
 | Dialogs | `AppHelpDialog`, `HelpDialogContent`, `AppExitConfirmationDialog`, `AnalyticsConsentDialog` |
 | Layout | `FoldableAwareLayout`, `rememberAdaptiveLayoutInfo()`, `VerticalSpacer`, `HorizontalSpacer`, `AppDivider`, `NavigationRailTablet`, `LeftSidebar` |
 | Motion | `FadeInOnAppear`, `SlideInOnAppear`, `PulsingElement`, `BouncingElement` (respect `LocalReduceMotion`) |
+| Festive (dicembre) | `FestiveOverlay` (montato in `NavGraph`), `SnowFall`, `GiftBox`, `drawSantaHat` (usato da `AppText`, nessuna azione richiesta) |
 
 ### Screen-specific composables (non in `ui/components/`, ma riusabili come pattern)
 

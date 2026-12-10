@@ -105,6 +105,8 @@ import org.koin.androidx.compose.koinViewModel
 import org.koin.compose.koinInject
 import com.antcashmanager.android.BuildConfig
 import com.antcashmanager.android.ui.screen.settings.profiles.ProfilesScreen
+import com.antcashmanager.android.ui.components.festive.FestiveOverlay
+import com.antcashmanager.android.ui.festive.isFestiveSeason
 
 /**
  * Host di navigazione principale dell'app.
@@ -210,6 +212,8 @@ fun AntCashManagerNavHost() {
 
             var isSidebarOpen by rememberSaveable { mutableStateOf(false) }
             var showAntAnimation by rememberSaveable { mutableStateOf(false) }
+            // Festive trick: December only, once per cold start (plain remember: not restored after process death).
+            var showFestive by remember { mutableStateOf(isFestiveSeason()) }
             var screenHeaderConfig by remember { mutableStateOf(ScreenHeaderConfig()) }
             val railContainerWidth = if (adaptiveLayoutInfo.isFoldableDevice) 84.dp else 92.dp
             val railPaddingStart = if (adaptiveLayoutInfo.isFoldableDevice) 8.dp else 12.dp
@@ -929,6 +933,10 @@ fun AntCashManagerNavHost() {
                     }
                 },
             )
+
+            if (showFestive) {
+                FestiveOverlay(onFinished = { showFestive = false })
+            }
 
             if (showAntAnimation) {
                 AntEasterEggAnimation(

@@ -1,7 +1,7 @@
 # AntCashManager — App Spec
 
-## Versione corrente: v1.9.4  
-_Aggiornato: 2026-11-27_
+## Versione corrente: v1.9.5  
+_Aggiornato: 2026-12-10_
 
 ---
 
@@ -29,6 +29,7 @@ Seguire questo ciclo per ogni nuova feature:
 - `[DONE]` Material You (dynamic color), multi-tema (light/dark/system), accessibilità
 - `[DONE]` Foldable support (split-pane Home/Transactions/Categories) + tablet grid layouts
 - `[DONE]` Widget per saldo rapido
+- `[DONE]` Trick natalizio (1–31 dicembre): overlay casuale ad ogni avvio a freddo (neve o regalo che si apre) e cappellino di Babbo Natale su una lettera di alcuni `AppText` (~10%, solo testi senza cifre)
 
 ---
 

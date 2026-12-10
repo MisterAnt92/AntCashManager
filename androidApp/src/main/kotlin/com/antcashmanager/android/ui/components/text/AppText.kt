@@ -26,6 +26,14 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.antcashmanager.android.R
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.text.TextLayoutResult
+import com.antcashmanager.android.ui.components.festive.drawSantaHat
+import com.antcashmanager.android.ui.festive.festiveHatLetterIndex
 
 /**
  * AppText - composable testuale riutilizzabile con valori di default coerenti al tema.
@@ -84,6 +92,11 @@ fun AppText(
     val defaultIconSize = 24.dp
     val defaultIconPadding = 8.dp
 
+    // Festive trick (December only): a Santa hat on one letter of a sparse subset of labels.
+    // Decided once per text value; null means no hat.
+    val festiveLetterIndex = remember(finalText) { festiveHatLetterIndex(finalText) }
+    var textLayout by remember { mutableStateOf<TextLayoutResult?>(null) }
+
     if (icon != null) {
         Row(
             modifier = modifier.then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier),
@@ -126,14 +139,33 @@ fun AppText(
             }
         }
     } else {
+        val hatLetter = festiveLetterIndex
         Text(
             text = finalText,
-            modifier = modifier.then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier),
+            modifier =
+                modifier
+                    .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
+                    .then(
+                        if (hatLetter != null) {
+                            Modifier.drawWithContent {
+                                drawContent()
+                                // Guard: a stale layout (text changed) may be shorter than the hat index.
+                                textLayout?.takeIf { hatLetter < it.layoutInput.text.length }?.let { layout ->
+                                    val box = layout.getBoundingBox(hatLetter)
+                                    drawSantaHat(letterTopLeft = box.topLeft, letterWidth = box.width)
+                                }
+                            }
+                        } else {
+                            Modifier
+                        },
+                    ),
             style = finalStyle,
             color = finalColor,
             textAlign = textAlign,
             maxLines = maxLines,
             overflow = overflow,
+            // Only observe layout when a hat is drawn, so ordinary labels pay nothing.
+            onTextLayout = if (hatLetter != null) { layout -> textLayout = layout } else null,
         )
     }
 }
