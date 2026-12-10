@@ -116,7 +116,7 @@ class ChartsViewModel(
             .onEach { _chartDataLoaded.value = true }
             .stateIn(
                 scope = viewModelScope,
-                started = SharingStarted.WhileSubscribed(30_000),
+                started = SharingStarted.WhileSubscribed(5_000),
                 initialValue = ChartData(),
             )
 
@@ -164,7 +164,7 @@ class ChartsViewModel(
             )
         }.stateIn(
             viewModelScope,
-            SharingStarted.WhileSubscribed(30_000),
+            SharingStarted.WhileSubscribed(5_000),
             ChartsState(
                 dateRange = getDefaultDateRange(),
                 selectedPresetIndex = 1,

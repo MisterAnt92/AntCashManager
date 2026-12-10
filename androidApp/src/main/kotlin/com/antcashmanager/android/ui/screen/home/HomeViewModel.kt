@@ -157,7 +157,7 @@ class HomeViewModel(
         getTransactionsUseCase()
             .map { it.getOrElse { emptyList() }.withCorrectAmounts() }
             .onEach { _transactionsLoaded.value = true }
-            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(30_000), emptyList())
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     // ── Search query with debounce for performance ──
     private val debouncedSearchQuery =
@@ -246,10 +246,6 @@ class HomeViewModel(
                     }
                 }
             }
-
-    // ── State tracking for budget and preference detection ──
-    private var previousExpenseTotal = 0.0
-    private var previousTopCategory: String? = null
 
     // ── M2: Enriched transactions — only recomputes when filtered list or categories change ──
     private val enrichedFlow: StateFlow<List<Transaction>> =
@@ -382,42 +378,6 @@ class HomeViewModel(
                     .mapValues { (_, txs) -> txs.sumOf { it.amount } }
                     .filterValues { it != 0.0 }
 
-            // Track budget exceeded: when expense increases significantly
-            val expenseAbsoluteValue = kotlin.math.abs(totalExpense)
-            if (expenseAbsoluteValue > previousExpenseTotal && previousExpenseTotal > 0) {
-                val increasePercent =
-                    ((expenseAbsoluteValue - previousExpenseTotal) / previousExpenseTotal * 100)
-                        .toInt()
-                if (increasePercent > 20) {
-                    segmentationTracker.trackBudgetExceededAlert(
-                        category = "All_Categories",
-                        budget = previousExpenseTotal,
-                        spent = expenseAbsoluteValue,
-                    )
-                }
-            }
-            previousExpenseTotal = expenseAbsoluteValue
-
-            // Track category preference shift: detect top category changes
-            val categoryExpenses =
-                enrichedFiltered
-                    .filter { it.amount < 0 } // Only expenses
-                    .groupBy { it.category }
-                    .mapValues { (_, txs) -> kotlin.math.abs(txs.sumOf { it.amount }) }
-
-            val currentTopCategory = categoryExpenses.maxByOrNull { it.value }?.key
-            if (previousTopCategory != null &&
-                previousTopCategory != currentTopCategory &&
-                currentTopCategory != null
-            ) {
-                segmentationTracker.trackCategoryPreferenceShift(
-                    oldCategory = previousTopCategory ?: "Unknown",
-                    newCategory = currentTopCategory,
-                    daysDiff = 1,
-                )
-            }
-            previousTopCategory = currentTopCategory
-
             // Calculate meal voucher summary from filtered transactions (respects date/search filters, like QuickInsightsCard)
             val mealVoucherTxs = enrichedFiltered.filter { it.paymentType == PaymentType.MEAL_VOUCHERS }
             val mealVoucherSummary = if (mealVoucherTxs.isNotEmpty()) {
@@ -475,7 +435,7 @@ class HomeViewModel(
             )
         }.stateIn(
             scope = viewModelScope,
-            started = SharingStarted.WhileSubscribed(30_000),
+            started = SharingStarted.WhileSubscribed(5_000),
             initialValue = HomeState(isLoading = true),
         )
 
@@ -487,7 +447,47 @@ class HomeViewModel(
 
     init {
         observeSavedDateFilter()
+        observeAnalyticsSignals()
         logDebug("HomeViewModel initialized")
+    }
+
+    private fun observeAnalyticsSignals() {
+        viewModelScope.launch {
+            var prevExpense = 0.0
+            var prevTopCategory: String? = null
+            state
+                .map { s ->
+                    val expenseAbs = kotlin.math.abs(s.totalExpense)
+                    val topCat = s.filteredTransactions
+                        .filter { it.amount < 0 }
+                        .groupBy { it.category }
+                        .maxByOrNull { (_, txs) -> txs.sumOf { kotlin.math.abs(it.amount) } }
+                        ?.key
+                    expenseAbs to topCat
+                }
+                .distinctUntilChanged()
+                .collect { (currentExpense, currentTopCat) ->
+                    if (currentExpense > prevExpense && prevExpense > 0) {
+                        val pct = ((currentExpense - prevExpense) / prevExpense * 100).toInt()
+                        if (pct > 20) {
+                            segmentationTracker.trackBudgetExceededAlert(
+                                category = "All_Categories",
+                                budget = prevExpense,
+                                spent = currentExpense,
+                            )
+                        }
+                    }
+                    prevExpense = currentExpense
+                    if (prevTopCategory != null && prevTopCategory != currentTopCat && currentTopCat != null) {
+                        segmentationTracker.trackCategoryPreferenceShift(
+                            oldCategory = prevTopCategory ?: "Unknown",
+                            newCategory = currentTopCat,
+                            daysDiff = 1,
+                        )
+                    }
+                    prevTopCategory = currentTopCat
+                }
+        }
     }
 
     // ── Event Handling ──

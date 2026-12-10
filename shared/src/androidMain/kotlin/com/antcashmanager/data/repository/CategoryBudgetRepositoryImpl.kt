@@ -4,7 +4,9 @@ import com.antcashmanager.data.local.dao.CategoryBudgetDao
 import com.antcashmanager.data.local.entity.toEntity
 import com.antcashmanager.domain.model.CategoryBudget
 import com.antcashmanager.domain.repository.CategoryBudgetRepository
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 
 public class CategoryBudgetRepositoryImpl(
@@ -12,7 +14,9 @@ public class CategoryBudgetRepositoryImpl(
 ) : CategoryBudgetRepository {
 
     override fun getBudgets(): Flow<List<CategoryBudget>> =
-        dao.getAll().map { list -> list.map { it.toDomain() } }
+        dao.getAll()
+            .map { list -> list.map { it.toDomain() } }
+            .flowOn(Dispatchers.Default)
 
     override suspend fun setBudget(budget: CategoryBudget) {
         dao.upsert(budget.toEntity())
