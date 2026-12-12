@@ -15,10 +15,15 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentWidth
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.CalendarMonth
+import androidx.compose.material.icons.outlined.Receipt
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -58,6 +63,7 @@ import com.antcashmanager.android.util.LocalCurrencyFormat
 import com.antcashmanager.android.util.formatAmount
 import com.antcashmanager.android.util.maskDigits
 import com.antcashmanager.domain.model.PaymentType
+import java.util.Locale
 
 @Composable
 fun BalanceCard(
@@ -66,6 +72,8 @@ fun BalanceCard(
     showPaymentTypeBreakdown: Boolean = false,
     balanceByPaymentType: List<Pair<PaymentType, Double>> = emptyList(),
     reduceMotion: Boolean = false,
+    transactionCount: Int = 0,
+    dailyAverageExpense: Double = 0.0,
 ) {
     val balanceStateColor by animateColorAsState(
         targetValue = if (balance >= 0) incomeColor() else expenseColor(),
@@ -157,6 +165,15 @@ fun BalanceCard(
                             fontWeight = FontWeight.Bold,
                         )
                     }
+                }
+
+                // Stats row: transaction count + daily average (only when data is present)
+                if (transactionCount > 0) {
+                    VerticalSpacer(SpacingSize.ML)
+                    StatsRow(
+                        transactionCount = transactionCount,
+                        dailyAverageExpense = dailyAverageExpense,
+                    )
                 }
 
                 // Payment Type Breakdown (lo Spacer sopra vive qui dentro: altrimenti
@@ -284,6 +301,55 @@ private fun PaymentTypeItem(
                 fontWeight = FontWeight.Bold,
             )
         }
+    }
+}
+
+@Composable
+private fun StatsRow(
+    transactionCount: Int,
+    dailyAverageExpense: Double,
+) {
+    val currencyFormat = LocalCurrencyFormat.current
+    val dailyFormatted = formatAmount(dailyAverageExpense, currencyFormat)
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally),
+    ) {
+        StatChip(
+            icon = Icons.Outlined.Receipt,
+            text = stringResource(R.string.home_balance_stats_transactions, transactionCount),
+        )
+        StatChip(
+            icon = Icons.Outlined.CalendarMonth,
+            text = stringResource(R.string.home_balance_stats_daily_avg, dailyFormatted),
+        )
+    }
+}
+
+@Composable
+private fun StatChip(
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    text: String,
+) {
+    Row(
+        modifier = Modifier
+            .clip(RoundedCornerShape(10.dp))
+            .background(MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.08f))
+            .padding(horizontal = 10.dp, vertical = 5.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(
+            imageVector = icon,
+            contentDescription = null,
+            modifier = Modifier.size(13.dp),
+            tint = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.65f),
+        )
+        Spacer(modifier = Modifier.width(4.dp))
+        AppText(
+            text = text,
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.65f),
+        )
     }
 }
 

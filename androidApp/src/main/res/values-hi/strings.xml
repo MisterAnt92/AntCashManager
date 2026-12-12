@@ -618,6 +618,8 @@
     <string name="preview_app_text_clickable">क्लिक करने योग्य टेक्स्ट</string>
     <string name="preview_app_text_all_caps">यह टेक्स्ट सभी बड़े अक्षरों में है</string>
     <string name="home_balance_negative">📉 ऋणात्मक</string>
+    <string name="home_balance_stats_transactions">%d लेनदेन</string>
+    <string name="home_balance_stats_daily_avg">औसत %s/दिन</string>
     <string name="transactions_title">लेनदेन</string>
 
     <string name="dialog_cancel">रद्द करें</string>
@@ -631,7 +633,7 @@
     <!-- Chart Cards - New Visualizations -->
     <string name="chart_spending_forecast_title">खर्च का पूर्वानुमान</string>
     <string name="chart_avg_monthly">मासिक औसत</string>
-    <string name="chart_projected_month_end">Projected month end</string>
+    <string name="chart_projected_month_end">अनुमानित माह समाप्ति</string>
     <string name="home_vs_previous_period">vs. previous period</string>
     <string name="home_savings_rate">बचत दर</string>
     <string name="home_savings_goal">लक्ष्य</string>
@@ -743,4 +745,15 @@
     <string name="add_transaction_discard_dialog_message">आपके पास सहेजे नहीं गए बदलाव हैं। क्या आप उन्हें रद्द करना चाहते हैं?</string>
     <string name="add_transaction_discard_dialog_confirm">रद्द करें</string>
     <string name="add_transaction_discard_dialog_cancel">संपादन जारी रखें</string>
+    <!-- Hidden animations section (7 taps on the drawer version) -->
+    <string name="secret_animations_title">गुप्त एनिमेशन</string>
+    <string name="secret_animations_hat_sample">सांता क्लॉज़</string>
+    <string name="secret_animations_button_hat">टोपी</string>
+    <string name="secret_animations_button_snow">बर्फ़</string>
+    <string name="secret_animations_button_ice">बर्फ़ के क्रिस्टल</string>
+    <string name="secret_animations_button_gift">उपहार</string>
+    <string name="secret_animations_button_santa">बोरे वाले सांता</string>
+    <string name="secret_animations_button_easter_egg">चींटी ईस्टर एग</string>
+    <string name="secret_animations_button_splash">स्प्लैश</string>
+    <string name="secret_animations_button_skeleton">लोड हो रहा है</string>
 </resources>

@@ -258,6 +258,14 @@
           <mxGeometry x="340" y="848" width="230" height="20" as="geometry" />
         </mxCell>
 
+        <mxCell id="secret" value="SecretAnimationsScreen&#xa;route: secret_animations&#xa;isSubScreen=true&#xa;(7 tap sulla versione nel drawer)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="900" y="600" width="220" height="60" as="geometry" />
+        </mxCell>
+
+        <mxCell id="e-home-secret" value="navigateToSecretAnimations()" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;endFill=1;dashed=1;" edge="1" source="home" target="secret" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
       </root>
     </mxGraphModel>
   </diagram>

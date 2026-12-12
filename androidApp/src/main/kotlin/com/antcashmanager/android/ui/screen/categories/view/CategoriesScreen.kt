@@ -358,6 +358,7 @@ internal fun CategoriesContent(
     if (state.isLoading) {
         CategoriesSkeletonLoader(
             horizontalPadding = adaptiveLayoutInfo.horizontalPadding,
+            isExpanded = adaptiveLayoutInfo.isExpanded && !adaptiveLayoutInfo.hasFold,
             modifier = modifier,
         )
         return

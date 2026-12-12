@@ -19,4 +19,6 @@ data class ChartsState(
     // Error handling (FASE 5: Error Feedback UX)
     val errorState: ErrorState = ErrorState(),
     override val isLoading: Boolean = false,
+    val chartsZoomEnabled: Boolean = false,
+    val chartsCardOrder: String = ChartsConstant.DEFAULT_CHARTS_CARDS_ORDER,
 ) : UIState()

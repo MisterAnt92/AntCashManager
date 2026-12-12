@@ -122,6 +122,7 @@ import com.antcashmanager.domain.usecase.transaction.SyncTransactionCategoriesUs
 import com.antcashmanager.domain.usecase.transaction.UpdateTransactionUseCase
 import com.antcashmanager.domain.validation.TransactionValidator
 import com.antcashmanager.domain.validation.TransactionValidatorImpl
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.map
 import org.koin.android.ext.koin.androidApplication
 import org.koin.core.module.dsl.viewModel
@@ -219,18 +220,18 @@ val useCaseModule =
         factory { GetTransactionsUseCase(transactionRepository = get()) }
         factory { GetTransactionsByDateRangeUseCase(transactionRepository = get()) }
         factory { GetTransactionSuggestionsUseCase(repository = get(), settingsRepository = get()) }
-        factory { InsertTransactionUseCase(transactionRepository = get()) }
-        factory { UpdateTransactionUseCase(transactionRepository = get()) }
-        factory { DeleteTransactionUseCase(transactionRepository = get()) }
-        factory { DeleteAllTransactionsUseCase(transactionRepository = get()) }
+        factory { InsertTransactionUseCase(transactionRepository = get(), dispatcher = Dispatchers.IO) }
+        factory { UpdateTransactionUseCase(transactionRepository = get(), dispatcher = Dispatchers.IO) }
+        factory { DeleteTransactionUseCase(transactionRepository = get(), dispatcher = Dispatchers.IO) }
+        factory { DeleteAllTransactionsUseCase(transactionRepository = get(), dispatcher = Dispatchers.IO) }
         factory { FilterTransactionsUseCase() }
-        factory { SyncTransactionCategoriesUseCase(transactionRepository = get()) }
-        factory { GetTransactionByIdUseCase(transactionRepository = get()) }
+        factory { SyncTransactionCategoriesUseCase(transactionRepository = get(), dispatcher = Dispatchers.IO) }
+        factory { GetTransactionByIdUseCase(transactionRepository = get(), dispatcher = Dispatchers.IO) }
 
         factory { GetCategoriesUseCase(categoryRepository = get()) }
-        factory { InsertCategoryUseCase(categoryRepository = get()) }
-        factory { UpdateCategoryUseCase(categoryRepository = get()) }
-        factory { DeleteCategoryUseCase(categoryRepository = get()) }
+        factory { InsertCategoryUseCase(categoryRepository = get(), dispatcher = Dispatchers.IO) }
+        factory { UpdateCategoryUseCase(categoryRepository = get(), dispatcher = Dispatchers.IO) }
+        factory { DeleteCategoryUseCase(categoryRepository = get(), dispatcher = Dispatchers.IO) }
         factory { EnsureDefaultCategoriesUseCase(categoryRepository = get()) }
         factory { RestoreDefaultCategoriesUseCase(categoryRepository = get()) }
         factory { GetCategoryBudgetsUseCase(repository = get()) }
@@ -245,15 +246,17 @@ val useCaseModule =
             CreateProfileUseCase(
                 profileRepository = get(),
                 categoryRepository = get(),
+                dispatcher = Dispatchers.IO,
             )
         }
-        factory { UpdateProfileUseCase(profileRepository = get()) }
+        factory { UpdateProfileUseCase(profileRepository = get(), dispatcher = Dispatchers.IO) }
         factory {
             DeleteProfileUseCase(
                 profileRepository = get(),
                 transactionRepository = get(),
                 categoryRepository = get(),
                 profileManager = get(),
+                dispatcher = Dispatchers.IO,
             )
         }
         factory { SwitchProfileUseCase(profileManager = get()) }

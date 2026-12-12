@@ -80,6 +80,7 @@ import com.antcashmanager.android.ui.screen.categories.view.CategoriesScreen
 import com.antcashmanager.android.ui.screen.charts.view.ChartsScreen
 import com.antcashmanager.android.ui.screen.home.HomeScreen
 import com.antcashmanager.android.ui.screen.receiptScan.view.ReceiptScanScreen
+import com.antcashmanager.android.ui.screen.secret.SecretAnimationsScreen
 import com.antcashmanager.android.ui.screen.settings.dataManagement.SettingsDataScreen
 import com.antcashmanager.android.ui.screen.settings.displaySettings.DisplayScreen
 import com.antcashmanager.android.ui.screen.settings.view.SettingsScreen
@@ -105,6 +106,8 @@ import org.koin.androidx.compose.koinViewModel
 import org.koin.compose.koinInject
 import com.antcashmanager.android.BuildConfig
 import com.antcashmanager.android.ui.screen.settings.profiles.ProfilesScreen
+import com.antcashmanager.android.ui.components.festive.FestiveOverlay
+import com.antcashmanager.android.ui.festive.isFestiveSeason
 
 /**
  * Host di navigazione principale dell'app.
@@ -210,6 +213,8 @@ fun AntCashManagerNavHost() {
 
             var isSidebarOpen by rememberSaveable { mutableStateOf(false) }
             var showAntAnimation by rememberSaveable { mutableStateOf(false) }
+            // Festive trick: December only, once per cold start (plain remember: not restored after process death).
+            var showFestive by remember { mutableStateOf(isFestiveSeason()) }
             var screenHeaderConfig by remember { mutableStateOf(ScreenHeaderConfig()) }
             val railContainerWidth = if (adaptiveLayoutInfo.isFoldableDevice) 84.dp else 92.dp
             val railPaddingStart = if (adaptiveLayoutInfo.isFoldableDevice) 8.dp else 12.dp
@@ -498,6 +503,9 @@ fun AntCashManagerNavHost() {
                                         navController = navController,
                                     )
                                 }
+                                composable(AppRoute.SecretRoute.Animations.route) {
+                                    SecretAnimationsScreen(navController = navController)
+                                }
                             }
                         }
                     }
@@ -518,7 +526,7 @@ fun AntCashManagerNavHost() {
                                         modifier =
                                             Modifier
                                                 .fillMaxWidth()
-                                                .padding(start = 16.dp, top = 8.dp, end = 16.dp, bottom = 8.dp),
+                                                .padding(start = 16.dp, top = 4.dp, end = 16.dp, bottom = 4.dp),
                                         verticalAlignment = Alignment.CenterVertically,
                                         horizontalArrangement = Arrangement.SpaceBetween,
                                     ) {
@@ -526,7 +534,7 @@ fun AntCashManagerNavHost() {
                                         if (screenHeaderConfig.title.isNotEmpty()) {
                                             AppText(
                                                 text = screenHeaderConfig.title,
-                                                style = MaterialTheme.typography.headlineSmall,
+                                                style = MaterialTheme.typography.titleLarge,
                                                 fontWeight = FontWeight.Bold,
                                                 color = MaterialTheme.colorScheme.onBackground,
                                             )
@@ -711,7 +719,7 @@ fun AntCashManagerNavHost() {
                                                 modifier =
                                                     Modifier
                                                         .fillMaxWidth()
-                                                        .padding(start = 16.dp, top = 8.dp, end = 16.dp, bottom = 8.dp),
+                                                        .padding(start = 16.dp, top = 4.dp, end = 16.dp, bottom = 4.dp),
                                                 verticalAlignment = Alignment.CenterVertically,
                                                 horizontalArrangement = Arrangement.SpaceBetween,
                                             ) {
@@ -745,7 +753,7 @@ fun AntCashManagerNavHost() {
                                                     if (screenHeaderConfig.title.isNotEmpty()) {
                                                         AppText(
                                                             text = screenHeaderConfig.title,
-                                                            style = MaterialTheme.typography.headlineSmall,
+                                                            style = MaterialTheme.typography.titleLarge,
                                                             fontWeight = FontWeight.Bold,
                                                             color = MaterialTheme.colorScheme.onBackground,
                                                         )
@@ -903,6 +911,10 @@ fun AntCashManagerNavHost() {
                             isSidebarOpen = false
                         },
                         onHeaderClick = { showAntAnimation = true },
+                        onSecretUnlocked = {
+                            navController.navigateToSecretAnimations()
+                            isSidebarOpen = false
+                        },
                         modifier = Modifier.padding(top = 8.dp, bottom = 8.dp),
                     )
                 }
@@ -929,6 +941,10 @@ fun AntCashManagerNavHost() {
                     }
                 },
             )
+
+            if (showFestive) {
+                FestiveOverlay(onFinished = { showFestive = false })
+            }
 
             if (showAntAnimation) {
                 AntEasterEggAnimation(

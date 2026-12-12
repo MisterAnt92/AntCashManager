@@ -256,7 +256,7 @@ internal fun TransactionsContent(params: TransactionsContentParams) {
     // FASE 1: Composable for list pane (used in both single-pane and split-pane layouts)
     @Composable
     fun TransactionListPane() {
-        val isGridLayout = adaptiveLayoutInfo.isExpanded && !adaptiveLayoutInfo.hasFold
+        val isGridLayout = false
         Box(
             modifier =
                 modifier
@@ -274,7 +274,7 @@ internal fun TransactionsContent(params: TransactionsContentParams) {
                                 horizontal = adaptiveLayoutInfo.horizontalPadding,
                                 vertical = 0.dp,
                             )
-                            .padding(top = 16.dp),
+                            .padding(top = 4.dp),
                     horizontalArrangement = Arrangement.spacedBy(TransactionsScreenDefaults.CardSpacing),
                     verticalArrangement = Arrangement.spacedBy(TransactionsScreenDefaults.CardSpacing),
                     contentPadding = PaddingValues(bottom = TransactionsScreenDefaults.ListBottomSpacer),
@@ -292,15 +292,18 @@ internal fun TransactionsContent(params: TransactionsContentParams) {
                     }
                     when {
                         state.isLoading -> {
+                            // Same edge alignment as the real grid cards (no extra inset)
                             items(6) {
-                                Column(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .padding(horizontal = 4.dp),
-                                ) {
-                                    SkeletonLoader(height = 16.dp, cornerRadius = 8)
+                                Column(modifier = Modifier.fillMaxWidth()) {
+                                    SkeletonLoader(
+                                        height = TransactionsScreenDefaults.SkeletonLoaderHeight,
+                                        cornerRadius = TransactionsScreenDefaults.SkeletonLoaderCornerRadius,
+                                    )
                                     VerticalSpacer(SpacingSize.XS)
-                                    SkeletonLoader(height = 20.dp, cornerRadius = 8)
+                                    SkeletonLoader(
+                                        height = TransactionsScreenDefaults.SkeletonLoaderBottomHeight,
+                                        cornerRadius = TransactionsScreenDefaults.SkeletonLoaderCornerRadius,
+                                    )
                                 }
                             }
                         }
@@ -356,7 +359,7 @@ internal fun TransactionsContent(params: TransactionsContentParams) {
                                 horizontal = adaptiveLayoutInfo.horizontalPadding,
                                 vertical = 0.dp,
                             )
-                            .padding(top = if (adaptiveLayoutInfo.isExpanded) 16.dp else 12.dp),
+                            .padding(top = 4.dp),
                     state = listState,
                     verticalArrangement = Arrangement.spacedBy(TransactionsScreenDefaults.CardSpacing),
                     contentPadding = PaddingValues(bottom = TransactionsScreenDefaults.ListBottomSpacer),
@@ -499,35 +502,32 @@ internal fun TransactionsContent(params: TransactionsContentParams) {
                     // Content based on state
                     when {
                         state.isLoading -> {
+                            // Same edge alignment as the real list rows (no extra inset)
                             items(5) {
-                                Column(
-                                    modifier =
-                                        Modifier
-                                            .fillMaxWidth()
-                                            .padding(horizontal = 4.dp),
-                                ) {
-                                    SkeletonLoader(height = 16.dp, cornerRadius = 8)
+                                Column(modifier = Modifier.fillMaxWidth()) {
+                                    SkeletonLoader(
+                                        height = TransactionsScreenDefaults.SkeletonLoaderHeight,
+                                        cornerRadius = TransactionsScreenDefaults.SkeletonLoaderCornerRadius,
+                                    )
                                     VerticalSpacer(SpacingSize.XS)
                                     Row(
-                                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                        horizontalArrangement = Arrangement.spacedBy(TransactionsScreenDefaults.SectionSpacing),
                                     ) {
-                                        SkeletonLoader(
-                                            modifier =
-                                                Modifier
-                                                    .weight(1f)
-                                                    .height(12.dp),
-                                            cornerRadius = 6,
-                                        )
-                                        SkeletonLoader(
-                                            modifier =
-                                                Modifier
-                                                    .weight(1f)
-                                                    .height(12.dp),
-                                            cornerRadius = 6,
-                                        )
+                                        repeat(2) {
+                                            SkeletonLoader(
+                                                modifier =
+                                                    Modifier
+                                                        .weight(1f)
+                                                        .height(TransactionsScreenDefaults.SkeletonLoaderRowHeight),
+                                                cornerRadius = TransactionsScreenDefaults.SkeletonLoaderRowCornerRadius,
+                                            )
+                                        }
                                     }
                                     VerticalSpacer(SpacingSize.XS)
-                                    SkeletonLoader(height = 20.dp, cornerRadius = 8)
+                                    SkeletonLoader(
+                                        height = TransactionsScreenDefaults.SkeletonLoaderBottomHeight,
+                                        cornerRadius = TransactionsScreenDefaults.SkeletonLoaderCornerRadius,
+                                    )
                                 }
                             }
                             item { VerticalSpacer(SpacingSize.XXXL) }

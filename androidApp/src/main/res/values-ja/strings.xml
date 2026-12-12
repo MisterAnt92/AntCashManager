@@ -621,6 +621,8 @@
     <string name="preview_app_text_clickable">クリック可能なテキスト</string>
     <string name="preview_app_text_all_caps">このテキストは大文字です</string>
     <string name="home_balance_negative">📉 赤字</string>
+    <string name="home_balance_stats_transactions">%d 件</string>
+    <string name="home_balance_stats_daily_avg">平均 %s/日</string>
     <string name="transactions_title">取引</string>
 
     <string name="dialog_cancel">キャンセル</string>
@@ -634,7 +636,7 @@
     <!-- Chart Cards - New Visualizations -->
     <string name="chart_spending_forecast_title">支出予測</string>
     <string name="chart_avg_monthly">月平均</string>
-    <string name="chart_projected_month_end">Projected month end</string>
+    <string name="chart_projected_month_end">月末予測</string>
     <string name="home_vs_previous_period">vs. previous period</string>
     <string name="home_savings_rate">貯蓄率</string>
     <string name="home_savings_goal">目標</string>
@@ -746,4 +748,15 @@
     <string name="add_transaction_discard_dialog_message">保存されていない変更があります。破棄してもよろしいですか？</string>
     <string name="add_transaction_discard_dialog_confirm">破棄</string>
     <string name="add_transaction_discard_dialog_cancel">編集を続ける</string>
+    <!-- Hidden animations section (7 taps on the drawer version) -->
+    <string name="secret_animations_title">隠しアニメーション</string>
+    <string name="secret_animations_hat_sample">サンタクロース</string>
+    <string name="secret_animations_button_hat">帽子</string>
+    <string name="secret_animations_button_snow">雪</string>
+    <string name="secret_animations_button_ice">氷の結晶</string>
+    <string name="secret_animations_button_gift">プレゼント</string>
+    <string name="secret_animations_button_santa">袋を持つサンタ</string>
+    <string name="secret_animations_button_easter_egg">アリのイースターエッグ</string>
+    <string name="secret_animations_button_splash">スプラッシュ</string>
+    <string name="secret_animations_button_skeleton">読み込み中</string>
 </resources>

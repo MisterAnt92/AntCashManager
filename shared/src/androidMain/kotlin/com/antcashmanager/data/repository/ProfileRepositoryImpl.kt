@@ -4,7 +4,9 @@ import com.antcashmanager.data.local.dao.ProfileDao
 import com.antcashmanager.data.local.entity.ProfileEntity
 import com.antcashmanager.domain.model.Profile
 import com.antcashmanager.domain.repository.ProfileRepository
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 
 public class ProfileRepositoryImpl(
@@ -12,7 +14,9 @@ public class ProfileRepositoryImpl(
 ) : ProfileRepository {
 
     override fun getAllProfiles(): Flow<List<Profile>> =
-        profileDao.getAllProfiles().map { list -> list.map { it.toDomain() } }
+        profileDao.getAllProfiles()
+            .map { list -> list.map { it.toDomain() } }
+            .flowOn(Dispatchers.Default)
 
     override suspend fun getProfileById(id: Long): Profile? =
         profileDao.getProfileById(id)?.toDomain()

@@ -149,12 +149,14 @@ class TransactionDomainModelTest {
             testTransaction {
                 id = 1L
                 title = "Lunch"
+                timestamp = 1_000L
             }
 
         val tx2 =
             testTransaction {
                 id = 1L
                 title = "Lunch"
+                timestamp = 1_000L
             }
 
         assertEquals(tx1, tx2)

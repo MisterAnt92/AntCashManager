@@ -622,6 +622,8 @@
     <string name="preview_app_text_clickable">Klikalny tekst</string>
     <string name="preview_app_text_all_caps">ten tekst jest wielkimi literami</string>
     <string name="home_balance_negative">📉 Ujemne</string>
+    <string name="home_balance_stats_transactions">%d transakcji</string>
+    <string name="home_balance_stats_daily_avg">Śr. %s/dzień</string>
     <string name="transactions_title">Transakcje</string>
 
     <string name="dialog_cancel">Anuluj</string>
@@ -635,7 +637,7 @@
     <!-- Chart Cards - New Visualizations -->
     <string name="chart_spending_forecast_title">Prognoza wydatków</string>
     <string name="chart_avg_monthly">Średnia miesięczna</string>
-    <string name="chart_projected_month_end">Projected month end</string>
+    <string name="chart_projected_month_end">Prognozowany koniec miesiąca</string>
     <string name="home_vs_previous_period">vs. previous period</string>
     <string name="home_savings_rate">Wskaźnik oszczędności</string>
     <string name="home_savings_goal">Cel</string>
@@ -747,4 +749,15 @@
     <string name="add_transaction_discard_dialog_message">Masz niezapisane zmiany. Czy na pewno chcesz je odrzucić?</string>
     <string name="add_transaction_discard_dialog_confirm">Odrzuć</string>
     <string name="add_transaction_discard_dialog_cancel">Kontynuuj edycję</string>
+    <!-- Hidden animations section (7 taps on the drawer version) -->
+    <string name="secret_animations_title">Ukryte animacje</string>
+    <string name="secret_animations_hat_sample">Mikołaj</string>
+    <string name="secret_animations_button_hat">Czapka</string>
+    <string name="secret_animations_button_snow">Śnieg</string>
+    <string name="secret_animations_button_ice">Kryształki lodu</string>
+    <string name="secret_animations_button_gift">Prezent</string>
+    <string name="secret_animations_button_santa">Mikołaj z workiem</string>
+    <string name="secret_animations_button_easter_egg">Easter egg mrówki</string>
+    <string name="secret_animations_button_splash">Splash</string>
+    <string name="secret_animations_button_skeleton">Ładowanie</string>
 </resources>

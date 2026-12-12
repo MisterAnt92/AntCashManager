@@ -104,6 +104,21 @@ open class FakeSettingsRepository : SettingsRepository {
         largeText.value = enabled
     }
 
+    val useDynamicColor = MutableStateFlow(false)
+    val savingsGoalRate = MutableStateFlow(0f)
+
+    override fun getUseDynamicColor(): Flow<Boolean> = useDynamicColor
+
+    override suspend fun setUseDynamicColor(value: Boolean) {
+        useDynamicColor.value = value
+    }
+
+    override fun getSavingsGoalRate(): Flow<Float> = savingsGoalRate
+
+    override suspend fun setSavingsGoalRate(rate: Float) {
+        savingsGoalRate.value = rate
+    }
+
     override fun getReduceMotion(): Flow<Boolean> = reduceMotion
 
     override suspend fun setReduceMotion(enabled: Boolean) {
