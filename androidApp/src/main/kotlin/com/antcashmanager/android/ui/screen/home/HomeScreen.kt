@@ -168,20 +168,28 @@ internal fun HomeContent(
         )
     }
 
+    // While loading, the skeleton keeps the same split as the real content on folds
+    // (list pane on top, details pane empty) so nothing jumps when data arrives.
     when {
-        state.isLoading -> HomeSkeletonLoader(horizontalPadding = adaptiveLayoutInfo.horizontalPadding)
         adaptiveLayoutInfo.hasFold && foldingFeature != null ->
             FoldableAwareLayout(
                 foldingFeature = foldingFeature,
                 modifier = Modifier.fillMaxSize(),
-                topContent = { _, _ -> listPane() },
+                topContent = { _, _ ->
+                    if (state.isLoading) {
+                        HomeSkeletonLoader(horizontalPadding = adaptiveLayoutInfo.horizontalPadding)
+                    } else {
+                        listPane()
+                    }
+                },
                 bottomContent = { _, _ ->
-                    if (multiPaneCoordinator?.showDetailsPane?.value == true) {
+                    if (!state.isLoading && multiPaneCoordinator?.showDetailsPane?.value == true) {
                         TransactionDetailsPane(transaction = state.selectedTransaction)
                     }
                 },
             )
 
+        state.isLoading -> HomeSkeletonLoader(horizontalPadding = adaptiveLayoutInfo.horizontalPadding)
         else -> listPane()
     }
 }

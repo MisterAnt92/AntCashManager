@@ -2,6 +2,7 @@ package com.antcashmanager.android.ui.screen.home.view
 
 import android.content.res.Configuration
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -23,10 +24,12 @@ internal fun HomeSkeletonLoader(
     modifier: Modifier = Modifier,
     horizontalPadding: Dp = 16.dp,
 ) {
+    // Mirrors HomeListPane: 4dp top inset, 8dp bottom inset (XS), 12dp item gap.
     LazyColumn(
         modifier = modifier
             .fillMaxSize()
             .padding(horizontal = horizontalPadding),
+        contentPadding = PaddingValues(top = 4.dp, bottom = SpacingSize.XS.dp),
         verticalArrangement = Arrangement.spacedBy(SpacingSize.SM.dp),
     ) {
         // DateRangeFilter chips
@@ -117,7 +120,6 @@ internal fun HomeSkeletonLoader(
             VerticalSpacer(SpacingSize.SM)
         }
 
-        item { VerticalSpacer(SpacingSize.XXL) }
     }
 }
 

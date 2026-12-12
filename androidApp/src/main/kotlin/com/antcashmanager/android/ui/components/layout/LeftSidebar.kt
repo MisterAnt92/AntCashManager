@@ -1,6 +1,7 @@
 package com.antcashmanager.android.ui.components.layout
 
 import android.content.res.Configuration
+import android.os.SystemClock
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -38,6 +39,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
@@ -47,6 +50,7 @@ import com.antcashmanager.android.R
 import com.antcashmanager.android.navigation.BottomNavItem
 import com.antcashmanager.android.ui.components.profile.ProfileAvatar
 import com.antcashmanager.android.ui.components.text.AppText
+import com.antcashmanager.android.ui.secret.SecretTapCounter
 import com.antcashmanager.android.ui.theme.AntCashManagerTheme
 import com.antcashmanager.domain.model.Profile
 
@@ -68,6 +72,7 @@ fun LeftSidebar(
     onProfileClick: () -> Unit = {},
     modifier: Modifier = Modifier,
     onHeaderClick: () -> Unit = {},
+    onSecretUnlocked: () -> Unit = {},
 ) {
     Surface(
         modifier = modifier
@@ -110,7 +115,7 @@ fun LeftSidebar(
             }
 
             // ── Footer — sempre ancorato in fondo ──
-            SidebarFooter()
+            SidebarFooter(onSecretUnlocked = onSecretUnlocked)
         }
     }
 }
@@ -361,9 +366,25 @@ private fun SidebarEmptySlot() {
  * Footer della sidebar: versione centrata.
  */
 @Composable
-private fun SidebarFooter() {
+private fun SidebarFooter(onSecretUnlocked: () -> Unit) {
+    // Seven quick taps on the version open the hidden animations section.
+    val secretCounter = remember { SecretTapCounter() }
+    val haptics = LocalHapticFeedback.current
     Box(
-        modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp),
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .padding(vertical = 12.dp)
+                .clickable(
+                    indication = null,
+                    interactionSource = remember { MutableInteractionSource() },
+                ) {
+                    // Monotonic clock: a wall-clock change (NTP, manual time) must not alter the 2 s gap.
+                    if (secretCounter.onTap(SystemClock.elapsedRealtime())) {
+                        haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                        onSecretUnlocked()
+                    }
+                },
         contentAlignment = Alignment.Center,
     ) {
         AppText(

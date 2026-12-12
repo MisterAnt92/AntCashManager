@@ -621,6 +621,8 @@
     <string name="preview_app_text_clickable">클릭 가능한 텍스트</string>
     <string name="preview_app_text_all_caps">이 텍스트는 모두 대문자입니다</string>
     <string name="home_balance_negative">📉 적자</string>
+    <string name="home_balance_stats_transactions">%d 건</string>
+    <string name="home_balance_stats_daily_avg">평균 %s/일</string>
     <string name="transactions_title">거래 내역</string>
 
     <string name="dialog_cancel">취소</string>
@@ -634,7 +636,7 @@
     <!-- Chart Cards - New Visualizations -->
     <string name="chart_spending_forecast_title">지출 예측</string>
     <string name="chart_avg_monthly">월평균</string>
-    <string name="chart_projected_month_end">Projected month end</string>
+    <string name="chart_projected_month_end">예상 월말</string>
     <string name="home_vs_previous_period">vs. previous period</string>
     <string name="home_savings_rate">저축률</string>
     <string name="home_savings_goal">목표</string>
@@ -746,4 +748,15 @@
     <string name="add_transaction_discard_dialog_message">저장되지 않은 변경 사항이 있습니다. 삭제하시겠습니까?</string>
     <string name="add_transaction_discard_dialog_confirm">삭제</string>
     <string name="add_transaction_discard_dialog_cancel">계속 편집</string>
+    <!-- Hidden animations section (7 taps on the drawer version) -->
+    <string name="secret_animations_title">숨겨진 애니메이션</string>
+    <string name="secret_animations_hat_sample">산타클로스</string>
+    <string name="secret_animations_button_hat">모자</string>
+    <string name="secret_animations_button_snow">눈</string>
+    <string name="secret_animations_button_ice">얼음 결정</string>
+    <string name="secret_animations_button_gift">선물</string>
+    <string name="secret_animations_button_santa">선물 자루 든 산타</string>
+    <string name="secret_animations_button_easter_egg">개미 이스터 에그</string>
+    <string name="secret_animations_button_splash">스플래시</string>
+    <string name="secret_animations_button_skeleton">로딩</string>
 </resources>

@@ -166,18 +166,14 @@ class CategoryRepositoryImplMockkTest {
         }
 
     @Test
-    fun insertCategory_shouldSeedMissingDefaultCategories_whenAddingCustomCategory() =
+    fun insertCategory_shouldInsertOnlyCustomCategory_whenAddingCustomCategory() =
         runTest {
             val category = sampleCategory(id = 4L, name = "Health")
-            coEvery { categoryDao.getDefaultCategoriesForProfile(1L) } returns emptyList()
-            coEvery { categoryDao.insertCategory(any()) } returnsMany
-                List(ALL_DEFAULT_CATEGORIES.size + 1) { it.toLong() + 1L }
+            coEvery { categoryDao.insertCategory(any()) } returns 4L
 
             repository.insertCategory(category)
 
-            coVerify(exactly = ALL_DEFAULT_CATEGORIES.size) {
-                categoryDao.insertCategory(match { it.isDefault })
-            }
+            coVerify(exactly = 1) { categoryDao.insertCategory(any()) }
             coVerify(exactly = 1) {
                 categoryDao.insertCategory(match { it.name == "Health" && !it.isDefault })
             }

@@ -624,6 +624,8 @@
     <string name="preview_app_text_clickable">Текст, на який можна натиснути</string>
     <string name="preview_app_text_all_caps">цей текст написаний великими літерами</string>
     <string name="home_balance_negative">📉 Негативно</string>
+    <string name="home_balance_stats_transactions">%d операцій</string>
+    <string name="home_balance_stats_daily_avg">Сер. %s/день</string>
     <string name="transactions_title">Транзакції</string>
 
     <string name="dialog_cancel">Скасувати</string>
@@ -637,7 +639,7 @@
     <!-- Chart Cards - New Visualizations -->
     <string name="chart_spending_forecast_title">Прогноз витрат</string>
     <string name="chart_avg_monthly">Середнє за місяць</string>
-    <string name="chart_projected_month_end">Projected month end</string>
+    <string name="chart_projected_month_end">Прогноз кінця місяця</string>
     <string name="home_vs_previous_period">vs. previous period</string>
     <string name="home_savings_rate">Норма заощаджень</string>
     <string name="home_savings_goal">Ціль</string>
@@ -749,4 +751,15 @@
     <string name="add_transaction_discard_dialog_message">У вас є незбережені зміни. Ви впевнені, що хочете їх відмінити?</string>
     <string name="add_transaction_discard_dialog_confirm">Відмінити</string>
     <string name="add_transaction_discard_dialog_cancel">Продовжити редагування</string>
+    <!-- Hidden animations section (7 taps on the drawer version) -->
+    <string name="secret_animations_title">Приховані анімації</string>
+    <string name="secret_animations_hat_sample">Санта-Клаус</string>
+    <string name="secret_animations_button_hat">Капелюх</string>
+    <string name="secret_animations_button_snow">Сніг</string>
+    <string name="secret_animations_button_ice">Крижані кристали</string>
+    <string name="secret_animations_button_gift">Подарунок</string>
+    <string name="secret_animations_button_santa">Санта з мішком</string>
+    <string name="secret_animations_button_easter_egg">Пасхалка з мурашкою</string>
+    <string name="secret_animations_button_splash">Заставка</string>
+    <string name="secret_animations_button_skeleton">Завантаження</string>
 </resources>

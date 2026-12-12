@@ -550,6 +550,8 @@
     <string name="tutorial_finish">Compris!</string>
     <string name="tutorial_progress_cd">Étape du tutoriel %1$d sur %2$d</string>
     <string name="home_balance_negative">📉 Négatif</string>
+    <string name="home_balance_stats_transactions">%d transactions</string>
+    <string name="home_balance_stats_daily_avg">Moy. %s/j</string>
     <string name="transactions_title">Transactions</string>
     <string name="common_close">Fermer</string>
     <string name="common_click_here">Cliquez ici</string>
@@ -581,7 +583,7 @@
     <!-- Chart Cards - New Visualizations -->
     <string name="chart_spending_forecast_title">Prévision de Dépenses</string>
     <string name="chart_avg_monthly">Moyenne Mensuelle</string>
-    <string name="chart_projected_month_end">Projected month end</string>
+    <string name="chart_projected_month_end">Fin de mois prévisionnelle</string>
     <string name="home_vs_previous_period">vs. previous period</string>
     <string name="home_savings_rate">Taux d\'épargne</string>
     <string name="home_savings_goal">Objectif</string>
@@ -687,4 +689,15 @@
     <string name="add_transaction_discard_dialog_message">Vous avez des modifications non enregistrées. Voulez-vous les abandonner?</string>
     <string name="add_transaction_discard_dialog_confirm">Abandonner</string>
     <string name="add_transaction_discard_dialog_cancel">Continuer à modifier</string>
+    <!-- Hidden animations section (7 taps on the drawer version) -->
+    <string name="secret_animations_title">Animations secrètes</string>
+    <string name="secret_animations_hat_sample">Père Noël</string>
+    <string name="secret_animations_button_hat">Chapeau</string>
+    <string name="secret_animations_button_snow">Neige</string>
+    <string name="secret_animations_button_ice">Cristaux de glace</string>
+    <string name="secret_animations_button_gift">Cadeau</string>
+    <string name="secret_animations_button_santa">Père Noël avec sac</string>
+    <string name="secret_animations_button_easter_egg">Easter egg fourmi</string>
+    <string name="secret_animations_button_splash">Splash</string>
+    <string name="secret_animations_button_skeleton">Chargement</string>
 </resources>

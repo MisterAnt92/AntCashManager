@@ -25,7 +25,18 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.isSpecified
+import androidx.compose.ui.unit.sp
 import com.antcashmanager.android.R
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import kotlin.random.Random
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.text.TextLayoutResult
+import com.antcashmanager.android.ui.components.festive.drawSantaHat
+import com.antcashmanager.android.ui.festive.festiveHatLetterIndex
 
 /**
  * AppText - composable testuale riutilizzabile con valori di default coerenti al tema.
@@ -77,12 +88,29 @@ fun AppText(
     iconPadding: Dp? = null,
     onClick: (() -> Unit)? = null,
     allCaps: Boolean = false,
+    // Demo only (secret animations section): draws the Santa hat on the first letter regardless of date/probability.
+    forceFestiveHat: Boolean = false,
 ) {
     val finalText = if (allCaps) text.uppercase() else text
     val finalStyle = if (fontWeight != null) style.copy(fontWeight = fontWeight) else style
     val finalColor = color ?: LocalContentColor.current
     val defaultIconSize = 24.dp
     val defaultIconPadding = 8.dp
+
+    // Festive trick (December only): a Santa hat on one letter of a sparse subset of labels.
+    // Decided once per text value; null means no hat.
+    // Seeded from the text, so a label keeps the same hat when a lazy list recycles it while scrolling.
+    // Titles are the preferred spot: the Material title/headline styles are 18 sp or larger, body text is not.
+    val isTitle = style.fontSize.isSpecified && style.fontSize >= 18.sp
+    val festiveLetterIndex =
+        remember(finalText, isTitle, forceFestiveHat) {
+            if (forceFestiveHat) {
+                0
+            } else {
+                festiveHatLetterIndex(finalText, isTitle = isTitle, random = Random(finalText.hashCode()))
+            }
+        }
+    var textLayout by remember { mutableStateOf<TextLayoutResult?>(null) }
 
     if (icon != null) {
         Row(
@@ -126,14 +154,33 @@ fun AppText(
             }
         }
     } else {
+        val hatLetter = festiveLetterIndex
         Text(
             text = finalText,
-            modifier = modifier.then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier),
+            modifier =
+                modifier
+                    .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
+                    .then(
+                        if (hatLetter != null) {
+                            Modifier.drawWithContent {
+                                drawContent()
+                                // Guard: a stale layout (text changed) may be shorter than the hat index.
+                                textLayout?.takeIf { hatLetter < it.layoutInput.text.length }?.let { layout ->
+                                    val box = layout.getBoundingBox(hatLetter)
+                                    drawSantaHat(letterTopLeft = box.topLeft, letterWidth = box.width)
+                                }
+                            }
+                        } else {
+                            Modifier
+                        },
+                    ),
             style = finalStyle,
             color = finalColor,
             textAlign = textAlign,
             maxLines = maxLines,
             overflow = overflow,
+            // Only observe layout when a hat is drawn, so ordinary labels pay nothing.
+            onTextLayout = if (hatLetter != null) { layout -> textLayout = layout } else null,
         )
     }
 }

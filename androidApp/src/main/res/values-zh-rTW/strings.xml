@@ -618,6 +618,8 @@
     <string name="preview_app_text_clickable">可點擊文字</string>
     <string name="preview_app_text_all_caps">此文字全為大寫</string>
     <string name="home_balance_negative">📉 負數</string>
+    <string name="home_balance_stats_transactions">%d 筆</string>
+    <string name="home_balance_stats_daily_avg">均 %s/天</string>
     <string name="transactions_title">交易</string>
 
     <string name="dialog_cancel">取消</string>
@@ -631,7 +633,7 @@
     <!-- Chart Cards - New Visualizations -->
     <string name="chart_spending_forecast_title">消費預測</string>
     <string name="chart_avg_monthly">月平均額</string>
-    <string name="chart_projected_month_end">Projected month end</string>
+    <string name="chart_projected_month_end">預計月末</string>
     <string name="home_vs_previous_period">vs. previous period</string>
     <string name="home_savings_rate">儲蓄率</string>
     <string name="home_savings_goal">目標</string>
@@ -736,4 +738,15 @@
     <string name="add_transaction_discard_dialog_message">您有未儲存的變更。確定要放棄嗎？</string>
     <string name="add_transaction_discard_dialog_confirm">放棄</string>
     <string name="add_transaction_discard_dialog_cancel">繼續編輯</string>
+    <!-- Hidden animations section (7 taps on the drawer version) -->
+    <string name="secret_animations_title">隱藏動畫</string>
+    <string name="secret_animations_hat_sample">聖誕老人</string>
+    <string name="secret_animations_button_hat">帽子</string>
+    <string name="secret_animations_button_snow">雪</string>
+    <string name="secret_animations_button_ice">冰晶</string>
+    <string name="secret_animations_button_gift">禮物</string>
+    <string name="secret_animations_button_santa">聖誕老人與禮物袋</string>
+    <string name="secret_animations_button_easter_egg">螞蟻彩蛋</string>
+    <string name="secret_animations_button_splash">啟動畫面</string>
+    <string name="secret_animations_button_skeleton">載入</string>
 </resources>

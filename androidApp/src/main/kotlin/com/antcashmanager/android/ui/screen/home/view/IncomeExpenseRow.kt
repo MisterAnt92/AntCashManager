@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.TrendingDown
@@ -67,54 +68,36 @@ fun IncomeExpenseRow(
                 backgroundColor = MaterialTheme.colorScheme.secondaryContainer,
             ) {
                 Column(
-                    modifier = Modifier.padding(16.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 14.dp, vertical = 12.dp),
                 ) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.Center,
+                        horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Box(
-                            modifier =
-                                Modifier
-                                    .size(40.dp)
-                                    .background(
-                                        incomeColor().copy(alpha = HomeConstant.ICON_BADGE_ALPHA),
-                                        shape = RoundedCornerShape(HomeConstant.ICON_BADGE_CORNER_DP.dp),
-                                    )
-                                    .padding(8.dp),
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            Icon(
-                                imageVector = Icons.AutoMirrored.Filled.TrendingUp,
-                                contentDescription = null,
-                                tint = incomeColor(),
-                                modifier = Modifier.size(20.dp),
+                        AppText(
+                            text = stringResource(R.string.home_income),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.8f),
+                            fontWeight = FontWeight.SemiBold,
+                            maxLines = 1,
+                        )
+                        if (incomeDeltaPercent != null) {
+                            TrendBadge(
+                                deltaPercent = incomeDeltaPercent,
+                                absoluteDelta = incomeAbsoluteDelta,
+                                baseColor = incomeColor(),
                             )
                         }
                     }
-                    VerticalSpacer(SpacingSize.XS)
-                    AppText(
-                        text = stringResource(R.string.home_income),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.8f),
-                        fontWeight = FontWeight.SemiBold,
-                    )
-                    VerticalSpacer(SpacingSize.XXXS)
+                    Spacer(modifier = Modifier.height(4.dp))
                     CompactMoneyText(
                         amount = totalIncome,
-                        fontSize = 18,
+                        fontSize = 20,
                         fontWeight = FontWeight.Bold,
                     )
-                    if (incomeDeltaPercent != null) {
-                        VerticalSpacer(SpacingSize.XXXS)
-                        TrendBadge(
-                            deltaPercent = incomeDeltaPercent,
-                            absoluteDelta = incomeAbsoluteDelta,
-                            baseColor = incomeColor(),
-                        )
-                    }
                 }
             }
 
@@ -124,54 +107,36 @@ fun IncomeExpenseRow(
                 backgroundColor = MaterialTheme.colorScheme.errorContainer,
             ) {
                 Column(
-                    modifier = Modifier.padding(16.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 14.dp, vertical = 12.dp),
                 ) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.Center,
+                        horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Box(
-                            modifier =
-                                Modifier
-                                    .size(40.dp)
-                                    .background(
-                                        expenseColor().copy(alpha = HomeConstant.ICON_BADGE_ALPHA),
-                                        shape = RoundedCornerShape(HomeConstant.ICON_BADGE_CORNER_DP.dp),
-                                    )
-                                    .padding(8.dp),
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            Icon(
-                                imageVector = Icons.AutoMirrored.Filled.TrendingDown,
-                                contentDescription = null,
-                                tint = expenseColor(),
-                                modifier = Modifier.size(20.dp),
+                        AppText(
+                            text = stringResource(R.string.home_expenses),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onErrorContainer.copy(alpha = 0.8f),
+                            fontWeight = FontWeight.SemiBold,
+                            maxLines = 1,
+                        )
+                        if (expenseDeltaPercent != null) {
+                            TrendBadge(
+                                deltaPercent = expenseDeltaPercent,
+                                absoluteDelta = expenseAbsoluteDelta,
+                                baseColor = expenseColor(),
                             )
                         }
                     }
-                    VerticalSpacer(SpacingSize.XS)
-                    AppText(
-                        text = stringResource(R.string.home_expenses),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onErrorContainer.copy(alpha = 0.8f),
-                        fontWeight = FontWeight.SemiBold,
-                    )
-                    VerticalSpacer(SpacingSize.XXXS)
+                    Spacer(modifier = Modifier.height(4.dp))
                     CompactMoneyText(
                         amount = totalExpense,
-                        fontSize = 18,
+                        fontSize = 20,
                         fontWeight = FontWeight.Bold,
                     )
-                    if (expenseDeltaPercent != null) {
-                        VerticalSpacer(SpacingSize.XXXS)
-                        TrendBadge(
-                            deltaPercent = expenseDeltaPercent,
-                            absoluteDelta = expenseAbsoluteDelta,
-                            baseColor = expenseColor(),
-                        )
-                    }
                 }
             }
         }

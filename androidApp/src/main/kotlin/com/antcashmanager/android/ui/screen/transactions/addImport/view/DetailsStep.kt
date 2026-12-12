@@ -155,6 +155,7 @@ internal fun DetailsStep(
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         topBar = {
             TopAppBar(
+                windowInsets = WindowInsets(0, 0, 0, 0),
                 title = {
                     AppText(
                         if (state.isModifying) {

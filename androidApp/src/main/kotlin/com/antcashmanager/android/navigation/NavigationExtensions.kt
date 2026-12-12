@@ -63,6 +63,13 @@ fun NavController.navigateToTransaction(route: String) {
     }
 }
 
+/** Opens the hidden "Animazioni" section (reached with 7 taps on the drawer version). */
+fun NavController.navigateToSecretAnimations() {
+    navigate(AppRoute.SecretRoute.Animations.route) {
+        launchSingleTop = true
+    }
+}
+
 /**
  * Extension function per popolare il back stack in modo sicuro.
  *

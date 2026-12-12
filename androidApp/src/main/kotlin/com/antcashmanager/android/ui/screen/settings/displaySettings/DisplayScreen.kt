@@ -273,6 +273,7 @@ internal fun DisplayContent(
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         topBar = {
             TopAppBar(
+                windowInsets = WindowInsets(0, 0, 0, 0),
                 title = { AppText(stringResource(R.string.settings_display)) },
                 navigationIcon = {
                     IconButton(onClick = onNavigateBack) {

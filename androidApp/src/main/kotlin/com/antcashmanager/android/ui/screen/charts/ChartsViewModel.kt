@@ -31,6 +31,8 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.mapNotNull
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -87,6 +89,15 @@ class ChartsViewModel(
     // Locale tag supplied by the Screen via UpdateLocale event; avoids JVM-default locale bug.
     private val _localeTag = MutableStateFlow(java.util.Locale.getDefault().toLanguageTag())
 
+    private val _chartDataLoaded = MutableStateFlow(false)
+
+    // Pre-warmed Eagerly so the saved filter is ready before the first chartData emission,
+    // eliminating the default-range → saved-range double query cycle on cold start.
+    private val savedDateFilterFlow: StateFlow<SavedDateFilter?> =
+        getChartsDateFilterStateUseCase()
+            .mapNotNull { it.getOrNull() }
+            .stateIn(viewModelScope, SharingStarted.Eagerly, null)
+
     val chartData: StateFlow<ChartData> =
         kotlinx.coroutines.flow.combine(_dateRange, _localeTag) { range, localeTag ->
             range to localeTag
@@ -101,7 +112,9 @@ class ChartsViewModel(
                     val previous = prevResult.getOrElse { emptyList() }.withCorrectAmounts()
                     buildChartData(current, previous, localeTag)
                 }
-            }.stateIn(
+            }
+            .onEach { _chartDataLoaded.value = true }
+            .stateIn(
                 scope = viewModelScope,
                 started = SharingStarted.WhileSubscribed(5_000),
                 initialValue = ChartData(),
@@ -112,7 +125,7 @@ class ChartsViewModel(
             .getChartsZoomEnabled()
             .stateIn(
                 scope = viewModelScope,
-                started = SharingStarted.WhileSubscribed(5_000),
+                started = SharingStarted.Eagerly,
                 initialValue = false,
             )
 
@@ -121,7 +134,7 @@ class ChartsViewModel(
             .getChartCardsOrder()
             .stateIn(
                 scope = viewModelScope,
-                started = SharingStarted.WhileSubscribed(5_000),
+                started = SharingStarted.Eagerly,
                 initialValue = ChartsConstant.DEFAULT_CHARTS_CARDS_ORDER,
             )
 
@@ -134,16 +147,20 @@ class ChartsViewModel(
             chartData,
             chartsZoomEnabled,
             chartsCardOrder,
+            _chartDataLoaded,
         ) { args ->
             @Suppress("UNCHECKED_CAST")
             val values = args
+            val chartDataLoaded = (values[6] as? Boolean) ?: false
             ChartsState(
-                dateRange = values[0] as DateRange,
-                selectedPresetIndex = values[1] as Int,
+                dateRange            = values[0] as DateRange,
+                selectedPresetIndex  = values[1] as Int,
                 selectedChartDetails = values[2] as ChartDetailsData?,
-                chartData = values[3] as ChartData,
-                errorState = ErrorState(),
-                isLoading = false,
+                chartData            = values[3] as ChartData,
+                chartsZoomEnabled    = (values[4] as? Boolean) ?: false,
+                chartsCardOrder      = (values[5] as? String) ?: ChartsConstant.DEFAULT_CHARTS_CARDS_ORDER,
+                errorState           = ErrorState(),
+                isLoading            = !chartDataLoaded,
             )
         }.stateIn(
             viewModelScope,
@@ -250,8 +267,8 @@ class ChartsViewModel(
 
     private fun observeSavedDateFilter() {
         viewModelScope.launch {
-            getChartsDateFilterStateUseCase()
-                .mapNotNull { result: Result<SavedDateFilter> -> result.getOrNull() }
+            savedDateFilterFlow
+                .filterNotNull()
                 .collect { savedFilter: SavedDateFilter ->
                     _selectedPresetIndex.value = savedFilter.presetIndex
                     _dateRange.value = DateRange(savedFilter.from, savedFilter.to)

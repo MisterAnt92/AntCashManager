@@ -610,6 +610,8 @@
     <string name="tutorial_finish">Verstanden!</string>
     <string name="tutorial_progress_cd">Tutorial-Schritt %1$d von %2$d</string>
     <string name="home_balance_negative">📉 Negativ</string>
+    <string name="home_balance_stats_transactions">%d Transaktionen</string>
+    <string name="home_balance_stats_daily_avg">Ø %s/Tag</string>
     <string name="transactions_title">Transaktionen</string>
     <string name="common_close">Schließen</string>
     <string name="common_click_here">Hier klicken</string>
@@ -630,7 +632,7 @@
     <!-- Chart Cards - New Visualizations -->
     <string name="chart_spending_forecast_title">Ausgabenprognose</string>
     <string name="chart_avg_monthly">Monatlicher Durchschnitt</string>
-    <string name="chart_projected_month_end">Projected month end</string>
+    <string name="chart_projected_month_end">Prognostiziertes Monatsende</string>
     <string name="home_vs_previous_period">vs. previous period</string>
     <string name="home_savings_rate">Sparquote</string>
     <string name="home_savings_goal">Ziel</string>
@@ -735,4 +737,15 @@
     <string name="add_transaction_discard_dialog_message">Sie haben ungespeicherte Änderungen. Möchten Sie diese verwerfen?</string>
     <string name="add_transaction_discard_dialog_confirm">Verwerfen</string>
     <string name="add_transaction_discard_dialog_cancel">Weiter bearbeiten</string>
+    <!-- Hidden animations section (7 taps on the drawer version) -->
+    <string name="secret_animations_title">Geheime Animationen</string>
+    <string name="secret_animations_hat_sample">Weihnachtsmann</string>
+    <string name="secret_animations_button_hat">Mütze</string>
+    <string name="secret_animations_button_snow">Schnee</string>
+    <string name="secret_animations_button_ice">Eiskristalle</string>
+    <string name="secret_animations_button_gift">Geschenk</string>
+    <string name="secret_animations_button_santa">Weihnachtsmann mit Sack</string>
+    <string name="secret_animations_button_easter_egg">Ameisen-Easter-Egg</string>
+    <string name="secret_animations_button_splash">Splash</string>
+    <string name="secret_animations_button_skeleton">Ladeanimation</string>
 </resources>
