@@ -184,18 +184,6 @@ public interface SettingsRepository {
 
     public suspend fun setGoogleDriveFolderId(folderId: String?): Unit
 
-    public fun getGoogleDriveFolderName(): Flow<String?>
-
-    public suspend fun setGoogleDriveFolderName(folderName: String?): Unit
-
-    public fun getGoogleDriveAuthToken(): Flow<String?>
-
-    public suspend fun setGoogleDriveAuthToken(token: String?): Unit
-
-    public fun getGoogleDriveRefreshToken(): Flow<String?>
-
-    public suspend fun setGoogleDriveRefreshToken(token: String?): Unit
-
     public fun getGoogleDriveUserEmail(): Flow<String?>
 
     public suspend fun setGoogleDriveUserEmail(email: String?): Unit

@@ -340,12 +340,10 @@
     <string name="settings_backup_frequency_biweekly">每两周</string>
     <string name="settings_backup_frequency_monthly">每月</string>
     <string name="settings_auto_backup_destination_local">本地</string>
-    <string name="settings_auto_backup_google_drive_coming_soon">即将推���</string>
     <string name="settings_auto_backup_google_drive_sign_in_title">启用Google Drive备份</string>
     <string name="settings_auto_backup_google_drive_sign_in_message">使用您的Google账户登录以启用Google Drive自动备份。您的数据将被加密并安全存储。</string>
     <string name="settings_auto_backup_google_drive_sign_in">使用Google登录</string>
     <string name="settings_auto_backup_google_drive_signing_in">正在登录Google…</string>
-    <string name="settings_auto_backup_google_drive_sign_out">从Google登出</string>
     <string name="settings_auto_backup_path_button">备份路径</string>
     <string name="settings_auto_backup_path_not_selected">未选择文件夹</string>
     <string name="settings_auto_backup_path_subtitle">选择自动备份的保存位置</string>

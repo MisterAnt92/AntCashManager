@@ -7,12 +7,10 @@ import com.antcashmanager.android.analytics.tracker.PerformanceTracker
 import com.antcashmanager.android.analytics.tracker.ProfileTracker
 import com.antcashmanager.android.analytics.tracker.SegmentationTracker
 import com.antcashmanager.android.analytics.tracker.SessionTracker
-import com.antcashmanager.android.auth.GoogleSignInManager
 import com.antcashmanager.android.data.backup.BackupService
 import com.antcashmanager.android.data.receipt.MlKitReceiptOcrService
 import com.antcashmanager.android.data.repository.AndroidDebugDataRepository
 import com.antcashmanager.android.data.repository.AndroidFeedbackRepository
-import com.antcashmanager.android.drive.DriveUploadManager
 import com.antcashmanager.android.navigation.NavSettingsViewModel
 import com.antcashmanager.android.ui.screen.categories.CategoriesViewModel
 import com.antcashmanager.android.ui.screen.charts.ChartsViewModel
@@ -22,15 +20,18 @@ import com.antcashmanager.android.ui.screen.receiptScan.ReceiptScanViewModel
 import com.antcashmanager.android.ui.screen.settings.SettingsViewModel
 import com.antcashmanager.android.ui.screen.settings.dataManagement.SettingsDataViewModel
 import com.antcashmanager.android.ui.screen.settings.displaySettings.DisplayViewModel
+import com.antcashmanager.android.ui.screen.settings.profiles.ProfilesViewModel
 import com.antcashmanager.android.ui.screen.transactions.TransactionsViewModel
 import com.antcashmanager.android.ui.screen.transactions.addImport.AddTransactionViewModel
-import com.antcashmanager.android.ui.screen.tutorial.TutorialViewModel
 import com.antcashmanager.android.ui.screen.transactions.addImport.manager.SuggestionsManager
 import com.antcashmanager.android.ui.screen.transactions.addImport.manager.TransactionLoadManager
 import com.antcashmanager.android.ui.screen.transactions.addImport.manager.TransactionSubmitManager
+import com.antcashmanager.android.ui.screen.tutorial.TutorialViewModel
 import com.antcashmanager.android.ui.theme.ThemeViewModel
 import com.antcashmanager.android.ui.widget.GlanceWidgetUpdateNotifier
+import com.antcashmanager.android.util.ProfilePhotoStorage
 import com.antcashmanager.android.work.AutoBackupScheduler
+import com.antcashmanager.data.local.AppDatabase
 import com.antcashmanager.data.local.DatabaseProvider
 import com.antcashmanager.data.manager.ProfileManagerImpl
 import com.antcashmanager.data.repository.CategoryBudgetRepositoryImpl
@@ -42,6 +43,7 @@ import com.antcashmanager.data.security.LocalDataCipherImpl
 import com.antcashmanager.domain.manager.ProfileManager
 import com.antcashmanager.domain.model.AppLanguage
 import com.antcashmanager.domain.model.AppTheme
+import com.antcashmanager.domain.model.SavedDateFilter
 import com.antcashmanager.domain.model.TransactionDisplayType
 import com.antcashmanager.domain.repository.CategoryBudgetRepository
 import com.antcashmanager.domain.repository.CategoryRepository
@@ -58,11 +60,11 @@ import com.antcashmanager.domain.usecase.ShareTransactionUseCase
 import com.antcashmanager.domain.usecase.category.DeleteCategoryBudgetUseCase
 import com.antcashmanager.domain.usecase.category.DeleteCategoryUseCase
 import com.antcashmanager.domain.usecase.category.EnsureDefaultCategoriesUseCase
-import com.antcashmanager.domain.usecase.category.GetCategoryBudgetsUseCase
 import com.antcashmanager.domain.usecase.category.GetCategoriesUseCase
-import com.antcashmanager.domain.usecase.category.SetCategoryBudgetUseCase
+import com.antcashmanager.domain.usecase.category.GetCategoryBudgetsUseCase
 import com.antcashmanager.domain.usecase.category.InsertCategoryUseCase
 import com.antcashmanager.domain.usecase.category.RestoreDefaultCategoriesUseCase
+import com.antcashmanager.domain.usecase.category.SetCategoryBudgetUseCase
 import com.antcashmanager.domain.usecase.category.UpdateCategoryUseCase
 import com.antcashmanager.domain.usecase.profile.CreateProfileUseCase
 import com.antcashmanager.domain.usecase.profile.DeleteProfileUseCase
@@ -73,42 +75,10 @@ import com.antcashmanager.domain.usecase.profile.SwitchProfileUseCase
 import com.antcashmanager.domain.usecase.profile.UpdateProfileUseCase
 import com.antcashmanager.domain.usecase.receipt.CreateTransactionFromReceiptUseCase
 import com.antcashmanager.domain.usecase.receipt.ScanReceiptUseCase
-import com.antcashmanager.domain.usecase.settings.GetChartsDateFilterStateUseCase
-import com.antcashmanager.domain.usecase.settings.GetCurrencySymbolUseCase
-import com.antcashmanager.domain.usecase.settings.GetDecimalDigitsUseCase
-import com.antcashmanager.domain.usecase.settings.GetDecimalSeparatorUseCase
-import com.antcashmanager.domain.usecase.settings.GetHighContrastUseCase
-import com.antcashmanager.domain.usecase.settings.GetHomeDateFilterStateUseCase
-import com.antcashmanager.domain.usecase.settings.GetLanguageUseCase
-import com.antcashmanager.domain.usecase.settings.GetLargeTextUseCase
-import com.antcashmanager.domain.usecase.settings.GetMealVoucherValueUseCase
-import com.antcashmanager.domain.usecase.settings.GetReduceMotionUseCase
 import com.antcashmanager.domain.usecase.settings.GetSettingUseCase
-import com.antcashmanager.domain.usecase.settings.GetShowChartsUseCase
-import com.antcashmanager.domain.usecase.settings.GetShowTransactionNotesUseCase
-import com.antcashmanager.domain.usecase.settings.GetThemeUseCase
-import com.antcashmanager.domain.usecase.settings.GetThousandsSeparatorUseCase
-import com.antcashmanager.domain.usecase.settings.GetTransactionDisplayTypeUseCase
-import com.antcashmanager.domain.usecase.settings.GetTransactionsDateFilterStateUseCase
 import com.antcashmanager.domain.usecase.settings.ImportDebugDataUseCase
 import com.antcashmanager.domain.usecase.settings.ResetAllPreferencesUseCase
-import com.antcashmanager.domain.usecase.settings.SetChartsDateFilterStateUseCase
-import com.antcashmanager.domain.usecase.settings.SetCurrencySymbolUseCase
-import com.antcashmanager.domain.usecase.settings.SetDecimalDigitsUseCase
-import com.antcashmanager.domain.usecase.settings.SetDecimalSeparatorUseCase
-import com.antcashmanager.domain.usecase.settings.SetHighContrastUseCase
-import com.antcashmanager.domain.usecase.settings.SetHomeDateFilterStateUseCase
-import com.antcashmanager.domain.usecase.settings.SetLanguageUseCase
-import com.antcashmanager.domain.usecase.settings.SetLargeTextUseCase
-import com.antcashmanager.domain.usecase.settings.SetReduceMotionUseCase
 import com.antcashmanager.domain.usecase.settings.SetSettingUseCase
-import com.antcashmanager.domain.usecase.settings.SetShowChartsUseCase
-import com.antcashmanager.domain.usecase.settings.SetShowTransactionNotesUseCase
-import com.antcashmanager.domain.usecase.settings.SetThemeUseCase
-import com.antcashmanager.domain.usecase.settings.SetThousandsSeparatorUseCase
-import com.antcashmanager.domain.usecase.settings.SetTransactionDisplayTypeUseCase
-import com.antcashmanager.domain.usecase.settings.SetTransactionsDateFilterStateUseCase
-import com.antcashmanager.domain.usecase.settings.SetTutorialCompletedUseCase
 import com.antcashmanager.domain.usecase.settings.SettingsUseCasesProvider
 import com.antcashmanager.domain.usecase.transaction.DeleteAllTransactionsUseCase
 import com.antcashmanager.domain.usecase.transaction.DeleteTransactionUseCase
@@ -128,9 +98,6 @@ import org.koin.android.ext.koin.androidApplication
 import org.koin.core.module.dsl.viewModel
 import org.koin.core.module.dsl.viewModelOf
 import org.koin.dsl.module
-import com.antcashmanager.android.ui.screen.settings.profiles.ProfilesViewModel
-import com.antcashmanager.android.util.ProfilePhotoStorage
-import com.antcashmanager.data.local.AppDatabase
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Data Layer
@@ -166,8 +133,6 @@ val dataModule =
         single<SettingsRepository> { SettingsRepositoryImpl(androidApplication(), get()) }
         single { ProfilePhotoStorage(androidApplication()) }
         single { AutoBackupScheduler(androidApplication()) }
-        single { GoogleSignInManager(androidApplication(), get<SettingsRepository>()) }
-        single { DriveUploadManager(androidApplication(), get<GoogleSignInManager>(), get<SettingsRepository>()) }
         single<CategoryRepository> {
             CategoryRepositoryImpl(
                 categoryDao = get<AppDatabase>().categoryDao(),
@@ -266,23 +231,14 @@ val useCaseModule =
         // ─────────────────────────────────────────────────────────────────────────────
         // Pattern: GetSettingUseCase<T> + SetSettingUseCase<T> replace 33 individual classes
         // Impact: Removes 1000+ lines of boilerplate, simplifies DI registration
-        // Migration: Phase in one preference group at a time (Theme → Language → Display → Accessibility)
         //
-        // BEFORE (boilerplate):
-        //   factory { GetThemeUseCase(settingsRepository = get()) }
-        //   factory { SetThemeUseCase(settingsRepository = get()) }
-        //   ... repeat 33 times
-        //
-        // AFTER (generic):
+        // Previously: one class per setting (removed).
+        // Now:
         //   factory<GetSettingUseCase<String>> { GetSettingUseCase(getter = { get<SettingsRepository>().getTheme() }) }
         //   factory<SetSettingUseCase<String>> { SetSettingUseCase(setter = { get<SettingsRepository>().setTheme(it) }) }
 
-        // ✅ REFACTORED: Settings use cases now use generics internally
-        // This approach eliminates duplication while maintaining backward compatibility
-        //
-        // Strategy: Specific use cases (GetThemeUseCase, etc.) are now implemented
-        // using the generic GetSettingUseCase<T> and SetSettingUseCase<T> internally.
-        // This provides a migration path without breaking changes.
+        // Settings use cases are the generics GetSettingUseCase<T> / SetSettingUseCase<T>.
+        // The per-setting classes were removed; ViewModels receive the typed instances.
         //
         // Benefits:
         // - Eliminates 33 boilerplate use case classes
@@ -298,38 +254,6 @@ val useCaseModule =
         // RESTORED: Settings use cases (Legacy support during migration)
         // These are required by ViewModels and Activity that haven't migrated to generics yet.
         // ─────────────────────────────────────────────────────────────────────────────
-        factory { GetThemeUseCase(settingsRepository = get()) }
-        factory { SetThemeUseCase(settingsRepository = get()) }
-        factory { GetLanguageUseCase(settingsRepository = get()) }
-        factory { SetLanguageUseCase(settingsRepository = get()) }
-        factory { GetShowChartsUseCase(settingsRepository = get()) }
-        factory { SetShowChartsUseCase(settingsRepository = get()) }
-        factory { GetHighContrastUseCase(settingsRepository = get()) }
-        factory { SetHighContrastUseCase(settingsRepository = get()) }
-        factory { GetLargeTextUseCase(settingsRepository = get()) }
-        factory { SetLargeTextUseCase(settingsRepository = get()) }
-        factory { GetReduceMotionUseCase(settingsRepository = get()) }
-        factory { SetReduceMotionUseCase(settingsRepository = get()) }
-        factory { GetShowTransactionNotesUseCase(settingsRepository = get()) }
-        factory { SetShowTransactionNotesUseCase(settingsRepository = get()) }
-        factory { GetCurrencySymbolUseCase(settingsRepository = get()) }
-        factory { SetCurrencySymbolUseCase(settingsRepository = get()) }
-        factory { GetDecimalDigitsUseCase(settingsRepository = get()) }
-        factory { SetDecimalDigitsUseCase(settingsRepository = get()) }
-        factory { GetDecimalSeparatorUseCase(settingsRepository = get()) }
-        factory { SetDecimalSeparatorUseCase(settingsRepository = get()) }
-        factory { GetThousandsSeparatorUseCase(settingsRepository = get()) }
-        factory { SetThousandsSeparatorUseCase(settingsRepository = get()) }
-        factory { GetTransactionDisplayTypeUseCase(settingsRepository = get()) }
-        factory { SetTransactionDisplayTypeUseCase(settingsRepository = get()) }
-        factory { GetHomeDateFilterStateUseCase(settingsRepository = get()) }
-        factory { SetHomeDateFilterStateUseCase(settingsRepository = get()) }
-        factory { GetChartsDateFilterStateUseCase(settingsRepository = get()) }
-        factory { SetChartsDateFilterStateUseCase(settingsRepository = get()) }
-        factory { GetTransactionsDateFilterStateUseCase(settingsRepository = get()) }
-        factory { SetTransactionsDateFilterStateUseCase(settingsRepository = get()) }
-        factory { GetMealVoucherValueUseCase(settingsRepository = get()) }
-        factory { SetTutorialCompletedUseCase(settingsRepository = get()) }
 
         factory { CreateTransactionFromReceiptUseCase(transactionRepository = get()) }
         factory { ShareTransactionUseCase() }
@@ -430,8 +354,8 @@ val presentationModule =
                 getCategoriesUseCase = get<GetCategoriesUseCase>(),
                 filterTransactionsUseCase = get<FilterTransactionsUseCase>(),
                 getTransactionSuggestionsUseCase = get<GetTransactionSuggestionsUseCase>(),
-                getTransactionsDateFilterStateUseCase = get<GetTransactionsDateFilterStateUseCase>(),
-                setTransactionsDateFilterStateUseCase = get<SetTransactionsDateFilterStateUseCase>(),
+                getTransactionsDateFilterStateUseCase = GetSettingUseCase<SavedDateFilter>(getter = get<SettingsRepository>()::getTransactionsDateFilterState),
+                setTransactionsDateFilterStateUseCase = SetSettingUseCase<SavedDateFilter>(setter = get<SettingsRepository>()::setTransactionsDateFilterState),
                 settingsRepository = get<SettingsRepository>(),
                 engagementTracker = get<EngagementTracker>(),
                 analyticsManager = get<AnalyticsManager>(),
@@ -443,7 +367,7 @@ val presentationModule =
             TransactionLoadManager(
                 getTransactionByIdUseCase = get(),
                 getCategoriesUseCase = get(),
-                getMealVoucherValueUseCase = get(),
+                getMealVoucherValueUseCase = GetSettingUseCase<Double>(getter = get<SettingsRepository>()::getMealVoucherValue),
             )
         }
 
@@ -503,7 +427,7 @@ val presentationModule =
                 deleteAllTransactionsUseCase = get(),
                 backupService = get(),
                 autoBackupScheduler = get(),
-                googleSignInManager = get(),
+                driveBackupGateway = get(),
                 performanceTracker = get<PerformanceTracker>(),
                 errorTracker = get<ErrorTracker>(),
                 analyticsManager = get(),
@@ -524,7 +448,7 @@ val presentationModule =
         viewModelOf(::ThemeViewModel)
         viewModel {
             TutorialViewModel(
-                setTutorialCompletedUseCase = get(),
+                setTutorialCompletedUseCase = SetSettingUseCase<Boolean>(setter = get<SettingsRepository>()::setIsTutorialCompleted),
                 getTransactionsUseCase = get(),
                 analyticsManager = get(),
             )
@@ -546,4 +470,4 @@ val presentationModule =
     }
 
 /** Aggregazione di tutti i moduli Koin dell'app. */
-val appModules = listOf(dataModule, useCaseModule, presentationModule)
+val appModules = listOf(dataModule, useCaseModule, presentationModule, driveBackupModule)

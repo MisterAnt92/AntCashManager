@@ -4,7 +4,7 @@ import android.os.Bundle
 import androidx.lifecycle.viewModelScope
 import com.antcashmanager.android.analytics.AnalyticsManager
 import com.antcashmanager.android.ui.base.AndroidBaseViewModel
-import com.antcashmanager.domain.usecase.settings.SetTutorialCompletedUseCase
+import com.antcashmanager.domain.usecase.settings.SetSettingUseCase
 import com.antcashmanager.domain.usecase.transaction.GetTransactionsUseCase
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.map
@@ -18,7 +18,7 @@ import kotlinx.coroutines.launch
  * Otherwise, the tutorial starts at step 0.
  */
 class TutorialViewModel(
-    private val setTutorialCompletedUseCase: SetTutorialCompletedUseCase,
+    private val setTutorialCompletedUseCase: SetSettingUseCase<Boolean>,
     private val getTransactionsUseCase: GetTransactionsUseCase,
     private val analyticsManager: AnalyticsManager,
 ) : AndroidBaseViewModel<TutorialEvent, TutorialState>(TutorialState()) {

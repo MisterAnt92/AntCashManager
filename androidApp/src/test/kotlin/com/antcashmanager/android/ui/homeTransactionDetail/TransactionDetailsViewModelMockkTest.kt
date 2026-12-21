@@ -1,33 +1,19 @@
 package com.antcashmanager.android.ui.homeTransactionDetail
 
-import android.content.Context
-import android.content.Intent
 import com.antcashmanager.android.BaseUnitTest
-import com.antcashmanager.android.R
 import com.antcashmanager.android.ui.screen.home.transactionDetail.TransactionDetailsViewModel
 import com.antcashmanager.domain.model.Transaction
 import com.antcashmanager.domain.model.TransactionType
 import com.antcashmanager.domain.usecase.ShareTransactionUseCase
-import io.mockk.Runs
 import io.mockk.coEvery
-import io.mockk.coVerify
-import io.mockk.every
-import io.mockk.just
 import io.mockk.mockk
-import io.mockk.mockkConstructor
-import io.mockk.mockkStatic
-import io.mockk.unmockkConstructor
-import io.mockk.unmockkStatic
 import io.mockk.verify
-import kotlinx.coroutines.test.runTest
-import org.junit.After
+import kotlinx.coroutines.test.advanceUntilIdle
 import org.junit.Before
 import org.junit.Test
 
 class TransactionDetailsViewModelMockkTest : BaseUnitTest() {
     private lateinit var shareTransactionUseCase: ShareTransactionUseCase
-    private lateinit var context: Context
-    private lateinit var chooserIntent: Intent
     private lateinit var viewModel: TransactionDetailsViewModel
 
     private val expenseTransaction =
@@ -45,67 +31,48 @@ class TransactionDetailsViewModelMockkTest : BaseUnitTest() {
     @Before
     fun setup() {
         shareTransactionUseCase = mockk()
-        context = mockk()
-        chooserIntent = mockk(relaxed = true)
-
-        mockkConstructor(Intent::class)
-        mockkStatic(Intent::class)
-
-        every { anyConstructed<Intent>().setAction(any()) } returns mockk(relaxed = true)
-        every { anyConstructed<Intent>().putExtra(any<String>(), any<String>()) } returns
-            mockk(
-                relaxed = true,
-            )
-        every { anyConstructed<Intent>().setType(any()) } returns mockk(relaxed = true)
-        every { context.getString(R.string.transaction_details_share) } returns "Share transaction"
-        every { context.startActivity(any()) } just Runs
-        every { Intent.createChooser(any(), "Share transaction") } returns chooserIntent
-
         viewModel = TransactionDetailsViewModel(shareTransactionUseCase)
     }
 
-    @After
-    fun tearDown() {
-        unmockkConstructor(Intent::class)
-        unmockkStatic(Intent::class)
-    }
-
     @Test
-    fun shareTransaction_shouldBuildSendIntentWithFormattedText_whenTransactionIsExpense() =
-        runTest {
+    fun shareTransaction_shouldDeliverFormattedText_whenTransactionIsExpense() =
+        runViewModelTest {
             coEvery {
                 shareTransactionUseCase(ShareTransactionUseCase.Params(expenseTransaction))
             } returns Result.success("formatted expense")
+            val onShareText = mockk<(String) -> Unit>(relaxed = true)
 
-            viewModel.shareTransaction(expenseTransaction, context)
+            viewModel.shareTransaction(expenseTransaction, onShareText)
+            advanceUntilIdle()
 
-            verify { anyConstructed<Intent>().setAction(Intent.ACTION_SEND) }
-            verify { anyConstructed<Intent>().putExtra(Intent.EXTRA_TEXT, "formatted expense") }
-            verify { anyConstructed<Intent>().setType("text/plain") }
+            verify(exactly = 1) { onShareText("formatted expense") }
         }
 
     @Test
-    fun shareTransaction_shouldDelegateWholeTransaction_whenTransactionTypeIsIncome() =
-        runTest {
+    fun shareTransaction_shouldDeliverFormattedText_whenTransactionIsIncome() =
+        runViewModelTest {
             coEvery {
                 shareTransactionUseCase(ShareTransactionUseCase.Params(incomeTransaction))
             } returns Result.success("formatted income")
+            val onShareText = mockk<(String) -> Unit>(relaxed = true)
 
-            viewModel.shareTransaction(incomeTransaction, context)
+            viewModel.shareTransaction(incomeTransaction, onShareText)
+            advanceUntilIdle()
 
-            coVerify { shareTransactionUseCase(ShareTransactionUseCase.Params(incomeTransaction)) }
+            verify(exactly = 1) { onShareText("formatted income") }
         }
 
     @Test
-    fun shareTransaction_shouldStartChooserActivity_whenIntentIsBuilt() =
-        runTest {
+    fun shareTransaction_shouldNotDeliverText_whenFormattingFails() =
+        runViewModelTest {
             coEvery {
                 shareTransactionUseCase(ShareTransactionUseCase.Params(expenseTransaction))
-            } returns Result.success("formatted expense")
+            } returns Result.failure(IllegalStateException("format error"))
+            val onShareText = mockk<(String) -> Unit>(relaxed = true)
 
-            viewModel.shareTransaction(expenseTransaction, context)
+            viewModel.shareTransaction(expenseTransaction, onShareText)
+            advanceUntilIdle()
 
-            verify { Intent.createChooser(any(), "Share transaction") }
-            verify { context.startActivity(chooserIntent) }
+            verify(exactly = 0) { onShareText(any()) }
         }
 }

@@ -34,8 +34,7 @@ import com.antcashmanager.android.ui.theme.AppThemeProvider
 import com.antcashmanager.domain.model.AppLanguage
 import com.antcashmanager.domain.model.AppTheme
 import com.antcashmanager.domain.repository.SettingsRepository
-import com.antcashmanager.domain.usecase.settings.GetLanguageUseCase
-import com.antcashmanager.domain.usecase.settings.GetThemeUseCase
+import com.antcashmanager.domain.usecase.settings.GetSettingUseCase
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -43,9 +42,13 @@ import org.koin.android.ext.android.inject
 import java.util.Locale
 
 class MainActivity : ComponentActivity() {
-    private val getLanguageUseCase: GetLanguageUseCase by inject()
-    private val getThemeUseCase: GetThemeUseCase by inject()
     private val settingsRepository: SettingsRepository by inject()
+    private val getLanguageUseCase by lazy {
+        GetSettingUseCase<AppLanguage>(getter = settingsRepository::getLanguage)
+    }
+    private val getThemeUseCase by lazy {
+        GetSettingUseCase<AppTheme>(getter = settingsRepository::getTheme)
+    }
     private val sessionTracker: SessionTracker by inject()
 
     override fun onCreate(savedInstanceState: Bundle?) {

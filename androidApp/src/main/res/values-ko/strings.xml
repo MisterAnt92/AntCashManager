@@ -344,12 +344,10 @@
     <string name="settings_backup_frequency_biweekly">2주마다</string>
     <string name="settings_backup_frequency_monthly">월간</string>
     <string name="settings_auto_backup_destination_local">로컬</string>
-    <string name="settings_auto_backup_google_drive_coming_soon">곧 출시 예정</string>
     <string name="settings_auto_backup_google_drive_sign_in_title">Google Drive 백업 활성화</string>
     <string name="settings_auto_backup_google_drive_sign_in_message">Google 계정으로 로그인하여 Google Drive로의 자동 백업을 활성화하세요. 데이터는 암호화되어 안전하게 저장됩니다.</string>
     <string name="settings_auto_backup_google_drive_sign_in">Google로 로그인</string>
     <string name="settings_auto_backup_google_drive_signing_in">Google에 로그인 중…</string>
-    <string name="settings_auto_backup_google_drive_sign_out">Google에서 로그아웃</string>
     <string name="settings_auto_backup_path_button">백업 경로</string>
     <string name="settings_auto_backup_path_not_selected">선택된 폴더 없음</string>
     <string name="settings_auto_backup_path_subtitle">자동 백업을 저장할 위치 선택</string>

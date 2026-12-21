@@ -8,7 +8,7 @@ package com.antcashmanager.domain.usecase.settings
  * 40+ individual constructor parameters.
  *
  * **Pattern**: Replaces having to inject 40+ individual settings use cases
- * (GetThemeUseCase, SetThemeUseCase, GetLanguageUseCase, SetLanguageUseCase, etc.)
+ * (GetSettingUseCase<String>, SetSettingUseCase<String>, etc., one pair per preference)
  * with a single SettingsUseCasesProvider parameter.
  *
  * **Usage in ViewModel**:

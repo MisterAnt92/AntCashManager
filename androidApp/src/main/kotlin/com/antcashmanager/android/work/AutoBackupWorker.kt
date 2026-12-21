@@ -9,9 +9,8 @@ import androidx.work.WorkerParameters
 import co.touchlab.kermit.Logger
 import com.antcashmanager.android.analytics.AnalyticsManager
 import com.antcashmanager.android.analytics.tracker.ErrorTracker
-import com.antcashmanager.android.auth.GoogleSignInManager
 import com.antcashmanager.android.data.backup.BackupService
-import com.antcashmanager.android.drive.DriveUploadManager
+import com.antcashmanager.android.drive.DriveBackupGateway
 import com.antcashmanager.android.security.BackupPayloadCipher
 import com.antcashmanager.android.ui.screen.settings.dataManagement.SettingsDataConstant
 import com.antcashmanager.domain.model.BackupDestination
@@ -35,7 +34,7 @@ import java.util.Locale
  * 3. Chiama [BackupService.createBackup()] per generare JSON
  * 4. Applica cifratura AES-GCM se enabled
  * 5. Se destinazione LOCAL: scrive nel DocumentFile (SAF tree URI)
- *    Se destinazione GOOGLE_DRIVE: uploda via [DriveUploadManager]
+ *    Se destinazione GOOGLE_DRIVE: uploda via [DriveBackupGateway]
  * 6. Aggiorna lastBackupTimestamp su successo
  * 7. Mostra notifica su fallimento permanente
  *
@@ -49,8 +48,7 @@ class AutoBackupWorker(
     KoinComponent {
     private val settingsRepository: SettingsRepository by inject()
     private val backupService: BackupService by inject()
-    private val googleSignInManager: GoogleSignInManager by inject()
-    private val driveUploadManager: DriveUploadManager by inject()
+    private val driveBackupGateway: DriveBackupGateway by inject()
     private val analyticsManager: AnalyticsManager by inject()
     private val errorTracker: ErrorTracker by inject()
 
@@ -240,7 +238,7 @@ class AutoBackupWorker(
             Logger.d(tag = "AutoBackupWorker") { "Uploading backup to Google Drive: $fileName" }
 
             // Step 1: Assicurati che la cartella esista
-            val folderResult = withContext(Dispatchers.IO) { driveUploadManager.ensureFolderExists() }
+            val folderResult = withContext(Dispatchers.IO) { driveBackupGateway.ensureFolderExists() }
             if (!folderResult.isSuccess) {
                 Logger.e(
                     tag = "AutoBackupWorker",
@@ -252,7 +250,7 @@ class AutoBackupWorker(
             // Step 2: Upload il file
             val uploadResult =
                 withContext(Dispatchers.IO) {
-                    driveUploadManager.uploadBackupFile(
+                    driveBackupGateway.uploadBackupFile(
                         fileName = fileName,
                         fileContent = content.toByteArray(Charsets.UTF_8),
                         mimeType = "application/json",
@@ -266,7 +264,7 @@ class AutoBackupWorker(
                 val error = uploadResult.exceptionOrNull()
                 Logger.e(tag = "AutoBackupWorker") { "Upload to Google Drive failed: ${error?.message}" }
 
-                // Se è un errore 401 (token scaduto), sarà gestito da DriveUploadManager con retry automatico
+                // Se è un errore 401 (token scaduto), sarà gestito da DriveBackupGateway con retry automatico
                 // Se è un errore permanente, mostra notifica
                 when {
                     error?.message?.contains("401") == true -> {

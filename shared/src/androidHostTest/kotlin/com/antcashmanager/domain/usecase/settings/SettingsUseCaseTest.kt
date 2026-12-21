@@ -17,12 +17,12 @@ import org.junit.Test
 
 class GetThemeUseCaseTest {
     private lateinit var fakeRepo: FakeSettingsRepository
-    private lateinit var useCase: GetThemeUseCase
+    private lateinit var useCase: GetSettingUseCase<AppTheme>
 
     @Before
     fun setup() {
         fakeRepo = FakeSettingsRepository()
-        useCase = GetThemeUseCase(fakeRepo)
+        useCase = GetSettingUseCase<AppTheme>(getter = fakeRepo::getTheme)
     }
 
     @Test
@@ -53,14 +53,14 @@ class GetThemeUseCaseTest {
 
 class SetThemeUseCaseTest {
     private lateinit var fakeRepo: FakeSettingsRepository
-    private lateinit var setThemeUseCase: SetThemeUseCase
-    private lateinit var getThemeUseCase: GetThemeUseCase
+    private lateinit var setThemeUseCase: SetSettingUseCase<AppTheme>
+    private lateinit var getThemeUseCase: GetSettingUseCase<AppTheme>
 
     @Before
     fun setup() {
         fakeRepo = FakeSettingsRepository()
-        setThemeUseCase = SetThemeUseCase(fakeRepo)
-        getThemeUseCase = GetThemeUseCase(fakeRepo)
+        setThemeUseCase = SetSettingUseCase<AppTheme>(setter = fakeRepo::setTheme)
+        getThemeUseCase = GetSettingUseCase<AppTheme>(getter = fakeRepo::getTheme)
     }
 
     @Test
@@ -94,12 +94,12 @@ class SetThemeUseCaseTest {
 
 class GetLanguageUseCaseTest {
     private lateinit var fakeRepo: FakeSettingsRepository
-    private lateinit var useCase: GetLanguageUseCase
+    private lateinit var useCase: GetSettingUseCase<AppLanguage>
 
     @Before
     fun setup() {
         fakeRepo = FakeSettingsRepository()
-        useCase = GetLanguageUseCase(fakeRepo)
+        useCase = GetSettingUseCase<AppLanguage>(getter = fakeRepo::getLanguage)
     }
 
     @Test
@@ -124,7 +124,7 @@ class GetLanguageUseCaseTest {
             val throwingRepo = mockk<SettingsRepository>()
             every { throwingRepo.getLanguage() } returns flow { throw IllegalStateException("read failure") }
 
-            val result = GetLanguageUseCase(throwingRepo)().first()
+            val result = GetSettingUseCase<AppLanguage>(getter = throwingRepo::getLanguage)().first()
 
             assertTrue(result.isFailure)
         }
@@ -132,14 +132,14 @@ class GetLanguageUseCaseTest {
 
 class SetLanguageUseCaseTest {
     private lateinit var fakeRepo: FakeSettingsRepository
-    private lateinit var setLanguageUseCase: SetLanguageUseCase
-    private lateinit var getLanguageUseCase: GetLanguageUseCase
+    private lateinit var setLanguageUseCase: SetSettingUseCase<AppLanguage>
+    private lateinit var getLanguageUseCase: GetSettingUseCase<AppLanguage>
 
     @Before
     fun setup() {
         fakeRepo = FakeSettingsRepository()
-        setLanguageUseCase = SetLanguageUseCase(fakeRepo)
-        getLanguageUseCase = GetLanguageUseCase(fakeRepo)
+        setLanguageUseCase = SetSettingUseCase<AppLanguage>(setter = fakeRepo::setLanguage)
+        getLanguageUseCase = GetSettingUseCase<AppLanguage>(getter = fakeRepo::getLanguage)
     }
 
     @Test
@@ -167,7 +167,7 @@ class SetLanguageUseCaseTest {
             val throwingRepo = mockk<SettingsRepository>()
             coEvery { throwingRepo.setLanguage(any()) } throws IllegalStateException("write failure")
 
-            val result = SetLanguageUseCase(throwingRepo)(AppLanguage.GERMAN)
+            val result = SetSettingUseCase<AppLanguage>(setter = throwingRepo::setLanguage)(AppLanguage.GERMAN)
 
             assertTrue(result.isFailure)
         }

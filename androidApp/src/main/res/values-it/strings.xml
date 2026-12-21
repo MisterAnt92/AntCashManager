@@ -375,13 +375,10 @@
     <string name="settings_backup_frequency_biweekly">Bi-settimanale</string>
     <string name="settings_backup_frequency_monthly">Mensile</string>
     <string name="settings_auto_backup_destination_local">Locale</string>
-
-    <string name="settings_auto_backup_google_drive_coming_soon">Prossimamente</string>
     <string name="settings_auto_backup_google_drive_sign_in_title">Abilita Backup su Google Drive</string>
     <string name="settings_auto_backup_google_drive_sign_in_message">Accedi con il tuo account Google per abilitare i backup automatici su Google Drive. I tuoi dati saranno crittografati e archiviati in modo sicuro.</string>
     <string name="settings_auto_backup_google_drive_sign_in">Accedi con Google</string>
     <string name="settings_auto_backup_google_drive_signing_in">Accesso a Google in corso…</string>
-    <string name="settings_auto_backup_google_drive_sign_out">Disconnetiti da Google</string>
     <string name="settings_auto_backup_path_button">Percorso Backup</string>
     <string name="settings_auto_backup_path_not_selected">Nessuna cartella selezionata</string>
     <string name="settings_auto_backup_path_subtitle">Scegli dove salvare i backup automatici</string>

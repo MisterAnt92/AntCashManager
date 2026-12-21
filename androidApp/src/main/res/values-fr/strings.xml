@@ -272,7 +272,6 @@
     <string name="settings_backup_frequency_biweekly">Toutes les deux semaines</string>
     <string name="settings_backup_frequency_monthly">Mensuel</string>
     <string name="settings_auto_backup_destination_local">Stockage local</string>
-    <string name="settings_auto_backup_google_drive_coming_soon">\u00c0 venir bient\u00f4t</string>
     <string name="auto_backup_notification_channel_name">Erreurs de sauvegarde automatique</string>
     <string name="auto_backup_notification_channel_description">Notifications en cas d\'\u00e9chec de la sauvegarde automatique</string>
     <string name="auto_backup_notification_failure_title">\u00c9chec de la sauvegarde automatique</string>
@@ -331,7 +330,6 @@
     <string name="settings_auto_backup_google_drive_sign_in_message">Connectez-vous avec votre compte Google pour activer les sauvegardes automatiques sur Google Drive. Vos donn\u00e9es seront chiffr\u00e9es et stock\u00e9es en toute s\u00e9curit\u00e9.</string>
     <string name="settings_auto_backup_google_drive_sign_in">Se connecter avec Google</string>
     <string name="settings_auto_backup_google_drive_signing_in">Connexion \u00e0 Google en cours\u2026</string>
-    <string name="settings_auto_backup_google_drive_sign_out">Se d\u00e9connecter de Google</string>
     <string name="settings_auto_backup_path_button">Chemin de Sauvegarde</string>
     <string name="settings_auto_backup_path_not_selected">Aucun dossier sélectionné</string>
     <string name="settings_auto_backup_path_subtitle">Choisissez où enregistrer les sauvegardes automatiques</string>

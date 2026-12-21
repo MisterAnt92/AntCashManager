@@ -1,19 +1,18 @@
 package com.antcashmanager.android.drive
 
 import android.content.Context
+import android.content.Intent
 import co.touchlab.kermit.Logger
-import com.antcashmanager.android.BuildConfig
-import com.antcashmanager.android.data.storage.EncryptedGoogleDriveStorage
 import com.google.api.client.http.ByteArrayContent
 import com.google.api.client.http.HttpRequestInitializer
 import com.google.api.client.http.javanet.NetHttpTransport
 import com.google.api.client.json.gson.GsonFactory
 import com.google.api.services.drive.Drive
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 import java.io.IOException
 import com.google.api.services.drive.model.File as DriveFile
-import com.antcashmanager.android.auth.GoogleSignInManager
 import com.antcashmanager.domain.repository.SettingsRepository
 
 /**
@@ -34,7 +33,7 @@ import com.antcashmanager.domain.repository.SettingsRepository
  *
  * **Utilizzo**:
  * ```kotlin
- * val manager = DriveUploadManager(context, signInManager, settingsRepository)
+ * val manager = DriveUploadManager(context, authManager, settingsRepository)
  * val result = manager.ensureFolderExists()  // Crea cartella se non esiste
  * if (result.isSuccess) {
  *     val uploadResult = manager.uploadBackupFile(
@@ -62,18 +61,18 @@ import com.antcashmanager.domain.repository.SettingsRepository
  */
 class DriveUploadManager(
     private val context: Context,
-    private val signInManager: GoogleSignInManager,
+    private val authManager: DriveAuthManager,
     private val settingsRepository: SettingsRepository,
-) {
-    // ── Feature Gating: Google Drive Backup ──
-    init {
-        if (!BuildConfig.INCLUDE_DRIVE_BACKUP) {
-            throw UnsupportedOperationException(
-                "Google Drive backup is not included in this build variant (lite). " +
-                    "Use 'full' variant to enable Drive backup functionality.",
-            )
-        }
-    }
+) : DriveBackupGateway {
+    override val isAvailable: Boolean = true
+
+    override suspend fun isConnected(): Boolean = authManager.isConnected()
+
+    override suspend fun authorize(): DriveAuthOutcome = authManager.authorize()
+
+    override suspend fun completeConsent(data: Intent?): DriveAuthOutcome = authManager.completeConsent(data)
+
+    override suspend fun disconnect() = authManager.disconnect()
 
     companion object {
         private const val BACKUP_FOLDER_NAME = "AntCashManager"
@@ -84,7 +83,13 @@ class DriveUploadManager(
     }
 
     private val logger = Logger
-    private val tokenStorage = EncryptedGoogleDriveStorage(context)
+
+    /** Legge il folder ID salvato (null se assente o vuoto). */
+    private suspend fun readSavedFolderId(): String? =
+        settingsRepository
+            .getGoogleDriveFolderId()
+            .first()
+            ?.takeIf { it.isNotBlank() }
 
     /**
      * Crea la cartella di backup su Google Drive (one-shot).
@@ -101,13 +106,13 @@ class DriveUploadManager(
      *
      * **Risultato**: Folder ID di "/AntCashManager/Backups"
      */
-    suspend fun ensureFolderExists(): Result<String> {
+    override suspend fun ensureFolderExists(): Result<String> {
         return try {
             logger.d(tag = "DriveUploadManager") { "Ensuring backup folder exists" }
 
             // Prova a leggere il folder ID salvato
-            val savedFolderId = settingsRepository.getGoogleDriveFolderId().toString()
-            if (savedFolderId.isNotEmpty() && savedFolderId != "null") {
+            val savedFolderId = readSavedFolderId()
+            if (savedFolderId != null) {
                 logger.d(tag = "DriveUploadManager") { "Folder ID already saved: $savedFolderId" }
                 // Opzionale: verificare che il folder esista ancora (HEAD request)
                 // Per ora, supponiamo che sia valido
@@ -284,18 +289,17 @@ class DriveUploadManager(
      *
      * **Risultato**: File ID su Google Drive
      */
-    suspend fun uploadBackupFile(
+    override suspend fun uploadBackupFile(
         fileName: String,
         fileContent: ByteArray,
-        mimeType: String = "application/json",
-        folderId: String? = null,
+        mimeType: String,
     ): Result<String> {
         return try {
             logger.d(tag = "DriveUploadManager") { "Uploading backup file: $fileName" }
 
             // Ottieni il folder ID (salvato da ensureFolderExists)
-            val backupFolderId = folderId ?: settingsRepository.getGoogleDriveFolderId().toString()
-            if (backupFolderId.isEmpty() || backupFolderId == "null") {
+            val backupFolderId = readSavedFolderId()
+            if (backupFolderId == null) {
                 logger.e(tag = "DriveUploadManager") { "Backup folder ID not found — call ensureFolderExists() first" }
                 return Result.failure(Exception("Backup folder not configured"))
             }
@@ -353,13 +357,13 @@ class DriveUploadManager(
                     e.message?.contains("401") == true -> {
                         if (retryCount < 1) {
                             logger.w(tag = "DriveUploadManager") { "Token expired (401) — refreshing and retrying" }
-                            val tokenResult = signInManager.refreshAccessToken()
-                            if (tokenResult.isSuccess) {
+                            val outcome = authManager.authorize()
+                            if (outcome is DriveAuthOutcome.Authorized) {
                                 // Retry upload
                                 uploadWithRetry(fileName, fileContent, mimeType, folderId, retryCount + 1)
                             } else {
                                 Result.failure(
-                                    Exception("Token refresh failed: ${tokenResult.exceptionOrNull()?.message}"),
+                                    Exception("Token refresh failed: ${(outcome as? DriveAuthOutcome.Failed)?.message ?: "consent required"}"),
                                 )
                             }
                         } else {
@@ -398,12 +402,12 @@ class DriveUploadManager(
     /**
      * Crea il Drive service con l'access token corrente.
      *
-     * **Nota**: L'access token è letto da EncryptedSharedPreferences (cifrato).
+     * **Nota**: L'access token è letto da EncryptedGoogleDriveStorage (cifrato con Android Keystore).
      * Google API client lo usa automaticamente per autorizzare le richieste.
      */
     private suspend fun createDriveService(): Drive? {
         return try {
-            val accessToken = tokenStorage.getAccessToken()
+            val accessToken = authManager.accessToken()
             if (accessToken == null) {
                 logger.e(tag = "DriveUploadManager") { "No access token available" }
                 return null
@@ -426,67 +430,6 @@ class DriveUploadManager(
         } catch (e: Exception) {
             logger.e(tag = "DriveUploadManager") { "Error creating Drive service: ${e.message}" }
             null
-        }
-    }
-
-    /**
-     * Rimuove un file da Google Drive (opzionale, per cleanup).
-     *
-     * **Utilizzo**: Cancellare file di backup obsoleti.
-     * Non è critico — può essere implementato in una versione futura.
-     */
-    suspend fun deleteFile(fileId: String): Result<Unit> {
-        return try {
-            val drive =
-                createDriveService()
-                    ?: return Result.failure(Exception("Failed to create Drive service"))
-
-            logger.d(tag = "DriveUploadManager") { "Deleting file: $fileId" }
-            drive.Files().delete(fileId).execute()
-            logger.d(tag = "DriveUploadManager") { "File deleted: $fileId" }
-            Result.success(Unit)
-        } catch (e: Exception) {
-            logger.e(tag = "DriveUploadManager") { "Error deleting file: ${e.message}" }
-            Result.failure(e)
-        }
-    }
-
-    /**
-     * Lista i file di backup nella cartella (debug/admin utility).
-     *
-     * **Utilizzo**: Verificare quali backup sono già su Google Drive.
-     * Non è critico — può essere usato per UI futura (lista backup).
-     */
-    suspend fun listBackupFiles(folderId: String? = null): Result<List<DriveFile>> {
-        return try {
-            val drive =
-                createDriveService()
-                    ?: return Result.failure(Exception("Failed to create Drive service"))
-
-            val backupFolderId = folderId ?: settingsRepository.getGoogleDriveFolderId().toString()
-            if (backupFolderId.isEmpty() || backupFolderId == "null") {
-                return Result.failure(Exception("Backup folder ID not found"))
-            }
-
-            logger.d(tag = "DriveUploadManager") { "Listing backup files in folder: $backupFolderId" }
-
-            val files =
-                drive
-                    .Files()
-                    .list()
-                    .setQ("'$backupFolderId' in parents AND trashed = false")
-                    .setSpaces("drive")
-                    .setFields("files(id, name, createdTime, size, mimeType)")
-                    .setPageSize(100)
-                    .setOrderBy("createdTime desc")
-                    .execute()
-                    .files
-
-            logger.d(tag = "DriveUploadManager") { "Found ${files?.size ?: 0} backup files" }
-            Result.success(files ?: emptyList())
-        } catch (e: Exception) {
-            logger.e(tag = "DriveUploadManager") { "Error listing files: ${e.message}" }
-            Result.failure(e)
         }
     }
 }

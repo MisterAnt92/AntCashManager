@@ -2,6 +2,7 @@ package com.antcashmanager.android.ui.screen.settings.dataManagement
 
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.IntentSenderRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.StringRes
 import androidx.compose.foundation.clickable
@@ -77,6 +78,18 @@ fun SettingsDataScreen(navController: NavController) {
     val state by viewModel.state.collectAsStateWithLifecycle()
 
     val onEvent = viewModel::emitEvent
+
+    // Consenso Google Drive: il ViewModel fornisce il PendingIntent, il risultato torna come evento
+    val driveConsentLauncher =
+        rememberLauncherForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) { result ->
+            onEvent(SettingsDataEvent.DriveConsentResultEvent(result.data))
+        }
+    LaunchedEffect(state.pendingDriveConsent) {
+        state.pendingDriveConsent?.let { pending ->
+            driveConsentLauncher.launch(IntentSenderRequest.Builder(pending.intentSender).build())
+        }
+    }
+
     SettingsDataContent(
         state = state,
         onDeleteAllData = { onEvent(SettingsDataEvent.DeleteAllDataEvent) },
@@ -108,7 +121,6 @@ fun SettingsDataScreen(navController: NavController) {
         autoBackupFolderUri = state.autoBackupFolderUri,
         autoBackupDestination = state.autoBackupDestination,
         autoBackupFrequency = state.autoBackupFrequency,
-        googleDriveUserEmail = state.googleDriveUserEmail,
         isGoogleDriveSignedIn = state.isGoogleDriveSignedIn,
         showGoogleSignInDialog = state.showGoogleSignInDialog,
         googleDriveSignInLoading = state.googleDriveSignInLoading,
@@ -155,7 +167,6 @@ internal fun SettingsDataContent(
     autoBackupFolderUri: String? = null,
     autoBackupDestination: BackupDestination = BackupDestination.LOCAL,
     autoBackupFrequency: BackupFrequency = BackupFrequency.WEEKLY,
-    googleDriveUserEmail: String? = null,
     isGoogleDriveSignedIn: Boolean = false,
     showGoogleSignInDialog: Boolean = false,
     googleDriveSignInLoading: Boolean = false,
@@ -413,8 +424,6 @@ internal fun SettingsDataContent(
                         autoBackupDestination = autoBackupDestination,
                         autoBackupFrequency = autoBackupFrequency,
                         googleDriveFolderId = state.googleDriveFolderId,
-                        googleDriveFolderName = state.googleDriveFolderName,
-                        googleDriveUserEmail = googleDriveUserEmail,
                         isGoogleDriveSignedIn = isGoogleDriveSignedIn,
                         onAutoBackupEnabledChange = handleAutoBackupToggle,
                         onAutoBackupDestinationChange = onAutoBackupDestinationChange,
@@ -496,8 +505,6 @@ internal fun SettingsDataContent(
                         autoBackupFolderUri = state.autoBackupFolderUri,
                         autoBackupDestination = autoBackupDestination,
                         googleDriveFolderId = state.googleDriveFolderId,
-                        googleDriveFolderName = state.googleDriveFolderName,
-                        googleDriveUserEmail = googleDriveUserEmail,
                         isGoogleDriveSignedIn = isGoogleDriveSignedIn,
                         onAutoBackupEnabledChange = handleAutoBackupToggle,
                         onAutoBackupDestinationChange = onAutoBackupDestinationChange,
@@ -787,8 +794,6 @@ private fun DataManagementSection(
     autoBackupDestination: BackupDestination = BackupDestination.LOCAL,
     autoBackupFrequency: BackupFrequency = BackupFrequency.WEEKLY,
     googleDriveFolderId: String? = null,
-    googleDriveFolderName: String? = null,
-    googleDriveUserEmail: String? = null,
     isGoogleDriveSignedIn: Boolean = false,
     onAutoBackupEnabledChange: (Boolean) -> Unit = {},
     onAutoBackupDestinationChange: (BackupDestination) -> Unit = {},
@@ -875,17 +880,14 @@ private fun DataManagementSection(
                 destination = autoBackupDestination,
                 autoBackupFolderUri = autoBackupFolderUri,
                 googleDriveFolderId = googleDriveFolderId,
-                googleDriveFolderName = googleDriveFolderName,
-                googleDriveUserEmail = googleDriveUserEmail,
+                isGoogleDriveConnected = isGoogleDriveSignedIn,
                 onSelectBackupPath = onSelectBackupPathAction,
             )
 
             // Google Drive status section (only when Google Drive is configured)
-            if (autoBackupDestination == BackupDestination.GOOGLE_DRIVE && !googleDriveUserEmail.isNullOrBlank()) {
+            if (autoBackupDestination == BackupDestination.GOOGLE_DRIVE && isGoogleDriveSignedIn) {
                 VerticalSpacer(SpacingSize.XS)
-                AutoBackupGoogleDriveStatusSection(
-                    googleDriveUserEmail = googleDriveUserEmail,
-                )
+                AutoBackupGoogleDriveStatusSection()
             }
         }
 
@@ -994,8 +996,7 @@ private fun AutoBackupPathSection(
     destination: BackupDestination = BackupDestination.LOCAL,
     autoBackupFolderUri: String? = null,
     googleDriveFolderId: String? = null,
-    googleDriveFolderName: String? = null,
-    googleDriveUserEmail: String? = null,
+    isGoogleDriveConnected: Boolean = false,
     onSelectBackupPath: () -> Unit = {},
 ) {
     AppCard(
@@ -1012,34 +1013,31 @@ private fun AutoBackupPathSection(
     AutoBackupPathLabel(
         destination = destination,
         localFolderUri = autoBackupFolderUri,
-        googleDriveFolderName = googleDriveFolderName,
-        googleDriveEmail = googleDriveUserEmail,
+        isGoogleDriveConnected = isGoogleDriveConnected,
     )
 }
 
 /**
  * Mostra il percorso selezionato per il backup automatico in una label separata.
  * Visualizza il nome finale della cartella (non l'URI completo) per backup locale,
- * oppure il nome della cartella Google Drive con email per backup su Google Drive.
+ * oppure lo stato di connessione per backup su Google Drive.
  *
  * Esempi:
  * - "Percorso selezionato: AntCashManager/Backups" (LOCAL)
- * - "Percorso selezionato: AntCashManager/Backups (user@gmail.com)" (GOOGLE_DRIVE)
+ * - "Percorso selezionato: Backup configurato per Google Drive" (GOOGLE_DRIVE)
  * - "Percorso selezionato: Nessuna cartella selezionata" (se null)
  */
 @Composable
 private fun AutoBackupPathLabel(
     destination: BackupDestination = BackupDestination.LOCAL,
     localFolderUri: String? = null,
-    googleDriveFolderName: String? = null,
-    googleDriveEmail: String? = null,
+    isGoogleDriveConnected: Boolean = false,
 ) {
     val selectedPathText =
         formatAutoBackupPath(
             destination = destination,
             localFolderUri = localFolderUri,
-            googleDriveFolderName = googleDriveFolderName,
-            googleDriveEmail = googleDriveEmail,
+            isGoogleDriveConnected = isGoogleDriveConnected,
         )
     val labelText = stringResource(R.string.settings_auto_backup_path_selected, selectedPathText)
 
@@ -1052,16 +1050,12 @@ private fun AutoBackupPathLabel(
 }
 
 /**
- * Mostra lo status di Google Drive quando è configurato per il backup automatico.
- * Visualizza: "Backup configurato per Google Drive (email@gmail.com)"
+ * Mostra lo status di Google Drive quando il backup automatico è autorizzato.
  */
 @Composable
-private fun AutoBackupGoogleDriveStatusSection(googleDriveUserEmail: String? = null) {
-    if (googleDriveUserEmail.isNullOrBlank()) return
-
+private fun AutoBackupGoogleDriveStatusSection() {
     AppCard(
         title = stringResource(R.string.settings_auto_backup_google_drive_configured),
-        subtitle = googleDriveUserEmail,
         leadingIcon = Icons.Default.CloudUpload,
         iconBackgroundColor = MaterialTheme.colorScheme.secondaryContainer,
         iconTint = MaterialTheme.colorScheme.onSecondaryContainer,
@@ -1090,8 +1084,7 @@ private fun AutoBackupGoogleDriveStatusSection(googleDriveUserEmail: String? = n
 private fun formatAutoBackupPath(
     destination: BackupDestination = BackupDestination.LOCAL,
     localFolderUri: String? = null,
-    googleDriveFolderName: String? = null,
-    googleDriveEmail: String? = null,
+    isGoogleDriveConnected: Boolean = false,
 ): String =
     when (destination) {
         BackupDestination.LOCAL -> {
@@ -1110,14 +1103,10 @@ private fun formatAutoBackupPath(
         }
 
         BackupDestination.GOOGLE_DRIVE -> {
-            if (googleDriveFolderName.isNullOrBlank()) {
-                stringResource(R.string.settings_auto_backup_path_not_selected)
+            if (isGoogleDriveConnected) {
+                stringResource(R.string.settings_auto_backup_google_drive_configured)
             } else {
-                if (googleDriveEmail.isNullOrBlank()) {
-                    googleDriveFolderName
-                } else {
-                    "$googleDriveFolderName ($googleDriveEmail)"
-                }
+                stringResource(R.string.settings_auto_backup_path_not_selected)
             }
         }
     }

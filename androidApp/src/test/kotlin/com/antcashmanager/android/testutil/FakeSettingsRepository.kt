@@ -72,9 +72,6 @@ open class FakeSettingsRepository : SettingsRepository {
     val autoBackupFolderUri = MutableStateFlow<String?>(null)
     val backupFrequency = MutableStateFlow(BackupFrequency.WEEKLY)
     val googleDriveFolderId = MutableStateFlow<String?>(null)
-    val googleDriveFolderName = MutableStateFlow<String?>(null)
-    val googleDriveAuthToken = MutableStateFlow<String?>(null)
-    val googleDriveRefreshToken = MutableStateFlow<String?>(null)
     val googleDriveUserEmail = MutableStateFlow<String?>(null)
     val defaultPaymentType = MutableStateFlow("ELECTRONIC")
 
@@ -307,24 +304,6 @@ open class FakeSettingsRepository : SettingsRepository {
         googleDriveFolderId.value = folderId
     }
 
-    override fun getGoogleDriveFolderName(): Flow<String?> = googleDriveFolderName
-
-    override suspend fun setGoogleDriveFolderName(folderName: String?) {
-        googleDriveFolderName.value = folderName
-    }
-
-    override fun getGoogleDriveAuthToken(): Flow<String?> = googleDriveAuthToken
-
-    override suspend fun setGoogleDriveAuthToken(token: String?) {
-        googleDriveAuthToken.value = token
-    }
-
-    override fun getGoogleDriveRefreshToken(): Flow<String?> = googleDriveRefreshToken
-
-    override suspend fun setGoogleDriveRefreshToken(token: String?) {
-        googleDriveRefreshToken.value = token
-    }
-
     override fun getGoogleDriveUserEmail(): Flow<String?> = googleDriveUserEmail
 
     override suspend fun setGoogleDriveUserEmail(email: String?) {
@@ -398,7 +377,6 @@ open class FakeSettingsRepository : SettingsRepository {
         autoBackupFolderUri.value = null
         backupFrequency.value = BackupFrequency.WEEKLY
         googleDriveFolderId.value = null
-        googleDriveFolderName.value = null
         googleDriveUserEmail.value = null
         defaultPaymentType.value = "ELECTRONIC"
         useDynamicColor.value = true

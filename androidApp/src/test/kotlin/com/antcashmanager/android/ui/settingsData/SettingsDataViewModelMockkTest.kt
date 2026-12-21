@@ -31,7 +31,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
-import com.antcashmanager.android.auth.GoogleSignInManager
+import com.antcashmanager.android.drive.DriveBackupGateway
 import com.antcashmanager.android.work.AutoBackupScheduler
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -553,7 +553,7 @@ class SettingsDataViewModelMockkTest : BaseUnitTest() {
 
     private fun buildViewModel(): SettingsDataViewModel {
         val autoBackupScheduler: AutoBackupScheduler = mockk(relaxed = true)
-        val googleSignInManager: GoogleSignInManager = mockk(relaxed = true)
+        val driveBackupGateway: DriveBackupGateway = mockk(relaxed = true)
         val performanceTracker: PerformanceTracker = mockk(relaxed = true)
         val errorTracker: ErrorTracker = mockk(relaxed = true)
 
@@ -564,7 +564,7 @@ class SettingsDataViewModelMockkTest : BaseUnitTest() {
             deleteAllTransactionsUseCase = deleteAllTransactionsUseCase,
             backupService = backupService,
             autoBackupScheduler = autoBackupScheduler,
-            googleSignInManager = googleSignInManager,
+            driveBackupGateway = driveBackupGateway,
             performanceTracker = performanceTracker,
             errorTracker = errorTracker,
             analyticsManager = mockk(relaxed = true),

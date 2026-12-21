@@ -17,7 +17,7 @@ import com.antcashmanager.domain.model.Transaction
 import com.antcashmanager.domain.model.TransactionSuggestions
 import com.antcashmanager.domain.model.TransactionType
 import com.antcashmanager.domain.usecase.category.GetCategoriesUseCase
-import com.antcashmanager.domain.usecase.settings.GetMealVoucherValueUseCase
+import com.antcashmanager.domain.usecase.settings.GetSettingUseCase
 import com.antcashmanager.domain.usecase.transaction.DeleteTransactionUseCase
 import com.antcashmanager.domain.usecase.transaction.GetTransactionByIdUseCase
 import com.antcashmanager.domain.usecase.transaction.GetTransactionSuggestionsUseCase
@@ -1510,7 +1510,7 @@ class AddTransactionViewModelTest : BaseUnitTest() {
 
     private fun createViewModel(transactionId: Long? = null): AddTransactionViewModel {
         val getCategoriesUC = GetCategoriesUseCase(categoryRepository, testDispatcher)
-        val getMealVoucherValueUC = GetMealVoucherValueUseCase(settingsRepository, testDispatcher)
+        val getMealVoucherValueUC = GetSettingUseCase<Double>(getter = settingsRepository::getMealVoucherValue, testDispatcher)
         val getTransactionByIdUC = GetTransactionByIdUseCase(transactionRepository, testDispatcher)
         val insertTransactionUC = InsertTransactionUseCase(transactionRepository, testDispatcher)
         val updateTransactionUC = UpdateTransactionUseCase(transactionRepository, testDispatcher)

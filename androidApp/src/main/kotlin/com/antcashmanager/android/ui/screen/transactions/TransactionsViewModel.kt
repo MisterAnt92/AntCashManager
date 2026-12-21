@@ -4,30 +4,34 @@ package com.antcashmanager.android.ui.screen.transactions
 // STATE
 // ══════════════════════════════════════════════════════════════════════════════
 
+import android.os.Bundle
 import androidx.lifecycle.viewModelScope
+import com.antcashmanager.android.analytics.AnalyticsConstants.Events
+import com.antcashmanager.android.analytics.AnalyticsConstants.Params
+import com.antcashmanager.android.analytics.AnalyticsManager
 import com.antcashmanager.android.analytics.tracker.EngagementTracker
 import com.antcashmanager.android.ui.base.AndroidBaseViewModel
 import com.antcashmanager.android.ui.screen.transactions.event.TransactionsEvent
 import com.antcashmanager.android.util.withCorrectAmounts
+import com.antcashmanager.domain.model.Category
 import com.antcashmanager.domain.model.PaymentType
 import com.antcashmanager.domain.model.SavedDateFilter
 import com.antcashmanager.domain.model.Transaction
+import com.antcashmanager.domain.model.TransactionDisplayType
 import com.antcashmanager.domain.model.TransactionSuggestions
 import com.antcashmanager.domain.model.TransactionType
 import com.antcashmanager.domain.repository.CategoryRepository
 import com.antcashmanager.domain.repository.SettingsRepository
 import com.antcashmanager.domain.repository.TransactionRepository
 import com.antcashmanager.domain.usecase.category.GetCategoriesUseCase
-import com.antcashmanager.domain.usecase.settings.GetTransactionsDateFilterStateUseCase
-import com.antcashmanager.domain.usecase.settings.SetTransactionsDateFilterStateUseCase
+import com.antcashmanager.domain.usecase.settings.GetSettingUseCase
+import com.antcashmanager.domain.usecase.settings.SetSettingUseCase
 import com.antcashmanager.domain.usecase.transaction.DeleteTransactionUseCase
 import com.antcashmanager.domain.usecase.transaction.FilterTransactionsUseCase
 import com.antcashmanager.domain.usecase.transaction.GetTransactionSuggestionsUseCase
 import com.antcashmanager.domain.usecase.transaction.GetTransactionsUseCase
 import com.antcashmanager.domain.usecase.transaction.InsertTransactionUseCase
 import com.antcashmanager.domain.usecase.transaction.TransactionFilterParams
-import com.antcashmanager.domain.model.Category
-import com.antcashmanager.domain.model.TransactionDisplayType
 import com.antcashmanager.domain.usecase.transaction.UpdateTransactionUseCase
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
@@ -42,15 +46,11 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
-import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import android.os.Bundle
-import com.antcashmanager.android.analytics.AnalyticsConstants.Events
-import com.antcashmanager.android.analytics.AnalyticsConstants.Params
-import com.antcashmanager.android.analytics.AnalyticsManager
 
 // ══════════════════════════════════════════════════════════════════════════════
 // VIEWMODEL
@@ -65,8 +65,8 @@ class TransactionsViewModel(
     private val getCategoriesUseCase: GetCategoriesUseCase,
     private val filterTransactionsUseCase: FilterTransactionsUseCase,
     private val getTransactionSuggestionsUseCase: GetTransactionSuggestionsUseCase,
-    private val getTransactionsDateFilterStateUseCase: GetTransactionsDateFilterStateUseCase,
-    private val setTransactionsDateFilterStateUseCase: SetTransactionsDateFilterStateUseCase,
+    private val getTransactionsDateFilterStateUseCase: GetSettingUseCase<SavedDateFilter>,
+    private val setTransactionsDateFilterStateUseCase: SetSettingUseCase<SavedDateFilter>,
     private val settingsRepository: SettingsRepository,
     dispatcher: CoroutineDispatcher = Dispatchers.Default,
     private val engagementTracker: EngagementTracker,
@@ -116,13 +116,13 @@ class TransactionsViewModel(
                 dispatcher = dispatcher,
             ),
         getTransactionsDateFilterStateUseCase =
-            GetTransactionsDateFilterStateUseCase(
-                settingsRepository = settingsRepository,
+            GetSettingUseCase<SavedDateFilter>(
+                getter = settingsRepository::getTransactionsDateFilterState,
                 dispatcher = dispatcher,
             ),
         setTransactionsDateFilterStateUseCase =
-            SetTransactionsDateFilterStateUseCase(
-                settingsRepository = settingsRepository,
+            SetSettingUseCase<SavedDateFilter>(
+                setter = settingsRepository::setTransactionsDateFilterState,
                 dispatcher = dispatcher,
             ),
         settingsRepository = settingsRepository,

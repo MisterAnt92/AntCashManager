@@ -346,12 +346,10 @@
     <string name="settings_backup_frequency_biweekly">Кожні два тижні</string>
     <string name="settings_backup_frequency_monthly">Щомісяця</string>
     <string name="settings_auto_backup_destination_local">Локально</string>
-    <string name="settings_auto_backup_google_drive_coming_soon">Найближчим часом</string>
     <string name="settings_auto_backup_google_drive_sign_in_title">Увімкнути резервне копіювання на Google Drive</string>
     <string name="settings_auto_backup_google_drive_sign_in_message">Увійдіть за допомогою облікового запису Google, щоб увімкнути автоматичне резервне копіювання на Google Drive. Ваші дані будуть зашифровані та безпечно збережені.</string>
     <string name="settings_auto_backup_google_drive_sign_in">Увійти через Google</string>
     <string name="settings_auto_backup_google_drive_signing_in">Вхід до Google…</string>
-    <string name="settings_auto_backup_google_drive_sign_out">Вихід з Google</string>
     <string name="settings_auto_backup_path_button">Шлях резервної копії</string>
     <string name="settings_auto_backup_path_not_selected">Папка не вибрана</string>
     <string name="settings_auto_backup_path_subtitle">Виберіть, де зберігати автоматичні резервні копії</string>

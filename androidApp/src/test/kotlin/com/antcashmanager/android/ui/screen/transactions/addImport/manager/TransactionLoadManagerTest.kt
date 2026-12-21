@@ -9,7 +9,7 @@ import com.antcashmanager.domain.model.Category
 import com.antcashmanager.domain.model.Transaction
 import com.antcashmanager.domain.model.TransactionType
 import com.antcashmanager.domain.usecase.category.GetCategoriesUseCase
-import com.antcashmanager.domain.usecase.settings.GetMealVoucherValueUseCase
+import com.antcashmanager.domain.usecase.settings.GetSettingUseCase
 import com.antcashmanager.domain.usecase.transaction.GetTransactionByIdUseCase
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import org.junit.Assert.assertEquals
@@ -33,7 +33,7 @@ class TransactionLoadManagerTest : BaseUnitTest() {
     private lateinit var settingsRepository: FakeSettingsRepository
     private lateinit var transactionRepository: FakeTransactionRepository
     private lateinit var getCategoriesUseCase: GetCategoriesUseCase
-    private lateinit var getMealVoucherValueUseCase: GetMealVoucherValueUseCase
+    private lateinit var getMealVoucherValueUseCase: GetSettingUseCase<Double>
     private lateinit var getTransactionByIdUseCase: GetTransactionByIdUseCase
     private lateinit var manager: TransactionLoadManager
 
@@ -64,7 +64,7 @@ class TransactionLoadManagerTest : BaseUnitTest() {
         settingsRepository = FakeSettingsRepository()
         transactionRepository = FakeTransactionRepository(listOf(mockTransaction))
         getCategoriesUseCase = GetCategoriesUseCase(categoryRepository)
-        getMealVoucherValueUseCase = GetMealVoucherValueUseCase(settingsRepository)
+        getMealVoucherValueUseCase = GetSettingUseCase<Double>(getter = settingsRepository::getMealVoucherValue)
         getTransactionByIdUseCase = GetTransactionByIdUseCase(transactionRepository)
         manager =
             TransactionLoadManager(

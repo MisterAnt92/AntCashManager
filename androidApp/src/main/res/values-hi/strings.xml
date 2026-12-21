@@ -343,12 +343,10 @@
     <string name="settings_backup_frequency_biweekly">हर दो सप्ताह</string>
     <string name="settings_backup_frequency_monthly">मासिक</string>
     <string name="settings_auto_backup_destination_local">स्थानीय</string>
-    <string name="settings_auto_backup_google_drive_coming_soon">जल्द आ रहा है</string>
     <string name="settings_auto_backup_google_drive_sign_in_title">Google Drive बैकअप सक्षम करें</string>
     <string name="settings_auto_backup_google_drive_sign_in_message">Google Drive पर स्वचालित बैकअप सक्षम करने के लिए अपने Google खाते से साइन इन करें। आपके डेटा को एनक्रिप्ट किया जाएगा और सुरक्षित रूप से संग्रहित किया जाएगा।</string>
     <string name="settings_auto_backup_google_drive_sign_in">Google से साइन इन करें</string>
     <string name="settings_auto_backup_google_drive_signing_in">Google में साइन इन किया जा रहा है…</string>
-    <string name="settings_auto_backup_google_drive_sign_out">Google से साइन आउट करें</string>
     <string name="settings_auto_backup_path_button">बैकअप पथ</string>
     <string name="settings_auto_backup_path_not_selected">कोई फ़ोल्डर चयनित नहीं</string>
     <string name="settings_auto_backup_path_subtitle">स्वचालित बैकअप कहाँ सहेजे जाएं यह चुनें</string>

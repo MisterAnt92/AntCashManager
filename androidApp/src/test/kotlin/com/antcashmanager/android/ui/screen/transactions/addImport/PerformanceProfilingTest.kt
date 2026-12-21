@@ -11,7 +11,7 @@ import com.antcashmanager.domain.model.Category
 import com.antcashmanager.domain.model.Transaction
 import com.antcashmanager.domain.model.TransactionType
 import com.antcashmanager.domain.usecase.category.GetCategoriesUseCase
-import com.antcashmanager.domain.usecase.settings.GetMealVoucherValueUseCase
+import com.antcashmanager.domain.usecase.settings.GetSettingUseCase
 import com.antcashmanager.domain.usecase.transaction.GetTransactionByIdUseCase
 import com.antcashmanager.domain.usecase.transaction.GetTransactionSuggestionsUseCase
 import com.antcashmanager.domain.usecase.transaction.InsertTransactionUseCase
@@ -147,7 +147,7 @@ class PerformanceProfilingTest : BaseUnitTest() {
     @Test
     fun `performance measure loadMealVoucherValue operation`() =
         runUnitTest {
-            val getMealVoucherUC = GetMealVoucherValueUseCase(settingsRepository)
+            val getMealVoucherUC = GetSettingUseCase<Double>(getter = settingsRepository::getMealVoucherValue)
             val loadManager =
                 TransactionLoadManager(
                     getTransactionByIdUseCase = mockk(relaxed = true),

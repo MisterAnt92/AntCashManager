@@ -114,9 +114,6 @@ public class SettingsRepositoryImpl(
     private val widgetOpacityKey = intPreferencesKey("widget_opacity")
     private val autoBackupDestinationKey = stringPreferencesKey("auto_backup_destination")
     private val googleDriveFolderIdKey = stringPreferencesKey("google_drive_folder_id")
-    private val googleDriveFolderNameKey = stringPreferencesKey("google_drive_folder_name")
-    private val googleDriveAuthTokenKey = stringPreferencesKey("google_drive_auth_token")
-    private val googleDriveRefreshTokenKey = stringPreferencesKey("google_drive_refresh_token")
     private val googleDriveUserEmailKey = stringPreferencesKey("google_drive_user_email")
     private val mealVoucherValueKey = doublePreferencesKey("meal_voucher_value")
     private val isTutorialCompletedKey = booleanPreferencesKey("is_tutorial_completed")
@@ -556,36 +553,6 @@ public class SettingsRepositoryImpl(
         deviceStore.edit { prefs ->
             if (folderId == null) prefs.remove(googleDriveFolderIdKey)
             else prefs[googleDriveFolderIdKey] = folderId
-        }
-    }
-
-    override fun getGoogleDriveFolderName(): Flow<String?> =
-        deviceStore.data.map { it[googleDriveFolderNameKey] }
-
-    override suspend fun setGoogleDriveFolderName(folderName: String?) {
-        deviceStore.edit { prefs ->
-            if (folderName == null) prefs.remove(googleDriveFolderNameKey)
-            else prefs[googleDriveFolderNameKey] = folderName
-        }
-    }
-
-    override fun getGoogleDriveAuthToken(): Flow<String?> =
-        deviceStore.data.map { it[googleDriveAuthTokenKey] }
-
-    override suspend fun setGoogleDriveAuthToken(token: String?) {
-        deviceStore.edit { prefs ->
-            if (token == null) prefs.remove(googleDriveAuthTokenKey)
-            else prefs[googleDriveAuthTokenKey] = token
-        }
-    }
-
-    override fun getGoogleDriveRefreshToken(): Flow<String?> =
-        deviceStore.data.map { it[googleDriveRefreshTokenKey] }
-
-    override suspend fun setGoogleDriveRefreshToken(token: String?) {
-        deviceStore.edit { prefs ->
-            if (token == null) prefs.remove(googleDriveRefreshTokenKey)
-            else prefs[googleDriveRefreshTokenKey] = token
         }
     }
 

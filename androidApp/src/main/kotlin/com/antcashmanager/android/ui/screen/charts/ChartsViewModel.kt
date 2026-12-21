@@ -1,9 +1,9 @@
 package com.antcashmanager.android.ui.screen.charts
 
+import android.os.Bundle
 import androidx.annotation.StringRes
 import androidx.lifecycle.viewModelScope
 import com.antcashmanager.android.R
-import android.os.Bundle
 import com.antcashmanager.android.analytics.AnalyticsConstants.Events
 import com.antcashmanager.android.analytics.AnalyticsConstants.Params
 import com.antcashmanager.android.analytics.AnalyticsManager
@@ -12,13 +12,14 @@ import com.antcashmanager.android.analytics.tracker.SegmentationTracker
 import com.antcashmanager.android.ui.base.AndroidBaseViewModel
 import com.antcashmanager.android.ui.screen.charts.view.ChartDetailsData
 import com.antcashmanager.android.util.withCorrectAmounts
+import com.antcashmanager.architecture.ErrorState
 import com.antcashmanager.domain.model.SavedDateFilter
 import com.antcashmanager.domain.model.Transaction
 import com.antcashmanager.domain.model.TransactionType
 import com.antcashmanager.domain.repository.SettingsRepository
 import com.antcashmanager.domain.repository.TransactionRepository
-import com.antcashmanager.domain.usecase.settings.GetChartsDateFilterStateUseCase
-import com.antcashmanager.domain.usecase.settings.SetChartsDateFilterStateUseCase
+import com.antcashmanager.domain.usecase.settings.GetSettingUseCase
+import com.antcashmanager.domain.usecase.settings.SetSettingUseCase
 import com.antcashmanager.domain.usecase.transaction.DateRange
 import com.antcashmanager.domain.usecase.transaction.GetTransactionsByDateRangeUseCase
 import kotlinx.coroutines.CoroutineDispatcher
@@ -29,22 +30,21 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.onEach
-import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.mapNotNull
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import com.antcashmanager.architecture.ErrorState
 import java.util.Calendar
 import kotlin.math.abs
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class ChartsViewModel(
     private val getTransactionsByDateRangeUseCase: GetTransactionsByDateRangeUseCase,
-    private val getChartsDateFilterStateUseCase: GetChartsDateFilterStateUseCase,
-    private val setChartsDateFilterStateUseCase: SetChartsDateFilterStateUseCase,
+    private val getChartsDateFilterStateUseCase: GetSettingUseCase<SavedDateFilter>,
+    private val setChartsDateFilterStateUseCase: SetSettingUseCase<SavedDateFilter>,
     private val performanceTracker: PerformanceTracker,
     private val segmentationTracker: SegmentationTracker,
     private val settingsRepository: SettingsRepository,
@@ -64,10 +64,10 @@ class ChartsViewModel(
                 transactionRepository = transactionRepository,
                 dispatcher = dispatcher,
             ),
-        getChartsDateFilterStateUseCase = GetChartsDateFilterStateUseCase(settingsRepository),
+        getChartsDateFilterStateUseCase = GetSettingUseCase<SavedDateFilter>(getter = settingsRepository::getChartsDateFilterState),
         setChartsDateFilterStateUseCase =
-            SetChartsDateFilterStateUseCase(
-                settingsRepository = settingsRepository,
+            SetSettingUseCase<SavedDateFilter>(
+                setter = settingsRepository::setChartsDateFilterState,
                 dispatcher = dispatcher,
             ),
         performanceTracker = performanceTracker,

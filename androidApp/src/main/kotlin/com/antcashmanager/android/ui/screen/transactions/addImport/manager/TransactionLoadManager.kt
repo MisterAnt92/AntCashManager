@@ -5,7 +5,7 @@ import com.antcashmanager.android.ui.screen.transactions.addImport.AddTransactio
 import com.antcashmanager.domain.model.Category
 import com.antcashmanager.domain.model.PaymentType
 import com.antcashmanager.domain.usecase.category.GetCategoriesUseCase
-import com.antcashmanager.domain.usecase.settings.GetMealVoucherValueUseCase
+import com.antcashmanager.domain.usecase.settings.GetSettingUseCase
 import com.antcashmanager.domain.usecase.transaction.GetTransactionByIdUseCase
 import kotlinx.coroutines.flow.first
 import kotlin.math.abs
@@ -24,7 +24,7 @@ import kotlin.math.abs
 class TransactionLoadManager(
     private val getTransactionByIdUseCase: GetTransactionByIdUseCase,
     private val getCategoriesUseCase: GetCategoriesUseCase,
-    private val getMealVoucherValueUseCase: GetMealVoucherValueUseCase,
+    private val getMealVoucherValueUseCase: GetSettingUseCase<Double>,
 ) {
     /**
      * Carica le categorie disponibili dal database.

@@ -1,14 +1,15 @@
 # ==============================================================================
 # ProGuard Rules for LITE Variant (No Google Drive Backup)
 # ==============================================================================
-# These rules apply ONLY to the 'lite' build variant
-# They exclude Google Drive API dependencies that are not used in lite builds
+# These rules apply ONLY to the 'lite' build variant.
+# The lite flavor has no Drive sources (DriveBackupModule binds UnavailableDriveBackupGateway)
+# and does not declare the Drive dependencies, so these are only -dontwarn guards.
 
 # ── LITE Variant: No Google Drive API ──
-# When INCLUDE_DRIVE_BACKUP = false, Google Drive classes are not referenced
-# R8 will remove them during shrinking, but we can be explicit:
+# R8 removes unreferenced Drive classes during shrinking; these rules only silence
+# warnings from transitive references:
 
-# Remove all Google Drive API classes (not referenced in lite variant)
+# Silence warnings for Drive API classes (not referenced in lite variant)
 -dontwarn com.google.api.services.drive.**
 -dontwarn com.google.api.client.**
 -dontwarn com.google.oauth.client.**

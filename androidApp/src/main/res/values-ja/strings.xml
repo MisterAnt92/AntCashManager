@@ -344,12 +344,10 @@
     <string name="settings_backup_frequency_biweekly">隔週</string>
     <string name="settings_backup_frequency_monthly">月次</string>
     <string name="settings_auto_backup_destination_local">ローカル</string>
-    <string name="settings_auto_backup_google_drive_coming_soon">近日公開予定</string>
     <string name="settings_auto_backup_google_drive_sign_in_title">Google Driveバックアップを有効にする</string>
     <string name="settings_auto_backup_google_drive_sign_in_message">Googleアカウントにサインインして、Google Driveへの自動バックアップを有効にしてください。データは暗号化され安全���保存されます。</string>
     <string name="settings_auto_backup_google_drive_sign_in">Googleでサインイン</string>
     <string name="settings_auto_backup_google_drive_signing_in">Googleにサインイン中…</string>
-    <string name="settings_auto_backup_google_drive_sign_out">Googleからサインアウト</string>
     <string name="settings_auto_backup_path_button">バックアップパス</string>
     <string name="settings_auto_backup_path_not_selected">フォルダが選択されていません</string>
     <string name="settings_auto_backup_path_subtitle">自動バックアップを保存する場所を選択</string>

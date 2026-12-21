@@ -63,11 +63,9 @@ android {
         register("full") {
             dimension = "variant"
             isDefault = true
-            buildConfigField("boolean", "INCLUDE_DRIVE_BACKUP", "true")
         }
         register("lite") {
             dimension = "variant"
-            buildConfigField("boolean", "INCLUDE_DRIVE_BACKUP", "false")
             // Regole R8 aggiuntive per ulteriore shrinking delle dipendenze Drive rimosse
             proguardFile("proguard-rules-lite.pro")
         }
@@ -170,6 +168,13 @@ android {
     }
 }
 
+// Robolectric (PackagePropertiesLoader) fallisce con InvalidJarIndexError su google-auth-library
+// (transitiva di google-api-client via Drive API). Il codice di produzione non lo usa:
+// esclusione limitata ai classpath di unit test del flavor full.
+configurations.matching { it.name.startsWith("full") && it.name.endsWith("UnitTestRuntimeClasspath") }.configureEach {
+    exclude(group = "com.google.auth")
+}
+
 dependencies {
     implementation(project(":shared"))
     implementation(libs.androidx.core.splashscreen)
@@ -200,13 +205,12 @@ dependencies {
     // WorkManager + DocumentFile
     implementation(libs.androidx.work.runtime.ktx)
     implementation(libs.androidx.documentfile)
-    // Google Drive Integration
-    implementation(libs.google.play.services.auth)
-    implementation(libs.google.drive.api)
-    implementation(libs.google.http.client)
-    implementation(libs.google.oauth.client)
+    // Google Drive backup: solo flavor full (src/full)
+    add("fullImplementation", libs.google.play.services.auth)
+    add("fullImplementation", libs.google.drive.api)
+    add("fullImplementation", libs.google.http.client)
+    add("fullImplementation", libs.google.oauth.client)
     // Security crypto for encrypted token storage
-    implementation(libs.androidx.security.crypto)
     // Foldable device support
     implementation(libs.androidx.window)
     implementation(libs.androidx.window.core)

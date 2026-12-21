@@ -363,12 +363,10 @@
     <string name="settings_backup_frequency_biweekly">Every two weeks</string>
     <string name="settings_backup_frequency_monthly">Monthly</string>
     <string name="settings_auto_backup_destination_local">Local</string>
-    <string name="settings_auto_backup_google_drive_coming_soon">Coming soon</string>
     <string name="settings_auto_backup_google_drive_sign_in_title">Enable Google Drive Backup</string>
     <string name="settings_auto_backup_google_drive_sign_in_message">Sign in with your Google account to enable automatic backups to Google Drive. Your data will be encrypted and stored securely.</string>
     <string name="settings_auto_backup_google_drive_sign_in">Sign In with Google</string>
     <string name="settings_auto_backup_google_drive_signing_in">Signing in to Google…</string>
-    <string name="settings_auto_backup_google_drive_sign_out">Sign Out from Google</string>
     <string name="settings_auto_backup_path_button">Backup Path</string>
     <string name="settings_auto_backup_path_not_selected">No folder selected</string>
     <string name="settings_auto_backup_path_subtitle">Choose where to save automatic backups</string>

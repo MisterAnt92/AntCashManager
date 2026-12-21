@@ -3,7 +3,7 @@ package com.antcashmanager.android.ui.screen.settings.dataManagement
 import com.antcashmanager.android.BaseUnitTest
 import com.antcashmanager.android.analytics.tracker.ErrorTracker
 import com.antcashmanager.android.analytics.tracker.PerformanceTracker
-import com.antcashmanager.android.auth.GoogleSignInManager
+import com.antcashmanager.android.drive.DriveBackupGateway
 import com.antcashmanager.android.data.backup.BackupService
 import com.antcashmanager.android.work.AutoBackupScheduler
 import com.antcashmanager.domain.repository.CategoryRepository
@@ -33,7 +33,7 @@ class SettingsDataViewModelAutoBackupTest : BaseUnitTest() {
     private val deleteAllTransactionsUseCase: DeleteAllTransactionsUseCase = mockk(relaxed = true)
     private val backupService: BackupService = mockk(relaxed = true)
     private val autoBackupScheduler: AutoBackupScheduler = mockk(relaxed = true)
-    private val googleSignInManager: GoogleSignInManager = mockk(relaxed = true)
+    private val driveBackupGateway: DriveBackupGateway = mockk(relaxed = true)
     private val performanceTracker: PerformanceTracker = mockk(relaxed = true)
     private val errorTracker: ErrorTracker = mockk(relaxed = true)
 
@@ -45,7 +45,7 @@ class SettingsDataViewModelAutoBackupTest : BaseUnitTest() {
             deleteAllTransactionsUseCase = deleteAllTransactionsUseCase,
             backupService = backupService,
             autoBackupScheduler = autoBackupScheduler,
-            googleSignInManager = googleSignInManager,
+            driveBackupGateway = driveBackupGateway,
             performanceTracker = performanceTracker,
             errorTracker = errorTracker,
             analyticsManager = mockk(relaxed = true),
@@ -183,7 +183,7 @@ class SettingsDataViewModelAutoBackupTest : BaseUnitTest() {
                     deleteAllTransactionsUseCase = deleteAllTransactionsUseCase,
                     backupService = backupService,
                     autoBackupScheduler = autoBackupScheduler,
-                    googleSignInManager = googleSignInManager,
+                    driveBackupGateway = driveBackupGateway,
                     performanceTracker = mockk(relaxed = true),
                     errorTracker = mockk(relaxed = true),
                     analyticsManager = mockk(relaxed = true),
@@ -217,7 +217,7 @@ class SettingsDataViewModelAutoBackupTest : BaseUnitTest() {
                     deleteAllTransactionsUseCase = deleteAllTransactionsUseCase,
                     backupService = backupService,
                     autoBackupScheduler = autoBackupScheduler,
-                    googleSignInManager = googleSignInManager,
+                    driveBackupGateway = driveBackupGateway,
                     performanceTracker = mockk(relaxed = true),
                     errorTracker = mockk(relaxed = true),
                     analyticsManager = mockk(relaxed = true),

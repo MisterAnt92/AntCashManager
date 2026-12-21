@@ -1,6 +1,7 @@
 package com.antcashmanager.android.ui.screen.home.transactionDetail
 
 import android.content.Context
+import android.content.Intent
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -59,7 +60,23 @@ fun TransactionDetailsDialog(
     TransactionDetailsDialogContent(
         transaction = transaction,
         onDismiss = onDismiss,
-        onShareTransaction = viewModel::shareTransaction,
+        onShareTransaction = { tx, context ->
+            viewModel.shareTransaction(tx) { shareText -> startShareChooser(context, shareText) }
+        },
+    )
+}
+
+private fun startShareChooser(
+    context: Context,
+    shareText: String,
+) {
+    val shareIntent =
+        Intent(Intent.ACTION_SEND).apply {
+            type = "text/plain"
+            putExtra(Intent.EXTRA_TEXT, shareText)
+        }
+    context.startActivity(
+        Intent.createChooser(shareIntent, context.getString(R.string.transaction_details_share)),
     )
 }
 

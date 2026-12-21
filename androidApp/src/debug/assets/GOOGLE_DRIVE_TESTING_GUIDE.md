@@ -79,7 +79,7 @@ This guide covers manual testing of the Google Drive automatic backup feature, i
     - ✅ "Google Drive" subtitle: "Coming soon"
 4. Tap "Google Drive" card
 5. Verify:
-    - ✅ Google Sign-In dialog appears
+    - ✅ dialog di autorizzazione Google Drive appare
     - ✅ Dialog title: "Enable Google Drive Backup"
     - ✅ Dialog message mentions encryption and Google account
     - ✅ "Sign In with Google" button is clickable
@@ -90,13 +90,13 @@ This guide covers manual testing of the Google Drive automatic backup feature, i
 
 ### Scenario 3: OAuth 2.0 Sign-In Flow
 
-**Objective**: Test complete Google Sign-In flow
+**Objective**: Test complete Google Drive authorization flow
 
 **Steps**:
 
 1. Open Settings → Data Management
 2. Enable Automatic Backup
-3. Tap "Google Drive" card → Google Sign-In dialog appears
+3. Tap "Google Drive" card → dialog di autorizzazione Google Drive appare
 4. Tap "Sign In with Google" button
 5. Verify:
     - ✅ Loading dialog: "Signing in to Google…"
@@ -321,7 +321,7 @@ After all scenarios pass:
 For questions or issues:
 
 1. Review GOOGLE_DRIVE_SETUP.md for OAuth setup
-2. Check logs: `adb logcat | grep "GoogleSignInManager\|DriveUploadManager"`
+2. Check logs: `adb logcat | grep "DriveAuthManager\|DriveUploadManager"`
 3. Verify Google Cloud Console settings
 4. Check app permissions: Settings → Apps → AntCashManager
 

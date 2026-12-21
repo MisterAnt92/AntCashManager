@@ -39,7 +39,7 @@ class TransactionsDateFilterStateUseCaseMockkTest {
     fun invoke_shouldReturnSuccessFilter_whenRepositoryEmitsDateFilterState() =
         runTest {
             every { settingsRepository.getTransactionsDateFilterState() } returns flowOf(expectedFilter)
-            val useCase = GetTransactionsDateFilterStateUseCase(settingsRepository)
+            val useCase = GetSettingUseCase<SavedDateFilter>(getter = settingsRepository::getTransactionsDateFilterState)
 
             val result = useCase().first()
 
@@ -55,7 +55,7 @@ class TransactionsDateFilterStateUseCaseMockkTest {
                 flow {
                     throw expectedError
                 }
-            val useCase = GetTransactionsDateFilterStateUseCase(settingsRepository)
+            val useCase = GetSettingUseCase<SavedDateFilter>(getter = settingsRepository::getTransactionsDateFilterState)
 
             val result = useCase().first()
 
@@ -68,8 +68,7 @@ class TransactionsDateFilterStateUseCaseMockkTest {
         runTest {
             coEvery { settingsRepository.setTransactionsDateFilterState(expectedFilter) } returns Unit
             val useCase =
-                SetTransactionsDateFilterStateUseCase(
-                    settingsRepository = settingsRepository,
+                SetSettingUseCase<SavedDateFilter>(setter = settingsRepository::setTransactionsDateFilterState,
                     dispatcher = StandardTestDispatcher(testScheduler),
                 )
 
@@ -85,8 +84,7 @@ class TransactionsDateFilterStateUseCaseMockkTest {
             val expectedError = IllegalArgumentException("write-failed")
             coEvery { settingsRepository.setTransactionsDateFilterState(expectedFilter) } throws expectedError
             val useCase =
-                SetTransactionsDateFilterStateUseCase(
-                    settingsRepository = settingsRepository,
+                SetSettingUseCase<SavedDateFilter>(setter = settingsRepository::setTransactionsDateFilterState,
                     dispatcher = StandardTestDispatcher(testScheduler),
                 )
 

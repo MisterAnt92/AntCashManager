@@ -344,12 +344,10 @@
     <string name="settings_backup_frequency_biweekly">Co dwa tygodnie</string>
     <string name="settings_backup_frequency_monthly">Co miesiąc</string>
     <string name="settings_auto_backup_destination_local">Lokalnie</string>
-    <string name="settings_auto_backup_google_drive_coming_soon">Wkrótce</string>
     <string name="settings_auto_backup_google_drive_sign_in_title">Włącz Kopię Zapasową na Google Drive</string>
     <string name="settings_auto_backup_google_drive_sign_in_message">Zaloguj się za pomocą konta Google, aby włączyć automatyczne kopie zapasowe na Google Drive. Twoje dane będą szyfrowane i bezpiecznie przechowywane.</string>
     <string name="settings_auto_backup_google_drive_sign_in">Zaloguj się przez Google</string>
     <string name="settings_auto_backup_google_drive_signing_in">Logowanie do Google…</string>
-    <string name="settings_auto_backup_google_drive_sign_out">Wyloguj się z Google</string>
     <string name="settings_auto_backup_path_button">Ścieżka kopii zapasowej</string>
     <string name="settings_auto_backup_path_not_selected">Nie wybrano folderu</string>
     <string name="settings_auto_backup_path_subtitle">Wybierz, gdzie mają być zapisywane automatyczne kopie zapasowe</string>

@@ -12,8 +12,8 @@ import com.antcashmanager.domain.model.TransactionSuggestions
 import com.antcashmanager.domain.model.TransactionType
 import com.antcashmanager.domain.repository.SettingsRepository
 import com.antcashmanager.domain.usecase.category.GetCategoriesUseCase
-import com.antcashmanager.domain.usecase.settings.GetHomeDateFilterStateUseCase
-import com.antcashmanager.domain.usecase.settings.SetHomeDateFilterStateUseCase
+import com.antcashmanager.domain.usecase.settings.GetSettingUseCase
+import com.antcashmanager.domain.usecase.settings.SetSettingUseCase
 import com.antcashmanager.domain.usecase.transaction.FilterTransactionsUseCase
 import com.antcashmanager.domain.usecase.transaction.GetTransactionSuggestionsUseCase
 import com.antcashmanager.domain.usecase.transaction.GetTransactionsUseCase
@@ -35,8 +35,8 @@ class HomeViewModelMockkTest : BaseUnitTest() {
     private lateinit var getTransactionsUseCase: GetTransactionsUseCase
     private lateinit var filterTransactionsUseCase: FilterTransactionsUseCase
     private lateinit var getTransactionSuggestionsUseCase: GetTransactionSuggestionsUseCase
-    private lateinit var getHomeDateFilterStateUseCase: GetHomeDateFilterStateUseCase
-    private lateinit var setHomeDateFilterStateUseCase: SetHomeDateFilterStateUseCase
+    private lateinit var getHomeDateFilterStateUseCase: GetSettingUseCase<SavedDateFilter>
+    private lateinit var setHomeDateFilterStateUseCase: SetSettingUseCase<SavedDateFilter>
     private lateinit var getCategoriesUseCase: GetCategoriesUseCase
     private lateinit var settingsRepository: SettingsRepository
     private lateinit var segmentationTracker: SegmentationTracker

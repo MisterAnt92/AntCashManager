@@ -10,20 +10,27 @@ import com.antcashmanager.android.ui.base.AndroidBaseViewModel
 import com.antcashmanager.android.ui.mapper.toUi
 import com.antcashmanager.android.ui.screen.home.event.HomeEvent
 import com.antcashmanager.android.ui.screen.home.model.HomeTopCardType
+import com.antcashmanager.android.ui.screen.settings.displaySettings.DisplayConstant
 import com.antcashmanager.android.util.calculateBalance
 import com.antcashmanager.android.util.calculateTotalExpense
 import com.antcashmanager.android.util.calculateTotalIncome
 import com.antcashmanager.android.util.moved
 import com.antcashmanager.android.util.withCorrectAmounts
+import com.antcashmanager.architecture.ErrorState
+import com.antcashmanager.domain.model.Category
+import com.antcashmanager.domain.model.MealVoucherSummary
+import com.antcashmanager.domain.model.PaymentType
 import com.antcashmanager.domain.model.SavedDateFilter
+import com.antcashmanager.domain.model.Transaction
 import com.antcashmanager.domain.model.TransactionDisplayType
 import com.antcashmanager.domain.model.TransactionSuggestions
+import com.antcashmanager.domain.model.TransactionType
 import com.antcashmanager.domain.repository.CategoryRepository
 import com.antcashmanager.domain.repository.SettingsRepository
 import com.antcashmanager.domain.repository.TransactionRepository
 import com.antcashmanager.domain.usecase.category.GetCategoriesUseCase
-import com.antcashmanager.domain.usecase.settings.GetHomeDateFilterStateUseCase
-import com.antcashmanager.domain.usecase.settings.SetHomeDateFilterStateUseCase
+import com.antcashmanager.domain.usecase.settings.GetSettingUseCase
+import com.antcashmanager.domain.usecase.settings.SetSettingUseCase
 import com.antcashmanager.domain.usecase.transaction.FilterTransactionsUseCase
 import com.antcashmanager.domain.usecase.transaction.GetTransactionSuggestionsUseCase
 import com.antcashmanager.domain.usecase.transaction.GetTransactionsUseCase
@@ -35,27 +42,20 @@ import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.flatMapLatest
-import kotlinx.coroutines.flow.onEach
-import kotlinx.coroutines.flow.take
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
-import com.antcashmanager.architecture.ErrorState
+import kotlinx.coroutines.flow.take
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import com.antcashmanager.android.ui.screen.settings.displaySettings.DisplayConstant
-import com.antcashmanager.domain.model.Category
-import com.antcashmanager.domain.model.MealVoucherSummary
-import com.antcashmanager.domain.model.PaymentType
-import com.antcashmanager.domain.model.Transaction
-import com.antcashmanager.domain.model.TransactionType
 
 // ══════════════════════════════════════════════════════════════════════════════
 // VIEWMODEL
@@ -66,8 +66,8 @@ class HomeViewModel(
     private val getTransactionsUseCase: GetTransactionsUseCase,
     private val filterTransactionsUseCase: FilterTransactionsUseCase,
     private val getTransactionSuggestionsUseCase: GetTransactionSuggestionsUseCase,
-    private val getHomeDateFilterStateUseCase: GetHomeDateFilterStateUseCase,
-    private val setHomeDateFilterStateUseCase: SetHomeDateFilterStateUseCase,
+    private val getHomeDateFilterStateUseCase: GetSettingUseCase<SavedDateFilter>,
+    private val setHomeDateFilterStateUseCase: SetSettingUseCase<SavedDateFilter>,
     private val getCategoriesUseCase: GetCategoriesUseCase,
     private val settingsRepository: SettingsRepository,
     searchDebounceMs: Long = 300L,
@@ -100,13 +100,13 @@ class HomeViewModel(
                 dispatcher = dispatcher,
             ),
         getHomeDateFilterStateUseCase =
-            GetHomeDateFilterStateUseCase(
-                settingsRepository = settingsRepository,
+            GetSettingUseCase<SavedDateFilter>(
+                getter = settingsRepository::getHomeDateFilterState,
                 dispatcher = dispatcher,
             ),
         setHomeDateFilterStateUseCase =
-            SetHomeDateFilterStateUseCase(
-                settingsRepository = settingsRepository,
+            SetSettingUseCase<SavedDateFilter>(
+                setter = settingsRepository::setHomeDateFilterState,
                 dispatcher = dispatcher,
             ),
         getCategoriesUseCase =

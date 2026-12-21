@@ -271,7 +271,6 @@
     <string name="settings_backup_frequency_biweekly">Cada dos semanas</string>
     <string name="settings_backup_frequency_monthly">Mensual</string>
     <string name="settings_auto_backup_destination_local">Almacenamiento Local</string>
-    <string name="settings_auto_backup_google_drive_coming_soon">Próximamente</string>
     <string name="auto_backup_notification_channel_name">Errores de Copia de Seguridad Automática</string>
     <string name="auto_backup_notification_channel_description">Notificaciones de errores en copias de seguridad automáticas</string>
     <string name="auto_backup_notification_failure_title">Error en Copia de Seguridad Automática</string>
@@ -330,7 +329,6 @@
     <string name="settings_auto_backup_google_drive_sign_in_message">Inicia sesi\u00f3n con tu cuenta de Google para habilitar copias de seguridad autom\u00e1ticas en Google Drive. Tus datos ser\u00e1n encriptados y almacenados de forma segura.</string>
     <string name="settings_auto_backup_google_drive_sign_in">Iniciar sesi\u00f3n con Google</string>
     <string name="settings_auto_backup_google_drive_signing_in">Iniciando sesi\u00f3n en Google\u2026</string>
-    <string name="settings_auto_backup_google_drive_sign_out">Cerrar sesi\u00f3n en Google</string>
     <string name="settings_auto_backup_path_button">Ruta de Copia de Seguridad</string>
     <string name="settings_auto_backup_path_not_selected">Ninguna carpeta seleccionada</string>
     <string name="settings_auto_backup_path_subtitle">Elige dónde guardar las copias de seguridad automáticas</string>

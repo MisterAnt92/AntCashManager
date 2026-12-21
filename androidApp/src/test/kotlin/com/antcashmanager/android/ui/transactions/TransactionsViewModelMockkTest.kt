@@ -12,8 +12,8 @@ import com.antcashmanager.domain.model.TransactionSuggestions
 import com.antcashmanager.domain.model.TransactionType
 import com.antcashmanager.domain.repository.SettingsRepository
 import com.antcashmanager.domain.usecase.category.GetCategoriesUseCase
-import com.antcashmanager.domain.usecase.settings.GetTransactionsDateFilterStateUseCase
-import com.antcashmanager.domain.usecase.settings.SetTransactionsDateFilterStateUseCase
+import com.antcashmanager.domain.usecase.settings.GetSettingUseCase
+import com.antcashmanager.domain.usecase.settings.SetSettingUseCase
 import com.antcashmanager.domain.usecase.transaction.DeleteTransactionUseCase
 import com.antcashmanager.domain.usecase.transaction.FilterTransactionsUseCase
 import com.antcashmanager.domain.usecase.transaction.GetTransactionSuggestionsUseCase
@@ -42,8 +42,8 @@ class TransactionsViewModelMockkTest : BaseUnitTest() {
     private lateinit var getCategoriesUseCase: GetCategoriesUseCase
     private lateinit var filterTransactionsUseCase: FilterTransactionsUseCase
     private lateinit var getTransactionSuggestionsUseCase: GetTransactionSuggestionsUseCase
-    private lateinit var getTransactionsDateFilterStateUseCase: GetTransactionsDateFilterStateUseCase
-    private lateinit var setTransactionsDateFilterStateUseCase: SetTransactionsDateFilterStateUseCase
+    private lateinit var getTransactionsDateFilterStateUseCase: GetSettingUseCase<SavedDateFilter>
+    private lateinit var setTransactionsDateFilterStateUseCase: SetSettingUseCase<SavedDateFilter>
     private lateinit var settingsRepository: SettingsRepository
     private lateinit var analyticsManager: AnalyticsManager
     private lateinit var engagementTracker: EngagementTracker
