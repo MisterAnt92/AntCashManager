@@ -83,7 +83,7 @@ class SettingsDataViewModelGoogleDriveTest : BaseUnitTest() {
     // ── Cambio destinazione ──
 
     @Test
-    fun `setAutoBackupDestination_toGoogleDrive_notConnected_showsDialog`() =
+    fun setAutoBackupDestination_shouldShowDialog_whenGoogleDriveNotConnected() =
         runUnitTest {
             coEvery { driveBackupGateway.isConnected() } returns false
 
@@ -96,7 +96,7 @@ class SettingsDataViewModelGoogleDriveTest : BaseUnitTest() {
         }
 
     @Test
-    fun `setAutoBackupDestination_toGoogleDrive_connected_persistsDestinationWithoutDialog`() =
+    fun setAutoBackupDestination_shouldPersistWithoutDialog_whenGoogleDriveConnected() =
         runUnitTest {
             coEvery { driveBackupGateway.isConnected() } returns true
 
@@ -110,7 +110,7 @@ class SettingsDataViewModelGoogleDriveTest : BaseUnitTest() {
         }
 
     @Test
-    fun `setAutoBackupDestination_toGoogleDrive_unavailable_keepsLocal`() =
+    fun setAutoBackupDestination_shouldKeepLocal_whenGoogleDriveUnavailable() =
         runUnitTest {
             // Inizializza il ViewModel prima: il lazy imposta isAvailable = true e va sovrascritto dopo
             val vm = viewModel
@@ -126,7 +126,7 @@ class SettingsDataViewModelGoogleDriveTest : BaseUnitTest() {
     // ── Esito autorizzazione ──
 
     @Test
-    fun `initiateGoogleSignIn_authorized_setsDriveConnectedAndDestination`() =
+    fun initiateGoogleSignIn_shouldSetDriveConnectedAndDestination_whenAuthorized() =
         runUnitTest {
             coEvery { driveBackupGateway.authorize() } returns DriveAuthOutcome.Authorized
 
@@ -139,7 +139,7 @@ class SettingsDataViewModelGoogleDriveTest : BaseUnitTest() {
         }
 
     @Test
-    fun `initiateGoogleSignIn_consentRequired_storesPendingIntent`() =
+    fun initiateGoogleSignIn_shouldStorePendingIntent_whenConsentRequired() =
         runUnitTest {
             val pendingIntent = mockk<PendingIntent>()
             coEvery { driveBackupGateway.authorize() } returns DriveAuthOutcome.ConsentRequired(pendingIntent)
@@ -154,7 +154,7 @@ class SettingsDataViewModelGoogleDriveTest : BaseUnitTest() {
         }
 
     @Test
-    fun `initiateGoogleSignIn_failed_rollsBackToLocal`() =
+    fun initiateGoogleSignIn_shouldRollBackToLocal_whenFailed() =
         runUnitTest {
             coEvery { driveBackupGateway.authorize() } returns DriveAuthOutcome.Failed("errore")
 
@@ -167,7 +167,7 @@ class SettingsDataViewModelGoogleDriveTest : BaseUnitTest() {
         }
 
     @Test
-    fun `driveConsentResultEvent_authorized_setsDriveConnected`() =
+    fun driveConsentResultEvent_shouldSetDriveConnected_whenAuthorized() =
         runUnitTest {
             coEvery { driveBackupGateway.completeConsent(null) } returns DriveAuthOutcome.Authorized
 
@@ -181,7 +181,7 @@ class SettingsDataViewModelGoogleDriveTest : BaseUnitTest() {
     // ── Disconnessione ──
 
     @Test
-    fun `signOutFromGoogle_disconnects_andResetsToLocal`() =
+    fun signOutFromGoogle_shouldDisconnectAndResetToLocal() =
         runUnitTest {
             coEvery { driveBackupGateway.isConnected() } returns true
 

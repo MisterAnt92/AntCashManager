@@ -47,48 +47,48 @@ class AddTransactionFormLogicTest {
     // ── Validation Tests ──
 
     @Test
-    fun `validateTransactionState returns null for valid state`() {
+    fun validateTransactionState_shouldReturnNull_whenValid() {
         val error = AddTransactionFormLogic.validate(validState)
         assertNull("Validation should pass for valid state", error)
     }
 
     @Test
-    fun `validateTransactionState returns error when category is null`() {
+    fun validateTransactionState_shouldReturnError_whenCategoryNull() {
         val state = validState.copy(selectedCategory = null)
         val error = AddTransactionFormLogic.validate(state)
         assertEquals(AddTransactionConstant.ERROR_REQUIRED_CATEGORY_TYPE, error)
     }
 
     @Test
-    fun `validateTransactionState returns error when type is null`() {
+    fun validateTransactionState_shouldReturnError_whenTypeNull() {
         val state = validState.copy(selectedType = null)
         val error = AddTransactionFormLogic.validate(state)
         assertEquals(AddTransactionConstant.ERROR_REQUIRED_CATEGORY_TYPE, error)
     }
 
     @Test
-    fun `validateTransactionState returns error when title is blank`() {
+    fun validateTransactionState_shouldReturnError_whenTitleBlank() {
         val state = validState.copy(title = "")
         val error = AddTransactionFormLogic.validate(state)
         assertEquals(AddTransactionConstant.ERROR_REQUIRED_TITLE_AMOUNT, error)
     }
 
     @Test
-    fun `validateTransactionState returns error when title is only whitespace`() {
+    fun validateTransactionState_shouldReturnError_whenTitleWhitespace() {
         val state = validState.copy(title = "   ")
         val error = AddTransactionFormLogic.validate(state)
         assertEquals(AddTransactionConstant.ERROR_REQUIRED_TITLE_AMOUNT, error)
     }
 
     @Test
-    fun `validateTransactionState returns error when category not in list`() {
+    fun validateTransactionState_shouldReturnError_whenCategoryNotInList() {
         val state = validState.copy(categories = emptyList())
         val error = AddTransactionFormLogic.validate(state)
         assertEquals("Categoria non più disponibile", error)
     }
 
     @Test
-    fun `validateTransactionState returns error for MEAL_VOUCHERS with invalid count`() {
+    fun validateTransactionState_shouldReturnError_whenMealVouchersCountInvalid() {
         val state =
             validState.copy(
                 selectedPaymentType = PaymentType.MEAL_VOUCHERS,
@@ -99,7 +99,7 @@ class AddTransactionFormLogicTest {
     }
 
     @Test
-    fun `validateTransactionState returns error for MEAL_VOUCHERS with non-numeric count`() {
+    fun validateTransactionState_shouldReturnError_whenMealVouchersCountNonNumeric() {
         val state =
             validState.copy(
                 selectedPaymentType = PaymentType.MEAL_VOUCHERS,
@@ -110,7 +110,7 @@ class AddTransactionFormLogicTest {
     }
 
     @Test
-    fun `validateTransactionState passes for MEAL_VOUCHERS with valid count`() {
+    fun validateTransactionState_shouldPass_whenMealVouchersCountValid() {
         val state =
             validState.copy(
                 selectedPaymentType = PaymentType.MEAL_VOUCHERS,
@@ -121,7 +121,7 @@ class AddTransactionFormLogicTest {
     }
 
     @Test
-    fun `validateTransactionState returns error when amount is blank`() {
+    fun validateTransactionState_shouldReturnError_whenAmountBlank() {
         val state =
             validState.copy(
                 selectedPaymentType = PaymentType.CASH,
@@ -132,21 +132,21 @@ class AddTransactionFormLogicTest {
     }
 
     @Test
-    fun `validateTransactionState returns error when amount is invalid`() {
+    fun validateTransactionState_shouldReturnError_whenAmountInvalid() {
         val state = validState.copy(amount = "abc")
         val error = AddTransactionFormLogic.validate(state)
         assertEquals(AddTransactionConstant.ERROR_INVALID_AMOUNT, error)
     }
 
     @Test
-    fun `validateTransactionState returns error when amount is zero`() {
+    fun validateTransactionState_shouldReturnError_whenAmountZero() {
         val state = validState.copy(amount = "0")
         val error = AddTransactionFormLogic.validate(state)
         assertEquals(AddTransactionConstant.ERROR_INVALID_AMOUNT, error)
     }
 
     @Test
-    fun `validateTransactionState returns error when amount is negative`() {
+    fun validateTransactionState_shouldReturnError_whenAmountNegative() {
         val state = validState.copy(amount = "-10.50")
         val error = AddTransactionFormLogic.validate(state)
         assertEquals(AddTransactionConstant.ERROR_INVALID_AMOUNT, error)
@@ -155,7 +155,7 @@ class AddTransactionFormLogicTest {
     // ── Build Transaction Tests ──
 
     @Test
-    fun `buildTransaction creates correct Transaction for EXPENSE`() {
+    fun buildTransaction_shouldCreateExpense_whenExpense() {
         val transaction = AddTransactionFormLogic.buildTransaction(validState, transactionId = null)
 
         assertEquals("Lunch", transaction.title)
@@ -172,7 +172,7 @@ class AddTransactionFormLogicTest {
     }
 
     @Test
-    fun `buildTransaction creates correct Transaction for INCOME`() {
+    fun buildTransaction_shouldCreateIncome_whenIncome() {
         val incomeState =
             validState.copy(
                 selectedType = TransactionType.INCOME,
@@ -187,7 +187,7 @@ class AddTransactionFormLogicTest {
     }
 
     @Test
-    fun `buildTransaction handles MEAL_VOUCHERS payment type`() {
+    fun buildTransaction_shouldHandleMealVouchers_whenPaymentMealVouchers() {
         val mealVoucherState =
             validState.copy(
                 selectedPaymentType = PaymentType.MEAL_VOUCHERS,
@@ -202,7 +202,7 @@ class AddTransactionFormLogicTest {
     }
 
     @Test
-    fun `buildTransaction uses transaction id when modifying`() {
+    fun buildTransaction_shouldUseTransactionId_whenModifying() {
         val modifyingState = validState.copy(isModifying = true)
         val transaction = AddTransactionFormLogic.buildTransaction(modifyingState, transactionId = 123L)
 
@@ -210,14 +210,14 @@ class AddTransactionFormLogicTest {
     }
 
     @Test
-    fun `buildTransaction uses zero id when creating new`() {
+    fun buildTransaction_shouldUseZeroId_whenCreatingNew() {
         val transaction = AddTransactionFormLogic.buildTransaction(validState, transactionId = null)
 
         assertEquals(0L, transaction.id)
     }
 
     @Test
-    fun `buildTransaction throws exception when category is null`() {
+    fun buildTransaction_shouldThrow_whenCategoryNull() {
         val state = validState.copy(selectedCategory = null)
 
         try {
@@ -229,7 +229,7 @@ class AddTransactionFormLogicTest {
     }
 
     @Test
-    fun `buildTransaction throws exception when type is null`() {
+    fun buildTransaction_shouldThrow_whenTypeNull() {
         val state = validState.copy(selectedType = null)
 
         try {
@@ -243,7 +243,7 @@ class AddTransactionFormLogicTest {
     // ── Picker Categories Tests ──
 
     @Test
-    fun `pickerCategories excludes hidden categories and sorts by sortOrder`() {
+    fun pickerCategories_shouldExcludeHiddenAndSortBySortOrder() {
         val categories =
             listOf(
                 Category(id = 1, name = "B", icon = "🅱", color = 0L, type = "EXPENSE", sortOrder = 2),
@@ -259,7 +259,7 @@ class AddTransactionFormLogicTest {
     // ── Edit State Tests ──
 
     @Test
-    fun `buildEditState keeps hidden selected category in picker`() {
+    fun buildEditState_shouldKeepHiddenSelectedCategory_whenInPicker() {
         val hidden = Category(id = 9, name = "Old", icon = "📦", color = 0L, type = "EXPENSE", isHidden = true)
         val transaction =
             Transaction(

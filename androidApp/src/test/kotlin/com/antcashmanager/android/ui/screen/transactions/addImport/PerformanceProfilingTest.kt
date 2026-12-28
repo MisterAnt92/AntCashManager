@@ -111,7 +111,7 @@ class PerformanceProfilingTest : BaseUnitTest() {
     // ── Manager Performance Tests ──
 
     @Test
-    fun `performance measure loadCategories operation`() =
+    fun loadCategories_shouldMeasurePerformance() =
         runUnitTest {
             val getCategoriesUC = GetCategoriesUseCase(categoryRepository)
 
@@ -136,7 +136,7 @@ class PerformanceProfilingTest : BaseUnitTest() {
         }
 
     @Test
-    fun `performance measure loadMealVoucherValue operation`() =
+    fun loadMealVoucherValue_shouldMeasurePerformance() =
         runUnitTest {
             val getMealVoucherUC = GetSettingUseCase<Double>(getter = settingsRepository::getMealVoucherValue)
 
@@ -161,7 +161,7 @@ class PerformanceProfilingTest : BaseUnitTest() {
         }
 
     @Test
-    fun `performance measure transaction validation`() =
+    fun transactionValidation_shouldMeasurePerformance() =
         runUnitTest {
 
             val iterations = 50
@@ -194,7 +194,7 @@ class PerformanceProfilingTest : BaseUnitTest() {
         }
 
     @Test
-    fun `performance measure database operations`() =
+    fun databaseOperations_shouldMeasurePerformance() =
         runUnitTest {
             val insertUC = InsertTransactionUseCase(transactionRepository, testDispatcher)
             val updateUC = UpdateTransactionUseCase(transactionRepository, testDispatcher)
@@ -262,7 +262,7 @@ class PerformanceProfilingTest : BaseUnitTest() {
         }
 
     @Test
-    fun `performance summary report`() =
+    fun performanceSummary_shouldReportResults() =
         runUnitTest {
             val report =
                 """

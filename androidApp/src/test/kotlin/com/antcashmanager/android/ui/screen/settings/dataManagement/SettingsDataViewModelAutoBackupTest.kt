@@ -71,7 +71,7 @@ class SettingsDataViewModelAutoBackupTest : BaseUnitTest() {
         )
 
     @Test
-    fun `when setAutoBackupEnabled is called with true, scheduler should schedule work`() =
+    fun setAutoBackupEnabled_shouldScheduleWork_whenTrue() =
         runUnitTest {
             val viewModel = createViewModel()
 
@@ -82,7 +82,7 @@ class SettingsDataViewModelAutoBackupTest : BaseUnitTest() {
         }
 
     @Test
-    fun `when setAutoBackupEnabled is called with false, scheduler should cancel work`() =
+    fun setAutoBackupEnabled_shouldCancelWork_whenFalse() =
         runUnitTest {
             val viewModel = createViewModel()
 
@@ -93,7 +93,7 @@ class SettingsDataViewModelAutoBackupTest : BaseUnitTest() {
         }
 
     @Test
-    fun `when onAutoBackupFolderSelected is called, URI and enable should be persisted`() =
+    fun onAutoBackupFolderSelected_shouldPersistUriAndEnable_whenCalled() =
         runUnitTest {
             val viewModel = createViewModel()
             val testUri = "content://com.android.externalstorage.documents/tree/primary%3ADocuments"
@@ -106,7 +106,7 @@ class SettingsDataViewModelAutoBackupTest : BaseUnitTest() {
         }
 
     @Test
-    fun `onAutoBackupFolderSelectionCancelled should not change state`() =
+    fun onAutoBackupFolderSelectionCancelled_shouldNotChangeState_whenCalled() =
         runUnitTest {
             val viewModel = createViewModel()
 
@@ -118,7 +118,7 @@ class SettingsDataViewModelAutoBackupTest : BaseUnitTest() {
         }
 
     @Test
-    fun `when onAutoBackupFolderSelected with invalid URI, should handle gracefully`() =
+    fun onAutoBackupFolderSelected_shouldHandleGracefully_whenUriInvalid() =
         runUnitTest {
             val viewModel = createViewModel()
             val invalidUri = "invalid://uri/path"
@@ -130,7 +130,7 @@ class SettingsDataViewModelAutoBackupTest : BaseUnitTest() {
         }
 
     @Test
-    fun `when folder permission is revoked, scheduler should cancel work`() =
+    fun autoBackupFolder_shouldCancelWork_whenPermissionRevoked() =
         runUnitTest {
             val viewModel = createViewModel()
 
@@ -141,7 +141,7 @@ class SettingsDataViewModelAutoBackupTest : BaseUnitTest() {
         }
 
     @Test
-    fun `when setAutoBackupEnabled is called multiple times, latest state wins`() =
+    fun setAutoBackupEnabled_shouldUseLatestState_whenCalledMultipleTimes() =
         runUnitTest {
             val viewModel = createViewModel()
 
@@ -157,7 +157,7 @@ class SettingsDataViewModelAutoBackupTest : BaseUnitTest() {
         }
 
     @Test
-    fun `when onAutoBackupFolderSelected is called twice, last URI is persisted`() =
+    fun onAutoBackupFolderSelected_shouldPersistLastUri_whenCalledTwice() =
         runUnitTest {
             val viewModel = createViewModel()
             val uri1 = "content://first/path"
@@ -171,7 +171,7 @@ class SettingsDataViewModelAutoBackupTest : BaseUnitTest() {
         }
 
     @Test
-    fun `when autoBackupEnabled is true, state should contain folder URI from repository`() =
+    fun autoBackupState_shouldContainFolderUri_whenEnabled() =
         runUnitTest {
             val testUri = "content://com.android.externalstorage/tree/primary%3AAntCashManager"
             val settingsRepositoryWithUri: SettingsRepository = mockk(relaxed = true)
@@ -220,7 +220,7 @@ class SettingsDataViewModelAutoBackupTest : BaseUnitTest() {
         }
 
     @Test
-    fun `when autoBackupEnabled but folder URI is null, should show not-selected state`() =
+    fun autoBackupState_shouldShowNotSelected_whenFolderUriNull() =
         runUnitTest {
             val settingsRepositoryNoUri: SettingsRepository = mockk(relaxed = true)
 

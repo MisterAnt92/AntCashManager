@@ -102,7 +102,7 @@ class AddTransactionIntegrationTest : BaseUnitTest() {
     // ── New Transaction Flow ──
 
     @Test
-    fun `complete flow for new expense transaction`() =
+    fun newExpenseFlow_shouldSaveTransaction() =
         runUnitTest {
             viewModel = createViewModel()
             testDispatcher.scheduler.advanceUntilIdle()
@@ -163,7 +163,7 @@ class AddTransactionIntegrationTest : BaseUnitTest() {
         }
 
     @Test
-    fun `complete flow for new income transaction`() =
+    fun newIncomeFlow_shouldSaveTransaction() =
         runUnitTest {
             viewModel = createViewModel()
             testDispatcher.scheduler.advanceUntilIdle()
@@ -197,7 +197,7 @@ class AddTransactionIntegrationTest : BaseUnitTest() {
 
     @Ignore("Skipped due to amount value mismatch. Needs investigation")
     @Test
-    fun `complete flow for editing existing transaction`() =
+    fun editTransactionFlow_shouldSaveChanges() =
         runUnitTest {
             // Setup: Create initial transaction
             val initialTransaction =
@@ -259,7 +259,7 @@ class AddTransactionIntegrationTest : BaseUnitTest() {
 
     @Ignore("Skipped due to Android Bundle not mocked. Requires Robolectric setup")
     @Test
-    fun `validation prevents saving incomplete transaction`() =
+    fun save_shouldBeBlocked_whenTransactionIncomplete() =
         runUnitTest {
             viewModel = createViewModel()
             testDispatcher.scheduler.advanceUntilIdle()
@@ -289,7 +289,7 @@ class AddTransactionIntegrationTest : BaseUnitTest() {
 
     @Ignore("Skipped due to Android Bundle not mocked. Requires Robolectric setup")
     @Test
-    fun `validation prevents saving with invalid amount`() =
+    fun save_shouldBeBlocked_whenAmountInvalid() =
         runUnitTest {
             viewModel = createViewModel()
             testDispatcher.scheduler.advanceUntilIdle()
@@ -316,7 +316,7 @@ class AddTransactionIntegrationTest : BaseUnitTest() {
     // ── Multiple Transactions Flow ──
 
     @Test
-    fun `can create multiple transactions sequentially`() =
+    fun createTransaction_shouldSupportSequentialCreation() =
         runUnitTest {
             // Transaction 1
             viewModel = createViewModel()
@@ -358,7 +358,7 @@ class AddTransactionIntegrationTest : BaseUnitTest() {
     // ── Edge Cases ──
 
     @Test
-    fun `handles recurring transaction setup`() =
+    fun recurringSetup_shouldBeHandled() =
         runUnitTest {
             viewModel = createViewModel()
             testDispatcher.scheduler.advanceUntilIdle()
@@ -390,7 +390,7 @@ class AddTransactionIntegrationTest : BaseUnitTest() {
         }
 
     @Test
-    fun `handles tags correctly`() =
+    fun tags_shouldBeHandled() =
         runUnitTest {
             viewModel = createViewModel()
             testDispatcher.scheduler.advanceUntilIdle()
