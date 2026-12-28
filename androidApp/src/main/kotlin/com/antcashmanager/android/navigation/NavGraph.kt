@@ -64,7 +64,6 @@ import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
-import androidx.navigation.compose.navigation
 import androidx.navigation.compose.rememberNavController
 import co.touchlab.kermit.Logger
 import com.antcashmanager.android.analytics.AnalyticsManager
@@ -82,9 +81,6 @@ import com.antcashmanager.android.ui.screen.charts.view.ChartsRoute
 import com.antcashmanager.android.ui.screen.home.HomeRoute
 import com.antcashmanager.android.ui.screen.receiptScan.view.ReceiptScanRoute
 import com.antcashmanager.android.ui.screen.secret.SecretAnimationsScreen
-import com.antcashmanager.android.ui.screen.settings.dataManagement.SettingsDataRoute
-import com.antcashmanager.android.ui.screen.settings.displaySettings.DisplayRoute
-import com.antcashmanager.android.ui.screen.settings.view.SettingsRoute
 import com.antcashmanager.android.ui.screen.splash.SplashScreen
 import com.antcashmanager.android.ui.screen.transactions.addImport.AddTransactionScreen
 import com.antcashmanager.android.ui.screen.transactions.view.TransactionsRoute
@@ -106,7 +102,6 @@ import com.antcashmanager.domain.usecase.profile.GetProfilesUseCase
 import org.koin.androidx.compose.koinViewModel
 import org.koin.compose.koinInject
 import com.antcashmanager.android.BuildConfig
-import com.antcashmanager.android.ui.screen.settings.profiles.ProfilesRoute
 import com.antcashmanager.android.ui.components.festive.FestiveOverlay
 import com.antcashmanager.android.ui.festive.isFestiveSeason
 
@@ -461,26 +456,7 @@ fun AntCashManagerNavHost() {
                                 ) {
                                     CategoriesRoute()
                                 }
-                                // Nested navigation graph per Settings e sub-screens
-                                navigation(
-                                    startDestination = AppRoute.SettingsRoute.Main.route,
-                                    route = AppRoute.SettingsRoute.Graph.route,
-                                ) {
-                                    composable(AppRoute.SettingsRoute.Main.route) {
-                                        SettingsRoute(navController = navController)
-                                    }
-                                    composable(AppRoute.SettingsRoute.Display.route) {
-                                        DisplayRoute(navController = navController)
-                                    }
-                                    composable(AppRoute.SettingsRoute.DataManagement.route) {
-                                        SettingsDataRoute(navController = navController)
-                                    }
-                                    composable(AppRoute.SettingsRoute.Profiles.route) {
-                                        ProfilesRoute(
-                                            navController = navController,
-                                        )
-                                    }
-                                }
+                                settingsNavGraph(navController = navController)
 
                                 composable(
                                     route = AppRoute.TransactionRoute.Add.route + "?transactionId={transactionId}",
