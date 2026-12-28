@@ -8,8 +8,8 @@ import androidx.compose.material3.Surface
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.onNodeWithText
 import com.antcashmanager.android.ui.screen.charts.view.ChartDetailsData
+import com.antcashmanager.android.ui.screen.charts.TrendDirection
 import com.antcashmanager.android.ui.screen.charts.view.ChartsDetailsBottomSheet
-import com.antcashmanager.android.ui.screen.charts.view.TrendDirection
 import com.antcashmanager.android.ui.theme.AntCashManagerTheme
 import com.antcashmanager.android.test.base.BaseInstrumentationTest
 import org.junit.Test
