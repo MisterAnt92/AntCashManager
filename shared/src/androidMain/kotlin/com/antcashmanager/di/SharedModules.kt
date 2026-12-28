@@ -59,11 +59,18 @@ import com.antcashmanager.domain.usecase.transaction.SyncTransactionCategoriesUs
 import com.antcashmanager.domain.usecase.transaction.UpdateTransactionUseCase
 import com.antcashmanager.domain.validation.TransactionValidator
 import com.antcashmanager.domain.validation.TransactionValidatorImpl
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.map
 import org.koin.android.ext.koin.androidApplication
 import org.koin.core.module.Module
+import org.koin.core.qualifier.Qualifier
+import org.koin.core.qualifier.named
 import org.koin.dsl.module
+
+/** Scope di processo condiviso (Supervisor + Default): non viene cancellato finché il processo vive. */
+public val appScopeQualifier: Qualifier = named("appScope")
 
 /**
  * Modulo Koin del data layer del modulo `shared`: database, cifratura, repository e validator.
@@ -78,7 +85,13 @@ public val sharedDataModule: Module =
                     profileDao = get<AppDatabase>().profileDao(),
                 )
             }
-            single<ProfileManager> { ProfileManagerImpl(get()) }
+            single(appScopeQualifier) { CoroutineScope(SupervisorJob() + Dispatchers.Default) }
+            single<ProfileManager> {
+                ProfileManagerImpl(
+                    profileRepository = get(),
+                    scope = get(appScopeQualifier),
+                )
+            }
             single<TransactionRepository> {
                 TransactionRepositoryImpl(
                     transactionDao = get<AppDatabase>().transactionDao(),
