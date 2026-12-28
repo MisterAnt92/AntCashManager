@@ -363,12 +363,10 @@
     <string name="settings_backup_frequency_biweekly">Every two weeks</string>
     <string name="settings_backup_frequency_monthly">Monthly</string>
     <string name="settings_auto_backup_destination_local">Local</string>
-    <string name="settings_auto_backup_google_drive_coming_soon">Coming soon</string>
     <string name="settings_auto_backup_google_drive_sign_in_title">Enable Google Drive Backup</string>
     <string name="settings_auto_backup_google_drive_sign_in_message">Sign in with your Google account to enable automatic backups to Google Drive. Your data will be encrypted and stored securely.</string>
     <string name="settings_auto_backup_google_drive_sign_in">Sign In with Google</string>
     <string name="settings_auto_backup_google_drive_signing_in">Signing in to Google…</string>
-    <string name="settings_auto_backup_google_drive_sign_out">Sign Out from Google</string>
     <string name="settings_auto_backup_path_button">Backup Path</string>
     <string name="settings_auto_backup_path_not_selected">No folder selected</string>
     <string name="settings_auto_backup_path_subtitle">Choose where to save automatic backups</string>
@@ -447,6 +445,7 @@
     <string name="payment_type_cash">Cash</string>
     <string name="payment_type_meal_vouchers">Meal Vouchers</string>
     <string name="payment_type_meal_vouchers_with_cash">Meal Vouchers + Cash/Card</string>
+    <string name="payment_type_meal_vouchers_with_electronic">Meal Vouchers + Electronic/Card</string>
     <string name="transaction_details_meal_vouchers_covered">Covered by Vouchers</string>
 
     <!-- Add Transaction Payment Type -->
@@ -462,6 +461,7 @@
     <string name="add_transaction_meal_voucher_count">Number of vouchers</string>
     <string name="add_transaction_meal_voucher_subtotal">Vouchers subtotal: %s€</string>
     <string name="add_transaction_meal_voucher_difference_paid">Difference paid</string>
+    <string name="add_transaction_difference_payment_type">Difference paid with</string>
     <string name="add_transaction_meal_voucher_difference">Difference paid (cash/cards/other)</string>
 
     <!-- Empty State -->
@@ -693,8 +693,13 @@
     <string name="chart_details_percentage">%d%% of total</string>
     <string name="chart_details_amount">Amount</string>
     <string name="chart_details_transactions">Transactions</string>
-    <string name="chart_details_info_title">Category Information</string>
-    <string name="chart_details_info_description">Tap on any chart slice to view more details about that category</string>
+    <string name="chart_details_average">Average per transaction</string>
+    <string name="chart_details_largest">Largest transaction</string>
+    <string name="chart_details_trend">Trend</string>
+    <string name="chart_details_trend_no_previous">No data for the previous period</string>
+    <string name="chart_details_trend_vs_previous">vs previous period</string>
+    <string name="chart_details_recent_title">Recent transactions</string>
+    <string name="chart_details_no_transactions">No transactions in this period</string>
     <string name="chart_trend_increasing">Spending trend: Increasing</string>
     <string name="chart_trend_decreasing">Spending trend: Decreasing</string>
     <string name="chart_trend_stable">Spending trend: Stable</string>
@@ -763,4 +768,10 @@
     <string name="secret_animations_button_easter_egg">Ant easter egg</string>
     <string name="secret_animations_button_splash">Splash</string>
     <string name="secret_animations_button_skeleton">Loading</string>
+    <string name="nav_icon_search_desc">Search</string>
+    <string name="nav_icon_filter_desc">Filters</string>
+    <string name="nav_icon_sort_desc">Sort</string>
+    <string name="nav_icon_toggle_navigation_desc">Toggle navigation</string>
+    <string name="categories_color_option_desc">Color option %1$d</string>
+    <string name="date_range_start_desc">Edit start date: %1$s</string>
 </resources>

@@ -4,30 +4,34 @@ package com.antcashmanager.android.ui.screen.transactions
 // STATE
 // ══════════════════════════════════════════════════════════════════════════════
 
+import android.os.Bundle
 import androidx.lifecycle.viewModelScope
+import com.antcashmanager.android.analytics.AnalyticsConstants.Events
+import com.antcashmanager.android.analytics.AnalyticsConstants.Params
+import com.antcashmanager.android.analytics.AnalyticsManager
 import com.antcashmanager.android.analytics.tracker.EngagementTracker
 import com.antcashmanager.android.ui.base.AndroidBaseViewModel
 import com.antcashmanager.android.ui.screen.transactions.event.TransactionsEvent
 import com.antcashmanager.android.util.withCorrectAmounts
+import com.antcashmanager.domain.model.Category
 import com.antcashmanager.domain.model.PaymentType
 import com.antcashmanager.domain.model.SavedDateFilter
 import com.antcashmanager.domain.model.Transaction
+import com.antcashmanager.domain.model.TransactionDisplayType
 import com.antcashmanager.domain.model.TransactionSuggestions
 import com.antcashmanager.domain.model.TransactionType
 import com.antcashmanager.domain.repository.CategoryRepository
 import com.antcashmanager.domain.repository.SettingsRepository
 import com.antcashmanager.domain.repository.TransactionRepository
 import com.antcashmanager.domain.usecase.category.GetCategoriesUseCase
-import com.antcashmanager.domain.usecase.settings.GetTransactionsDateFilterStateUseCase
-import com.antcashmanager.domain.usecase.settings.SetTransactionsDateFilterStateUseCase
+import com.antcashmanager.domain.usecase.settings.GetSettingUseCase
+import com.antcashmanager.domain.usecase.settings.SetSettingUseCase
 import com.antcashmanager.domain.usecase.transaction.DeleteTransactionUseCase
 import com.antcashmanager.domain.usecase.transaction.FilterTransactionsUseCase
 import com.antcashmanager.domain.usecase.transaction.GetTransactionSuggestionsUseCase
 import com.antcashmanager.domain.usecase.transaction.GetTransactionsUseCase
 import com.antcashmanager.domain.usecase.transaction.InsertTransactionUseCase
 import com.antcashmanager.domain.usecase.transaction.TransactionFilterParams
-import com.antcashmanager.domain.model.Category
-import com.antcashmanager.domain.model.TransactionDisplayType
 import com.antcashmanager.domain.usecase.transaction.UpdateTransactionUseCase
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
@@ -42,15 +46,11 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
-import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import android.os.Bundle
-import com.antcashmanager.android.analytics.AnalyticsConstants.Events
-import com.antcashmanager.android.analytics.AnalyticsConstants.Params
-import com.antcashmanager.android.analytics.AnalyticsManager
 
 // ══════════════════════════════════════════════════════════════════════════════
 // VIEWMODEL
@@ -65,13 +65,13 @@ class TransactionsViewModel(
     private val getCategoriesUseCase: GetCategoriesUseCase,
     private val filterTransactionsUseCase: FilterTransactionsUseCase,
     private val getTransactionSuggestionsUseCase: GetTransactionSuggestionsUseCase,
-    private val getTransactionsDateFilterStateUseCase: GetTransactionsDateFilterStateUseCase,
-    private val setTransactionsDateFilterStateUseCase: SetTransactionsDateFilterStateUseCase,
+    private val getDateFilterStateUseCase: GetSettingUseCase<SavedDateFilter>,
+    private val setDateFilterStateUseCase: SetSettingUseCase<SavedDateFilter>,
     private val settingsRepository: SettingsRepository,
     dispatcher: CoroutineDispatcher = Dispatchers.Default,
     private val engagementTracker: EngagementTracker,
     private val analyticsManager: AnalyticsManager,
-) : AndroidBaseViewModel<TransactionsEvent, TransactionsState>(TransactionsState(), dispatcher) {
+) : AndroidBaseViewModel<TransactionsEvent, TransactionsState>(TransactionsState()) {
     constructor(
         transactionRepository: TransactionRepository,
         categoryRepository: CategoryRepository,
@@ -115,14 +115,14 @@ class TransactionsViewModel(
                 settingsRepository = settingsRepository,
                 dispatcher = dispatcher,
             ),
-        getTransactionsDateFilterStateUseCase =
-            GetTransactionsDateFilterStateUseCase(
-                settingsRepository = settingsRepository,
+        getDateFilterStateUseCase =
+            GetSettingUseCase<SavedDateFilter>(
+                getter = settingsRepository::getDateFilterState,
                 dispatcher = dispatcher,
             ),
-        setTransactionsDateFilterStateUseCase =
-            SetTransactionsDateFilterStateUseCase(
-                settingsRepository = settingsRepository,
+        setDateFilterStateUseCase =
+            SetSettingUseCase<SavedDateFilter>(
+                setter = settingsRepository::setDateFilterState,
                 dispatcher = dispatcher,
             ),
         settingsRepository = settingsRepository,
@@ -140,7 +140,7 @@ class TransactionsViewModel(
     // Pre-warmed Eagerly so the saved filter is ready before the first transactionsFlow emission,
     // eliminating the default-filter → saved-filter double compute cycle on cold start.
     private val savedDateFilterFlow: StateFlow<SavedDateFilter?> =
-        getTransactionsDateFilterStateUseCase()
+        getDateFilterStateUseCase()
             .map { it.getOrNull() }
             .filterNotNull()
             .stateIn(viewModelScope, SharingStarted.Eagerly, null)
@@ -276,11 +276,11 @@ class TransactionsViewModel(
     // block on disk I/O before emitting its first value. ──
     private val transactionDisplayTypeFlow =
         settingsRepository.getTransactionDisplayType()
-            .stateIn(viewModelScope, SharingStarted.Eagerly, TransactionDisplayType.TREND)
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), TransactionDisplayType.TREND)
 
     private val dateFilterExpandedFlow =
         settingsRepository.getDateFilterExpanded()
-            .stateIn(viewModelScope, SharingStarted.Eagerly, true)
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), true)
 
     // ── Combined UI State (2-layer combine to avoid type inference issues) ──
     // Layer 1: Combine data flows
@@ -478,7 +478,7 @@ class TransactionsViewModel(
 
     private fun persistDateFilter(filter: SavedDateFilter) {
         viewModelScope.launch {
-            val result = setTransactionsDateFilterStateUseCase(filter)
+            val result = setDateFilterStateUseCase(filter)
             result.onFailure { error ->
                 if (error is kotlinx.coroutines.CancellationException) throw error
                 logError(
@@ -553,11 +553,13 @@ class TransactionsViewModel(
             putString(Params.PAYMENT_TYPE, pending.pendingPaymentType?.name ?: "all")
         }
         analyticsManager.logEvent(Events.TRANSACTIONS_FILTER_APPLIED, filterParams)
-        val filterTypes = mutableListOf<String>()
-        if (pending.pendingSearchQuery.isNotBlank()) filterTypes.add("search")
-        if (pending.pendingCategory != null) filterTypes.add("category")
-        if (pending.pendingTransactionType != null) filterTypes.add("type")
-        if (pending.pendingPaymentType != null) filterTypes.add("payment_type")
+        val filterTypes =
+            TransactionsFilterAnalytics.activeFilterTypes(
+                hasSearch = pending.pendingSearchQuery.isNotBlank(),
+                hasCategory = pending.pendingCategory != null,
+                hasType = pending.pendingTransactionType != null,
+                hasPaymentType = pending.pendingPaymentType != null,
+            )
         if (filterTypes.isNotEmpty()) {
             analyticsManager.logEvent(
                 Events.FILTER_COMBINATION_APPLIED,

@@ -1,5 +1,6 @@
 package com.antcashmanager.android.ui.screen.settings.dataManagement
 
+import android.content.Intent
 import android.os.Build
 import androidx.lifecycle.viewModelScope
 import android.os.Bundle
@@ -8,18 +9,17 @@ import com.antcashmanager.android.analytics.AnalyticsConstants.Params
 import com.antcashmanager.android.analytics.AnalyticsManager
 import com.antcashmanager.android.analytics.tracker.ErrorTracker
 import com.antcashmanager.android.analytics.tracker.PerformanceTracker
-import com.antcashmanager.android.auth.GoogleSignInManager
-import com.antcashmanager.android.data.backup.BackupService
+import com.antcashmanager.android.drive.DriveAuthOutcome
 import com.antcashmanager.android.security.BackupPayloadCipher
 import com.antcashmanager.android.ui.base.AndroidBaseViewModel
-import com.antcashmanager.android.work.AutoBackupScheduler
+import com.antcashmanager.android.domain.usecase.backup.CancelAutoBackupUseCase
+import com.antcashmanager.android.domain.usecase.backup.ScheduleAutoBackupUseCase
 import com.antcashmanager.domain.model.BackupDestination
 import com.antcashmanager.domain.model.BackupFrequency
-import com.antcashmanager.domain.repository.CategoryRepository
 import com.antcashmanager.domain.repository.SettingsRepository
-import com.antcashmanager.domain.repository.TransactionRepository
 import com.antcashmanager.domain.usecase.transaction.DeleteAllTransactionsUseCase
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
@@ -27,7 +27,16 @@ import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
-import com.antcashmanager.android.auth.GoogleSignInResult
+import com.antcashmanager.android.domain.usecase.backup.CreateBackupUseCase
+import com.antcashmanager.android.domain.usecase.backup.RestoreBackupUseCase
+import com.antcashmanager.android.domain.usecase.drive.AuthorizeDriveUseCase
+import com.antcashmanager.android.domain.usecase.drive.CompleteDriveConsentUseCase
+import com.antcashmanager.android.domain.usecase.drive.DisconnectDriveUseCase
+import com.antcashmanager.android.domain.usecase.drive.IsDriveAvailableUseCase
+import com.antcashmanager.android.domain.usecase.drive.IsDriveConnectedUseCase
+import com.antcashmanager.domain.usecase.category.DeleteAllCategoriesUseCase
+import com.antcashmanager.domain.usecase.transaction.GetTransactionsUseCase
+import com.antcashmanager.domain.usecase.transaction.UpdateTransactionUseCase
 
 /**
  * ViewModel per la sotto-sezione Gestione Dati.
@@ -40,12 +49,19 @@ import com.antcashmanager.android.auth.GoogleSignInResult
  */
 class SettingsDataViewModel(
     settingsRepository: SettingsRepository,
-    private val categoryRepository: CategoryRepository,
-    private val transactionRepository: TransactionRepository,
     private val deleteAllTransactionsUseCase: DeleteAllTransactionsUseCase,
-    private val backupService: BackupService,
-    private val autoBackupScheduler: AutoBackupScheduler,
-    private val googleSignInManager: GoogleSignInManager,
+    private val deleteAllCategoriesUseCase: DeleteAllCategoriesUseCase,
+    private val getTransactionsUseCase: GetTransactionsUseCase,
+    private val updateTransactionUseCase: UpdateTransactionUseCase,
+    private val createBackupUseCase: CreateBackupUseCase,
+    private val restoreBackupUseCase: RestoreBackupUseCase,
+    private val isDriveAvailableUseCase: IsDriveAvailableUseCase,
+    private val isDriveConnectedUseCase: IsDriveConnectedUseCase,
+    private val authorizeDriveUseCase: AuthorizeDriveUseCase,
+    private val completeDriveConsentUseCase: CompleteDriveConsentUseCase,
+    private val disconnectDriveUseCase: DisconnectDriveUseCase,
+    private val scheduleAutoBackupUseCase: ScheduleAutoBackupUseCase,
+    private val cancelAutoBackupUseCase: CancelAutoBackupUseCase,
     private val performanceTracker: PerformanceTracker,
     private val errorTracker: ErrorTracker,
     private val analyticsManager: AnalyticsManager,
@@ -83,6 +99,7 @@ class SettingsDataViewModel(
             is SettingsDataEvent.InitiateGoogleSignInEvent -> initiateGoogleSignIn()
             is SettingsDataEvent.SignOutFromGoogleEvent -> signOutFromGoogle()
             is SettingsDataEvent.DismissGoogleSignInDialogEvent -> dismissGoogleSignInDialog()
+            is SettingsDataEvent.DriveConsentResultEvent -> completeDriveConsent(event.data)
             is SettingsDataEvent.LogRestoreOpenRequestedEvent -> analyticsManager.logEvent(Events.RESTORE_FILE_SELECTED)
             is SettingsDataEvent.LogRestoreFileSelectedEvent -> analyticsManager.logEvent(Events.RESTORE_FILE_SELECTED)
             is SettingsDataEvent.LogBackupFileReadCharsetErrorEvent -> analyticsManager.logEvent(Events.BACKUP_FILE_READ_CHARSET_ERROR)
@@ -140,18 +157,11 @@ class SettingsDataViewModel(
             }
         }
         viewModelScope.launch {
-            settingsRepositoryRef.getGoogleDriveUserEmail().collect { email ->
-                _state.update { it.copy(googleDriveUserEmail = email, isGoogleDriveSignedIn = email != null) }
-            }
+            _state.update { it.copy(isGoogleDriveSignedIn = isDriveConnectedUseCase().getOrThrow()) }
         }
         viewModelScope.launch {
             settingsRepositoryRef.getGoogleDriveFolderId().collect { folderId ->
                 _state.update { it.copy(googleDriveFolderId = folderId) }
-            }
-        }
-        viewModelScope.launch {
-            settingsRepositoryRef.getGoogleDriveFolderName().collect { folderName ->
-                _state.update { it.copy(googleDriveFolderName = folderName) }
             }
         }
     }
@@ -174,6 +184,8 @@ class SettingsDataViewModel(
                 // Rollback the flag on error
                 try {
                     settingsRepositoryRef.setDataEncryptionEnabled(!enabled)
+                } catch (e: CancellationException) {
+                    throw e
                 } catch (rollbackError: Exception) {
                     logError("CRITICAL: Failed to rollback encryption flag: ${rollbackError.message}")
                     errorTracker.trackDatabaseError(
@@ -188,7 +200,7 @@ class SettingsDataViewModel(
 
     private suspend fun performReEncryption() {
         try {
-            val allTransactions = transactionRepository.getAllTransactions().first()
+            val allTransactions = getTransactionsUseCase().first().getOrThrow()
             if (allTransactions.isEmpty()) {
                 logDebug("No transactions to re-encrypt")
                 return
@@ -199,8 +211,10 @@ class SettingsDataViewModel(
             for (transaction in allTransactions) {
                 try {
                     // Re-write each transaction: cipher will apply new encryption state
-                    transactionRepository.updateTransaction(transaction)
+                    updateTransactionUseCase(transaction).getOrThrow()
                     reencrypted++
+                } catch (e: CancellationException) {
+                    throw e
                 } catch (e: Exception) {
                     logError("Failed to re-encrypt transaction ${transaction.id}: ${e.message}")
                     throw e // Fail fast: abort re-encryption on first error
@@ -246,10 +260,10 @@ class SettingsDataViewModel(
         viewModelScope.launch {
             if (enabled) {
                 // Enable: chiama il scheduler con la frequenza corrente
-                autoBackupScheduler.schedule(_state.value.autoBackupFrequency.intervalDays)
+                scheduleAutoBackupUseCase(_state.value.autoBackupFrequency.intervalDays).getOrThrow()
             } else {
                 // Disable: cancella il lavoro schedulato
-                autoBackupScheduler.cancel()
+                cancelAutoBackupUseCase().getOrThrow()
             }
             settingsRepositoryRef.setAutoBackupEnabled(enabled)
         }
@@ -261,7 +275,7 @@ class SettingsDataViewModel(
             // Persisti URI, abilita backup, e schedula il lavoro
             settingsRepositoryRef.setAutoBackupFolderUri(uriString)
             settingsRepositoryRef.setAutoBackupEnabled(true)
-            autoBackupScheduler.schedule(_state.value.autoBackupFrequency.intervalDays)
+            scheduleAutoBackupUseCase(_state.value.autoBackupFrequency.intervalDays).getOrThrow()
         }
     }
 
@@ -272,7 +286,7 @@ class SettingsDataViewModel(
             settingsRepositoryRef.setBackupFrequency(frequency)
             // Se il backup è abilitato, re-schedula con il nuovo intervallo
             if (_state.value.autoBackupEnabled) {
-                autoBackupScheduler.schedule(frequency.intervalDays)
+                scheduleAutoBackupUseCase(frequency.intervalDays).getOrThrow()
             }
         }
     }
@@ -398,7 +412,7 @@ class SettingsDataViewModel(
             try {
                 deleteAllTransactionsUseCase()
                     .onSuccess {
-                        categoryRepository.deleteAllCategories()
+                        deleteAllCategoriesUseCase().getOrThrow()
                         _state.update {
                             it.copy(
                                 deleteResult = DeleteResult.Success,
@@ -450,12 +464,17 @@ class SettingsDataViewModel(
         return result
     }
 
+    /** Job corrente di backup e ripristino: un nuovo evento sostituisce quello in corso. */
+    private var backupJob: Job? = null
+    private var restoreJob: Job? = null
+
     private fun createBackup() {
         logDebug("Creating backup")
+        backupJob?.cancel()
         _state.update { it.copy(backupResult = BackupResult.Loading) }
-        viewModelScope.launch {
+        backupJob = viewModelScope.launch {
             val backupStartTime = System.currentTimeMillis()
-            withMinimumLoadingDuration { backupService.createBackup() }
+            withMinimumLoadingDuration { createBackupUseCase() }
                 .onSuccess { jsonString ->
                     val duration = System.currentTimeMillis() - backupStartTime
                     val fileSizeMb = jsonString.length.toDouble() / (1024 * 1024)
@@ -512,11 +531,19 @@ class SettingsDataViewModel(
                         )
                     }
                 }
+        }.also { job ->
+            job.invokeOnCompletion { cause ->
+                // Solo il job ancora corrente ripristina lo stato: un job sostituito non deve toccare il nuovo.
+                if (cause is CancellationException && backupJob === job) {
+                    _state.update { it.copy(backupResult = BackupResult.Idle) }
+                }
+            }
         }
     }
 
     private fun restoreBackup(jsonString: String) {
         logDebug("Restoring backup")
+        restoreJob?.cancel()
         _state.update { it.copy(restoreResult = RestoreOperationResult.Loading) }
         val restoreStartTime = System.currentTimeMillis()
 
@@ -580,8 +607,8 @@ class SettingsDataViewModel(
                 jsonString
             }
 
-        viewModelScope.launch {
-            withMinimumLoadingDuration { backupService.restoreBackup(payloadToRestore) }
+        restoreJob = viewModelScope.launch {
+            withMinimumLoadingDuration { restoreBackupUseCase(payloadToRestore) }
                 .onSuccess { result ->
                     val duration = System.currentTimeMillis() - restoreStartTime
                     val fileSizeMb = payloadToRestore.length.toDouble() / (1024 * 1024)
@@ -623,6 +650,12 @@ class SettingsDataViewModel(
                         )
                     }
                 }
+        }.also { job ->
+            job.invokeOnCompletion { cause ->
+                if (cause is CancellationException && restoreJob === job) {
+                    _state.update { it.copy(restoreResult = RestoreOperationResult.Idle) }
+                }
+            }
         }
     }
 
@@ -658,8 +691,12 @@ class SettingsDataViewModel(
                 }
 
                 BackupDestination.GOOGLE_DRIVE -> {
-                    // Seleziona GOOGLE_DRIVE: verifica se già loggato
-                    val isSignedIn = googleSignInManager.isSignedIn()
+                    if (!isDriveAvailableUseCase().getOrThrow()) {
+                        logDebug("Google Drive not available in this build — keeping LOCAL")
+                        return@launch
+                    }
+                    // Seleziona GOOGLE_DRIVE: verifica se già autorizzato
+                    val isSignedIn = isDriveConnectedUseCase().getOrThrow()
                     if (!isSignedIn) {
                         // Non loggato: mostra dialog di sign-in
                         logDebug("User not signed in with Google — showing sign-in dialog")
@@ -675,44 +712,17 @@ class SettingsDataViewModel(
     }
 
     /**
-     * Avvia il flusso di sign-in OAuth con Google.
+     * Avvia l'autorizzazione a Google Drive (solo scope `drive.file`).
      *
-     * **Flusso**:
-     * 1. Mostra loading state
-     * 2. Chiama GoogleSignInManager.signIn()
-     * 3. Su successo: persisti token, aggiorna email, imposta destinazione a GOOGLE_DRIVE
-     * 4. Su fallimento: mostra errore
-     *
-     * **Nota**: Il vero picker di account è gestito a livello di Activity tramite
-     * `registerForActivityResult(ActivityResultContracts.StartActivityForResult())`.
-     * Questo metodo coordina il flusso post-picker.
+     * Se serve il consenso, il PendingIntent va in [SettingsDataState.pendingDriveConsent]:
+     * la UI lo lancia e il risultato torna con [SettingsDataEvent.DriveConsentResultEvent].
      */
     private fun initiateGoogleSignIn() {
-        logDebug("Initiating Google Sign-In flow")
+        logDebug("Initiating Google Drive authorization")
         _state.update { it.copy(googleDriveSignInLoading = true) }
         viewModelScope.launch {
             try {
-                val signInResult = googleSignInManager.signIn()
-                if (signInResult.isSuccess) {
-                    val result = signInResult.getOrNull()
-                    if (result != null) {
-                        handleGoogleSignInSuccess(result)
-                    } else {
-                        handleGoogleSignInError(Exception("Sign-in returned null result"))
-                    }
-                } else {
-                    val throwable = signInResult.exceptionOrNull()
-                    val error =
-                        if (throwable is Exception) {
-                            throwable
-                        } else {
-                            Exception(
-                                throwable?.message ?: "Unknown sign-in error",
-                                throwable,
-                            )
-                        }
-                    handleGoogleSignInError(error)
-                }
+                handleAuthOutcome(authorizeDriveUseCase().getOrThrow())
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -721,110 +731,104 @@ class SettingsDataViewModel(
         }
     }
 
-    /**
-     * Gestisce il successo del sign-in.
-     *
-     * **Azioni**:
-     * - Salva email dell'utente
-     * - Imposta flag isGoogleDriveSignedIn a true
-     * - Imposta destinazione a GOOGLE_DRIVE
-     * - Chiude il dialog di sign-in
-     * - Disabilita il loading state
-     */
-    private suspend fun handleGoogleSignInSuccess(result: GoogleSignInResult) {
-        analyticsManager.logEvent(Events.GOOGLE_DRIVE_SIGNED_IN)
-        logDebug("Google Sign-In successful for ${result.email}")
-        try {
-            // I token sono già salvati da GoogleSignInManager.handleSignInSuccess()
-            // Aggiorna solo l'UI
-            settingsRepositoryRef.setAutoBackupDestination(BackupDestination.GOOGLE_DRIVE)
-            _state.update {
-                it.copy(
-                    googleDriveUserEmail = result.email,
-                    isGoogleDriveSignedIn = true,
-                    autoBackupDestination = BackupDestination.GOOGLE_DRIVE,
-                    showGoogleSignInDialog = false,
-                    googleDriveSignInLoading = false,
-                )
+    /** Completa il consenso Drive con il risultato dell'Activity di consenso. */
+    private fun completeDriveConsent(data: Intent?) {
+        _state.update { it.copy(pendingDriveConsent = null, googleDriveSignInLoading = true) }
+        viewModelScope.launch {
+            try {
+                handleAuthOutcome(completeDriveConsentUseCase(data).getOrThrow())
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                handleGoogleSignInError(e)
             }
-            if (_state.value.autoBackupEnabled) {
-                autoBackupScheduler.schedule(_state.value.autoBackupFrequency.intervalDays)
-            }
-        } catch (e: Exception) {
-            logError("Error handling sign-in success: ${e.message}", e)
-            handleGoogleSignInError(e)
+        }
+    }
+
+    private suspend fun handleAuthOutcome(outcome: DriveAuthOutcome) {
+        when (outcome) {
+            is DriveAuthOutcome.Authorized -> handleGoogleSignInSuccess()
+            is DriveAuthOutcome.ConsentRequired ->
+                _state.update {
+                    it.copy(pendingDriveConsent = outcome.pendingIntent, googleDriveSignInLoading = false)
+                }
+            is DriveAuthOutcome.Failed -> handleGoogleSignInError(Exception(outcome.message))
         }
     }
 
     /**
-     * Gestisce il fallimento del sign-in.
-     *
-     * **Azioni**:
-     * - Log dell'errore
-     * - Mantiene il toggle su LOCAL
-     * - Disabilita il loading state
-     * - Chiude il dialog (l'utente può ritentare cliccando di nuovo)
+     * Autorizzazione riuscita: imposta la destinazione a GOOGLE_DRIVE, chiude il dialog
+     * e riprogramma il backup automatico se attivo.
      */
+    private suspend fun handleGoogleSignInSuccess() {
+        analyticsManager.logEvent(Events.GOOGLE_DRIVE_SIGNED_IN)
+        logDebug("Google Drive authorization successful")
+        try {
+            settingsRepositoryRef.setAutoBackupDestination(BackupDestination.GOOGLE_DRIVE)
+            _state.update {
+                it.copy(
+                    isGoogleDriveSignedIn = true,
+                    autoBackupDestination = BackupDestination.GOOGLE_DRIVE,
+                    showGoogleSignInDialog = false,
+                    googleDriveSignInLoading = false,
+                    pendingDriveConsent = null,
+                )
+            }
+            if (_state.value.autoBackupEnabled) {
+                scheduleAutoBackupUseCase(_state.value.autoBackupFrequency.intervalDays).getOrThrow()
+            }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            logError("Error handling Drive authorization: ${e.message}", e)
+            handleGoogleSignInError(e)
+        }
+    }
+
+    /** Autorizzazione fallita: torna su LOCAL e chiude il dialog (l'utente può ritentare). */
     private suspend fun handleGoogleSignInError(error: Exception) {
-        logError("Google Sign-In error: ${error.message}", error)
+        logError("Google Drive authorization error: ${error.message}", error)
         _state.update {
             it.copy(
                 autoBackupDestination = BackupDestination.LOCAL,
                 showGoogleSignInDialog = false,
                 googleDriveSignInLoading = false,
+                pendingDriveConsent = null,
             )
         }
     }
 
     /**
-     * Effettua il logout da Google.
-     *
-     * **Azioni**:
-     * - Revoca credenziali via GoogleSignInManager
-     * - Cancella token dal device
-     * - Ripristina destinazione a LOCAL
-     * - Aggiorna stato UI
+     * Disconnette Google Drive: cancella il token locale e ripristina la destinazione LOCAL.
      */
     private fun signOutFromGoogle() {
-        logDebug("Signing out from Google")
+        logDebug("Disconnecting Google Drive")
         viewModelScope.launch {
             try {
-                val result = googleSignInManager.signOut()
-                if (result.isSuccess) {
-                    logDebug("Signed out successfully")
-                    settingsRepositoryRef.setAutoBackupDestination(BackupDestination.LOCAL)
-                    _state.update {
-                        it.copy(
-                            googleDriveUserEmail = null,
-                            isGoogleDriveSignedIn = false,
-                            autoBackupDestination = BackupDestination.LOCAL,
-                        )
-                    }
-                } else {
-                    logError("Sign-out failed: ${result.exceptionOrNull()?.message}")
+                disconnectDriveUseCase().getOrThrow()
+                settingsRepositoryRef.setAutoBackupDestination(BackupDestination.LOCAL)
+                _state.update {
+                    it.copy(
+                        isGoogleDriveSignedIn = false,
+                        autoBackupDestination = BackupDestination.LOCAL,
+                    )
                 }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                logError("Error signing out: ${e.message}", e)
+                logError("Error disconnecting Google Drive: ${e.message}", e)
             }
         }
     }
 
-    /**
-     * Chiude il dialog di sign-in senza effettuare alcuna azione.
-     *
-     * **Azioni**:
-     * - Chiude il dialog
-     * - Mantiene la destinazione su LOCAL
-     * - Disabilita il loading state
-     */
+    /** Chiude il dialog di autorizzazione senza azioni; la destinazione resta LOCAL. */
     private fun dismissGoogleSignInDialog() {
-        logDebug("Dismissing Google Sign-In dialog")
+        logDebug("Dismissing Google Drive dialog")
         _state.update {
             it.copy(
                 showGoogleSignInDialog = false,
                 googleDriveSignInLoading = false,
+                pendingDriveConsent = null,
                 autoBackupDestination = BackupDestination.LOCAL,
             )
         }

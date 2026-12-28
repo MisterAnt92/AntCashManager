@@ -26,20 +26,6 @@ subprojects {
     }
 }
 
-// ── Gradle Compatibility Configuration ──
-// Ensures all project dependencies use proper notation for Gradle 10 compatibility
-subprojects {
-    afterEvaluate {
-        configurations.all {
-            resolutionStrategy {
-                // Enforce project(String) notation over deprecated Project object notation
-                // This configuration ensures compatibility with future Gradle versions
-                // where Project object as dependency notation will no longer be supported
-            }
-        }
-    }
-}
-
 // ── Kover Aggregated Coverage ──
 dependencies {
     kover(project(":androidApp"))

@@ -1,5 +1,6 @@
 package com.antcashmanager.android.navigation
 
+import com.antcashmanager.android.R
 import android.app.Activity
 import android.content.Context
 import android.content.ContextWrapper
@@ -63,7 +64,6 @@ import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
-import androidx.navigation.compose.navigation
 import androidx.navigation.compose.rememberNavController
 import co.touchlab.kermit.Logger
 import com.antcashmanager.android.analytics.AnalyticsManager
@@ -76,17 +76,14 @@ import com.antcashmanager.android.ui.components.layout.LeftSidebar
 import com.antcashmanager.android.ui.components.layout.LocalDisplayFeatures
 import com.antcashmanager.android.ui.components.layout.rememberAdaptiveLayoutInfo
 import com.antcashmanager.android.ui.components.text.AppText
-import com.antcashmanager.android.ui.screen.categories.view.CategoriesScreen
-import com.antcashmanager.android.ui.screen.charts.view.ChartsScreen
-import com.antcashmanager.android.ui.screen.home.HomeScreen
-import com.antcashmanager.android.ui.screen.receiptScan.view.ReceiptScanScreen
+import com.antcashmanager.android.ui.screen.categories.view.CategoriesRoute
+import com.antcashmanager.android.ui.screen.charts.view.ChartsRoute
+import com.antcashmanager.android.ui.screen.home.HomeRoute
+import com.antcashmanager.android.ui.screen.receiptScan.view.ReceiptScanRoute
 import com.antcashmanager.android.ui.screen.secret.SecretAnimationsScreen
-import com.antcashmanager.android.ui.screen.settings.dataManagement.SettingsDataScreen
-import com.antcashmanager.android.ui.screen.settings.displaySettings.DisplayScreen
-import com.antcashmanager.android.ui.screen.settings.view.SettingsScreen
 import com.antcashmanager.android.ui.screen.splash.SplashScreen
 import com.antcashmanager.android.ui.screen.transactions.addImport.AddTransactionScreen
-import com.antcashmanager.android.ui.screen.transactions.view.TransactionsScreen
+import com.antcashmanager.android.ui.screen.transactions.view.TransactionsRoute
 import com.antcashmanager.android.ui.components.overlay.TutorialTooltipContent
 import com.antcashmanager.android.ui.screen.tutorial.TutorialEvent
 import com.antcashmanager.android.ui.screen.tutorial.TutorialKey
@@ -105,7 +102,6 @@ import com.antcashmanager.domain.usecase.profile.GetProfilesUseCase
 import org.koin.androidx.compose.koinViewModel
 import org.koin.compose.koinInject
 import com.antcashmanager.android.BuildConfig
-import com.antcashmanager.android.ui.screen.settings.profiles.ProfilesScreen
 import com.antcashmanager.android.ui.components.festive.FestiveOverlay
 import com.antcashmanager.android.ui.festive.isFestiveSeason
 
@@ -246,7 +242,7 @@ fun AntCashManagerNavHost() {
                         exitDialogContext = context
                     }
 
-                    !navController.popBackStack() -> {
+                    !navController.safePopBackStack() -> {
                         showExitDialog = true
                         // FIX 1: Capture stable context BEFORE dialog shows
                         exitDialogContext = context
@@ -427,10 +423,10 @@ fun AntCashManagerNavHost() {
                                             },
                                         ),
                                 ) {
-                                    HomeScreen(navController = navController)
+                                    HomeRoute(navController = navController)
                                 }
                                 composable(AppRoute.BottomRoute.Charts.route) {
-                                    ChartsScreen()
+                                    ChartsRoute()
                                 }
                                 composable(
                                     route = AppRoute.BottomRoute.Transactions.route,
@@ -444,7 +440,7 @@ fun AntCashManagerNavHost() {
                                             },
                                         ),
                                 ) {
-                                    TransactionsScreen(navController = navController)
+                                    TransactionsRoute(navController = navController)
                                 }
                                 composable(
                                     route = AppRoute.BottomRoute.Categories.route,
@@ -458,28 +454,9 @@ fun AntCashManagerNavHost() {
                                             },
                                         ),
                                 ) {
-                                    CategoriesScreen()
+                                    CategoriesRoute()
                                 }
-                                // Nested navigation graph per Settings e sub-screens
-                                navigation(
-                                    startDestination = AppRoute.SettingsRoute.Main.route,
-                                    route = "settings_graph",
-                                ) {
-                                    composable(AppRoute.SettingsRoute.Main.route) {
-                                        SettingsScreen(navController = navController)
-                                    }
-                                    composable(AppRoute.SettingsRoute.Display.route) {
-                                        DisplayScreen(navController = navController)
-                                    }
-                                    composable(AppRoute.SettingsRoute.DataManagement.route) {
-                                        SettingsDataScreen(navController = navController)
-                                    }
-                                    composable(AppRoute.SettingsRoute.Profiles.route) {
-                                        ProfilesScreen(
-                                            navController = navController,
-                                        )
-                                    }
-                                }
+                                settingsNavGraph(navController = navController)
 
                                 composable(
                                     route = AppRoute.TransactionRoute.Add.route + "?transactionId={transactionId}",
@@ -499,7 +476,7 @@ fun AntCashManagerNavHost() {
                                     )
                                 }
                                 composable(AppRoute.TransactionRoute.ReceiptScan.route) {
-                                    ReceiptScanScreen(
+                                    ReceiptScanRoute(
                                         navController = navController,
                                     )
                                 }
@@ -556,7 +533,7 @@ fun AntCashManagerNavHost() {
                                                 ) {
                                                     Icon(
                                                         imageVector = Icons.Default.Search,
-                                                        contentDescription = "Search",
+                                                        contentDescription = stringResource(R.string.nav_icon_search_desc),
                                                         modifier = Modifier.size(24.dp),
                                                         tint = MaterialTheme.colorScheme.primary,
                                                     )
@@ -572,7 +549,7 @@ fun AntCashManagerNavHost() {
                                                     Box {
                                                         Icon(
                                                             imageVector = Icons.Default.FilterList,
-                                                            contentDescription = "Filtri",
+                                                            contentDescription = stringResource(R.string.nav_icon_filter_desc),
                                                             modifier = Modifier.size(24.dp),
                                                             tint = MaterialTheme.colorScheme.primary,
                                                         )
@@ -610,7 +587,7 @@ fun AntCashManagerNavHost() {
                                                 ) {
                                                     Icon(
                                                         imageVector = Icons.AutoMirrored.Filled.Sort,
-                                                        contentDescription = "Ordinamento",
+                                                        contentDescription = stringResource(R.string.nav_icon_sort_desc),
                                                         modifier = Modifier.size(24.dp),
                                                         tint = MaterialTheme.colorScheme.primary,
                                                     )
@@ -739,11 +716,12 @@ fun AntCashManagerNavHost() {
                                                             isSidebarOpen = !isSidebarOpen
                                                         },
                                                         modifier = Modifier.size(48.dp)
+                                                            .testTag("sidebar_toggle")
                                                             .revealable(TutorialKey.SIDEBAR_TOGGLE, state = revealState),
                                                     ) {
                                                         Icon(
                                                             imageVector = Icons.Default.Menu,
-                                                            contentDescription = "Toggle Navigation",
+                                                            contentDescription = stringResource(R.string.nav_icon_toggle_navigation_desc),
                                                             modifier = Modifier.size(24.dp),
                                                             tint = MaterialTheme.colorScheme.primary,
                                                         )
@@ -776,7 +754,7 @@ fun AntCashManagerNavHost() {
                                                         ) {
                                                             Icon(
                                                                 imageVector = Icons.Default.Search,
-                                                                contentDescription = "Search",
+                                                                contentDescription = stringResource(R.string.nav_icon_search_desc),
                                                                 modifier = Modifier.size(24.dp),
                                                                 tint = MaterialTheme.colorScheme.primary,
                                                             )
@@ -792,7 +770,7 @@ fun AntCashManagerNavHost() {
                                                             Box {
                                                                 Icon(
                                                                     imageVector = Icons.Default.FilterList,
-                                                                    contentDescription = "Filtri",
+                                                                    contentDescription = stringResource(R.string.nav_icon_filter_desc),
                                                                     modifier = Modifier.size(24.dp),
                                                                     tint = MaterialTheme.colorScheme.primary,
                                                                 )
@@ -830,7 +808,7 @@ fun AntCashManagerNavHost() {
                                                         ) {
                                                             Icon(
                                                                 imageVector = Icons.AutoMirrored.Filled.Sort,
-                                                                contentDescription = "Ordinamento",
+                                                                contentDescription = stringResource(R.string.nav_icon_sort_desc),
                                                                 modifier = Modifier.size(24.dp),
                                                                 tint = MaterialTheme.colorScheme.primary,
                                                             )

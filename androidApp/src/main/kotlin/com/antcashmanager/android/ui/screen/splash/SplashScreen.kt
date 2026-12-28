@@ -1,5 +1,6 @@
 package com.antcashmanager.android.ui.screen.splash
 
+import android.content.res.Configuration
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -11,8 +12,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.antcashmanager.android.R
+import com.antcashmanager.android.ui.theme.AntCashManagerTheme
 
 /**
  * SplashScreen - Placeholder mostrato all'avvio finché `isTutorialCompleted` non è caricato dal DataStore.
@@ -34,5 +37,29 @@ fun SplashScreen() {
             contentDescription = stringResource(R.string.app_icon_description),
             modifier = Modifier.size(120.dp),
         )
+    }
+}
+
+@Preview(showBackground = true, name = "SplashScreen - Light")
+@Composable
+private fun SplashScreenLightPreview() {
+    AntCashManagerTheme(dynamicColor = false) {
+        SplashScreen()
+    }
+}
+
+@Preview(showBackground = true, name = "SplashScreen - Dark", uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Composable
+private fun SplashScreenDarkPreview() {
+    AntCashManagerTheme(darkTheme = true, dynamicColor = false) {
+        SplashScreen()
+    }
+}
+
+@Preview(showBackground = true, name = "SplashScreen - 2x", fontScale = 2.0f)
+@Composable
+private fun SplashScreenLargeTextPreview() {
+    AntCashManagerTheme(dynamicColor = false) {
+        SplashScreen()
     }
 }

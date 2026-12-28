@@ -10,21 +10,28 @@ import com.antcashmanager.android.ui.base.AndroidBaseViewModel
 import com.antcashmanager.android.ui.mapper.toUi
 import com.antcashmanager.android.ui.screen.home.event.HomeEvent
 import com.antcashmanager.android.ui.screen.home.model.HomeTopCardType
+import com.antcashmanager.android.ui.screen.settings.displaySettings.DisplayConstant
 import com.antcashmanager.android.util.calculateBalance
 import com.antcashmanager.android.util.calculateTotalExpense
 import com.antcashmanager.android.util.calculateTotalIncome
 import com.antcashmanager.android.util.moved
 import com.antcashmanager.android.util.withCorrectAmounts
+import com.antcashmanager.architecture.ErrorState
+import com.antcashmanager.domain.model.Category
 import com.antcashmanager.domain.model.SavedDateFilter
+import com.antcashmanager.domain.model.Transaction
 import com.antcashmanager.domain.model.TransactionDisplayType
 import com.antcashmanager.domain.model.TransactionSuggestions
+import com.antcashmanager.domain.model.TransactionType
+import com.antcashmanager.domain.model.sumAmountsByPaymentMethod
 import com.antcashmanager.domain.repository.CategoryRepository
 import com.antcashmanager.domain.repository.SettingsRepository
 import com.antcashmanager.domain.repository.TransactionRepository
 import com.antcashmanager.domain.usecase.category.GetCategoriesUseCase
-import com.antcashmanager.domain.usecase.settings.GetHomeDateFilterStateUseCase
-import com.antcashmanager.domain.usecase.settings.SetHomeDateFilterStateUseCase
+import com.antcashmanager.domain.usecase.settings.GetSettingUseCase
+import com.antcashmanager.domain.usecase.settings.SetSettingUseCase
 import com.antcashmanager.domain.usecase.transaction.FilterTransactionsUseCase
+import com.antcashmanager.domain.usecase.transaction.GetMealVoucherSummaryUseCase
 import com.antcashmanager.domain.usecase.transaction.GetTransactionSuggestionsUseCase
 import com.antcashmanager.domain.usecase.transaction.GetTransactionsUseCase
 import com.antcashmanager.domain.usecase.transaction.TransactionFilterParams
@@ -35,27 +42,20 @@ import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.flatMapLatest
-import kotlinx.coroutines.flow.onEach
-import kotlinx.coroutines.flow.take
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
-import com.antcashmanager.architecture.ErrorState
+import kotlinx.coroutines.flow.take
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import com.antcashmanager.android.ui.screen.settings.displaySettings.DisplayConstant
-import com.antcashmanager.domain.model.Category
-import com.antcashmanager.domain.model.MealVoucherSummary
-import com.antcashmanager.domain.model.PaymentType
-import com.antcashmanager.domain.model.Transaction
-import com.antcashmanager.domain.model.TransactionType
 
 // ══════════════════════════════════════════════════════════════════════════════
 // VIEWMODEL
@@ -66,15 +66,16 @@ class HomeViewModel(
     private val getTransactionsUseCase: GetTransactionsUseCase,
     private val filterTransactionsUseCase: FilterTransactionsUseCase,
     private val getTransactionSuggestionsUseCase: GetTransactionSuggestionsUseCase,
-    private val getHomeDateFilterStateUseCase: GetHomeDateFilterStateUseCase,
-    private val setHomeDateFilterStateUseCase: SetHomeDateFilterStateUseCase,
+    private val getDateFilterStateUseCase: GetSettingUseCase<SavedDateFilter>,
+    private val setDateFilterStateUseCase: SetSettingUseCase<SavedDateFilter>,
     private val getCategoriesUseCase: GetCategoriesUseCase,
     private val settingsRepository: SettingsRepository,
     searchDebounceMs: Long = 300L,
     dispatcher: CoroutineDispatcher = Dispatchers.Default,
+    private val getMealVoucherSummaryUseCase: GetMealVoucherSummaryUseCase = GetMealVoucherSummaryUseCase(dispatcher),
     private val segmentationTracker: SegmentationTracker,
     private val analyticsManager: AnalyticsManager,
-) : AndroidBaseViewModel<HomeEvent, HomeState>(HomeState(), dispatcher) {
+) : AndroidBaseViewModel<HomeEvent, HomeState>(HomeState()) {
     constructor(
         transactionRepository: TransactionRepository,
         settingsRepository: SettingsRepository,
@@ -99,14 +100,14 @@ class HomeViewModel(
                 settingsRepository = settingsRepository,
                 dispatcher = dispatcher,
             ),
-        getHomeDateFilterStateUseCase =
-            GetHomeDateFilterStateUseCase(
-                settingsRepository = settingsRepository,
+        getDateFilterStateUseCase =
+            GetSettingUseCase<SavedDateFilter>(
+                getter = settingsRepository::getDateFilterState,
                 dispatcher = dispatcher,
             ),
-        setHomeDateFilterStateUseCase =
-            SetHomeDateFilterStateUseCase(
-                settingsRepository = settingsRepository,
+        setDateFilterStateUseCase =
+            SetSettingUseCase<SavedDateFilter>(
+                setter = settingsRepository::setDateFilterState,
                 dispatcher = dispatcher,
             ),
         getCategoriesUseCase =
@@ -147,7 +148,7 @@ class HomeViewModel(
     // Pre-warmed Eagerly so the saved filter is ready before the first transactionsFlow emission,
     // eliminating the default-filter → saved-filter double compute cycle on cold start.
     private val savedDateFilterFlow: StateFlow<SavedDateFilter?> =
-        getHomeDateFilterStateUseCase()
+        getDateFilterStateUseCase()
             .map { it.getOrNull() }
             .filterNotNull()
             .stateIn(viewModelScope, SharingStarted.Eagerly, null)
@@ -293,35 +294,35 @@ class HomeViewModel(
     // combine does not block on disk I/O before emitting its first value. ──
     private val homeTopCardsOrderFlow =
         settingsRepository.getHomeTopCardsOrder()
-            .stateIn(viewModelScope, SharingStarted.Eagerly, "")
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), "")
 
     private val dateFilterExpandedFlow =
         settingsRepository.getDateFilterExpanded()
-            .stateIn(viewModelScope, SharingStarted.Eagerly, true)
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), true)
 
     private val showPaymentTypeBreakdownFlow =
         settingsRepository.getShowPaymentTypeBreakdown()
-            .stateIn(viewModelScope, SharingStarted.Eagerly, false)
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
 
     private val showQuickInsightsCardFlow =
         settingsRepository.getShowQuickInsightsCard()
-            .stateIn(viewModelScope, SharingStarted.Eagerly, true)
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), true)
 
     private val reduceMotionFlow =
         settingsRepository.getReduceMotion()
-            .stateIn(viewModelScope, SharingStarted.Eagerly, false)
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
 
     private val transactionDisplayTypeFlow =
         settingsRepository.getTransactionDisplayType()
-            .stateIn(viewModelScope, SharingStarted.Eagerly, TransactionDisplayType.TREND)
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), TransactionDisplayType.TREND)
 
     private val mealVoucherValueFlow =
         settingsRepository.getMealVoucherValue()
-            .stateIn(viewModelScope, SharingStarted.Eagerly, DisplayConstant.DEFAULT_MEAL_VOUCHER_VALUE)
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), DisplayConstant.DEFAULT_MEAL_VOUCHER_VALUE)
 
     private val savingsGoalRateFlow =
         settingsRepository.getSavingsGoalRate()
-            .stateIn(viewModelScope, SharingStarted.Eagerly, 20f)
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), 20f)
 
     // ── Combined UI State ──
     override val state: StateFlow<HomeState> =
@@ -372,37 +373,20 @@ class HomeViewModel(
             val balance = enrichedFiltered.calculateBalance() // Sum of all amounts
 
             // Calculate balance by payment type (optimized with Map, excluding zeros)
+            // La differenza dei buoni pasto è contata nel suo metodo (elettronico o contanti)
             val balanceByPaymentType =
                 enrichedFiltered
-                    .groupBy { it.paymentType }
-                    .mapValues { (_, txs) -> txs.sumOf { it.amount } }
+                    .sumAmountsByPaymentMethod()
                     .filterValues { it != 0.0 }
 
             // Calculate meal voucher summary from filtered transactions (respects date/search filters, like QuickInsightsCard)
-            val mealVoucherTxs = enrichedFiltered.filter { it.paymentType == PaymentType.MEAL_VOUCHERS }
-            val mealVoucherSummary = if (mealVoucherTxs.isNotEmpty()) {
-                val received = mealVoucherTxs
-                    .filter { it.type == TransactionType.INCOME }
-                    .sumOf { it.mealVoucherCount }
-                val used = mealVoucherTxs
-                    .filter { it.type == TransactionType.EXPENSE }
-                    .sumOf { it.mealVoucherCount }
-                if (received == 0 && used == 0) {
-                    null
-                } else {
-                    val remaining = maxOf(0, received - used)
-                    MealVoucherSummary(
-                        received = received,
-                        used = used,
-                        remaining = remaining,
+            val mealVoucherSummary =
+                getMealVoucherSummaryUseCase(
+                    GetMealVoucherSummaryUseCase.Params(
+                        transactions = enrichedFiltered,
                         voucherValue = mealVoucherValue,
-                        remainingValue = remaining * mealVoucherValue,
-                        usedValue = used * mealVoucherValue,
-                    )
-                }
-            } else {
-                null
-            }
+                    ),
+                ).getOrNull()
 
             HomeState(
                 transactions = transactions,
@@ -438,12 +422,6 @@ class HomeViewModel(
             started = SharingStarted.WhileSubscribed(5_000),
             initialValue = HomeState(isLoading = true),
         )
-
-    // Convenience StateFlows used by UI/tests: expose transactions and recentTransactions directly
-    val transactions =
-        state
-            .map { it.filteredTransactions }
-            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     init {
         observeSavedDateFilter()
@@ -667,7 +645,7 @@ class HomeViewModel(
 
     private fun persistDateFilter(filter: SavedDateFilter) {
         viewModelScope.launch {
-            val result = setHomeDateFilterStateUseCase(filter)
+            val result = setDateFilterStateUseCase(filter)
             result.onFailure { error ->
                 if (error is kotlinx.coroutines.CancellationException) throw error
                 logError("Failed to persist home date filter: ${error.message}", throwable = error)

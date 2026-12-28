@@ -272,7 +272,6 @@
     <string name="settings_backup_frequency_biweekly">Toutes les deux semaines</string>
     <string name="settings_backup_frequency_monthly">Mensuel</string>
     <string name="settings_auto_backup_destination_local">Stockage local</string>
-    <string name="settings_auto_backup_google_drive_coming_soon">\u00c0 venir bient\u00f4t</string>
     <string name="auto_backup_notification_channel_name">Erreurs de sauvegarde automatique</string>
     <string name="auto_backup_notification_channel_description">Notifications en cas d\'\u00e9chec de la sauvegarde automatique</string>
     <string name="auto_backup_notification_failure_title">\u00c9chec de la sauvegarde automatique</string>
@@ -331,7 +330,6 @@
     <string name="settings_auto_backup_google_drive_sign_in_message">Connectez-vous avec votre compte Google pour activer les sauvegardes automatiques sur Google Drive. Vos donn\u00e9es seront chiffr\u00e9es et stock\u00e9es en toute s\u00e9curit\u00e9.</string>
     <string name="settings_auto_backup_google_drive_sign_in">Se connecter avec Google</string>
     <string name="settings_auto_backup_google_drive_signing_in">Connexion \u00e0 Google en cours\u2026</string>
-    <string name="settings_auto_backup_google_drive_sign_out">Se d\u00e9connecter de Google</string>
     <string name="settings_auto_backup_path_button">Chemin de Sauvegarde</string>
     <string name="settings_auto_backup_path_not_selected">Aucun dossier sélectionné</string>
     <string name="settings_auto_backup_path_subtitle">Choisissez où enregistrer les sauvegardes automatiques</string>
@@ -343,7 +341,6 @@
     <string name="privacy_policy_content">AntCashManager s\'engage \u00e0 prot\u00e9ger votre vie priv\u00e9e. Cette application ne collecte ni ne partage de donn\u00e9es personnelles avec des tiers. Toutes les donn\u00e9es financi\u00e8res sont stock\u00e9es localement sur votre appareil et ne sont jamais transmises \u00e0 des serveurs externes.\n\nVos donn\u00e9es restent enti\u00e8rement sur votre appareil et sous votre contr\u00f4le. Nous n\'utilisons pas de services d\'analyse, de suivi ou de publicit\u00e9.\n\nPour toute question concernant la confidentialit\u00e9, contactez-nous via la page du store.</string>
     <string name="language_system">Par d\u00e9faut du syst\u00e8me</string>
 
-    <string name="debug_import_started">Importation de débogage lancée</string>
     <string name="back">Retour</string>
     <string name="add_transaction">Ajouter une Transaction</string>
     <string name="transaction_type">Type de Transaction</string>
@@ -396,6 +393,7 @@
     <string name="payment_type_cash">Espèces</string>
     <string name="payment_type_meal_vouchers">Tickets Repas</string>
     <string name="payment_type_meal_vouchers_with_cash">Titres-Restaurant + Espèces/Carte</string>
+    <string name="payment_type_meal_vouchers_with_electronic">Titres-Restaurant + Électronique/Carte</string>
     <string name="transaction_details_meal_vouchers_covered">Couvert par Titres</string>
     <string name="add_transaction_payment_type">Type de Paiement</string>
     <string name="add_transaction_select_payment_type">Sélectionner Type de Paiement</string>
@@ -409,6 +407,7 @@
     <string name="add_transaction_meal_voucher_count">Nombre de titres</string>
     <string name="add_transaction_meal_voucher_subtotal">Sous-total titres\u00a0: %s€</string>
     <string name="add_transaction_meal_voucher_difference_paid">Différence payée</string>
+    <string name="add_transaction_difference_payment_type">Différence payée par</string>
     <string name="add_transaction_meal_voucher_difference">Différence payée (espèces/cartes/autre)</string>
 
     <string name="empty_state_no_transactions">Aucune transaction présente</string>
@@ -618,8 +617,13 @@
     <string name="chart_details_percentage">%d%% du total</string>
     <string name="chart_details_amount">Montant</string>
     <string name="chart_details_transactions">Transactions</string>
-    <string name="chart_details_info_title">Information Catégorie</string>
-    <string name="chart_details_info_description">Appuyez sur une partie du graphique pour voir plus de détails sur cette catégorie</string>
+    <string name="chart_details_average">Moyenne par transaction</string>
+    <string name="chart_details_largest">Plus grande transaction</string>
+    <string name="chart_details_trend">Tendance</string>
+    <string name="chart_details_trend_no_previous">Aucune donnée pour la période précédente</string>
+    <string name="chart_details_trend_vs_previous">par rapport à la période précédente</string>
+    <string name="chart_details_recent_title">Transactions récentes</string>
+    <string name="chart_details_no_transactions">Aucune transaction sur cette période</string>
     <string name="chart_trend_increasing">Tendance dépenses: En augmentation</string>
     <string name="chart_trend_decreasing">Tendance dépenses: En diminution</string>
     <string name="chart_trend_stable">Tendance dépenses: Stable</string>
@@ -700,4 +704,10 @@
     <string name="secret_animations_button_easter_egg">Easter egg fourmi</string>
     <string name="secret_animations_button_splash">Splash</string>
     <string name="secret_animations_button_skeleton">Chargement</string>
+    <string name="nav_icon_search_desc">Rechercher</string>
+    <string name="nav_icon_filter_desc">Filtres</string>
+    <string name="nav_icon_sort_desc">Trier</string>
+    <string name="nav_icon_toggle_navigation_desc">Afficher ou masquer la navigation</string>
+    <string name="categories_color_option_desc">Option de couleur %1$d</string>
+    <string name="date_range_start_desc">Modifier la date de début : %1$s</string>
 </resources>

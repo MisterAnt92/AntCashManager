@@ -11,7 +11,7 @@ import kotlinx.coroutines.flow.flow
  *
  * **Platform**: Android only (via `androidMain` source set)
  *
- * **Encryption**: Supports encrypted preferences via EncryptedSharedPreferences if configured.
+ * **Encryption**: Not handled here. Drive tokens are encrypted by EncryptedGoogleDriveStorage (Android Keystore).
  *
  * **Thread Safety**: SharedPreferences is thread-safe internally.
  *

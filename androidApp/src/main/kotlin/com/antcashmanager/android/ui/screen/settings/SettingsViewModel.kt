@@ -5,22 +5,23 @@ import androidx.lifecycle.viewModelScope
 import com.antcashmanager.android.analytics.AnalyticsConstants.Events
 import com.antcashmanager.android.analytics.AnalyticsConstants.Params
 import com.antcashmanager.android.analytics.AnalyticsManager
+import com.antcashmanager.android.domain.usecase.widget.NotifyWidgetsTransactionsChangedUseCase
 import com.antcashmanager.android.ui.base.AndroidBaseViewModel
-import com.antcashmanager.domain.manager.ProfileManager
 import com.antcashmanager.domain.model.AppLanguage
 import com.antcashmanager.domain.model.AppTheme
 import com.antcashmanager.domain.model.TransactionDisplayType
 import com.antcashmanager.domain.repository.SettingsRepository
-import com.antcashmanager.domain.service.WidgetUpdateNotifier
-import com.antcashmanager.domain.usecase.SendFeedbackEmailUseCase
+import com.antcashmanager.domain.usecase.feedback.SendFeedbackEmailUseCase
 import com.antcashmanager.domain.usecase.profile.GetProfilesUseCase
+import com.antcashmanager.domain.usecase.profile.ObserveActiveProfileIdUseCase
 import com.antcashmanager.domain.usecase.settings.ImportDebugDataUseCase
-import com.antcashmanager.domain.usecase.settings.SettingsUseCasesProvider
+import com.antcashmanager.domain.usecase.settings.provider.SettingsUseCasesProvider
 import com.antcashmanager.domain.usecase.transaction.DeleteAllTransactionsUseCase
 import com.antcashmanager.domain.usecase.transaction.InsertTransactionUseCase
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -35,11 +36,11 @@ import kotlinx.coroutines.launch
 class SettingsViewModel(
     private val settingsUseCases: SettingsUseCasesProvider,
     private val settingsRepository: SettingsRepository,
-    private val widgetUpdateNotifier: WidgetUpdateNotifier,
+    private val notifyWidgetsTransactionsChangedUseCase: NotifyWidgetsTransactionsChangedUseCase,
     private val sendFeedbackEmailUseCase: SendFeedbackEmailUseCase,
     private val importDebugDataUseCase: ImportDebugDataUseCase,
     private val getProfilesUseCase: GetProfilesUseCase,
-    profileManager: ProfileManager,
+    private val observeActiveProfileIdUseCase: ObserveActiveProfileIdUseCase,
     private val analyticsManager: AnalyticsManager,
 ) : AndroidBaseViewModel<SettingEvent, SettingsState>(SettingsState()) {
     // Convenience properties for readability (delegate to provider)
@@ -77,7 +78,6 @@ class SettingsViewModel(
     // This flag allows AppExitConfirmationDialog to increase its delay from 300ms to 500ms
     // to ensure the new context is fully established before Activity.finish() is called
     private val _isLanguageChanging = MutableStateFlow(false)
-    val isLanguageChanging: StateFlow<Boolean> = _isLanguageChanging.asStateFlow()
 
     override fun handleEvent(event: SettingEvent) {
         logDebug("Event: $event")
@@ -262,11 +262,16 @@ class SettingsViewModel(
             SettingsPreferencesAll(prefs1, prefs2, showTransactionNotes, transactionDisplayType)
         }
 
+    /** Consenso analytics: letto come sorgente separata e combinato nello state. */
+    private val analyticsConsentFlow: Flow<Boolean?> = settingsRepository.getAnalyticsConsent()
+
     override val state: StateFlow<SettingsState> =
         combine(
             _prefsState,
             _activeProfileName,
-        ) { prefs, activeProfileName ->
+            _isLanguageChanging,
+            analyticsConsentFlow,
+        ) { prefs, activeProfileName, isLanguageChanging, analyticsConsent ->
             SettingsState(
                 theme = prefs.prefs1.theme,
                 language = prefs.prefs1.language,
@@ -281,6 +286,8 @@ class SettingsViewModel(
                 showTransactionNotes = prefs.showTransactionNotes,
                 transactionDisplayType = prefs.transactionDisplayType,
                 activeProfileName = activeProfileName,
+                isLanguageChanging = isLanguageChanging,
+                analyticsConsent = analyticsConsent,
             )
         }.stateIn(
             viewModelScope,
@@ -291,18 +298,15 @@ class SettingsViewModel(
     init {
         combine(
             getProfilesUseCase(),
-            profileManager.activeProfileId,
-        ) { profilesResult, activeId ->
+            observeActiveProfileIdUseCase(),
+        ) { profilesResult, activeIdResult ->
+            val activeId = activeIdResult.getOrNull()
             profilesResult.getOrNull()?.firstOrNull { it.id == activeId }?.name ?: ""
         }.onEach { name ->
             _activeProfileName.value = name
         }.launchIn(viewModelScope)
     }
 
-    /** Separate flow for analytics consent — not included in the heavy combine() above. */
-    val analyticsConsent: StateFlow<Boolean?> =
-        settingsRepository.getAnalyticsConsent()
-            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(SettingsConstant.SHARING_TIMEOUT), null)
 
     /**
      * Funzione di utilità per loggare e lanciare l'azione in coroutine.
@@ -356,7 +360,7 @@ class SettingsViewModel(
                     logMsg = "Setting language to: $language",
                     action = {
                         val result = setLanguageUseCase(language.name)
-                        widgetUpdateNotifier.notifyTransactionsChanged()
+                        notifyWidgetsTransactionsChangedUseCase().getOrThrow()
                         result
                     },
                 )
@@ -456,7 +460,7 @@ class SettingsViewModel(
             logMsg = "Resetting all preferences",
             action = {
                 val result = resetAllPreferencesUseCase()
-                widgetUpdateNotifier.notifyTransactionsChanged()
+                notifyWidgetsTransactionsChangedUseCase().getOrThrow()
                 result
             },
         )

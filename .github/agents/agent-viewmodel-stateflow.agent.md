@@ -144,7 +144,7 @@ class CategoriesViewModelTest : BaseUnitTest() {
 - [ ] Business data via UseCases; `SettingsRepository` only for preferences
 - [ ] `handleError { }` for `Result`, re-throw `CancellationException` in flow collectors
 - [ ] `logDebug/logError` from base — no `TAG`, `Log`, `println`
-- [ ] No `Context`; ≤ 300 lines; State ≤ 100 lines in its own file
+- [ ] No `Context`; State ≤ 100 lines in its own file
 - [ ] Registered in `AppModule.presentationModule`
 - [ ] Test extends `BaseUnitTest`, drives via `emitEvent`, name `method_shouldX_whenY`
 - [ ] Imports clean, package matches directory

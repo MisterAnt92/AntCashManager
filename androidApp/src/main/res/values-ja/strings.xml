@@ -344,12 +344,10 @@
     <string name="settings_backup_frequency_biweekly">隔週</string>
     <string name="settings_backup_frequency_monthly">月次</string>
     <string name="settings_auto_backup_destination_local">ローカル</string>
-    <string name="settings_auto_backup_google_drive_coming_soon">近日公開予定</string>
     <string name="settings_auto_backup_google_drive_sign_in_title">Google Driveバックアップを有効にする</string>
     <string name="settings_auto_backup_google_drive_sign_in_message">Googleアカウントにサインインして、Google Driveへの自動バックアップを有効にしてください。データは暗号化され安全���保存されます。</string>
     <string name="settings_auto_backup_google_drive_sign_in">Googleでサインイン</string>
     <string name="settings_auto_backup_google_drive_signing_in">Googleにサインイン中…</string>
-    <string name="settings_auto_backup_google_drive_sign_out">Googleからサインアウト</string>
     <string name="settings_auto_backup_path_button">バックアップパス</string>
     <string name="settings_auto_backup_path_not_selected">フォルダが選択されていません</string>
     <string name="settings_auto_backup_path_subtitle">自動バックアップを保存する場所を選択</string>
@@ -429,6 +427,7 @@
     <string name="payment_type_cash">現金</string>
     <string name="payment_type_meal_vouchers">食事チケット</string>
     <string name="payment_type_meal_vouchers_with_cash">食事券 + 現金/カード</string>
+    <string name="payment_type_meal_vouchers_with_electronic">食事券 + 電子決済/カード</string>
     <string name="transaction_details_meal_vouchers_covered">食事券充当額</string>
 
     <!-- Add Transaction Payment Type -->
@@ -444,6 +443,7 @@
     <string name="add_transaction_meal_voucher_count">枚数</string>
     <string name="add_transaction_meal_voucher_subtotal">食事チケット小計: %s€</string>
     <string name="add_transaction_meal_voucher_difference_paid">差額支払額</string>
+    <string name="add_transaction_difference_payment_type">差額の支払い方法</string>
     <string name="add_transaction_meal_voucher_difference">差額支払額（現金/カード/その他）</string>
 
     <!-- Empty State -->
@@ -669,8 +669,13 @@
     <string name="chart_details_percentage">全体の %d%%</string>
     <string name="chart_details_amount">金額</string>
     <string name="chart_details_transactions">取引</string>
-    <string name="chart_details_info_title">カテゴリ情報</string>
-    <string name="chart_details_info_description">グラフのスライスをタップすると、そのカテゴリの詳細が表示されます</string>
+    <string name="chart_details_average">取引あたりの平均</string>
+    <string name="chart_details_largest">最大の取引</string>
+    <string name="chart_details_trend">傾向</string>
+    <string name="chart_details_trend_no_previous">前期のデータがありません</string>
+    <string name="chart_details_trend_vs_previous">前期比</string>
+    <string name="chart_details_recent_title">最近の取引</string>
+    <string name="chart_details_no_transactions">この期間の取引はありません</string>
     <string name="chart_trend_increasing">支出傾向: 増加中</string>
     <string name="chart_trend_decreasing">支出傾向: 減少中</string>
     <string name="chart_trend_stable">支出傾向: 安定</string>
@@ -759,4 +764,10 @@
     <string name="secret_animations_button_easter_egg">アリのイースターエッグ</string>
     <string name="secret_animations_button_splash">スプラッシュ</string>
     <string name="secret_animations_button_skeleton">読み込み中</string>
+    <string name="nav_icon_search_desc">検索</string>
+    <string name="nav_icon_filter_desc">フィルター</string>
+    <string name="nav_icon_sort_desc">並べ替え</string>
+    <string name="nav_icon_toggle_navigation_desc">ナビゲーションを切り替え</string>
+    <string name="categories_color_option_desc">色オプション %1$d</string>
+    <string name="date_range_start_desc">開始日を編集: %1$s</string>
 </resources>

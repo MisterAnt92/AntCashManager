@@ -70,7 +70,7 @@ class HomeViewModelSearchTest : BaseUnitTest() {
     fun updateSearchQuery_shouldFilterTransactions_whenQueryIsTyped() =
         runViewModelTest {
             // Setup: Set date range to include all transactions, then add test transactions
-            fakeSettingsRepository.homeDateFilterState.value =
+            fakeSettingsRepository.dateFilterState.value =
                 SavedDateFilter(
                     presetIndex = SavedDateFilter.CUSTOM_PRESET_INDEX,
                     from = 0L,
@@ -132,7 +132,7 @@ class HomeViewModelSearchTest : BaseUnitTest() {
     @Test
     fun updateSearchQuery_shouldHandleEmptyQuery_whenCleared() =
         runViewModelTest {
-            fakeSettingsRepository.homeDateFilterState.value =
+            fakeSettingsRepository.dateFilterState.value =
                 SavedDateFilter(
                     presetIndex = SavedDateFilter.CUSTOM_PRESET_INDEX,
                     from = 0L,
@@ -177,7 +177,7 @@ class HomeViewModelSearchTest : BaseUnitTest() {
     @Test
     fun updateSearchQuery_shouldBeCaseInsensitive_whenSearching() =
         runViewModelTest {
-            fakeSettingsRepository.homeDateFilterState.value =
+            fakeSettingsRepository.dateFilterState.value =
                 SavedDateFilter(
                     presetIndex = SavedDateFilter.CUSTOM_PRESET_INDEX,
                     from = 0L,
@@ -224,7 +224,7 @@ class HomeViewModelSearchTest : BaseUnitTest() {
     @Test
     fun updateSearchQuery_shouldMatchAmount_withDecimalSeparator() =
         runViewModelTest {
-            fakeSettingsRepository.homeDateFilterState.value =
+            fakeSettingsRepository.dateFilterState.value =
                 SavedDateFilter(
                     presetIndex = SavedDateFilter.CUSTOM_PRESET_INDEX,
                     from = 0L,

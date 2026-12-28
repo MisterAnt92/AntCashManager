@@ -271,7 +271,6 @@
     <string name="settings_backup_frequency_biweekly">Cada dos semanas</string>
     <string name="settings_backup_frequency_monthly">Mensual</string>
     <string name="settings_auto_backup_destination_local">Almacenamiento Local</string>
-    <string name="settings_auto_backup_google_drive_coming_soon">Próximamente</string>
     <string name="auto_backup_notification_channel_name">Errores de Copia de Seguridad Automática</string>
     <string name="auto_backup_notification_channel_description">Notificaciones de errores en copias de seguridad automáticas</string>
     <string name="auto_backup_notification_failure_title">Error en Copia de Seguridad Automática</string>
@@ -330,7 +329,6 @@
     <string name="settings_auto_backup_google_drive_sign_in_message">Inicia sesi\u00f3n con tu cuenta de Google para habilitar copias de seguridad autom\u00e1ticas en Google Drive. Tus datos ser\u00e1n encriptados y almacenados de forma segura.</string>
     <string name="settings_auto_backup_google_drive_sign_in">Iniciar sesi\u00f3n con Google</string>
     <string name="settings_auto_backup_google_drive_signing_in">Iniciando sesi\u00f3n en Google\u2026</string>
-    <string name="settings_auto_backup_google_drive_sign_out">Cerrar sesi\u00f3n en Google</string>
     <string name="settings_auto_backup_path_button">Ruta de Copia de Seguridad</string>
     <string name="settings_auto_backup_path_not_selected">Ninguna carpeta seleccionada</string>
     <string name="settings_auto_backup_path_subtitle">Elige dónde guardar las copias de seguridad automáticas</string>
@@ -393,6 +391,7 @@
     <string name="payment_type_cash">Efectivo</string>
     <string name="payment_type_meal_vouchers">Vales de Comida</string>
     <string name="payment_type_meal_vouchers_with_cash">Vales de Comida + Efectivo/Tarjeta</string>
+    <string name="payment_type_meal_vouchers_with_electronic">Vales de Comida + Electrónico/Tarjeta</string>
     <string name="transaction_details_meal_vouchers_covered">Cubierto con Vales</string>
     <string name="add_transaction_payment_type">Tipo de Pago</string>
     <string name="add_transaction_select_payment_type">Seleccionar Tipo de Pago</string>
@@ -406,6 +405,7 @@
     <string name="add_transaction_meal_voucher_count">Número de vales</string>
     <string name="add_transaction_meal_voucher_subtotal">Subtotal vales: %s€</string>
     <string name="add_transaction_meal_voucher_difference_paid">Diferencia pagada</string>
+    <string name="add_transaction_difference_payment_type">Diferencia pagada con</string>
     <string name="add_transaction_meal_voucher_difference">Diferencia pagada (efectivo/tarjetas/otro)</string>
 
     <string name="empty_state_no_transactions">No hay transacciones presentes</string>
@@ -616,8 +616,13 @@
     <string name="chart_details_percentage">%d%% del total</string>
     <string name="chart_details_amount">Cantidad</string>
     <string name="chart_details_transactions">Transacciones</string>
-    <string name="chart_details_info_title">Información de Categoría</string>
-    <string name="chart_details_info_description">Toca cualquier sección del gráfico para ver más detalles sobre esa categoría</string>
+    <string name="chart_details_average">Media por transacción</string>
+    <string name="chart_details_largest">Transacción más grande</string>
+    <string name="chart_details_trend">Tendencia</string>
+    <string name="chart_details_trend_no_previous">Sin datos del periodo anterior</string>
+    <string name="chart_details_trend_vs_previous">frente al periodo anterior</string>
+    <string name="chart_details_recent_title">Últimas transacciones</string>
+    <string name="chart_details_no_transactions">Ninguna transacción en este periodo</string>
     <string name="chart_trend_increasing">Tendencia de gastos: Aumentando</string>
     <string name="chart_trend_decreasing">Tendencia de gastos: Disminuyendo</string>
     <string name="chart_trend_stable">Tendencia de gastos: Estable</string>
@@ -699,4 +704,10 @@
     <string name="secret_animations_button_easter_egg">Easter egg de la hormiga</string>
     <string name="secret_animations_button_splash">Splash</string>
     <string name="secret_animations_button_skeleton">Carga</string>
+    <string name="nav_icon_search_desc">Buscar</string>
+    <string name="nav_icon_filter_desc">Filtros</string>
+    <string name="nav_icon_sort_desc">Ordenar</string>
+    <string name="nav_icon_toggle_navigation_desc">Alternar navegación</string>
+    <string name="categories_color_option_desc">Opción de color %1$d</string>
+    <string name="date_range_start_desc">Editar fecha de inicio: %1$s</string>
 </resources>

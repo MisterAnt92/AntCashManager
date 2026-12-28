@@ -1,5 +1,6 @@
 package com.antcashmanager.android.ui.screen.settings.view
 
+import android.content.res.Configuration
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -21,11 +22,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.antcashmanager.android.R
 import com.antcashmanager.android.ui.components.dialog.AppHelpDialog
 import com.antcashmanager.android.ui.components.dialog.HelpDialogFeatureSpec
 import com.antcashmanager.android.ui.components.text.AppText
+import com.antcashmanager.android.ui.theme.AntCashManagerTheme
 import com.antcashmanager.domain.model.AppLanguage
 import com.antcashmanager.domain.model.AppTheme
 
@@ -249,4 +252,124 @@ fun HelpDialog(onDismiss: () -> Unit) {
         features = helpFeatures,
         onDismiss = onDismiss,
     )
+}
+
+@Preview(showBackground = true, name = "ThemeSelectionDialog - Light")
+@Composable
+private fun ThemeSelectionDialogLightPreview() {
+    AntCashManagerTheme(dynamicColor = false) {
+        ThemeSelectionDialog(currentTheme = AppTheme.SYSTEM, onThemeSelected = {}, onDismiss = {})
+    }
+}
+
+@Preview(showBackground = true, name = "ThemeSelectionDialog - Dark", uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Composable
+private fun ThemeSelectionDialogDarkPreview() {
+    AntCashManagerTheme(darkTheme = true, dynamicColor = false) {
+        ThemeSelectionDialog(currentTheme = AppTheme.SYSTEM, onThemeSelected = {}, onDismiss = {})
+    }
+}
+
+@Preview(showBackground = true, name = "ThemeSelectionDialog - 2x", fontScale = 2.0f)
+@Composable
+private fun ThemeSelectionDialogLargeTextPreview() {
+    AntCashManagerTheme(dynamicColor = false) {
+        ThemeSelectionDialog(currentTheme = AppTheme.SYSTEM, onThemeSelected = {}, onDismiss = {})
+    }
+}
+
+@Preview(showBackground = true, name = "LanguageSelectionDialog - Light")
+@Composable
+private fun LanguageSelectionDialogLightPreview() {
+    AntCashManagerTheme(dynamicColor = false) {
+        LanguageSelectionDialog(currentLanguage = AppLanguage.ITALIAN, onLanguageSelected = {}, onDismiss = {})
+    }
+}
+
+@Preview(showBackground = true, name = "LanguageSelectionDialog - Dark", uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Composable
+private fun LanguageSelectionDialogDarkPreview() {
+    AntCashManagerTheme(darkTheme = true, dynamicColor = false) {
+        LanguageSelectionDialog(currentLanguage = AppLanguage.ITALIAN, onLanguageSelected = {}, onDismiss = {})
+    }
+}
+
+@Preview(showBackground = true, name = "LanguageSelectionDialog - 2x", fontScale = 2.0f)
+@Composable
+private fun LanguageSelectionDialogLargeTextPreview() {
+    AntCashManagerTheme(dynamicColor = false) {
+        LanguageSelectionDialog(currentLanguage = AppLanguage.ITALIAN, onLanguageSelected = {}, onDismiss = {})
+    }
+}
+
+@Preview(showBackground = true, name = "PrivacyPolicyDialog - Light")
+@Composable
+private fun PrivacyPolicyDialogLightPreview() {
+    AntCashManagerTheme(dynamicColor = false) {
+        PrivacyPolicyDialog(onDismiss = {})
+    }
+}
+
+@Preview(showBackground = true, name = "PrivacyPolicyDialog - Dark", uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Composable
+private fun PrivacyPolicyDialogDarkPreview() {
+    AntCashManagerTheme(darkTheme = true, dynamicColor = false) {
+        PrivacyPolicyDialog(onDismiss = {})
+    }
+}
+
+@Preview(showBackground = true, name = "PrivacyPolicyDialog - 2x", fontScale = 2.0f)
+@Composable
+private fun PrivacyPolicyDialogLargeTextPreview() {
+    AntCashManagerTheme(dynamicColor = false) {
+        PrivacyPolicyDialog(onDismiss = {})
+    }
+}
+
+@Preview(showBackground = true, name = "ThirdPartyLibrariesDialog - Light")
+@Composable
+private fun ThirdPartyLibrariesDialogLightPreview() {
+    AntCashManagerTheme(dynamicColor = false) {
+        ThirdPartyLibrariesDialog(onDismiss = {})
+    }
+}
+
+@Preview(showBackground = true, name = "ThirdPartyLibrariesDialog - Dark", uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Composable
+private fun ThirdPartyLibrariesDialogDarkPreview() {
+    AntCashManagerTheme(darkTheme = true, dynamicColor = false) {
+        ThirdPartyLibrariesDialog(onDismiss = {})
+    }
+}
+
+@Preview(showBackground = true, name = "ThirdPartyLibrariesDialog - 2x", fontScale = 2.0f)
+@Composable
+private fun ThirdPartyLibrariesDialogLargeTextPreview() {
+    AntCashManagerTheme(dynamicColor = false) {
+        ThirdPartyLibrariesDialog(onDismiss = {})
+    }
+}
+
+@Preview(showBackground = true, name = "HelpDialog - Light")
+@Composable
+private fun HelpDialogLightPreview() {
+    AntCashManagerTheme(dynamicColor = false) {
+        HelpDialog(onDismiss = {})
+    }
+}
+
+@Preview(showBackground = true, name = "HelpDialog - Dark", uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Composable
+private fun HelpDialogDarkPreview() {
+    AntCashManagerTheme(darkTheme = true, dynamicColor = false) {
+        HelpDialog(onDismiss = {})
+    }
+}
+
+@Preview(showBackground = true, name = "HelpDialog - 2x", fontScale = 2.0f)
+@Composable
+private fun HelpDialogLargeTextPreview() {
+    AntCashManagerTheme(dynamicColor = false) {
+        HelpDialog(onDismiss = {})
+    }
 }

@@ -2,7 +2,6 @@ package com.antcashmanager.android.ui.screen.charts
 
 import com.antcashmanager.architecture.ErrorState
 import com.antcashmanager.architecture.UIState
-import com.antcashmanager.android.ui.screen.charts.view.ChartDetailsData
 import com.antcashmanager.domain.usecase.transaction.DateRange
 
 /**

@@ -1,16 +1,20 @@
 package com.antcashmanager.android.ui.screen.charts.view
 
+import android.content.res.Configuration
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.antcashmanager.android.ui.theme.AntCashManagerTheme
 
 const val padding = 32f
 
@@ -184,5 +188,71 @@ internal fun WeekdayBarChart(
                 }
             }
         }
+    }
+}
+
+@Preview(showBackground = true, name = "ExpenseLineChart - Light")
+@Composable
+private fun ExpenseLineChartLightPreview() {
+    AntCashManagerTheme(dynamicColor = false) {
+        ExpenseLineChart(
+            dailyExpenses = listOf(12.5, 40.0, 18.0, 75.0, 22.0, 9.0, 33.0),
+            modifier = Modifier.size(width = 320.dp, height = 160.dp),
+        )
+    }
+}
+
+@Preview(showBackground = true, name = "ExpenseLineChart - Dark", uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Composable
+private fun ExpenseLineChartDarkPreview() {
+    AntCashManagerTheme(darkTheme = true, dynamicColor = false) {
+        ExpenseLineChart(
+            dailyExpenses = listOf(12.5, 40.0, 18.0, 75.0, 22.0, 9.0, 33.0),
+            modifier = Modifier.size(width = 320.dp, height = 160.dp),
+        )
+    }
+}
+
+@Preview(showBackground = true, name = "ExpenseLineChart - 2x", fontScale = 2.0f)
+@Composable
+private fun ExpenseLineChartLargeTextPreview() {
+    AntCashManagerTheme(dynamicColor = false) {
+        ExpenseLineChart(
+            dailyExpenses = listOf(12.5, 40.0, 18.0, 75.0, 22.0, 9.0, 33.0),
+            modifier = Modifier.size(width = 320.dp, height = 160.dp),
+        )
+    }
+}
+
+@Preview(showBackground = true, name = "WeekdayBarChart - Light")
+@Composable
+private fun WeekdayBarChartLightPreview() {
+    AntCashManagerTheme(dynamicColor = false) {
+        WeekdayBarChart(
+            expenseByWeekday = mapOf(0 to 40.0, 1 to 55.0, 2 to 30.0, 3 to 70.0, 4 to 25.0, 5 to 90.0, 6 to 60.0),
+            modifier = Modifier.size(width = 320.dp, height = 160.dp),
+        )
+    }
+}
+
+@Preview(showBackground = true, name = "WeekdayBarChart - Dark", uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Composable
+private fun WeekdayBarChartDarkPreview() {
+    AntCashManagerTheme(darkTheme = true, dynamicColor = false) {
+        WeekdayBarChart(
+            expenseByWeekday = mapOf(0 to 40.0, 1 to 55.0, 2 to 30.0, 3 to 70.0, 4 to 25.0, 5 to 90.0, 6 to 60.0),
+            modifier = Modifier.size(width = 320.dp, height = 160.dp),
+        )
+    }
+}
+
+@Preview(showBackground = true, name = "WeekdayBarChart - 2x", fontScale = 2.0f)
+@Composable
+private fun WeekdayBarChartLargeTextPreview() {
+    AntCashManagerTheme(dynamicColor = false) {
+        WeekdayBarChart(
+            expenseByWeekday = mapOf(0 to 40.0, 1 to 55.0, 2 to 30.0, 3 to 70.0, 4 to 25.0, 5 to 90.0, 6 to 60.0),
+            modifier = Modifier.size(width = 320.dp, height = 160.dp),
+        )
     }
 }

@@ -38,26 +38,11 @@ import com.antcashmanager.android.R
 import com.antcashmanager.android.ui.components.layout.SpacingSize
 import com.antcashmanager.android.ui.components.layout.VerticalSpacer
 import com.antcashmanager.android.ui.components.text.AppText
+import com.antcashmanager.android.ui.screen.common.DateRangePreset
 import com.antcashmanager.android.ui.theme.AntCashManagerTheme
 import java.text.SimpleDateFormat
 import java.util.Date
 import kotlin.math.abs
-
-/**
- * Checks whether the given range matches an "N years ago until now" preset,
- * with a tolerance that widens with the preset length.
- */
-private fun matchesYearsPreset(
-    currentTime: Long,
-    dateRangeFrom: Long,
-    dateRangeTo: Long,
-    dayInMillis: Long,
-    years: Int,
-): Boolean {
-    val expectedFrom = currentTime - (years * 365L * dayInMillis)
-    val tolerance = 7L * dayInMillis
-    return abs(dateRangeFrom - expectedFrom) < tolerance && abs(dateRangeTo - currentTime) < tolerance
-}
 
 /**
  * Helper function to determine the display text for the date range
@@ -72,39 +57,12 @@ private fun getRangeDisplayText(
     val currentTime = System.currentTimeMillis()
     val dayInMillis = 24 * 60 * 60 * 1000L
 
-    // Check if current range matches preset calculations
+    // Il periodo corrisponde al preset se from/to coincidono con il calcolo del preset,
+    // con tolleranza di un giorno (il preset è riferito al momento della selezione).
     val isMatchingPreset =
-        when (selectedPresetIndex) {
-            0 -> { // Today
-                val expectedFrom = currentTime - dayInMillis
-                abs(dateRangeFrom - expectedFrom) < (60 * 60 * 1000) &&
-                    // Within 1 hour tolerance
-                    abs(dateRangeTo - currentTime) < (60 * 60 * 1000)
-            }
-
-            1 -> { // Week (7 days)
-                val expectedFrom = currentTime - (7 * dayInMillis)
-                abs(dateRangeFrom - expectedFrom) < (2 * 60 * 60 * 1000) &&
-                    // Within 2 hours tolerance
-                    abs(dateRangeTo - currentTime) < (2 * 60 * 60 * 1000)
-            }
-
-            2 -> { // Month (30 days)
-                val expectedFrom = currentTime - (30L * dayInMillis)
-                abs(dateRangeFrom - expectedFrom) < (24 * 60 * 60 * 1000) &&
-                    // Within 1 day tolerance
-                    abs(dateRangeTo - currentTime) < (24 * 60 * 60 * 1000)
-            }
-
-            3 -> matchesYearsPreset(currentTime, dateRangeFrom, dateRangeTo, dayInMillis, years = 1)
-            4 -> matchesYearsPreset(currentTime, dateRangeFrom, dateRangeTo, dayInMillis, years = 2)
-            5 -> matchesYearsPreset(currentTime, dateRangeFrom, dateRangeTo, dayInMillis, years = 3)
-            6 -> matchesYearsPreset(currentTime, dateRangeFrom, dateRangeTo, dayInMillis, years = 5)
-            7 -> matchesYearsPreset(currentTime, dateRangeFrom, dateRangeTo, dayInMillis, years = 6)
-            8 -> matchesYearsPreset(currentTime, dateRangeFrom, dateRangeTo, dayInMillis, years = 50)
-
-            else -> false
-        }
+        selectedPresetIndex in 0..DateRangePreset.PRESETS.lastIndex &&
+            abs(dateRangeFrom - DateRangePreset.dateFromForPreset(selectedPresetIndex, currentTime)) < dayInMillis &&
+            abs(dateRangeTo - currentTime) < dayInMillis
 
     return if (isMatchingPreset) {
         // Add detailed date info to preset labels
@@ -123,12 +81,14 @@ private fun getRangeDisplayText(
             }
 
             2 -> "${stringResource(R.string.range_label_this_month)} $monthYear"
-            3 -> "${stringResource(R.string.range_label_this_year)} $year"
-            4 -> "${stringResource(R.string.range_two_years)} $year"
-            5 -> "${stringResource(R.string.range_three_years)} $year"
-            6 -> "${stringResource(R.string.range_five_years)} $year"
-            7 -> "${stringResource(R.string.range_six_years)} $year"
-            8 -> stringResource(R.string.range_all)
+            3 -> "${stringResource(R.string.range_three_months)} $toDateFormatted"
+            4 -> "${stringResource(R.string.range_six_months)} $toDateFormatted"
+            5 -> "${stringResource(R.string.range_label_this_year)} $year"
+            6 -> "${stringResource(R.string.range_two_years)} $year"
+            7 -> "${stringResource(R.string.range_three_years)} $year"
+            8 -> "${stringResource(R.string.range_five_years)} $year"
+            9 -> "${stringResource(R.string.range_six_years)} $year"
+            10 -> stringResource(R.string.range_all)
             else -> stringResource(R.string.charts_period)
         }
     } else {
@@ -288,17 +248,15 @@ fun DateRangeFilter(
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.weight(1f),
                         )
+                        val editStartDateDesc =
+                            stringResource(R.string.date_range_start_desc, dateFormat.format(Date(dateRangeFrom)))
                         IconButton(
                             onClick = onFromDateEdit,
                             modifier =
                                 Modifier
                                     .size(48.dp)
                                     .semantics {
-                                        contentDescription = "Modifica data inizio: ${
-                                            dateFormat.format(
-                                                Date(dateRangeFrom),
-                                            )
-                                        }"
+                                        contentDescription = editStartDateDesc
                                     },
                         ) {
                             Icon(

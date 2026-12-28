@@ -23,6 +23,8 @@ open class FakeCategoryRepository(
 
     override fun getAllCategories(): Flow<List<Category>> = categories
 
+    override suspend fun getStoredCategories(): List<Category> = categories.value
+
     override suspend fun getCategoryById(id: Long): Category? = categories.value.find { it.id == id }
 
     override suspend fun getCategoryByName(name: String): Category? = categories.value.find { it.name == name }

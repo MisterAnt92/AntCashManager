@@ -35,6 +35,8 @@ import androidx.compose.ui.unit.sp
 import com.antcashmanager.android.R
 import com.antcashmanager.android.ui.components.animation.AnimatedCard
 import com.antcashmanager.android.ui.components.animation.FadeInOnAppear
+import com.antcashmanager.android.ui.components.card.EqualHeightRow
+import com.antcashmanager.android.ui.components.card.equalHeightCell
 import com.antcashmanager.android.ui.components.layout.SpacingSize
 import com.antcashmanager.android.ui.components.layout.VerticalSpacer
 import com.antcashmanager.android.ui.components.text.AppText
@@ -58,19 +60,16 @@ fun IncomeExpenseRow(
     expenseAbsoluteDelta: Double? = null,
 ) {
     FadeInOnAppear(durationMillis = HomeConstant.ROW_FADE_IN_MS) {
-        Row(
-            modifier = modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
+        EqualHeightRow(modifier = modifier) {
             // Income Card
             AnimatedCard(
-                modifier = Modifier.weight(1f),
+                modifier = equalHeightCell(),
                 backgroundColor = MaterialTheme.colorScheme.secondaryContainer,
             ) {
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 14.dp, vertical = 12.dp),
+                        .padding(SpacingSize.MD.dp),
                 ) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -103,13 +102,13 @@ fun IncomeExpenseRow(
 
             // Expense Card
             AnimatedCard(
-                modifier = Modifier.weight(1f),
+                modifier = equalHeightCell(),
                 backgroundColor = MaterialTheme.colorScheme.errorContainer,
             ) {
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 14.dp, vertical = 12.dp),
+                        .padding(SpacingSize.MD.dp),
                 ) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),

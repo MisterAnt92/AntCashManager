@@ -8,9 +8,8 @@ import androidx.work.ListenableWorker
 import androidx.work.testing.TestListenableWorkerBuilder
 import com.antcashmanager.android.analytics.AnalyticsManager
 import com.antcashmanager.android.analytics.tracker.ErrorTracker
-import com.antcashmanager.android.auth.GoogleSignInManager
 import com.antcashmanager.android.data.backup.BackupService
-import com.antcashmanager.android.drive.DriveUploadManager
+import com.antcashmanager.android.drive.DriveBackupGateway
 import com.antcashmanager.android.security.BackupPayloadCipher
 import com.antcashmanager.domain.model.BackupDestination
 import com.antcashmanager.domain.repository.SettingsRepository
@@ -45,7 +44,7 @@ class AutoBackupIntegrationTest {
     private lateinit var context: Context
     private val settingsRepository: SettingsRepository = mockk(relaxed = true)
     private val backupService: BackupService = mockk(relaxed = true)
-    private val driveUploadManager: DriveUploadManager = mockk(relaxed = true)
+    private val driveBackupGateway: DriveBackupGateway = mockk(relaxed = true)
 
     @Before
     fun setup() {
@@ -57,8 +56,7 @@ class AutoBackupIntegrationTest {
                 module {
                     single { settingsRepository }
                     single { backupService }
-                    single { mockk<GoogleSignInManager>(relaxed = true) }
-                    single { driveUploadManager }
+                    single { driveBackupGateway }
                     single { mockk<AnalyticsManager>(relaxed = true) }
                     single { mockk<ErrorTracker>(relaxed = true) }
                 },
@@ -72,8 +70,8 @@ class AutoBackupIntegrationTest {
         coEvery { settingsRepository.getDataEncryptionEnabled() } returns flowOf(false)
         coEvery { settingsRepository.setLastBackupTimestamp(any()) } returns Unit
         coEvery { backupService.createBackup() } returns Result.success("{\"backup\":\"data\"}")
-        coEvery { driveUploadManager.ensureFolderExists() } returns Result.success("backup-folder")
-        coEvery { driveUploadManager.uploadBackupFile(any(), any(), any(), any()) } returns Result.success("backup-file")
+        coEvery { driveBackupGateway.ensureFolderExists() } returns Result.success("backup-folder")
+        coEvery { driveBackupGateway.uploadBackupFile(any(), any(), any()) } returns Result.success("backup-file")
         mockkObject(BackupPayloadCipher)
         every { BackupPayloadCipher.encrypt(any()) } returns "encrypted_backup"
     }

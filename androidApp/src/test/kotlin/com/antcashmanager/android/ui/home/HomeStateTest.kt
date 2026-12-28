@@ -17,12 +17,14 @@ class HomeStateTest {
                     0 -> add(Calendar.DAY_OF_YEAR, -1)
                     1 -> add(Calendar.DAY_OF_YEAR, -7)
                     2 -> add(Calendar.MONTH, -1)
-                    3 -> add(Calendar.YEAR, -1)
-                    4 -> add(Calendar.YEAR, -2)
-                    5 -> add(Calendar.YEAR, -3)
-                    6 -> add(Calendar.YEAR, -5)
-                    7 -> add(Calendar.YEAR, -6)
-                    8 -> set(2000, Calendar.JANUARY, 1)
+                    3 -> add(Calendar.MONTH, -3)
+                    4 -> add(Calendar.MONTH, -6)
+                    5 -> add(Calendar.YEAR, -1)
+                    6 -> add(Calendar.YEAR, -2)
+                    7 -> add(Calendar.YEAR, -3)
+                    8 -> add(Calendar.YEAR, -5)
+                    9 -> add(Calendar.YEAR, -6)
+                    10 -> set(2000, Calendar.JANUARY, 1)
                     else -> add(Calendar.DAY_OF_YEAR, -7)
                 }
             }.timeInMillis
@@ -35,33 +37,33 @@ class HomeStateTest {
     }
 
     @Test
-    fun getDateFromForPreset_shouldReturnOneYearAgo_whenIndexIsThree() {
-        assertDateMatchesPreset(3)
-    }
-
-    @Test
-    fun getDateFromForPreset_shouldReturnTwoYearsAgo_whenIndexIsFour() {
-        assertDateMatchesPreset(4)
-    }
-
-    @Test
-    fun getDateFromForPreset_shouldReturnThreeYearsAgo_whenIndexIsFive() {
+    fun getDateFromForPreset_shouldReturnOneYearAgo_whenIndexIsFive() {
         assertDateMatchesPreset(5)
     }
 
     @Test
-    fun getDateFromForPreset_shouldReturnFiveYearsAgo_whenIndexIsSix() {
+    fun getDateFromForPreset_shouldReturnTwoYearsAgo_whenIndexIsSix() {
         assertDateMatchesPreset(6)
     }
 
     @Test
-    fun getDateFromForPreset_shouldReturnSixYearsAgo_whenIndexIsSeven() {
+    fun getDateFromForPreset_shouldReturnThreeYearsAgo_whenIndexIsSeven() {
         assertDateMatchesPreset(7)
     }
 
     @Test
-    fun getDateFromForPreset_shouldReturnAllTimeAgo_whenIndexIsEight() {
+    fun getDateFromForPreset_shouldReturnFiveYearsAgo_whenIndexIsEight() {
         assertDateMatchesPreset(8)
+    }
+
+    @Test
+    fun getDateFromForPreset_shouldReturnSixYearsAgo_whenIndexIsNine() {
+        assertDateMatchesPreset(9)
+    }
+
+    @Test
+    fun getDateFromForPreset_shouldReturnAllTimeAgo_whenIndexIsTen() {
+        assertDateMatchesPreset(10)
     }
 
     @Test
@@ -70,8 +72,8 @@ class HomeStateTest {
     }
 
     @Test
-    fun presets_shouldIncludeMultiYearRangesAndAllTime() {
-        assertEquals(9, HomeState.PRESETS.size)
+    fun presets_shouldIncludeAllUnifiedRanges() {
+        assertEquals(11, HomeState.PRESETS.size)
     }
 
     // --- Period comparison ---

@@ -41,6 +41,7 @@ import com.antcashmanager.domain.model.AppLanguage
 import com.antcashmanager.domain.model.CurrencyFormat
 import com.antcashmanager.domain.model.Transaction
 import com.antcashmanager.domain.model.TransactionType
+import com.antcashmanager.domain.usecase.transaction.DateRange
 import kotlinx.coroutines.flow.first
 import java.util.Calendar
 import java.util.Locale
@@ -68,8 +69,8 @@ class CategoryBreakdownWidget : GlanceAppWidget() {
         id: GlanceId,
     ) {
         try {
-            val transactionRepository = WidgetDependencies.transactionRepository
-            val settingsRepository = WidgetDependencies.settingsRepository
+            val getTransactionsByDateRange = WidgetDependencies.getTransactionsByDateRangeUseCase
+            val loadWidgetSettings = WidgetDependencies.loadWidgetSettingsUseCase
 
             val calendar =
                 Calendar.getInstance().apply {
@@ -82,10 +83,11 @@ class CategoryBreakdownWidget : GlanceAppWidget() {
             val from = calendar.timeInMillis
             val to = System.currentTimeMillis()
 
-            val transactions = transactionRepository.getTransactionsByDateRange(from, to).first()
-            val currencyFormat = loadCurrencyFormat(settingsRepository)
-            val palette = loadWidgetPalette(settingsRepository)
-            val language = loadLanguage(settingsRepository)
+            val transactions = getTransactionsByDateRange(DateRange(from, to)).first().getOrThrow()
+            val settings = loadWidgetSettings().getOrThrow()
+            val currencyFormat = settings.currencyFormat
+            val palette = settings.toWidgetPalette()
+            val language = settings.language
 
             val localizedContext =
                 if (language != AppLanguage.SYSTEM) {

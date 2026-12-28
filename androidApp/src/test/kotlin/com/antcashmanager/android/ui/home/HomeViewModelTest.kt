@@ -65,11 +65,11 @@ class HomeViewModelTest : BaseUnitTest() {
         runViewModelTest {
             val collectJob =
                 launch {
-                    viewModel.transactions.collect {}
+                    viewModel.state.collect {}
                 }
             advanceUntilIdle()
 
-            assertTrue(viewModel.transactions.value.isEmpty())
+            assertTrue(viewModel.state.value.filteredTransactions.isEmpty())
             collectJob.cancel()
         }
 
@@ -100,7 +100,7 @@ class HomeViewModelTest : BaseUnitTest() {
 
             val collectJob =
                 launch {
-                    viewModel.transactions.collect {}
+                    viewModel.state.collect {}
                 }
             advanceUntilIdle()
 
@@ -112,9 +112,9 @@ class HomeViewModelTest : BaseUnitTest() {
             )
             advanceUntilIdle()
 
-            assertEquals(2, viewModel.transactions.value.size)
-            assertEquals("Salary", viewModel.transactions.value[0].title)
-            assertEquals("Groceries", viewModel.transactions.value[1].title)
+            assertEquals(2, viewModel.state.value.filteredTransactions.size)
+            assertEquals("Salary", viewModel.state.value.filteredTransactions[0].title)
+            assertEquals("Groceries", viewModel.state.value.filteredTransactions[1].title)
             collectJob.cancel()
         }
 
@@ -141,7 +141,7 @@ class HomeViewModelTest : BaseUnitTest() {
                     .isEmpty(),
             )
 
-            val now = fakeSettingsRepository.homeDateFilterState.value.to - 1L
+            val now = fakeSettingsRepository.dateFilterState.value.to - 1L
             fakeRepo.transactions.value =
                 listOf(
                     Transaction(
@@ -168,7 +168,7 @@ class HomeViewModelTest : BaseUnitTest() {
     @Test
     fun transactions_shouldContainIncomeAndExpenseWithNormalizedAmounts_whenRepositoryHasMixedTypes() =
         runViewModelTest {
-            fakeSettingsRepository.homeDateFilterState.value =
+            fakeSettingsRepository.dateFilterState.value =
                 SavedDateFilter(
                     presetIndex = SavedDateFilter.CUSTOM_PRESET_INDEX,
                     from = 0L,
@@ -198,7 +198,7 @@ class HomeViewModelTest : BaseUnitTest() {
 
             val collectJob =
                 launch {
-                    viewModel.transactions.collect {}
+                    viewModel.state.collect {}
                 }
             advanceUntilIdle()
 
@@ -210,9 +210,9 @@ class HomeViewModelTest : BaseUnitTest() {
             )
             advanceUntilIdle()
 
-            val incomes = viewModel.transactions.value.filter { it.type == TransactionType.INCOME }
+            val incomes = viewModel.state.value.filteredTransactions.filter { it.type == TransactionType.INCOME }
             val expenses =
-                viewModel.transactions.value.filter { it.type == TransactionType.EXPENSE }
+                viewModel.state.value.filteredTransactions.filter { it.type == TransactionType.EXPENSE }
             assertEquals(1, incomes.size)
             assertEquals(1, expenses.size)
             assertEquals(3000.0, incomes.first().amount, 0.01)
@@ -224,7 +224,7 @@ class HomeViewModelTest : BaseUnitTest() {
     fun emitEvent_shouldSetSelectedTransaction_whenShowTransactionDetailsIsReceived() =
         runViewModelTest {
             // Use timestamp within default filter range
-            val now = fakeSettingsRepository.homeDateFilterState.value.to - 1_000L
+            val now = fakeSettingsRepository.dateFilterState.value.to - 1_000L
             val transaction =
                 Transaction(
                     id = 1,
@@ -257,7 +257,7 @@ class HomeViewModelTest : BaseUnitTest() {
     fun emitEvent_shouldClearSelectedTransaction_whenDismissTransactionDetailsIsReceived() =
         runViewModelTest {
             // Use timestamp within default filter range
-            val now = fakeSettingsRepository.homeDateFilterState.value.to - 1_000L
+            val now = fakeSettingsRepository.dateFilterState.value.to - 1_000L
             val transaction =
                 Transaction(
                     id = 1,
@@ -296,7 +296,7 @@ class HomeViewModelTest : BaseUnitTest() {
             viewModel.viewModelScope.cancel()
 
             // Use timestamp within the default filter range to ensure transactions are included
-            val now = fakeSettingsRepository.homeDateFilterState.value.to - 1_000L
+            val now = fakeSettingsRepository.dateFilterState.value.to - 1_000L
             fakeRepo.transactions.value =
                 listOf(
                     Transaction(
@@ -367,7 +367,7 @@ class HomeViewModelTest : BaseUnitTest() {
     @Test
     fun balanceByPaymentType_shouldExcludePaymentType_whenNetBalanceIsZero() =
         runViewModelTest {
-            val now = fakeSettingsRepository.homeDateFilterState.value.to - 1_000L
+            val now = fakeSettingsRepository.dateFilterState.value.to - 1_000L
             fakeRepo.transactions.value =
                 listOf(
                     Transaction(
@@ -424,7 +424,7 @@ class HomeViewModelTest : BaseUnitTest() {
             // Cancel shared viewModel
             viewModel.viewModelScope.cancel()
 
-            val defaultFilter = fakeSettingsRepository.homeDateFilterState.value
+            val defaultFilter = fakeSettingsRepository.dateFilterState.value
             val inRangeTimestamp = defaultFilter.to - 1_000L
             val outOfRangeTimestamp = defaultFilter.from - 1_000L
 
@@ -693,8 +693,8 @@ class HomeViewModelTest : BaseUnitTest() {
             advanceUntilIdle()
 
             assertEquals(SavedDateFilter.CUSTOM_PRESET_INDEX, viewModel.state.value.selectedPresetIndex)
-            assertEquals(from, fakeSettingsRepository.homeDateFilterState.value.from)
-            assertEquals(to, fakeSettingsRepository.homeDateFilterState.value.to)
+            assertEquals(from, fakeSettingsRepository.dateFilterState.value.from)
+            assertEquals(to, fakeSettingsRepository.dateFilterState.value.to)
             collectJob.cancel()
         }
 
@@ -703,7 +703,7 @@ class HomeViewModelTest : BaseUnitTest() {
         runViewModelTest {
             val from = 1_701_000_000_000L
             val to = 1_701_500_000_000L
-            fakeSettingsRepository.homeDateFilterState.value =
+            fakeSettingsRepository.dateFilterState.value =
                 SavedDateFilter(
                     presetIndex = SavedDateFilter.CUSTOM_PRESET_INDEX,
                     from = from,
@@ -742,7 +742,7 @@ class HomeViewModelTest : BaseUnitTest() {
             // Simula un filtro salvato con preset non-custom e un "to" stantio (passato di 1 ora)
             val staleStoredTo = System.currentTimeMillis() - (60L * 60 * 1000)
             val staleStoredFrom = staleStoredTo - (7L * 24 * 60 * 60 * 1000)
-            fakeSettingsRepository.homeDateFilterState.value =
+            fakeSettingsRepository.dateFilterState.value =
                 SavedDateFilter(
                     presetIndex = 1, // "Last 7 days" preset, non-custom
                     from = staleStoredFrom,

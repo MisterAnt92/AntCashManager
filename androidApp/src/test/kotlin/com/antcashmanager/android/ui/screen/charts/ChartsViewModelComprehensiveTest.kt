@@ -45,7 +45,7 @@ class ChartsViewModelComprehensiveTest : BaseUnitTest() {
     private lateinit var viewModel: ChartsViewModel
 
     private fun includeAllTransactions() {
-        fakeSettingsRepository.chartsDateFilterState.value =
+        fakeSettingsRepository.dateFilterState.value =
             SavedDateFilter(
                 presetIndex = SavedDateFilter.CUSTOM_PRESET_INDEX,
                 from = 0L,
@@ -84,11 +84,11 @@ class ChartsViewModelComprehensiveTest : BaseUnitTest() {
         runViewModelTest {
             val collectJob =
                 launch {
-                    viewModel.chartData.collect {}
+                    viewModel.state.collect {}
                 }
             advanceUntilIdle()
 
-            val chartData = viewModel.chartData.value
+            val chartData = viewModel.state.value.chartData
             assertTrue(chartData.incomeByCategory.isEmpty())
             assertTrue(chartData.expenseByCategory.isEmpty())
             assertEquals(0.0, chartData.totalIncome, 0.0)
@@ -131,11 +131,11 @@ class ChartsViewModelComprehensiveTest : BaseUnitTest() {
             includeAllTransactions()
             val collectJob =
                 launch {
-                    viewModel.chartData.collect {}
+                    viewModel.state.collect {}
                 }
             advanceUntilIdle()
 
-            val chartData = viewModel.chartData.value
+            val chartData = viewModel.state.value.chartData
             assertEquals(5000.0, chartData.totalIncome, 0.01)
             assertEquals(1600.0, chartData.totalExpense, 0.01)
             collectJob.cancel()
@@ -176,11 +176,11 @@ class ChartsViewModelComprehensiveTest : BaseUnitTest() {
             includeAllTransactions()
             val collectJob =
                 launch {
-                    viewModel.chartData.collect {}
+                    viewModel.state.collect {}
                 }
             advanceUntilIdle()
 
-            val chartData = viewModel.chartData.value
+            val chartData = viewModel.state.value.chartData
             val foodTotal = chartData.expenseByCategory["Food"]
             assertEquals(120.0, foodTotal ?: 0.0, 0.01)
             collectJob.cancel()
@@ -201,11 +201,11 @@ class ChartsViewModelComprehensiveTest : BaseUnitTest() {
             includeAllTransactions()
             val collectJob =
                 launch {
-                    viewModel.chartData.collect {}
+                    viewModel.state.collect {}
                 }
             advanceUntilIdle()
 
-            val chartData = viewModel.chartData.value
+            val chartData = viewModel.state.value.chartData
             assertEquals(4000.0, chartData.totalIncome, 0.01)
             assertEquals(300.0, chartData.totalExpense, 0.01)
             assertTrue(chartData.incomeByCategory.size >= 2)
@@ -230,10 +230,10 @@ class ChartsViewModelComprehensiveTest : BaseUnitTest() {
             fakeRepo.transactions.value = transactions
             includeAllTransactions()
 
-            val collectJob = launch { viewModel.chartData.collect {} }
+            val collectJob = launch { viewModel.state.collect {} }
             advanceUntilIdle()
 
-            val chartData = viewModel.chartData.value
+            val chartData = viewModel.state.value.chartData
             assertEquals(5, chartData.expenseByCategory.size)
             assertEquals(5, chartData.incomeByCategory.size)
             assertEquals(2500.0, chartData.totalExpense, 0.01)
@@ -244,6 +244,7 @@ class ChartsViewModelComprehensiveTest : BaseUnitTest() {
     @Test
     fun setDateRange_shouldUpdateState_whenValidRangeProvided() =
         runViewModelTest {
+            val stateJob = launch { viewModel.state.collect {} }
             val now = System.currentTimeMillis()
             val from = now - 86400000 // 1 day ago
             val to = now
@@ -251,14 +252,16 @@ class ChartsViewModelComprehensiveTest : BaseUnitTest() {
             viewModel.emitEvent(ChartEvent.SetDateRangeEvent(from, to))
             advanceUntilIdle()
 
-            val dateRange = viewModel.dateRange.value
+            val dateRange = viewModel.state.value.dateRange
             assertEquals(from, dateRange.from)
             assertEquals(to, dateRange.to)
+            stateJob.cancel()
         }
 
     @Test
     fun setDateRange_shouldNormalizeFromAndTo_whenFromIsGreater() =
         runViewModelTest {
+            val stateJob = launch { viewModel.state.collect {} }
             val now = System.currentTimeMillis()
             val from = now
             val to = now - 86400000 // Intentionally reversed
@@ -266,9 +269,10 @@ class ChartsViewModelComprehensiveTest : BaseUnitTest() {
             viewModel.emitEvent(ChartEvent.SetDateRangeEvent(from, to)) // Reversed order
             advanceUntilIdle()
 
-            val dateRange = viewModel.dateRange.value
+            val dateRange = viewModel.state.value.dateRange
             assertEquals(to, dateRange.from) // Should be normalized
             assertEquals(from, dateRange.to)
+            stateJob.cancel()
         }
 
     @Test
@@ -276,13 +280,13 @@ class ChartsViewModelComprehensiveTest : BaseUnitTest() {
         runViewModelTest {
             val collectJob =
                 launch {
-                    viewModel.selectedPresetIndex.collect {}
+                    viewModel.state.collect {}
                 }
 
-            viewModel.emitEvent(ChartEvent.SetPresetRangeEvent(RangePreset.WEEK))
+            viewModel.emitEvent(ChartEvent.SetPresetRangeEvent(1))
             advanceUntilIdle()
 
-            assertEquals(RangePreset.WEEK.ordinal, viewModel.selectedPresetIndex.value)
+            assertEquals(1, viewModel.state.value.selectedPresetIndex)
             collectJob.cancel()
         }
 
@@ -291,13 +295,13 @@ class ChartsViewModelComprehensiveTest : BaseUnitTest() {
         runViewModelTest {
             val collectJob =
                 launch {
-                    viewModel.selectedPresetIndex.collect {}
+                    viewModel.state.collect {}
                 }
 
-            viewModel.emitEvent(ChartEvent.SetPresetRangeEvent(RangePreset.MONTH))
+            viewModel.emitEvent(ChartEvent.SetPresetRangeEvent(2))
             advanceUntilIdle()
 
-            assertEquals(RangePreset.MONTH.ordinal, viewModel.selectedPresetIndex.value)
+            assertEquals(2, viewModel.state.value.selectedPresetIndex)
             collectJob.cancel()
         }
 
@@ -306,13 +310,13 @@ class ChartsViewModelComprehensiveTest : BaseUnitTest() {
         runViewModelTest {
             val collectJob =
                 launch {
-                    viewModel.selectedPresetIndex.collect {}
+                    viewModel.state.collect {}
                 }
 
-            viewModel.emitEvent(ChartEvent.SetPresetRangeEvent(RangePreset.YEAR))
+            viewModel.emitEvent(ChartEvent.SetPresetRangeEvent(5))
             advanceUntilIdle()
 
-            assertEquals(RangePreset.YEAR.ordinal, viewModel.selectedPresetIndex.value)
+            assertEquals(5, viewModel.state.value.selectedPresetIndex)
             collectJob.cancel()
         }
 
@@ -321,7 +325,7 @@ class ChartsViewModelComprehensiveTest : BaseUnitTest() {
         runViewModelTest {
             val collectJob =
                 launch {
-                    viewModel.selectedChartDetails.collect {}
+                    viewModel.state.collect {}
                 }
 
             viewModel.emitEvent(
@@ -334,7 +338,7 @@ class ChartsViewModelComprehensiveTest : BaseUnitTest() {
             )
             advanceUntilIdle()
 
-            val details = viewModel.selectedChartDetails.value
+            val details = viewModel.state.value.selectedChartDetails
             assertNotNull(details)
             assertEquals("Food", details?.categoryName)
             assertEquals(-500.0, details?.amount)
@@ -353,8 +357,8 @@ class ChartsViewModelComprehensiveTest : BaseUnitTest() {
             includeAllTransactions()
             val collectJob =
                 launch {
-                    viewModel.chartData.collect {}
-                    viewModel.selectedChartDetails.collect {}
+                    viewModel.state.collect {}
+                    viewModel.state.collect {}
                 }
             advanceUntilIdle()
 
@@ -368,7 +372,7 @@ class ChartsViewModelComprehensiveTest : BaseUnitTest() {
             )
             advanceUntilIdle()
 
-            val details = viewModel.selectedChartDetails.value
+            val details = viewModel.state.value.selectedChartDetails
             assertNotNull(details)
             assertEquals(50, details?.percentage)
             collectJob.cancel()
@@ -379,7 +383,7 @@ class ChartsViewModelComprehensiveTest : BaseUnitTest() {
         runViewModelTest {
             val collectJob =
                 launch {
-                    viewModel.selectedChartDetails.collect {}
+                    viewModel.state.collect {}
                 }
 
             viewModel.emitEvent(
@@ -391,12 +395,12 @@ class ChartsViewModelComprehensiveTest : BaseUnitTest() {
             )
             advanceUntilIdle()
 
-            assertNotNull(viewModel.selectedChartDetails.value)
+            assertNotNull(viewModel.state.value.selectedChartDetails)
 
             viewModel.emitEvent(ChartEvent.ClearChartSelectionEvent)
             advanceUntilIdle()
 
-            assertNull(viewModel.selectedChartDetails.value)
+            assertNull(viewModel.state.value.selectedChartDetails)
             collectJob.cancel()
         }
 
@@ -416,11 +420,11 @@ class ChartsViewModelComprehensiveTest : BaseUnitTest() {
             includeAllTransactions()
             val collectJob =
                 launch {
-                    viewModel.chartData.collect {}
+                    viewModel.state.collect {}
                 }
             advanceUntilIdle()
 
-            val chartData = viewModel.chartData.value
+            val chartData = viewModel.state.value.chartData
             assertEquals(2, chartData.incomeByCategory.size)
             assertEquals(3, chartData.expenseByCategory.size)
             collectJob.cancel()
@@ -436,11 +440,11 @@ class ChartsViewModelComprehensiveTest : BaseUnitTest() {
 
             val collectJob =
                 launch {
-                    viewModel.chartData.collect {}
+                    viewModel.state.collect {}
                 }
             advanceUntilIdle()
 
-            val chartData = viewModel.chartData.value
+            val chartData = viewModel.state.value.chartData
             // Zero amount transactions should still appear but not affect totals significantly
             assertEquals(0.0, chartData.totalExpense, 0.0)
             collectJob.cancel()
@@ -461,10 +465,10 @@ class ChartsViewModelComprehensiveTest : BaseUnitTest() {
                 )
 
             includeAllTransactions()
-            val collectJob = launch { viewModel.chartData.collect {} }
+            val collectJob = launch { viewModel.state.collect {} }
             advanceUntilIdle()
 
-            val chartData = viewModel.chartData.value
+            val chartData = viewModel.state.value.chartData
             // 3 transactions across 2 calendar months → at least 2 monthly entries
             assertTrue(chartData.monthlyData.size >= 2)
             // overall totals across all months

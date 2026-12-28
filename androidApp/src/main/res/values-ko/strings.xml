@@ -344,12 +344,10 @@
     <string name="settings_backup_frequency_biweekly">2주마다</string>
     <string name="settings_backup_frequency_monthly">월간</string>
     <string name="settings_auto_backup_destination_local">로컬</string>
-    <string name="settings_auto_backup_google_drive_coming_soon">곧 출시 예정</string>
     <string name="settings_auto_backup_google_drive_sign_in_title">Google Drive 백업 활성화</string>
     <string name="settings_auto_backup_google_drive_sign_in_message">Google 계정으로 로그인하여 Google Drive로의 자동 백업을 활성화하세요. 데이터는 암호화되어 안전하게 저장됩니다.</string>
     <string name="settings_auto_backup_google_drive_sign_in">Google로 로그인</string>
     <string name="settings_auto_backup_google_drive_signing_in">Google에 로그인 중…</string>
-    <string name="settings_auto_backup_google_drive_sign_out">Google에서 로그아웃</string>
     <string name="settings_auto_backup_path_button">백업 경로</string>
     <string name="settings_auto_backup_path_not_selected">선택된 폴더 없음</string>
     <string name="settings_auto_backup_path_subtitle">자동 백업을 저장할 위치 선택</string>
@@ -429,6 +427,7 @@
     <string name="payment_type_cash">현금</string>
     <string name="payment_type_meal_vouchers">식권</string>
     <string name="payment_type_meal_vouchers_with_cash">식권 + 현금/카드</string>
+    <string name="payment_type_meal_vouchers_with_electronic">식권 + 전자결제/카드</string>
     <string name="transaction_details_meal_vouchers_covered">식권 커버 금액</string>
 
     <!-- Add Transaction Payment Type -->
@@ -444,6 +443,7 @@
     <string name="add_transaction_meal_voucher_count">식권 개수</string>
     <string name="add_transaction_meal_voucher_subtotal">식권 소계: %s€</string>
     <string name="add_transaction_meal_voucher_difference_paid">차액 결제액</string>
+    <string name="add_transaction_difference_payment_type">차액 결제 수단</string>
     <string name="add_transaction_meal_voucher_difference">차액 결제액(현금/카드/기타)</string>
 
     <!-- Empty State -->
@@ -669,8 +669,13 @@
     <string name="chart_details_percentage">전체의 %d%%</string>
     <string name="chart_details_amount">금액</string>
     <string name="chart_details_transactions">거래</string>
-    <string name="chart_details_info_title">카테고리 정보</string>
-    <string name="chart_details_info_description">차트 조각을 탭하여 해당 카테고리에 대한 상세 정보를 확인하세요</string>
+    <string name="chart_details_average">거래당 평균</string>
+    <string name="chart_details_largest">가장 큰 거래</string>
+    <string name="chart_details_trend">추세</string>
+    <string name="chart_details_trend_no_previous">이전 기간 데이터 없음</string>
+    <string name="chart_details_trend_vs_previous">이전 기간 대비</string>
+    <string name="chart_details_recent_title">최근 거래</string>
+    <string name="chart_details_no_transactions">이 기간에 거래가 없습니다</string>
     <string name="chart_trend_increasing">지출 추세: 증가 중</string>
     <string name="chart_trend_decreasing">지출 추세: 감소 중</string>
     <string name="chart_trend_stable">지출 추세: 안정적</string>
@@ -759,4 +764,10 @@
     <string name="secret_animations_button_easter_egg">개미 이스터 에그</string>
     <string name="secret_animations_button_splash">스플래시</string>
     <string name="secret_animations_button_skeleton">로딩</string>
+    <string name="nav_icon_search_desc">검색</string>
+    <string name="nav_icon_filter_desc">필터</string>
+    <string name="nav_icon_sort_desc">정렬</string>
+    <string name="nav_icon_toggle_navigation_desc">탐색 전환</string>
+    <string name="categories_color_option_desc">색상 옵션 %1$d</string>
+    <string name="date_range_start_desc">시작 날짜 편집: %1$s</string>
 </resources>

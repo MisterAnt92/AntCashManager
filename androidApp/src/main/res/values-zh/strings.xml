@@ -340,12 +340,10 @@
     <string name="settings_backup_frequency_biweekly">每两周</string>
     <string name="settings_backup_frequency_monthly">每月</string>
     <string name="settings_auto_backup_destination_local">本地</string>
-    <string name="settings_auto_backup_google_drive_coming_soon">即将推���</string>
     <string name="settings_auto_backup_google_drive_sign_in_title">启用Google Drive备份</string>
     <string name="settings_auto_backup_google_drive_sign_in_message">使用您的Google账户登录以启用Google Drive自动备份。您的数据将被加密并安全存储。</string>
     <string name="settings_auto_backup_google_drive_sign_in">使用Google登录</string>
     <string name="settings_auto_backup_google_drive_signing_in">正在登录Google…</string>
-    <string name="settings_auto_backup_google_drive_sign_out">从Google登出</string>
     <string name="settings_auto_backup_path_button">备份路径</string>
     <string name="settings_auto_backup_path_not_selected">未选择文件夹</string>
     <string name="settings_auto_backup_path_subtitle">选择自动备份的保存位置</string>
@@ -423,6 +421,7 @@
     <string name="payment_type_cash">现金</string>
     <string name="payment_type_meal_vouchers">餐券</string>
     <string name="payment_type_meal_vouchers_with_cash">餐券 + 现金/刷卡</string>
+    <string name="payment_type_meal_vouchers_with_electronic">餐券 + 电子支付/刷卡</string>
     <string name="transaction_details_meal_vouchers_covered">餐券抵扣金额</string>
 
     <!-- Add Transaction Payment Type -->
@@ -438,6 +437,7 @@
     <string name="add_transaction_meal_voucher_count">张数</string>
     <string name="add_transaction_meal_voucher_subtotal">餐券小计：%s€</string>
     <string name="add_transaction_meal_voucher_difference_paid">支付差额</string>
+    <string name="add_transaction_difference_payment_type">差额支付方式</string>
     <string name="add_transaction_meal_voucher_difference">支付差额（现金/卡/其他）</string>
 
     <!-- Empty State -->
@@ -472,7 +472,6 @@
     <string name="dialog_choose_transaction_display">选择图标类型</string>
 
     <!-- Feedback Email Bodies -->
-    <string name="feedback_email_body_chinese_simplified">AntCashManager 团队您好，\n\n我想分享一些关于该应用的反馈：\n\n[请在此描述您的反馈]\n\n谢谢！</string>
 
     <!-- Feedback Error Messages -->
     <string name="no_email_app_installed">未安装电子邮件应用</string>
@@ -674,8 +673,13 @@
     <string name="chart_details_percentage">占总额的 %d%%</string>
     <string name="chart_details_amount">金额</string>
     <string name="chart_details_transactions">交易记录</string>
-    <string name="chart_details_info_title">分类信息</string>
-    <string name="chart_details_info_description">点击任何图表切片以查看该分类的更多详情</string>
+    <string name="chart_details_average">每笔平均</string>
+    <string name="chart_details_largest">最大交易</string>
+    <string name="chart_details_trend">趋势</string>
+    <string name="chart_details_trend_no_previous">上一周期无数据</string>
+    <string name="chart_details_trend_vs_previous">相较上一周期</string>
+    <string name="chart_details_recent_title">最近交易</string>
+    <string name="chart_details_no_transactions">此期间无交易</string>
     <string name="chart_trend_increasing">支出趋势：增加</string>
     <string name="chart_trend_decreasing">支出趋势：减少</string>
     <string name="chart_trend_stable">支出趋势：稳定</string>
@@ -760,4 +764,10 @@
     <string name="secret_animations_button_easter_egg">蚂蚁彩蛋</string>
     <string name="secret_animations_button_splash">启动画面</string>
     <string name="secret_animations_button_skeleton">加载</string>
+    <string name="nav_icon_search_desc">搜索</string>
+    <string name="nav_icon_filter_desc">筛选</string>
+    <string name="nav_icon_sort_desc">排序</string>
+    <string name="nav_icon_toggle_navigation_desc">切换导航</string>
+    <string name="categories_color_option_desc">颜色选项 %1$d</string>
+    <string name="date_range_start_desc">编辑开始日期：%1$s</string>
 </resources>

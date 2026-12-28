@@ -1,23 +1,24 @@
 package com.antcashmanager.android.data.storage
 
 import android.content.Context
-import android.os.Build
-import androidx.security.crypto.EncryptedSharedPreferences
-import androidx.security.crypto.MasterKey
+import android.security.keystore.KeyGenParameterSpec
+import android.security.keystore.KeyProperties
+import android.util.Base64
 import co.touchlab.kermit.Logger
+import java.security.KeyStore
+import javax.crypto.Cipher
+import javax.crypto.KeyGenerator
+import javax.crypto.SecretKey
+import javax.crypto.spec.GCMParameterSpec
 
 /**
- * Gestisce la cifratura e decifratura dei token Google Drive usando AndroidKeyStore.
+ * Cifra il token di accesso Google Drive con una chiave AES-256-GCM in Android Keystore.
  *
- * **Comportamento per versione Android**:
- * - **API 28+**: Usa AndroidKeyStore nativo (EncryptedSharedPreferences wrapper)
- * - **API 21-27**: Fallback a EncryptedSharedPreferences con MasterKey (genera chiave AES automatica)
- * - **API <21**: Non supportato (avrebbe bisogno di un'implementazione di fallback diversa)
+ * **Formato**: ciphertext e IV in Base64 in SharedPreferences private. La chiave non lascia mai
+ * il Keystore. Non dipende da `security-crypto`, deprecato per `EncryptedSharedPreferences`/`MasterKey`.
  *
- * **Sicurezza**:
- * - AccessToken (1h): Cifratura AES-GCM, auto-refresh via Google Play Services
- * - RefreshToken (long-lived): Cifratura AES-GCM robusta, revocabile solo da Google
- * - Non persiste in plain text — sempre cifratura attiva
+ * **Migrazione**: il file cifrato della versione precedente (`google_drive_tokens`) non è più
+ * leggibile: viene eliminato. L'utente riautorizza Drive una volta.
  *
  * **Utilizzo**:
  * ```kotlin
@@ -31,23 +32,34 @@ class EncryptedGoogleDriveStorage(
     private val context: Context,
 ) {
     companion object {
-        private const val PREFS_NAME = "google_drive_tokens"
-        private const val KEY_ACCESS_TOKEN = "access_token"
-        private const val KEY_REFRESH_TOKEN = "refresh_token"
-        private const val KEYSTORE_ALIAS = "google_drive_key"
+        private const val PREFS_NAME = "google_drive_tokens_v2"
+        private const val LEGACY_PREFS_NAME = "google_drive_tokens"
+        private const val KEY_TOKEN = "access_token"
+        private const val KEY_IV = "access_token_iv"
+        private const val KEYSTORE_ALIAS = "google_drive_token_key_v2"
+        private const val ANDROID_KEYSTORE = "AndroidKeyStore"
+        private const val TRANSFORMATION = "AES/GCM/NoPadding"
+        private const val GCM_TAG_BITS = 128
     }
 
     private val logger = Logger
 
-    /**
-     * Salva l'access token (cifratura AES-GCM).
-     *
-     * **Nota**: AccessToken ha vita breve (1 ora). È richifrabile se scade durante l'uso.
-     */
+    init {
+        // Rimuove il file della versione precedente (EncryptedSharedPreferences), non più leggibile.
+        context.deleteSharedPreferences(LEGACY_PREFS_NAME)
+    }
+
+    /** Salva e cifra l'access token. */
     suspend fun saveAccessToken(token: String) {
         try {
-            val prefs = getEncryptedSharedPreferences()
-            prefs.edit().putString(KEY_ACCESS_TOKEN, token).apply()
+            val cipher = Cipher.getInstance(TRANSFORMATION)
+            cipher.init(Cipher.ENCRYPT_MODE, getOrCreateKey())
+            val encrypted = cipher.doFinal(token.toByteArray(Charsets.UTF_8))
+            prefs()
+                .edit()
+                .putString(KEY_TOKEN, Base64.encodeToString(encrypted, Base64.NO_WRAP))
+                .putString(KEY_IV, Base64.encodeToString(cipher.iv, Base64.NO_WRAP))
+                .apply()
             logger.d(tag = "GoogleDriveStorage") { "Access token saved successfully" }
         } catch (e: Exception) {
             logger.e(tag = "GoogleDriveStorage") { "Error saving access token: ${e.message}" }
@@ -56,118 +68,53 @@ class EncryptedGoogleDriveStorage(
     }
 
     /**
-     * Recupera l'access token (decifratura AES-GCM).
+     * Recupera e decifra l'access token. Restituisce null se assente o non decifrabile
+     * (es. chiave invalidata): in quel caso va riautorizzato.
      */
-    suspend fun getAccessToken(): String? =
-        try {
-            val prefs = getEncryptedSharedPreferences()
-            val token = prefs.getString(KEY_ACCESS_TOKEN, null)
-            logger.d(
-                tag = "GoogleDriveStorage",
-            ) { "Access token retrieved (${if (token != null) "present" else "null"})" }
-            token
+    suspend fun getAccessToken(): String? {
+        return try {
+            val prefs = prefs()
+            val encrypted = prefs.getString(KEY_TOKEN, null) ?: return null
+            val iv = prefs.getString(KEY_IV, null) ?: return null
+            val cipher = Cipher.getInstance(TRANSFORMATION)
+            cipher.init(
+                Cipher.DECRYPT_MODE,
+                getOrCreateKey(),
+                GCMParameterSpec(GCM_TAG_BITS, Base64.decode(iv, Base64.NO_WRAP)),
+            )
+            String(cipher.doFinal(Base64.decode(encrypted, Base64.NO_WRAP)), Charsets.UTF_8)
         } catch (e: Exception) {
             logger.e(tag = "GoogleDriveStorage") { "Error retrieving access token: ${e.message}" }
             null
         }
-
-    /**
-     * Salva il refresh token (cifratura AES-GCM robusta).
-     *
-     * **Nota**: Refresh token ha vita lunga (finché non revocato da Google).
-     * Non deve mai essere perso — è il "master key" per ottenere nuovi access token.
-     */
-    suspend fun saveRefreshToken(token: String) {
-        try {
-            val prefs = getEncryptedSharedPreferences()
-            prefs.edit().putString(KEY_REFRESH_TOKEN, token).apply()
-            logger.d(tag = "GoogleDriveStorage") { "Refresh token saved successfully" }
-        } catch (e: Exception) {
-            logger.e(tag = "GoogleDriveStorage") { "Error saving refresh token: ${e.message}" }
-            throw e
-        }
     }
 
-    /**
-     * Recupera il refresh token (decifratura AES-GCM).
-     */
-    suspend fun getRefreshToken(): String? =
-        try {
-            val prefs = getEncryptedSharedPreferences()
-            val token = prefs.getString(KEY_REFRESH_TOKEN, null)
-            logger.d(
-                tag = "GoogleDriveStorage",
-            ) { "Refresh token retrieved (${if (token != null) "present" else "null"})" }
-            token
-        } catch (e: Exception) {
-            logger.e(tag = "GoogleDriveStorage") { "Error retrieving refresh token: ${e.message}" }
-            null
-        }
-
-    /**
-     * Cancella tutti i token (access + refresh).
-     *
-     * **Utilizzo**: Logout dell'utente — rivoca l'accesso a Google Drive.
-     */
+    /** Cancella il token di accesso dal device (logout). */
     suspend fun clearAllTokens() {
         try {
-            val prefs = getEncryptedSharedPreferences()
-            prefs
-                .edit()
-                .remove(KEY_ACCESS_TOKEN)
-                .remove(KEY_REFRESH_TOKEN)
-                .apply()
-            logger.d(tag = "GoogleDriveStorage") { "All tokens cleared successfully" }
+            prefs().edit().remove(KEY_TOKEN).remove(KEY_IV).apply()
+            logger.d(tag = "GoogleDriveStorage") { "Access token cleared successfully" }
         } catch (e: Exception) {
             logger.e(tag = "GoogleDriveStorage") { "Error clearing tokens: ${e.message}" }
             throw e
         }
     }
 
-    /**
-     * Otiene le shared preferences cifrate.
-     *
-     * **Implementazione**:
-     * - API 28+: Usa MasterKey di sistema + AES-GCM
-     * - API 21-27: Genera MasterKey con EncryptedSharedPreferences (supportato da androidx.security)
-     * - API <21: Eccezione — non supportato
-     */
-    private fun getEncryptedSharedPreferences(): android.content.SharedPreferences =
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-            // API 28+: MasterKey nativo con AndroidKeyStore
-            val masterKey =
-                MasterKey
-                    .Builder(context)
-                    .setKeyScheme(MasterKey.KeyScheme.AES256_GCM)
-                    .build()
+    private fun prefs() = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
 
-            EncryptedSharedPreferences.create(
-                context,
-                PREFS_NAME,
-                masterKey,
-                EncryptedSharedPreferences.PrefKeyEncryptionScheme.AES256_SIV,
-                EncryptedSharedPreferences.PrefValueEncryptionScheme.AES256_GCM,
-            )
-        } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-            // API 21-27: Fallback a EncryptedSharedPreferences con MasterKey automatico
-            logger.w(
-                tag = "GoogleDriveStorage",
-            ) { "Using EncryptedSharedPreferences fallback for API ${Build.VERSION.SDK_INT}" }
+    private fun getOrCreateKey(): SecretKey {
+        val keyStore = KeyStore.getInstance(ANDROID_KEYSTORE).apply { load(null) }
+        (keyStore.getKey(KEYSTORE_ALIAS, null) as? SecretKey)?.let { return it }
 
-            val masterKey =
-                MasterKey
-                    .Builder(context)
-                    .setKeyScheme(MasterKey.KeyScheme.AES256_GCM)
-                    .build()
-
-            EncryptedSharedPreferences.create(
-                context,
-                PREFS_NAME,
-                masterKey,
-                EncryptedSharedPreferences.PrefKeyEncryptionScheme.AES256_SIV,
-                EncryptedSharedPreferences.PrefValueEncryptionScheme.AES256_GCM,
-            )
-        } else {
-            throw UnsupportedOperationException("EncryptedGoogleDriveStorage requires API 21+")
-        }
+        val generator = KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, ANDROID_KEYSTORE)
+        generator.init(
+            KeyGenParameterSpec
+                .Builder(KEYSTORE_ALIAS, KeyProperties.PURPOSE_ENCRYPT or KeyProperties.PURPOSE_DECRYPT)
+                .setBlockModes(KeyProperties.BLOCK_MODE_GCM)
+                .setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE)
+                .setKeySize(256)
+                .build(),
+        )
+        return generator.generateKey()
+    }
 }

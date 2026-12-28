@@ -54,6 +54,8 @@ sealed class AppRoute(
         object DataManagement : SettingsRoute("settings_data")
 
         object Profiles : SettingsRoute("profiles")
+
+        object Graph : SettingsRoute("settings_graph")
     }
 
     // Chart routes

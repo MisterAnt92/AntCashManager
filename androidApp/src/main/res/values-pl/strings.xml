@@ -344,12 +344,10 @@
     <string name="settings_backup_frequency_biweekly">Co dwa tygodnie</string>
     <string name="settings_backup_frequency_monthly">Co miesiąc</string>
     <string name="settings_auto_backup_destination_local">Lokalnie</string>
-    <string name="settings_auto_backup_google_drive_coming_soon">Wkrótce</string>
     <string name="settings_auto_backup_google_drive_sign_in_title">Włącz Kopię Zapasową na Google Drive</string>
     <string name="settings_auto_backup_google_drive_sign_in_message">Zaloguj się za pomocą konta Google, aby włączyć automatyczne kopie zapasowe na Google Drive. Twoje dane będą szyfrowane i bezpiecznie przechowywane.</string>
     <string name="settings_auto_backup_google_drive_sign_in">Zaloguj się przez Google</string>
     <string name="settings_auto_backup_google_drive_signing_in">Logowanie do Google…</string>
-    <string name="settings_auto_backup_google_drive_sign_out">Wyloguj się z Google</string>
     <string name="settings_auto_backup_path_button">Ścieżka kopii zapasowej</string>
     <string name="settings_auto_backup_path_not_selected">Nie wybrano folderu</string>
     <string name="settings_auto_backup_path_subtitle">Wybierz, gdzie mają być zapisywane automatyczne kopie zapasowe</string>
@@ -427,6 +425,7 @@
     <string name="payment_type_cash">Gotówka</string>
     <string name="payment_type_meal_vouchers">Bony na posiłek</string>
     <string name="payment_type_meal_vouchers_with_cash">Bony żywieniowe + Gotówka/Karta</string>
+    <string name="payment_type_meal_vouchers_with_electronic">Bony żywieniowe + Elektroniczne/Karta</string>
     <string name="transaction_details_meal_vouchers_covered">Pokryte bonami</string>
 
     <!-- Add Transaction Payment Type -->
@@ -442,6 +441,7 @@
     <string name="add_transaction_meal_voucher_count">Liczba bonów</string>
     <string name="add_transaction_meal_voucher_subtotal">Suma bonów: %s€</string>
     <string name="add_transaction_meal_voucher_difference_paid">Zapłacona różnica</string>
+    <string name="add_transaction_difference_payment_type">Sposób zapłaty różnicy</string>
     <string name="add_transaction_meal_voucher_difference">Zapłacona różnica (gotówka/karty/inne)</string>
 
     <!-- Empty State -->
@@ -476,7 +476,6 @@
     <string name="dialog_choose_transaction_display">Wybierz typ ikony</string>
 
     <!-- Feedback Email Bodies -->
-    <string name="feedback_email_body_polish">Cześć zespole AntCashManager,\n\nChciałbym podzielić się opinią na temat aplikacji:\n\n[Proszę opisz swoją opinię tutaj]\n\nDziękuję!</string>
 
     <!-- Feedback Error Messages -->
     <string name="no_email_app_installed">Brak zainstalowanej aplikacji e-mail</string>
@@ -670,8 +669,13 @@
     <string name="chart_details_percentage">%d%% całości</string>
     <string name="chart_details_amount">Kwota</string>
     <string name="chart_details_transactions">Transakcje</string>
-    <string name="chart_details_info_title">Informacje o kategorii</string>
-    <string name="chart_details_info_description">Dotknij dowolnego wycinka wykresu, aby zobaczyć więcej szczegółów o tej kategorii</string>
+    <string name="chart_details_average">Średnio na transakcję</string>
+    <string name="chart_details_largest">Największa transakcja</string>
+    <string name="chart_details_trend">Trend</string>
+    <string name="chart_details_trend_no_previous">Brak danych z poprzedniego okresu</string>
+    <string name="chart_details_trend_vs_previous">w porównaniu z poprzednim okresem</string>
+    <string name="chart_details_recent_title">Ostatnie transakcje</string>
+    <string name="chart_details_no_transactions">Brak transakcji w tym okresie</string>
     <string name="chart_trend_increasing">Trend wydatków: Wzrostowy</string>
     <string name="chart_trend_decreasing">Trend wydatków: Spadkowy</string>
     <string name="chart_trend_stable">Trend wydatków: Stabilny</string>
@@ -760,4 +764,10 @@
     <string name="secret_animations_button_easter_egg">Easter egg mrówki</string>
     <string name="secret_animations_button_splash">Splash</string>
     <string name="secret_animations_button_skeleton">Ładowanie</string>
+    <string name="nav_icon_search_desc">Szukaj</string>
+    <string name="nav_icon_filter_desc">Filtry</string>
+    <string name="nav_icon_sort_desc">Sortuj</string>
+    <string name="nav_icon_toggle_navigation_desc">Przełącz nawigację</string>
+    <string name="categories_color_option_desc">Opcja koloru %1$d</string>
+    <string name="date_range_start_desc">Edytuj datę początkową: %1$s</string>
 </resources>

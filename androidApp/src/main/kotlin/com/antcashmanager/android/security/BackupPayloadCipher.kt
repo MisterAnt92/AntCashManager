@@ -64,34 +64,6 @@ object BackupPayloadCipher {
     }
 
     /**
-     * Encrypt backup with password-derived key (V2: portable across devices).
-     * Format: "ACM_ENC_V2:salt:iv:data" (all base64-encoded)
-     */
-    fun encryptWithPassword(
-        plainText: String,
-        password: String,
-    ): String {
-        val salt =
-            ByteArray(SALT_LENGTH_BYTES).apply {
-                SecureRandom().nextBytes(this)
-            }
-
-        val secretKey = deriveKeyFromPassword(password, salt)
-        val cipher =
-            Cipher.getInstance(TRANSFORMATION).apply {
-                init(Cipher.ENCRYPT_MODE, secretKey)
-            }
-
-        val iv = cipher.iv
-        val encryptedBytes = cipher.doFinal(plainText.toByteArray(Charsets.UTF_8))
-
-        val saltBase64 = Base64.encodeToString(salt, Base64.NO_WRAP)
-        val ivBase64 = Base64.encodeToString(iv, Base64.NO_WRAP)
-        val dataBase64 = Base64.encodeToString(encryptedBytes, Base64.NO_WRAP)
-        return "$ENCRYPTED_PREFIX_V2$saltBase64:$ivBase64:$dataBase64"
-    }
-
-    /**
      * Decrypt backup with password-derived key (V2: portable across devices).
      */
     fun decryptWithPassword(

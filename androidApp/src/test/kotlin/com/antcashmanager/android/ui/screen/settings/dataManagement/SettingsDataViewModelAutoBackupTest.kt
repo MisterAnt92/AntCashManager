@@ -1,11 +1,23 @@
 package com.antcashmanager.android.ui.screen.settings.dataManagement
 
+import com.antcashmanager.android.domain.usecase.backup.CreateBackupUseCase
+import com.antcashmanager.android.domain.usecase.backup.RestoreBackupUseCase
+import com.antcashmanager.android.domain.usecase.drive.AuthorizeDriveUseCase
+import com.antcashmanager.android.domain.usecase.drive.CompleteDriveConsentUseCase
+import com.antcashmanager.android.domain.usecase.drive.DisconnectDriveUseCase
+import com.antcashmanager.android.domain.usecase.drive.IsDriveAvailableUseCase
+import com.antcashmanager.android.domain.usecase.drive.IsDriveConnectedUseCase
+import com.antcashmanager.domain.usecase.category.DeleteAllCategoriesUseCase
+import com.antcashmanager.domain.usecase.transaction.GetTransactionsUseCase
+import com.antcashmanager.domain.usecase.transaction.UpdateTransactionUseCase
 import com.antcashmanager.android.BaseUnitTest
 import com.antcashmanager.android.analytics.tracker.ErrorTracker
 import com.antcashmanager.android.analytics.tracker.PerformanceTracker
-import com.antcashmanager.android.auth.GoogleSignInManager
+import com.antcashmanager.android.drive.DriveBackupGateway
 import com.antcashmanager.android.data.backup.BackupService
 import com.antcashmanager.android.work.AutoBackupScheduler
+import com.antcashmanager.android.domain.usecase.backup.CancelAutoBackupUseCase
+import com.antcashmanager.android.domain.usecase.backup.ScheduleAutoBackupUseCase
 import com.antcashmanager.domain.repository.CategoryRepository
 import com.antcashmanager.domain.repository.SettingsRepository
 import com.antcashmanager.domain.usecase.transaction.DeleteAllTransactionsUseCase
@@ -33,37 +45,44 @@ class SettingsDataViewModelAutoBackupTest : BaseUnitTest() {
     private val deleteAllTransactionsUseCase: DeleteAllTransactionsUseCase = mockk(relaxed = true)
     private val backupService: BackupService = mockk(relaxed = true)
     private val autoBackupScheduler: AutoBackupScheduler = mockk(relaxed = true)
-    private val googleSignInManager: GoogleSignInManager = mockk(relaxed = true)
+    private val driveBackupGateway: DriveBackupGateway = mockk(relaxed = true)
     private val performanceTracker: PerformanceTracker = mockk(relaxed = true)
     private val errorTracker: ErrorTracker = mockk(relaxed = true)
 
     private fun createViewModel(): SettingsDataViewModel =
         SettingsDataViewModel(
             settingsRepository = settingsRepository,
-            categoryRepository = categoryRepository,
-            transactionRepository = mockk(relaxed = true),
+            deleteAllCategoriesUseCase = DeleteAllCategoriesUseCase(categoryRepository, testDispatcher),
+            getTransactionsUseCase = GetTransactionsUseCase(mockk(relaxed = true), testDispatcher),
+            updateTransactionUseCase = UpdateTransactionUseCase(mockk(relaxed = true), testDispatcher),
             deleteAllTransactionsUseCase = deleteAllTransactionsUseCase,
-            backupService = backupService,
-            autoBackupScheduler = autoBackupScheduler,
-            googleSignInManager = googleSignInManager,
+            createBackupUseCase = CreateBackupUseCase(backupService, testDispatcher),
+            restoreBackupUseCase = RestoreBackupUseCase(backupService, testDispatcher),
+            scheduleAutoBackupUseCase = ScheduleAutoBackupUseCase(autoBackupScheduler, testDispatcher),
+            cancelAutoBackupUseCase = CancelAutoBackupUseCase(autoBackupScheduler, testDispatcher),
+            isDriveAvailableUseCase = IsDriveAvailableUseCase(driveBackupGateway, testDispatcher),
+            isDriveConnectedUseCase = IsDriveConnectedUseCase(driveBackupGateway, testDispatcher),
+            authorizeDriveUseCase = AuthorizeDriveUseCase(driveBackupGateway, testDispatcher),
+            completeDriveConsentUseCase = CompleteDriveConsentUseCase(driveBackupGateway, testDispatcher),
+            disconnectDriveUseCase = DisconnectDriveUseCase(driveBackupGateway, testDispatcher),
             performanceTracker = performanceTracker,
             errorTracker = errorTracker,
             analyticsManager = mockk(relaxed = true),
         )
 
     @Test
-    fun `when setAutoBackupEnabled is called with true, scheduler should schedule work`() =
+    fun setAutoBackupEnabled_shouldScheduleWork_whenTrue() =
         runUnitTest {
             val viewModel = createViewModel()
 
             viewModel.emitEvent(SettingsDataEvent.SetAutoBackupEnabledEvent(true))
 
-            coVerify { autoBackupScheduler.schedule() }
+            coVerify { autoBackupScheduler.schedule(any()) }
             coVerify { settingsRepository.setAutoBackupEnabled(true) }
         }
 
     @Test
-    fun `when setAutoBackupEnabled is called with false, scheduler should cancel work`() =
+    fun setAutoBackupEnabled_shouldCancelWork_whenFalse() =
         runUnitTest {
             val viewModel = createViewModel()
 
@@ -74,7 +93,7 @@ class SettingsDataViewModelAutoBackupTest : BaseUnitTest() {
         }
 
     @Test
-    fun `when onAutoBackupFolderSelected is called, URI and enable should be persisted`() =
+    fun onAutoBackupFolderSelected_shouldPersistUriAndEnable_whenCalled() =
         runUnitTest {
             val viewModel = createViewModel()
             val testUri = "content://com.android.externalstorage.documents/tree/primary%3ADocuments"
@@ -83,11 +102,11 @@ class SettingsDataViewModelAutoBackupTest : BaseUnitTest() {
 
             coVerify { settingsRepository.setAutoBackupFolderUri(testUri) }
             coVerify { settingsRepository.setAutoBackupEnabled(true) }
-            coVerify { autoBackupScheduler.schedule() }
+            coVerify { autoBackupScheduler.schedule(any()) }
         }
 
     @Test
-    fun `onAutoBackupFolderSelectionCancelled should not change state`() =
+    fun onAutoBackupFolderSelectionCancelled_shouldNotChangeState_whenCalled() =
         runUnitTest {
             val viewModel = createViewModel()
 
@@ -95,11 +114,11 @@ class SettingsDataViewModelAutoBackupTest : BaseUnitTest() {
 
             // Nessuna chiamata al repository o scheduler
             coVerify(exactly = 0) { settingsRepository.setAutoBackupEnabled(any()) }
-            coVerify(exactly = 0) { autoBackupScheduler.schedule() }
+            coVerify(exactly = 0) { autoBackupScheduler.schedule(any()) }
         }
 
     @Test
-    fun `when onAutoBackupFolderSelected with invalid URI, should handle gracefully`() =
+    fun onAutoBackupFolderSelected_shouldHandleGracefully_whenUriInvalid() =
         runUnitTest {
             val viewModel = createViewModel()
             val invalidUri = "invalid://uri/path"
@@ -111,7 +130,7 @@ class SettingsDataViewModelAutoBackupTest : BaseUnitTest() {
         }
 
     @Test
-    fun `when folder permission is revoked, scheduler should cancel work`() =
+    fun autoBackupFolder_shouldCancelWork_whenPermissionRevoked() =
         runUnitTest {
             val viewModel = createViewModel()
 
@@ -122,7 +141,7 @@ class SettingsDataViewModelAutoBackupTest : BaseUnitTest() {
         }
 
     @Test
-    fun `when setAutoBackupEnabled is called multiple times, latest state wins`() =
+    fun setAutoBackupEnabled_shouldUseLatestState_whenCalledMultipleTimes() =
         runUnitTest {
             val viewModel = createViewModel()
 
@@ -134,11 +153,11 @@ class SettingsDataViewModelAutoBackupTest : BaseUnitTest() {
 
             // Final state should be enabled
             coVerify { settingsRepository.setAutoBackupEnabled(true) }
-            coVerify { autoBackupScheduler.schedule() }
+            coVerify { autoBackupScheduler.schedule(any()) }
         }
 
     @Test
-    fun `when onAutoBackupFolderSelected is called twice, last URI is persisted`() =
+    fun onAutoBackupFolderSelected_shouldPersistLastUri_whenCalledTwice() =
         runUnitTest {
             val viewModel = createViewModel()
             val uri1 = "content://first/path"
@@ -152,7 +171,7 @@ class SettingsDataViewModelAutoBackupTest : BaseUnitTest() {
         }
 
     @Test
-    fun `when autoBackupEnabled is true, state should contain folder URI from repository`() =
+    fun autoBackupState_shouldContainFolderUri_whenEnabled() =
         runUnitTest {
             val testUri = "content://com.android.externalstorage/tree/primary%3AAntCashManager"
             val settingsRepositoryWithUri: SettingsRepository = mockk(relaxed = true)
@@ -178,12 +197,19 @@ class SettingsDataViewModelAutoBackupTest : BaseUnitTest() {
             val viewModel =
                 SettingsDataViewModel(
                     settingsRepository = settingsRepositoryWithUri,
-                    categoryRepository = categoryRepository,
-                    transactionRepository = mockk(relaxed = true),
+                    deleteAllCategoriesUseCase = DeleteAllCategoriesUseCase(categoryRepository, testDispatcher),
+                    getTransactionsUseCase = GetTransactionsUseCase(mockk(relaxed = true), testDispatcher),
+                    updateTransactionUseCase = UpdateTransactionUseCase(mockk(relaxed = true), testDispatcher),
                     deleteAllTransactionsUseCase = deleteAllTransactionsUseCase,
-                    backupService = backupService,
-                    autoBackupScheduler = autoBackupScheduler,
-                    googleSignInManager = googleSignInManager,
+                    createBackupUseCase = CreateBackupUseCase(backupService, testDispatcher),
+                    restoreBackupUseCase = RestoreBackupUseCase(backupService, testDispatcher),
+                    scheduleAutoBackupUseCase = ScheduleAutoBackupUseCase(autoBackupScheduler, testDispatcher),
+                    cancelAutoBackupUseCase = CancelAutoBackupUseCase(autoBackupScheduler, testDispatcher),
+                    isDriveAvailableUseCase = IsDriveAvailableUseCase(driveBackupGateway, testDispatcher),
+                    isDriveConnectedUseCase = IsDriveConnectedUseCase(driveBackupGateway, testDispatcher),
+                    authorizeDriveUseCase = AuthorizeDriveUseCase(driveBackupGateway, testDispatcher),
+                    completeDriveConsentUseCase = CompleteDriveConsentUseCase(driveBackupGateway, testDispatcher),
+                    disconnectDriveUseCase = DisconnectDriveUseCase(driveBackupGateway, testDispatcher),
                     performanceTracker = mockk(relaxed = true),
                     errorTracker = mockk(relaxed = true),
                     analyticsManager = mockk(relaxed = true),
@@ -194,7 +220,7 @@ class SettingsDataViewModelAutoBackupTest : BaseUnitTest() {
         }
 
     @Test
-    fun `when autoBackupEnabled but folder URI is null, should show not-selected state`() =
+    fun autoBackupState_shouldShowNotSelected_whenFolderUriNull() =
         runUnitTest {
             val settingsRepositoryNoUri: SettingsRepository = mockk(relaxed = true)
 
@@ -212,12 +238,19 @@ class SettingsDataViewModelAutoBackupTest : BaseUnitTest() {
             val viewModel =
                 SettingsDataViewModel(
                     settingsRepository = settingsRepositoryNoUri,
-                    categoryRepository = categoryRepository,
-                    transactionRepository = mockk(relaxed = true),
+                    deleteAllCategoriesUseCase = DeleteAllCategoriesUseCase(categoryRepository, testDispatcher),
+                    getTransactionsUseCase = GetTransactionsUseCase(mockk(relaxed = true), testDispatcher),
+                    updateTransactionUseCase = UpdateTransactionUseCase(mockk(relaxed = true), testDispatcher),
                     deleteAllTransactionsUseCase = deleteAllTransactionsUseCase,
-                    backupService = backupService,
-                    autoBackupScheduler = autoBackupScheduler,
-                    googleSignInManager = googleSignInManager,
+                    createBackupUseCase = CreateBackupUseCase(backupService, testDispatcher),
+                    restoreBackupUseCase = RestoreBackupUseCase(backupService, testDispatcher),
+                    scheduleAutoBackupUseCase = ScheduleAutoBackupUseCase(autoBackupScheduler, testDispatcher),
+                    cancelAutoBackupUseCase = CancelAutoBackupUseCase(autoBackupScheduler, testDispatcher),
+                    isDriveAvailableUseCase = IsDriveAvailableUseCase(driveBackupGateway, testDispatcher),
+                    isDriveConnectedUseCase = IsDriveConnectedUseCase(driveBackupGateway, testDispatcher),
+                    authorizeDriveUseCase = AuthorizeDriveUseCase(driveBackupGateway, testDispatcher),
+                    completeDriveConsentUseCase = CompleteDriveConsentUseCase(driveBackupGateway, testDispatcher),
+                    disconnectDriveUseCase = DisconnectDriveUseCase(driveBackupGateway, testDispatcher),
                     performanceTracker = mockk(relaxed = true),
                     errorTracker = mockk(relaxed = true),
                     analyticsManager = mockk(relaxed = true),

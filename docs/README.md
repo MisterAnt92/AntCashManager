@@ -2,7 +2,7 @@
 
 Documentazione tecnica e operativa del progetto AntCashManager.
 
-> 👋 **[→ GUIDA LETTURA - Nuovo qui? Inizia da qui](GUIDA_LETTURA.md)**
+> 👋 **Nuovo qui?** Inizia da [INDEX.md](INDEX.md) e [QUICK_START.md](QUICK_START.md)
 > ⚡ **[→ QUICK START - 5 minuti per iniziare](QUICK_START.md)**
 > 📖 **[→ INDICE CENTRALE - Clicca qui per navigare tutta la documentazione](INDEX.md)**
 > 🗺️ **[→ MAPPA DI NAVIGAZIONE - Preferisci una guida visuale per ruolo?](NAVIGATION.md)**

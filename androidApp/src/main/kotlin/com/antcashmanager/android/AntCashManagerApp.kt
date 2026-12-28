@@ -14,11 +14,11 @@ import com.antcashmanager.domain.security.LocalDataCipher
 import com.antcashmanager.domain.usecase.category.EnsureDefaultCategoriesUseCase
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 
+import com.antcashmanager.di.appScopeQualifier
 import org.koin.android.ext.android.get
 import org.koin.android.ext.koin.androidContext
 import org.koin.android.ext.koin.androidLogger
@@ -26,7 +26,8 @@ import org.koin.core.context.startKoin
 import org.koin.core.logger.Level
 
 class AntCashManagerApp : Application() {
-    private val appScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    /** Scope di processo fornito da Koin: lo stesso usato da ProfileManager, non creato qui. */
+    private val appScope: CoroutineScope by lazy { get<CoroutineScope>(appScopeQualifier) }
 
     override fun onCreate() {
         super.onCreate()

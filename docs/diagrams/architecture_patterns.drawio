@@ -239,7 +239,7 @@
         <mxCell id="pm1" value="viewModel { HomeViewModel(get(), get()) }&#xa;viewModel { ChartsViewModel(get()) }&#xa;viewModel { TransactionsViewModel(get(), get()) }&#xa;viewModel { CategoriesViewModel(get(), get(), get(), get()) }&#xa;viewModel { SettingsViewModel(get(), get(), get()) }&#xa;viewModel { DisplayViewModel(get()) }&#xa;viewModel { SettingsDataViewModel(get(), get()) }&#xa;viewModel { ProfilesViewModel(get(), get(), get()) }" style="rounded=1;whiteSpace=wrap;fillColor=#dae8fc;strokeColor=#6c8ebf;align=left;spacingLeft=8;" vertex="1" parent="pm">
           <mxGeometry x="10" y="35" width="310" height="165" as="geometry"/>
         </mxCell>
-        <mxCell id="pm2" value="viewModel { (id: Long?) → AddTransactionViewModel(get(),get(),id) }&#xa;  — SuggestionsManager, TransactionLoadManager,&#xa;    TransactionSubmitManager iniettati internamente&#xa;viewModel { ReceiptScanViewModel(get()) }&#xa;viewModel { TransactionDetailsViewModel(get()) }&#xa;viewModel { ThemeViewModel(get()) }&#xa;viewModelOf(::NavSettingsViewModel)" style="rounded=1;whiteSpace=wrap;fillColor=#dae8fc;strokeColor=#6c8ebf;align=left;spacingLeft=8;" vertex="1" parent="pm">
+        <mxCell id="pm2" value="viewModel { (id: Long?) → AddTransactionViewModel(get(),get(),id) }&#xa;  — usa use case diretti; logica in AddTransactionFormLogic&#xa;viewModel { ReceiptScanViewModel(get()) }&#xa;viewModel { TransactionDetailsViewModel(get()) }&#xa;viewModel { ThemeViewModel(get()) }&#xa;viewModelOf(::NavSettingsViewModel)" style="rounded=1;whiteSpace=wrap;fillColor=#dae8fc;strokeColor=#6c8ebf;align=left;spacingLeft=8;" vertex="1" parent="pm">
           <mxGeometry x="340" y="35" width="310" height="165" as="geometry"/>
         </mxCell>
         <!-- Dep arrows -->

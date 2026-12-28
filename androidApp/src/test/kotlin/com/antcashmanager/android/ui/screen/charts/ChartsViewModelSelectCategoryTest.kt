@@ -61,7 +61,7 @@ class ChartsViewModelSelectCategoryTest : BaseUnitTest() {
     }
 
     private fun includeAllTransactions() {
-        fakeSettingsRepo.chartsDateFilterState.value =
+        fakeSettingsRepo.dateFilterState.value =
             SavedDateFilter(
                 presetIndex = SavedDateFilter.CUSTOM_PRESET_INDEX,
                 from = 0L,
@@ -74,7 +74,7 @@ class ChartsViewModelSelectCategoryTest : BaseUnitTest() {
         runViewModelTest {
             val collectJob =
                 launchInBackground {
-                    viewModel.selectedChartDetails.collect { }
+                    viewModel.state.collect { }
                 }
 
             viewModel.emitEvent(
@@ -87,7 +87,7 @@ class ChartsViewModelSelectCategoryTest : BaseUnitTest() {
             )
             advanceUntilIdle()
 
-            val details = viewModel.selectedChartDetails.value
+            val details = viewModel.state.value.selectedChartDetails
             assertNotNull(details)
             assertEquals("Food", details?.categoryName)
             assertEquals(250.0, details?.amount ?: 0.0, 0.01)
@@ -124,8 +124,8 @@ class ChartsViewModelSelectCategoryTest : BaseUnitTest() {
 
             val collectJob =
                 launch(UnconfinedTestDispatcher(testScheduler)) {
-                    launch { viewModel.chartData.collect { } }
-                    launch { viewModel.selectedChartDetails.collect { } }
+                    launch { viewModel.state.collect { } }
+                    launch { viewModel.state.collect { } }
                 }
             advanceUntilIdle()
 
@@ -143,7 +143,7 @@ class ChartsViewModelSelectCategoryTest : BaseUnitTest() {
             )
             advanceUntilIdle()
 
-            val details = viewModel.selectedChartDetails.value
+            val details = viewModel.state.value.selectedChartDetails
             assertEquals(40, details?.percentage)
 
             collectJob.cancel()
@@ -154,8 +154,8 @@ class ChartsViewModelSelectCategoryTest : BaseUnitTest() {
         runViewModelTest {
             val collectJob =
                 launch(UnconfinedTestDispatcher(testScheduler)) {
-                    launch { viewModel.chartData.collect { } }
-                    launch { viewModel.selectedChartDetails.collect { } }
+                    launch { viewModel.state.collect { } }
+                    launch { viewModel.state.collect { } }
                 }
             advanceUntilIdle()
 
@@ -169,7 +169,7 @@ class ChartsViewModelSelectCategoryTest : BaseUnitTest() {
             )
             advanceUntilIdle()
 
-            val details = viewModel.selectedChartDetails.value
+            val details = viewModel.state.value.selectedChartDetails
             assertEquals(0, details?.percentage)
 
             collectJob.cancel()
@@ -180,7 +180,7 @@ class ChartsViewModelSelectCategoryTest : BaseUnitTest() {
         runViewModelTest {
             val collectJob =
                 launchInBackground {
-                    viewModel.selectedChartDetails.collect { }
+                    viewModel.state.collect { }
                 }
 
             val colorHex = 0xFFE57373L
@@ -194,7 +194,7 @@ class ChartsViewModelSelectCategoryTest : BaseUnitTest() {
             )
             advanceUntilIdle()
 
-            val details = viewModel.selectedChartDetails.value
+            val details = viewModel.state.value.selectedChartDetails
             assertEquals(colorHex, details?.colorHex)
 
             collectJob.cancel()
@@ -205,7 +205,7 @@ class ChartsViewModelSelectCategoryTest : BaseUnitTest() {
         runViewModelTest {
             val collectJob =
                 launchInBackground {
-                    viewModel.selectedChartDetails.collect { }
+                    viewModel.state.collect { }
                 }
 
             viewModel.emitEvent(
@@ -217,12 +217,12 @@ class ChartsViewModelSelectCategoryTest : BaseUnitTest() {
                 ),
             )
             advanceUntilIdle()
-            assertNotNull(viewModel.selectedChartDetails.value)
+            assertNotNull(viewModel.state.value.selectedChartDetails)
 
             viewModel.emitEvent(ChartEvent.ClearChartSelectionEvent)
             advanceUntilIdle()
 
-            assertNull(viewModel.selectedChartDetails.value)
+            assertNull(viewModel.state.value.selectedChartDetails)
 
             collectJob.cancel()
         }
@@ -232,7 +232,7 @@ class ChartsViewModelSelectCategoryTest : BaseUnitTest() {
         runViewModelTest {
             val collectJob =
                 launchInBackground {
-                    viewModel.selectedChartDetails.collect { }
+                    viewModel.state.collect { }
                 }
 
             viewModel.emitEvent(
@@ -245,7 +245,7 @@ class ChartsViewModelSelectCategoryTest : BaseUnitTest() {
             )
             advanceUntilIdle()
 
-            val details = viewModel.selectedChartDetails.value
+            val details = viewModel.state.value.selectedChartDetails
             assertEquals(TrendDirection.NEUTRAL, details?.trend)
 
             collectJob.cancel()

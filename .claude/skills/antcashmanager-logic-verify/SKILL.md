@@ -198,7 +198,7 @@ I preset sono indici interi definiti in `DateRangePreset`:
 al momento del filtraggio (non memorizzati come timestamp fissi). `HomeViewModel.filteredTransactionsFlow`
 lo fa correttamente: rileggi quel pattern prima di clonarlo.
 
-`setDateRange(from, to)` normalizza sempre: `normalizedFrom = min(from, to)`, `normalizedTo = max(from, to)`.
+`ChartEvent.SetDateRangeEvent(from, to)` normalizza sempre (il metodo `setDateRange` è privato): `normalizedFrom = min(from, to)`, `normalizedTo = max(from, to)`.
 
 ---
 
@@ -238,7 +238,7 @@ grep -rn "Result\." shared/src/commonMain/kotlin/com/antcashmanager/domain/useca
 - [ ] Logging via `logDebug/logInfo/logWarn/logError` (mai `Log.d`, `println`, `TAG`).
 - [ ] `Flow<Result<R>>`: `.onSuccess { }.onFailure { if (it is CancellationException) throw it }`.
 - [ ] `activeJob?.cancel()` prima di riavviare operazioni long-running.
-- [ ] ≤ 300 righe; `FeatureState.kt` ≤ 100 righe in file separato.
+- [ ] `FeatureState.kt` ≤ 100 righe in file separato.
 
 ```bash
 # Verifica Context nei ViewModel

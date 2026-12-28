@@ -5,10 +5,9 @@ import androidx.lifecycle.viewModelScope
 import com.antcashmanager.android.analytics.AnalyticsManager
 import com.antcashmanager.android.analytics.tracker.EngagementTracker
 import com.antcashmanager.android.ui.base.AndroidBaseViewModel
+import com.antcashmanager.android.domain.usecase.widget.NotifyWidgetsTransactionsChangedUseCase
 import com.antcashmanager.domain.model.TransactionDisplayType
 import com.antcashmanager.domain.repository.SettingsRepository
-import com.antcashmanager.domain.service.NoOpWidgetUpdateNotifier
-import com.antcashmanager.domain.service.WidgetUpdateNotifier
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
@@ -23,7 +22,7 @@ import kotlinx.coroutines.launch
  */
 class DisplayViewModel(
     private val settingsRepository: SettingsRepository,
-    private val widgetUpdateNotifier: WidgetUpdateNotifier = NoOpWidgetUpdateNotifier,
+    private val notifyWidgetsTransactionsChangedUseCase: NotifyWidgetsTransactionsChangedUseCase,
     private val analyticsManager: AnalyticsManager,
     private val engagementTracker: EngagementTracker,
 ) : AndroidBaseViewModel<DisplayEvent, DisplayState>(DisplayState()) {
@@ -106,119 +105,9 @@ class DisplayViewModel(
             DisplayState(),
         )
 
-    // Backward-compatibility accessors for UI layer that expects individual StateFlow
-    // These read from the consolidated state but present the same interface as before
-    val currencySymbol: StateFlow<String> =
-        state.map { it.currencySymbol }.stateIn(
-            viewModelScope,
-            SharingStarted.WhileSubscribed(DisplayConstant.SHARING_TIMEOUT),
-            DisplayConstant.DEFAULT_CURRENCY_SYMBOL,
-        )
-    val decimalDigits: StateFlow<Int> =
-        state.map { it.decimalDigits }.stateIn(
-            viewModelScope,
-            SharingStarted.WhileSubscribed(DisplayConstant.SHARING_TIMEOUT),
-            DisplayConstant.DEFAULT_DECIMAL_DIGITS,
-        )
-    val decimalSeparator: StateFlow<String> =
-        state.map { it.decimalSeparator }.stateIn(
-            viewModelScope,
-            SharingStarted.WhileSubscribed(DisplayConstant.SHARING_TIMEOUT),
-            DisplayConstant.DEFAULT_DECIMAL_SEPARATOR,
-        )
-    val thousandsSeparator: StateFlow<String> =
-        state.map { it.thousandsSeparator }.stateIn(
-            viewModelScope,
-            SharingStarted.WhileSubscribed(DisplayConstant.SHARING_TIMEOUT),
-            DisplayConstant.DEFAULT_THOUSANDS_SEPARATOR,
-        )
-    val mealVoucherValue: StateFlow<Double> =
-        state.map { it.mealVoucherValue }.stateIn(
-            viewModelScope,
-            SharingStarted.WhileSubscribed(DisplayConstant.SHARING_TIMEOUT),
-            DisplayConstant.DEFAULT_MEAL_VOUCHER_VALUE,
-        )
-    val showChartsSection: StateFlow<Boolean> =
-        state.map { it.showChartsSection }.stateIn(
-            viewModelScope,
-            SharingStarted.WhileSubscribed(DisplayConstant.SHARING_TIMEOUT),
-            DisplayConstant.DEFAULT_SHOW_CHARTS_SECTION,
-        )
-    val chartsZoomEnabled: StateFlow<Boolean> =
-        state.map { it.chartsZoomEnabled }.stateIn(
-            viewModelScope,
-            SharingStarted.WhileSubscribed(DisplayConstant.SHARING_TIMEOUT),
-            DisplayConstant.DEFAULT_SHOW_CHARTS_ZOOM,
-        )
-    val dateFormat: StateFlow<String> =
-        state.map { it.dateFormat }.stateIn(
-            viewModelScope,
-            SharingStarted.WhileSubscribed(DisplayConstant.SHARING_TIMEOUT),
-            DisplayConstant.DEFAULT_DATE_FORMAT,
-        )
-    val showTransactionNotes: StateFlow<Boolean> =
-        state.map { it.showTransactionNotes }.stateIn(
-            viewModelScope,
-            SharingStarted.WhileSubscribed(DisplayConstant.SHARING_TIMEOUT),
-            DisplayConstant.DEFAULT_SHOW_TRANSACTION_NOTES,
-        )
-    val maskAmounts: StateFlow<Boolean> =
-        state.map { it.maskAmounts }.stateIn(
-            viewModelScope,
-            SharingStarted.WhileSubscribed(DisplayConstant.SHARING_TIMEOUT),
-            DisplayConstant.DEFAULT_MASK_AMOUNTS,
-        )
-    val showPaymentTypeBreakdown: StateFlow<Boolean> =
-        state.map { it.showPaymentTypeBreakdown }.stateIn(
-            viewModelScope,
-            SharingStarted.WhileSubscribed(DisplayConstant.SHARING_TIMEOUT),
-            DisplayConstant.DEFAULT_SHOW_PAYMENT_BREAKDOWN,
-        )
-    val showQuickInsightsCard: StateFlow<Boolean> =
-        state.map { it.showQuickInsightsCard }.stateIn(
-            viewModelScope,
-            SharingStarted.WhileSubscribed(DisplayConstant.SHARING_TIMEOUT),
-            DisplayConstant.DEFAULT_SHOW_QUICK_INSIGHTS_CARD,
-        )
-    val defaultPaymentType: StateFlow<String> =
-        state.map { it.defaultPaymentType }.stateIn(
-            viewModelScope,
-            SharingStarted.WhileSubscribed(DisplayConstant.SHARING_TIMEOUT),
-            DisplayConstant.DEFAULT_PAYMENT_TYPE,
-        )
-    val transactionDisplayType: StateFlow<TransactionDisplayType> =
-        state.map { it.transactionDisplayType }.stateIn(
-            viewModelScope,
-            SharingStarted.WhileSubscribed(DisplayConstant.SHARING_TIMEOUT),
-            DisplayConstant.DEFAULT_TRANSACTION_DISPLAY_TYPE,
-        )
-    val transactionsTransactionDisplayType: StateFlow<TransactionDisplayType> =
-        state.map { it.transactionsTransactionDisplayType }.stateIn(
-            viewModelScope,
-            SharingStarted.WhileSubscribed(DisplayConstant.SHARING_TIMEOUT),
-            DisplayConstant.DEFAULT_TRANSACTION_DISPLAY_TYPE,
-        )
-    val widgetBackgroundColor: StateFlow<Long> =
-        state.map { it.widgetBackgroundColor }.stateIn(
-            viewModelScope,
-            SharingStarted.WhileSubscribed(DisplayConstant.SHARING_TIMEOUT),
-            DisplayConstant.DEFAULT_WIDGET_BACKGROUND_COLOR,
-        )
-    val widgetOpacity: StateFlow<Int> =
-        state.map { it.widgetOpacity }.stateIn(
-            viewModelScope,
-            SharingStarted.WhileSubscribed(DisplayConstant.SHARING_TIMEOUT),
-            DisplayConstant.DEFAULT_WIDGET_OPACITY,
-        )
-    val useDynamicColor: StateFlow<Boolean> =
-        state.map { it.useDynamicColor }.stateIn(
-            viewModelScope,
-            SharingStarted.WhileSubscribed(DisplayConstant.SHARING_TIMEOUT),
-            DisplayConstant.DEFAULT_USE_DYNAMIC_COLOR,
-        )
-
     override fun handleEvent(event: DisplayEvent) {
         logDebug("Event: $event")
+        analyticsNameOf(event)?.let { analyticsManager.logEvent(it) }
         when (event) {
             is DisplayEvent.SetCurrencySymbolEvent -> setCurrencySymbol(event.symbol)
             is DisplayEvent.SetDecimalDigitsEvent -> setDecimalDigits(event.digits)
@@ -242,6 +131,7 @@ class DisplayViewModel(
             is DisplayEvent.SetWidgetBackgroundColorEvent -> setWidgetBackgroundColor(event.color)
             is DisplayEvent.SetWidgetOpacityEvent -> setWidgetOpacity(event.opacity)
             is DisplayEvent.SetUseDynamicColorEvent -> setUseDynamicColor(event.value)
+            DisplayEvent.ResetAllPreferencesEvent -> resetAllPreferences()
             is DisplayEvent.RetryLastOperationEvent -> logInfo("Retry requested")
         }
     }
@@ -249,6 +139,28 @@ class DisplayViewModel(
     /**
      * Aggiorna il simbolo valuta.
      */
+    /** Nome analytics del cambio impostazione, o null per gli eventi non tracciati. */
+    private fun analyticsNameOf(event: DisplayEvent): String? = when (event) {
+        is DisplayEvent.SetDecimalDigitsEvent -> "decimal_digits_changed"
+        is DisplayEvent.SetDecimalSeparatorEvent -> "decimal_separator_changed"
+        is DisplayEvent.SetThousandsSeparatorEvent -> "thousands_separator_changed"
+        is DisplayEvent.SetMealVoucherValueEvent -> "meal_voucher_value_changed"
+        is DisplayEvent.SetShowChartsSectionEvent -> "show_charts_section_toggled"
+        is DisplayEvent.SetChartsZoomEnabledEvent -> "charts_zoom_toggled"
+        is DisplayEvent.SetDateFormatEvent -> "date_format_changed"
+        is DisplayEvent.SetShowTransactionNotesEvent -> "show_transaction_notes_toggled"
+        is DisplayEvent.SetMaskAmountsEvent -> "mask_amounts_toggled"
+        is DisplayEvent.SetShowPaymentTypeBreakdownEvent -> "show_payment_breakdown_toggled"
+        is DisplayEvent.SetShowQuickInsightsCardEvent -> "home_quick_insights_toggled"
+        is DisplayEvent.SetDefaultPaymentTypeEvent -> "default_payment_type_changed"
+        is DisplayEvent.SetTransactionDisplayTypeEvent,
+        is DisplayEvent.SetTransactionsTransactionDisplayTypeEvent,
+        -> "transaction_display_type_changed"
+        is DisplayEvent.SetWidgetBackgroundColorEvent -> "widget_background_color_changed"
+        is DisplayEvent.SetWidgetOpacityEvent -> "widget_opacity_changed"
+        else -> null
+    }
+
     private fun setCurrencySymbol(symbol: String) =
         updatePreference(
             logMsg = "Setting currency symbol: $symbol",
@@ -417,7 +329,7 @@ class DisplayViewModel(
             logMsg = "Setting widget background color: $color",
             action = {
                 settingsRepository.setWidgetBackgroundColor(color)
-                widgetUpdateNotifier.notifyTransactionsChanged()
+                notifyWidgetsTransactionsChangedUseCase().getOrThrow()
             },
         )
 
@@ -429,7 +341,7 @@ class DisplayViewModel(
             logMsg = "Setting widget opacity: $opacity",
             action = {
                 settingsRepository.setWidgetOpacity(opacity.coerceIn(0, 100))
-                widgetUpdateNotifier.notifyTransactionsChanged()
+                notifyWidgetsTransactionsChangedUseCase().getOrThrow()
             },
         )
 
@@ -442,7 +354,7 @@ class DisplayViewModel(
     /**
      * Ripristina tutte le preferenze ai valori di default.
      */
-    fun resetAllPreferences() =
+    private fun resetAllPreferences() =
         updatePreference(
             logMsg = "Resetting all preferences",
             action = { settingsRepository.resetAllPreferences() },

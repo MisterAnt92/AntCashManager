@@ -1,5 +1,6 @@
 package com.antcashmanager.android.ui.screen.home
 
+import android.content.res.Configuration
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.material3.DatePicker
@@ -16,8 +17,10 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
+import androidx.navigation.compose.rememberNavController
 import com.antcashmanager.android.BuildConfig
 import com.antcashmanager.android.R
 import com.antcashmanager.android.navigation.LocalScreenHeaderConfigCallback
@@ -32,28 +35,49 @@ import com.antcashmanager.android.ui.components.text.AppText
 import com.antcashmanager.android.ui.components.transaction.TransactionDetailsPane
 import com.antcashmanager.android.navigation.navigateToAddTransaction
 import com.antcashmanager.android.ui.screen.home.event.HomeEvent
-import com.antcashmanager.android.ui.screen.home.transactionDetail.TransactionDetailsDialog
+import com.antcashmanager.android.ui.screen.home.transactionDetail.TransactionDetailsRoute
 
 import com.antcashmanager.android.ui.screen.home.view.HomeListPane
 import com.antcashmanager.android.ui.screen.home.view.HomeSkeletonLoader
 import com.antcashmanager.android.ui.screen.home.view.HomeTopCardsOrderDialog
+import com.antcashmanager.android.ui.theme.AntCashManagerTheme
 import org.koin.androidx.compose.koinViewModel
 
 // ══════════════════════════════════════════════════════════════════════════════
 // SCREEN
 // ══════════════════════════════════════════════════════════════════════════════
 
+/**
+ * Route: binds [HomeViewModel] from Koin and forwards state to [HomeScreen].
+ * Glue only, no UI of its own.
+ */
 @Composable
-fun HomeScreen(
+fun HomeRoute(
     navController: NavController,
     modifier: Modifier = Modifier,
 ) {
     val viewModel: HomeViewModel = koinViewModel()
     val state by viewModel.state.collectAsStateWithLifecycle()
 
-    HomeContent(
+    HomeScreen(
         state = state,
         onEvent = viewModel::emitEvent,
+        navController = navController,
+        modifier = modifier,
+    )
+}
+
+/** Stateless home screen: all data comes from [state], all actions go to [onEvent]. */
+@Composable
+internal fun HomeScreen(
+    state: HomeState,
+    onEvent: (HomeEvent) -> Unit,
+    navController: NavController,
+    modifier: Modifier = Modifier,
+) {
+    HomeContent(
+        state = state,
+        onEvent = onEvent,
         navController = navController,
         modifier = modifier,
     )
@@ -134,7 +158,7 @@ internal fun HomeContent(
         )
     }
     state.selectedTransaction?.let { selected ->
-        TransactionDetailsDialog(
+        TransactionDetailsRoute(
             transaction = selected,
             onDismiss = { onEvent(HomeEvent.DismissTransactionDetailsEvent) },
         )
@@ -217,5 +241,81 @@ private fun HomeDatePickerDialog(
         },
     ) {
         DatePicker(state = datePickerState)
+    }
+}
+
+@Preview(showBackground = true, name = "HomeContent - Light")
+@Composable
+private fun HomeContentLightPreview() {
+    AntCashManagerTheme(dynamicColor = false) {
+        HomeContent(state = HomeState(), onEvent = {}, navController = rememberNavController())
+    }
+}
+
+@Preview(showBackground = true, name = "HomeContent - Dark", uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Composable
+private fun HomeContentDarkPreview() {
+    AntCashManagerTheme(darkTheme = true, dynamicColor = false) {
+        HomeContent(state = HomeState(), onEvent = {}, navController = rememberNavController())
+    }
+}
+
+@Preview(showBackground = true, name = "HomeContent - 2x", fontScale = 2.0f)
+@Composable
+private fun HomeContentLargeTextPreview() {
+    AntCashManagerTheme(dynamicColor = false) {
+        HomeContent(state = HomeState(), onEvent = {}, navController = rememberNavController())
+    }
+}
+
+@Preview(showBackground = true, name = "HomeDatePickerDialog - Light")
+@Composable
+private fun HomeDatePickerDialogLightPreview() {
+    AntCashManagerTheme(dynamicColor = false) {
+        HomeDatePickerDialog(initialDate = 1_700_000_000_000L, onConfirm = {}, onDismiss = {})
+    }
+}
+
+@Preview(showBackground = true, name = "HomeDatePickerDialog - Dark", uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Composable
+private fun HomeDatePickerDialogDarkPreview() {
+    AntCashManagerTheme(darkTheme = true, dynamicColor = false) {
+        HomeDatePickerDialog(initialDate = 1_700_000_000_000L, onConfirm = {}, onDismiss = {})
+    }
+}
+
+@Preview(showBackground = true, name = "HomeDatePickerDialog - 2x", fontScale = 2.0f)
+@Composable
+private fun HomeDatePickerDialogLargeTextPreview() {
+    AntCashManagerTheme(dynamicColor = false) {
+        HomeDatePickerDialog(initialDate = 1_700_000_000_000L, onConfirm = {}, onDismiss = {})
+    }
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+// PREVIEWS — HomeScreen (stateless)
+// ══════════════════════════════════════════════════════════════════════════════
+
+@Preview(showBackground = true, name = "HomeScreen - Light")
+@Composable
+private fun HomeScreenLightPreview() {
+    AntCashManagerTheme(dynamicColor = false) {
+        HomeScreen(state = HomeState(), onEvent = {}, navController = rememberNavController())
+    }
+}
+
+@Preview(showBackground = true, name = "HomeScreen - Dark", uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Composable
+private fun HomeScreenDarkPreview() {
+    AntCashManagerTheme(darkTheme = true, dynamicColor = false) {
+        HomeScreen(state = HomeState(), onEvent = {}, navController = rememberNavController())
+    }
+}
+
+@Preview(showBackground = true, name = "HomeScreen - 2x", fontScale = 2.0f)
+@Composable
+private fun HomeScreenLargeTextPreview() {
+    AntCashManagerTheme(dynamicColor = false) {
+        HomeScreen(state = HomeState(), onEvent = {}, navController = rememberNavController())
     }
 }

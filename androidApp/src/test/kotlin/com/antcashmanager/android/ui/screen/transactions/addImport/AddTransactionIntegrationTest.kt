@@ -9,14 +9,11 @@ import com.antcashmanager.android.testutil.FakeCategoryRepository
 import com.antcashmanager.android.testutil.FakeSettingsRepository
 import com.antcashmanager.android.testutil.FakeTransactionRepository
 import com.antcashmanager.android.ui.screen.transactions.addImport.event.AddTransactionEvent
-import com.antcashmanager.android.ui.screen.transactions.addImport.manager.SuggestionsManager
-import com.antcashmanager.android.ui.screen.transactions.addImport.manager.TransactionLoadManager
-import com.antcashmanager.android.ui.screen.transactions.addImport.manager.TransactionSubmitManager
 import com.antcashmanager.domain.model.Category
 import com.antcashmanager.domain.model.Transaction
 import com.antcashmanager.domain.model.TransactionType
 import com.antcashmanager.domain.usecase.category.GetCategoriesUseCase
-import com.antcashmanager.domain.usecase.settings.GetMealVoucherValueUseCase
+import com.antcashmanager.domain.usecase.settings.GetSettingUseCase
 import com.antcashmanager.domain.usecase.transaction.DeleteTransactionUseCase
 import com.antcashmanager.domain.usecase.transaction.GetTransactionByIdUseCase
 import com.antcashmanager.domain.usecase.transaction.GetTransactionSuggestionsUseCase
@@ -73,7 +70,7 @@ class AddTransactionIntegrationTest : BaseUnitTest() {
 
     private fun createViewModel(transactionId: Long? = null): AddTransactionViewModel {
         val getCategoriesUC = GetCategoriesUseCase(categoryRepository, testDispatcher)
-        val getMealVoucherValueUC = GetMealVoucherValueUseCase(settingsRepository, testDispatcher)
+        val getMealVoucherValueUC = GetSettingUseCase<Double>(getter = settingsRepository::getMealVoucherValue, testDispatcher)
         val getTransactionByIdUC = GetTransactionByIdUseCase(transactionRepository, testDispatcher)
         val insertTransactionUC = InsertTransactionUseCase(transactionRepository, testDispatcher)
         val updateTransactionUC = UpdateTransactionUseCase(transactionRepository, testDispatcher)
@@ -85,28 +82,12 @@ class AddTransactionIntegrationTest : BaseUnitTest() {
                 testDispatcher,
             )
 
-        val loadManager =
-            TransactionLoadManager(
-                getTransactionByIdUseCase = getTransactionByIdUC,
-                getCategoriesUseCase = getCategoriesUC,
-                getMealVoucherValueUseCase = getMealVoucherValueUC,
-            )
-
-        val submitManager =
-            TransactionSubmitManager(
-                insertTransactionUseCase = insertTransactionUC,
-                updateTransactionUseCase = updateTransactionUC,
-            )
-
-        val suggestionsManager =
-            SuggestionsManager(
-                getTransactionSuggestionsUseCase = getTransactionSuggestionsUC,
-            )
-
         return AddTransactionViewModel(
-            loadManager = loadManager,
-            submitManager = submitManager,
-            suggestionsManager = suggestionsManager,
+            getCategoriesUseCase = getCategoriesUC,
+            getMealVoucherValueUseCase = getMealVoucherValueUC,
+            getTransactionSuggestionsUseCase = getTransactionSuggestionsUC,
+            insertTransactionUseCase = insertTransactionUC,
+            updateTransactionUseCase = updateTransactionUC,
             deleteTransactionUseCase = deleteTransactionUC,
             getTransactionByIdUseCase = getTransactionByIdUC,
             analyticsManager = analyticsManager,
@@ -121,7 +102,7 @@ class AddTransactionIntegrationTest : BaseUnitTest() {
     // ── New Transaction Flow ──
 
     @Test
-    fun `complete flow for new expense transaction`() =
+    fun newExpenseFlow_shouldSaveTransaction() =
         runUnitTest {
             viewModel = createViewModel()
             testDispatcher.scheduler.advanceUntilIdle()
@@ -182,7 +163,7 @@ class AddTransactionIntegrationTest : BaseUnitTest() {
         }
 
     @Test
-    fun `complete flow for new income transaction`() =
+    fun newIncomeFlow_shouldSaveTransaction() =
         runUnitTest {
             viewModel = createViewModel()
             testDispatcher.scheduler.advanceUntilIdle()
@@ -216,7 +197,7 @@ class AddTransactionIntegrationTest : BaseUnitTest() {
 
     @Ignore("Skipped due to amount value mismatch. Needs investigation")
     @Test
-    fun `complete flow for editing existing transaction`() =
+    fun editTransactionFlow_shouldSaveChanges() =
         runUnitTest {
             // Setup: Create initial transaction
             val initialTransaction =
@@ -278,7 +259,7 @@ class AddTransactionIntegrationTest : BaseUnitTest() {
 
     @Ignore("Skipped due to Android Bundle not mocked. Requires Robolectric setup")
     @Test
-    fun `validation prevents saving incomplete transaction`() =
+    fun save_shouldBeBlocked_whenTransactionIncomplete() =
         runUnitTest {
             viewModel = createViewModel()
             testDispatcher.scheduler.advanceUntilIdle()
@@ -308,7 +289,7 @@ class AddTransactionIntegrationTest : BaseUnitTest() {
 
     @Ignore("Skipped due to Android Bundle not mocked. Requires Robolectric setup")
     @Test
-    fun `validation prevents saving with invalid amount`() =
+    fun save_shouldBeBlocked_whenAmountInvalid() =
         runUnitTest {
             viewModel = createViewModel()
             testDispatcher.scheduler.advanceUntilIdle()
@@ -335,7 +316,7 @@ class AddTransactionIntegrationTest : BaseUnitTest() {
     // ── Multiple Transactions Flow ──
 
     @Test
-    fun `can create multiple transactions sequentially`() =
+    fun createTransaction_shouldSupportSequentialCreation() =
         runUnitTest {
             // Transaction 1
             viewModel = createViewModel()
@@ -377,7 +358,7 @@ class AddTransactionIntegrationTest : BaseUnitTest() {
     // ── Edge Cases ──
 
     @Test
-    fun `handles recurring transaction setup`() =
+    fun recurringSetup_shouldBeHandled() =
         runUnitTest {
             viewModel = createViewModel()
             testDispatcher.scheduler.advanceUntilIdle()
@@ -409,7 +390,7 @@ class AddTransactionIntegrationTest : BaseUnitTest() {
         }
 
     @Test
-    fun `handles tags correctly`() =
+    fun tags_shouldBeHandled() =
         runUnitTest {
             viewModel = createViewModel()
             testDispatcher.scheduler.advanceUntilIdle()

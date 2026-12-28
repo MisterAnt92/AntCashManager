@@ -73,29 +73,9 @@ public interface SettingsRepository {
 
     public suspend fun setDateFilterExpanded(expanded: Boolean): Unit
 
-    public fun getHomeDateFilterPreset(): Flow<Int>
+    public fun getDateFilterState(): Flow<SavedDateFilter>
 
-    public suspend fun setHomeDateFilterPreset(index: Int): Unit
-
-    public fun getHomeDateFilterState(): Flow<SavedDateFilter>
-
-    public suspend fun setHomeDateFilterState(filter: SavedDateFilter): Unit
-
-    public fun getTransactionsDateFilterPreset(): Flow<Int>
-
-    public suspend fun setTransactionsDateFilterPreset(index: Int): Unit
-
-    public fun getTransactionsDateFilterState(): Flow<SavedDateFilter>
-
-    public suspend fun setTransactionsDateFilterState(filter: SavedDateFilter): Unit
-
-    public fun getChartsDateFilterPreset(): Flow<Int>
-
-    public suspend fun setChartsDateFilterPreset(index: Int): Unit
-
-    public fun getChartsDateFilterState(): Flow<SavedDateFilter>
-
-    public suspend fun setChartsDateFilterState(filter: SavedDateFilter): Unit
+    public suspend fun setDateFilterState(filter: SavedDateFilter): Unit
 
     public fun getChartsZoomEnabled(): Flow<Boolean>
 
@@ -183,18 +163,6 @@ public interface SettingsRepository {
     public fun getGoogleDriveFolderId(): Flow<String?>
 
     public suspend fun setGoogleDriveFolderId(folderId: String?): Unit
-
-    public fun getGoogleDriveFolderName(): Flow<String?>
-
-    public suspend fun setGoogleDriveFolderName(folderName: String?): Unit
-
-    public fun getGoogleDriveAuthToken(): Flow<String?>
-
-    public suspend fun setGoogleDriveAuthToken(token: String?): Unit
-
-    public fun getGoogleDriveRefreshToken(): Flow<String?>
-
-    public suspend fun setGoogleDriveRefreshToken(token: String?): Unit
 
     public fun getGoogleDriveUserEmail(): Flow<String?>
 

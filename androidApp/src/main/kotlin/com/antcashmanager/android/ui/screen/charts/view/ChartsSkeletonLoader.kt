@@ -75,7 +75,7 @@ internal fun ChartsSkeletonLoader(
         if (isExpanded) {
             // 2-column grid: pie + bar, then top categories alone
             item {
-                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(SpacingSize.MD.dp)) {
                     SkeletonLoader(
                         modifier = Modifier.weight(1f).height(pieHeight.dp),
                         cornerRadius = 16,
@@ -87,7 +87,7 @@ internal fun ChartsSkeletonLoader(
                 }
             }
             item {
-                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(SpacingSize.MD.dp)) {
                     SkeletonLoader(
                         modifier = Modifier.weight(1f).height(topCategoriesHeight.dp),
                         cornerRadius = 16,

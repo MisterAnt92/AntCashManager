@@ -20,6 +20,7 @@ import com.antcashmanager.domain.model.AppLanguage
 import com.antcashmanager.domain.model.AppTheme
 import com.antcashmanager.domain.model.BackupDestination
 import com.antcashmanager.domain.model.BackupFrequency
+import com.antcashmanager.domain.model.DateFilterPreset
 import com.antcashmanager.domain.model.SavedDateFilter
 import com.antcashmanager.domain.model.TransactionDisplayType
 import com.antcashmanager.domain.repository.SettingsRepository
@@ -75,16 +76,20 @@ public class SettingsRepositoryImpl(
     private val thousandsSeparatorKey = stringPreferencesKey("thousands_separator")
     private val dateFormatKey = stringPreferencesKey("date_format")
     private val dateFilterExpandedKey = booleanPreferencesKey("date_filter_expanded")
-    private val homeDateFilterPresetKey = intPreferencesKey("home_date_filter_preset")
-    private val homeDateFilterFromKey = longPreferencesKey("home_date_filter_from")
-    private val homeDateFilterToKey = longPreferencesKey("home_date_filter_to")
-    private val transactionsDateFilterPresetKey =
-        intPreferencesKey("transactions_date_filter_preset")
-    private val transactionsDateFilterFromKey = longPreferencesKey("transactions_date_filter_from")
-    private val transactionsDateFilterToKey = longPreferencesKey("transactions_date_filter_to")
-    private val chartsDateFilterPresetKey = intPreferencesKey("charts_date_filter_preset")
-    private val chartsDateFilterFromKey = longPreferencesKey("charts_date_filter_from")
-    private val chartsDateFilterToKey = longPreferencesKey("charts_date_filter_to")
+    // Filtro periodo unico, condiviso da Home, Grafici e Transazioni
+    private val dateFilterPresetKey = intPreferencesKey("date_filter_preset")
+    private val dateFilterFromKey = longPreferencesKey("date_filter_from")
+    private val dateFilterToKey = longPreferencesKey("date_filter_to")
+    // Chiavi per schermata usate solo per la migrazione una tantum dei valori esistenti
+    private val legacyHomePresetKey = intPreferencesKey("home_date_filter_preset")
+    private val legacyHomeFromKey = longPreferencesKey("home_date_filter_from")
+    private val legacyHomeToKey = longPreferencesKey("home_date_filter_to")
+    private val legacyTransactionsPresetKey = intPreferencesKey("transactions_date_filter_preset")
+    private val legacyTransactionsFromKey = longPreferencesKey("transactions_date_filter_from")
+    private val legacyTransactionsToKey = longPreferencesKey("transactions_date_filter_to")
+    private val legacyChartsPresetKey = intPreferencesKey("charts_date_filter_preset")
+    private val legacyChartsFromKey = longPreferencesKey("charts_date_filter_from")
+    private val legacyChartsToKey = longPreferencesKey("charts_date_filter_to")
     private val chartsZoomEnabledKey = booleanPreferencesKey("charts_zoom_enabled")
     private val showPaymentTypeBreakdownKey = booleanPreferencesKey("show_payment_type_breakdown")
     private val showQuickInsightsCardKey = booleanPreferencesKey("show_quick_insights_card")
@@ -114,9 +119,6 @@ public class SettingsRepositoryImpl(
     private val widgetOpacityKey = intPreferencesKey("widget_opacity")
     private val autoBackupDestinationKey = stringPreferencesKey("auto_backup_destination")
     private val googleDriveFolderIdKey = stringPreferencesKey("google_drive_folder_id")
-    private val googleDriveFolderNameKey = stringPreferencesKey("google_drive_folder_name")
-    private val googleDriveAuthTokenKey = stringPreferencesKey("google_drive_auth_token")
-    private val googleDriveRefreshTokenKey = stringPreferencesKey("google_drive_refresh_token")
     private val googleDriveUserEmailKey = stringPreferencesKey("google_drive_user_email")
     private val mealVoucherValueKey = doublePreferencesKey("meal_voucher_value")
     private val isTutorialCompletedKey = booleanPreferencesKey("is_tutorial_completed")
@@ -128,14 +130,48 @@ public class SettingsRepositoryImpl(
         return SavedDateFilter(presetIndex = defaultPresetIndex, from = now - defaultDurationMs, to = now)
     }
 
-    private fun defaultHomeDateFilter(): SavedDateFilter =
-        createSavedDateFilter(defaultPresetIndex = 1, defaultDurationMs = WEEK_IN_MILLIS)
+    private fun defaultDateFilter(): SavedDateFilter =
+        createSavedDateFilter(defaultPresetIndex = DateFilterPreset.DEFAULT_INDEX, defaultDurationMs = WEEK_IN_MILLIS)
 
-    private fun defaultTransactionsDateFilter(): SavedDateFilter =
-        createSavedDateFilter(defaultPresetIndex = 1, defaultDurationMs = WEEK_IN_MILLIS)
+    /** Mappa un indice dell'elenco precedente sul nuovo elenco unico; il custom resta invariato. */
+    private fun mapLegacyPresetIndex(index: Int, table: IntArray): Int =
+        if (index == SavedDateFilter.CUSTOM_PRESET_INDEX) index
+        else table.getOrNull(index) ?: DateFilterPreset.DEFAULT_INDEX
 
-    private fun defaultChartsDateFilter(): SavedDateFilter =
-        createSavedDateFilter(defaultPresetIndex = 1, defaultDurationMs = MONTH_IN_MILLIS)
+    /** Filtro salvato con le vecchie chiavi di una schermata, o null se assente. */
+    private fun Preferences.legacyDateFilter(
+        presetKey: Preferences.Key<Int>,
+        fromKey: Preferences.Key<Long>,
+        toKey: Preferences.Key<Long>,
+        table: IntArray,
+    ): SavedDateFilter? {
+        val preset = this[presetKey] ?: return null
+        val default = defaultDateFilter()
+        return SavedDateFilter(
+            presetIndex = mapLegacyPresetIndex(preset, table),
+            from = this[fromKey] ?: default.from,
+            to = this[toKey] ?: default.to,
+        ).normalized()
+    }
+
+    /**
+     * Filtro unico. Se la chiave nuova non esiste ancora, usa il primo valore
+     * legacy disponibile (Home, poi Transazioni, poi Grafici), con gli indici rimappati.
+     */
+    private fun Preferences.toDateFilter(): SavedDateFilter {
+        this[dateFilterPresetKey]?.let { preset ->
+            val default = defaultDateFilter()
+            return SavedDateFilter(
+                presetIndex = preset,
+                from = this[dateFilterFromKey] ?: default.from,
+                to = this[dateFilterToKey] ?: default.to,
+            ).normalized()
+        }
+        return legacyDateFilter(legacyHomePresetKey, legacyHomeFromKey, legacyHomeToKey, LEGACY_HOME_TO_UNIFIED)
+            ?: legacyDateFilter(legacyTransactionsPresetKey, legacyTransactionsFromKey, legacyTransactionsToKey, LEGACY_HOME_TO_UNIFIED)
+            ?: legacyDateFilter(legacyChartsPresetKey, legacyChartsFromKey, legacyChartsToKey, LEGACY_CHARTS_TO_UNIFIED)
+            ?: defaultDateFilter()
+    }
 
     private fun SavedDateFilter.normalized(): SavedDateFilter =
         copy(from = minOf(from, to), to = maxOf(from, to))
@@ -258,91 +294,17 @@ public class SettingsRepositoryImpl(
         profileStore(pid).edit { it[dateFilterExpandedKey] = expanded }
     }
 
-    override fun getHomeDateFilterPreset(): Flow<Int> =
-        activeProfileStore.flatMapLatest { it.data.map { p -> p[homeDateFilterPresetKey] ?: 1 } }
-
-    override suspend fun setHomeDateFilterPreset(index: Int) {
-        profileStore(pid).edit { it[homeDateFilterPresetKey] = index }
-    }
-
-    override fun getHomeDateFilterState(): Flow<SavedDateFilter> =
+    override fun getDateFilterState(): Flow<SavedDateFilter> =
         activeProfileStore.flatMapLatest { store ->
-            store.data.map { prefs ->
-                val default = defaultHomeDateFilter()
-                SavedDateFilter(
-                    presetIndex = prefs[homeDateFilterPresetKey] ?: default.presetIndex,
-                    from = prefs[homeDateFilterFromKey] ?: default.from,
-                    to = prefs[homeDateFilterToKey] ?: default.to,
-                ).normalized()
-            }
+            store.data.map { prefs -> prefs.toDateFilter() }
         }
 
-    override suspend fun setHomeDateFilterState(filter: SavedDateFilter) {
+    override suspend fun setDateFilterState(filter: SavedDateFilter) {
         val n = filter.normalized()
         profileStore(pid).edit {
-            it[homeDateFilterPresetKey] = n.presetIndex
-            it[homeDateFilterFromKey] = n.from
-            it[homeDateFilterToKey] = n.to
-        }
-    }
-
-    override fun getTransactionsDateFilterPreset(): Flow<Int> =
-        activeProfileStore.flatMapLatest {
-            it.data.map { p -> p[transactionsDateFilterPresetKey] ?: 1 }
-        }
-
-    override suspend fun setTransactionsDateFilterPreset(index: Int) {
-        profileStore(pid).edit { it[transactionsDateFilterPresetKey] = index }
-    }
-
-    override fun getTransactionsDateFilterState(): Flow<SavedDateFilter> =
-        activeProfileStore.flatMapLatest { store ->
-            store.data.map { prefs ->
-                val default = defaultTransactionsDateFilter()
-                SavedDateFilter(
-                    presetIndex = prefs[transactionsDateFilterPresetKey] ?: default.presetIndex,
-                    from = prefs[transactionsDateFilterFromKey] ?: default.from,
-                    to = prefs[transactionsDateFilterToKey] ?: default.to,
-                ).normalized()
-            }
-        }
-
-    override suspend fun setTransactionsDateFilterState(filter: SavedDateFilter) {
-        val n = filter.normalized()
-        profileStore(pid).edit {
-            it[transactionsDateFilterPresetKey] = n.presetIndex
-            it[transactionsDateFilterFromKey] = n.from
-            it[transactionsDateFilterToKey] = n.to
-        }
-    }
-
-    override fun getChartsDateFilterPreset(): Flow<Int> =
-        activeProfileStore.flatMapLatest {
-            it.data.map { p -> p[chartsDateFilterPresetKey] ?: 1 }
-        }
-
-    override suspend fun setChartsDateFilterPreset(index: Int) {
-        profileStore(pid).edit { it[chartsDateFilterPresetKey] = index }
-    }
-
-    override fun getChartsDateFilterState(): Flow<SavedDateFilter> =
-        activeProfileStore.flatMapLatest { store ->
-            store.data.map { prefs ->
-                val default = defaultChartsDateFilter()
-                SavedDateFilter(
-                    presetIndex = prefs[chartsDateFilterPresetKey] ?: default.presetIndex,
-                    from = prefs[chartsDateFilterFromKey] ?: default.from,
-                    to = prefs[chartsDateFilterToKey] ?: default.to,
-                ).normalized()
-            }
-        }
-
-    override suspend fun setChartsDateFilterState(filter: SavedDateFilter) {
-        val n = filter.normalized()
-        profileStore(pid).edit {
-            it[chartsDateFilterPresetKey] = n.presetIndex
-            it[chartsDateFilterFromKey] = n.from
-            it[chartsDateFilterToKey] = n.to
+            it[dateFilterPresetKey] = n.presetIndex
+            it[dateFilterFromKey] = n.from
+            it[dateFilterToKey] = n.to
         }
     }
 
@@ -559,36 +521,6 @@ public class SettingsRepositoryImpl(
         }
     }
 
-    override fun getGoogleDriveFolderName(): Flow<String?> =
-        deviceStore.data.map { it[googleDriveFolderNameKey] }
-
-    override suspend fun setGoogleDriveFolderName(folderName: String?) {
-        deviceStore.edit { prefs ->
-            if (folderName == null) prefs.remove(googleDriveFolderNameKey)
-            else prefs[googleDriveFolderNameKey] = folderName
-        }
-    }
-
-    override fun getGoogleDriveAuthToken(): Flow<String?> =
-        deviceStore.data.map { it[googleDriveAuthTokenKey] }
-
-    override suspend fun setGoogleDriveAuthToken(token: String?) {
-        deviceStore.edit { prefs ->
-            if (token == null) prefs.remove(googleDriveAuthTokenKey)
-            else prefs[googleDriveAuthTokenKey] = token
-        }
-    }
-
-    override fun getGoogleDriveRefreshToken(): Flow<String?> =
-        deviceStore.data.map { it[googleDriveRefreshTokenKey] }
-
-    override suspend fun setGoogleDriveRefreshToken(token: String?) {
-        deviceStore.edit { prefs ->
-            if (token == null) prefs.remove(googleDriveRefreshTokenKey)
-            else prefs[googleDriveRefreshTokenKey] = token
-        }
-    }
-
     override fun getGoogleDriveUserEmail(): Flow<String?> =
         deviceStore.data.map { it[googleDriveUserEmailKey] }
 
@@ -602,9 +534,7 @@ public class SettingsRepositoryImpl(
     // ── Reset ─────────────────────────────────────────────────────────────────
 
     override suspend fun resetAllPreferences() {
-        val defaultHomeFilter = defaultHomeDateFilter()
-        val defaultTransactionsFilter = defaultTransactionsDateFilter()
-        val defaultChartsFilter = defaultChartsDateFilter()
+        val defaultFilter = defaultDateFilter()
 
         // Reset only the active profile's settings; device-global keys are not touched
         profileStore(pid).edit { prefs ->
@@ -622,15 +552,9 @@ public class SettingsRepositoryImpl(
             prefs[thousandsSeparatorKey] = ""
             prefs[dateFormatKey] = "dd/MM/yyyy"
             prefs[dateFilterExpandedKey] = true
-            prefs[homeDateFilterPresetKey] = defaultHomeFilter.presetIndex
-            prefs[homeDateFilterFromKey] = defaultHomeFilter.from
-            prefs[homeDateFilterToKey] = defaultHomeFilter.to
-            prefs[transactionsDateFilterPresetKey] = defaultTransactionsFilter.presetIndex
-            prefs[transactionsDateFilterFromKey] = defaultTransactionsFilter.from
-            prefs[transactionsDateFilterToKey] = defaultTransactionsFilter.to
-            prefs[chartsDateFilterPresetKey] = defaultChartsFilter.presetIndex
-            prefs[chartsDateFilterFromKey] = defaultChartsFilter.from
-            prefs[chartsDateFilterToKey] = defaultChartsFilter.to
+            prefs[dateFilterPresetKey] = defaultFilter.presetIndex
+            prefs[dateFilterFromKey] = defaultFilter.from
+            prefs[dateFilterToKey] = defaultFilter.to
             prefs[chartsZoomEnabledKey] = false
             prefs[showPaymentTypeBreakdownKey] = false
             prefs[showQuickInsightsCardKey] = true
@@ -708,7 +632,12 @@ public class SettingsRepositoryImpl(
 
     private companion object {
         const val WEEK_IN_MILLIS = 7L * 24 * 60 * 60 * 1000
-        const val MONTH_IN_MILLIS = 30L * 24 * 60 * 60 * 1000
+
+        /** Vecchio elenco Home/Transazioni (9 voci) -> indice nell'elenco unico. */
+        private val LEGACY_HOME_TO_UNIFIED = intArrayOf(0, 1, 2, 5, 6, 7, 8, 9, 10)
+
+        /** Vecchio elenco Grafici (10 voci) -> indice nell'elenco unico. */
+        private val LEGACY_CHARTS_TO_UNIFIED = intArrayOf(1, 2, 3, 4, 5, 6, 7, 8, 9, 10)
         const val DEFAULT_MEAL_VOUCHER_VALUE = 5.29
         const val DEFAULT_WIDGET_BACKGROUND_COLOR = -16777216L
         const val DEFAULT_WIDGET_OPACITY = 100

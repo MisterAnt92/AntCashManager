@@ -24,7 +24,6 @@ Documentazione organizzata per sviluppatori e agenti AI che lavorano nel progett
 - `INSTRUMENTATION_TESTS.md` - UI/integration test patterns (androidTest)
 - `COVERAGE_STRATEGY.md` - Strategia di test coverage complessiva
 - `TEST_COVERAGE_ACTION_PLAN.md` - Piano d'azione per raggiungere coverage target
-- `TEST_COVERAGE_SUMMARY.md` - Stato attuale del coverage per feature
 
 **Usa quando**: Devi scrivere unit test, test UI, capire la strategia di testing
 

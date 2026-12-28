@@ -66,42 +66,6 @@ fun AnimatedCard(
     }
 }
 
-@Composable
-fun ExpandableAnimatedCard(
-    title: @Composable () -> Unit,
-    expanded: Boolean,
-    onExpandChange: (Boolean) -> Unit,
-    modifier: Modifier = Modifier,
-    content: @Composable () -> Unit,
-) {
-    Column(
-        modifier =
-            modifier
-                .fillMaxWidth()
-                .animateContentSize(animationSpec = tween(300)),
-    ) {
-        Box(
-            modifier =
-                Modifier
-                    .fillMaxWidth()
-                    .padding(12.dp),
-            contentAlignment = Alignment.CenterStart,
-        ) {
-            title()
-        }
-
-        AnimatedVisibility(
-            visible = expanded,
-            enter = expandVertically() + fadeIn(),
-            exit = shrinkVertically() + fadeOut(),
-        ) {
-            Box(modifier = Modifier.padding(12.dp)) {
-                content()
-            }
-        }
-    }
-}
-
 @Preview(name = "CardAnimations - Light", showBackground = true)
 @Composable
 private fun CardAnimationsPreviewLight() {

@@ -1,6 +1,7 @@
 package com.antcashmanager.android.ui.screen.charts
 
 import com.antcashmanager.architecture.UIEvent
+import com.antcashmanager.domain.model.PaymentType
 
 /**
  * UDF Pattern: Events for Charts screen.
@@ -15,7 +16,7 @@ sealed class ChartEvent : UIEvent() {
     ) : ChartEvent()
 
     data class SetPresetRangeEvent(
-        val preset: RangePreset,
+        val presetIndex: Int,
     ) : ChartEvent()
 
     data class SelectChartCategoryEvent(
@@ -23,6 +24,7 @@ sealed class ChartEvent : UIEvent() {
         val amount: Double,
         val colorHex: Long,
         val isExpense: Boolean = true,
+        val paymentType: PaymentType? = null,
     ) : ChartEvent()
 
     data object ClearChartSelectionEvent : ChartEvent()

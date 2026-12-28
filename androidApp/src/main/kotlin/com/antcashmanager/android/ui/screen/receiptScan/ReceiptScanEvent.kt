@@ -55,4 +55,8 @@ sealed class ReceiptScanEvent : UIEvent() {
     data object RetryCaptureEvent : ReceiptScanEvent()
 
     data object RetryLastOperationEvent : ReceiptScanEvent()
+
+    data object SaveTransactionEvent : ReceiptScanEvent()
+
+    data object ClearErrorEvent : ReceiptScanEvent()
 }

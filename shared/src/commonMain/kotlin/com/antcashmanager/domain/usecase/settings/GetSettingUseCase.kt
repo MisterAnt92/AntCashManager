@@ -11,7 +11,7 @@ import kotlinx.coroutines.flow.Flow
  *
  * **Usage Example**:
  * ```kotlin
- * // Instead of creating GetLanguageUseCase, GetThemeUseCase, etc.
+ * // One instance per preference key, instead of a class per setting
  * val getLanguageUseCase = GetSettingUseCase(
  *     getter = settingsRepository::getLanguage
  * )

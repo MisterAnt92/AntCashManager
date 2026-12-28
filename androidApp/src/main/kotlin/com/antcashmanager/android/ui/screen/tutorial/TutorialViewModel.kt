@@ -4,10 +4,13 @@ import android.os.Bundle
 import androidx.lifecycle.viewModelScope
 import com.antcashmanager.android.analytics.AnalyticsManager
 import com.antcashmanager.android.ui.base.AndroidBaseViewModel
-import com.antcashmanager.domain.usecase.settings.SetTutorialCompletedUseCase
+import com.antcashmanager.domain.usecase.settings.SetSettingUseCase
 import com.antcashmanager.domain.usecase.transaction.GetTransactionsUseCase
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 /**
@@ -18,9 +21,10 @@ import kotlinx.coroutines.launch
  * Otherwise, the tutorial starts at step 0.
  */
 class TutorialViewModel(
-    private val setTutorialCompletedUseCase: SetTutorialCompletedUseCase,
+    private val setTutorialCompletedUseCase: SetSettingUseCase<Boolean>,
     private val getTransactionsUseCase: GetTransactionsUseCase,
     private val analyticsManager: AnalyticsManager,
+    private val dispatcher: CoroutineDispatcher = Dispatchers.Default,
 ) : AndroidBaseViewModel<TutorialEvent, TutorialState>(TutorialState()) {
 
     override fun handleEvent(event: TutorialEvent) {
@@ -49,7 +53,7 @@ class TutorialViewModel(
                     return@launch
                 }
             }
-            _state.value = TutorialState(isActive = true, currentStep = 0)
+            _state.update { TutorialState(isActive = true, currentStep = 0) }
             analyticsManager.logEvent("tutorial_started")
             logDebug("StartTutorial: starting tutorial (forceReplay=$forceReplay)")
         }
@@ -60,11 +64,11 @@ class TutorialViewModel(
         if (!current.isActive) return
         val nextStep = current.currentStep + 1
         if (nextStep >= TUTORIAL_TOTAL_STEPS) {
-            _state.value = current.copy(isFinishing = true)
+            _state.update { current.copy(isFinishing = true) }
         } else {
             val params = Bundle().apply { putInt("step", current.currentStep) }
             analyticsManager.logEvent("tutorial_step_completed", params)
-            _state.value = current.copy(currentStep = nextStep)
+            _state.update { current.copy(currentStep = nextStep) }
         }
     }
 
@@ -72,13 +76,13 @@ class TutorialViewModel(
         val current = _state.value
         if (!current.isActive) return
         if (current.isFinishing) {
-            _state.value = current.copy(isFinishing = false)
+            _state.update { current.copy(isFinishing = false) }
             return
         }
         if (current.currentStep == 0) {
             skipTutorial()
         } else {
-            _state.value = current.copy(currentStep = current.currentStep - 1)
+            _state.update { current.copy(currentStep = current.currentStep - 1) }
         }
     }
 
@@ -88,7 +92,7 @@ class TutorialViewModel(
             val params = Bundle().apply { putInt("step", step) }
             analyticsManager.logEvent("tutorial_step_skipped", params)
             setTutorialCompletedUseCase(true)
-            _state.value = TutorialState(isActive = false)
+            _state.update { TutorialState(isActive = false) }
             logDebug("Tutorial skipped at step $step")
         }
     }
@@ -97,7 +101,7 @@ class TutorialViewModel(
         viewModelScope.launch(dispatcher) {
             analyticsManager.logEvent("tutorial_completed")
             setTutorialCompletedUseCase(true)
-            _state.value = TutorialState(isActive = false)
+            _state.update { TutorialState(isActive = false) }
             logDebug("Tutorial completed")
         }
     }

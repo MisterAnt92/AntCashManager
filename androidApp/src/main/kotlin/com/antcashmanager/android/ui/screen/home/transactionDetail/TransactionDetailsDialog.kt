@@ -1,6 +1,7 @@
 package com.antcashmanager.android.ui.screen.home.transactionDetail
 
 import android.content.Context
+import android.content.Intent
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -19,6 +20,10 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import android.content.res.Configuration
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -26,7 +31,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.antcashmanager.android.R
-import com.antcashmanager.android.analytics.AnalyticsManager
 import com.antcashmanager.android.ui.components.text.AppText
 import com.antcashmanager.android.ui.mapper.recurrenceIntervalLabelRes
 import com.antcashmanager.android.ui.screen.home.transactionDetail.view.TransactionDetailRow
@@ -39,7 +43,6 @@ import com.antcashmanager.domain.model.PaymentType
 import com.antcashmanager.domain.model.Transaction
 import com.antcashmanager.domain.model.TransactionType
 import org.koin.androidx.compose.koinViewModel
-import org.koin.compose.koinInject
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -48,18 +51,120 @@ import kotlin.math.abs
 private val dateFormat = SimpleDateFormat("dd MMM yyyy", Locale.getDefault())
 private val timeFormat = SimpleDateFormat("HH:mm", Locale.getDefault())
 
-@OptIn(ExperimentalLayoutApi::class)
+/**
+ * Route: binds [TransactionDetailsViewModel] from Koin and forwards state to [TransactionDetailsDialog].
+ * Glue only, no UI of its own.
+ */
 @Composable
-fun TransactionDetailsDialog(
+fun TransactionDetailsRoute(
     transaction: Transaction,
     onDismiss: () -> Unit,
 ) {
     val viewModel: TransactionDetailsViewModel = koinViewModel()
+    val state by viewModel.state.collectAsStateWithLifecycle()
+
+    TransactionDetailsDialog(
+        transaction = transaction,
+        state = state,
+        onEvent = viewModel::emitEvent,
+        onDismiss = onDismiss,
+    )
+}
+
+/** Stateless details dialog: the share chooser is an Activity-level effect driven by [state]. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+internal fun TransactionDetailsDialog(
+    transaction: Transaction,
+    state: TransactionDetailsState,
+    onEvent: (TransactionDetailsEvent) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    val context = LocalContext.current
+
+    LaunchedEffect(state.pendingShareText) {
+        state.pendingShareText?.let { shareText ->
+            startShareChooser(context, shareText)
+            onEvent(TransactionDetailsEvent.ShareTextConsumedEvent)
+        }
+    }
 
     TransactionDetailsDialogContent(
         transaction = transaction,
         onDismiss = onDismiss,
-        onShareTransaction = viewModel::shareTransaction,
+        onShareTransaction = { tx, _ ->
+            onEvent(TransactionDetailsEvent.ShareTransactionEvent(tx))
+        },
+    )
+}
+
+@Preview(showBackground = true, name = "TransactionDetailsDialog - Light")
+@Composable
+private fun TransactionDetailsDialogLightPreview() {
+    AntCashManagerTheme(dynamicColor = false) {
+        TransactionDetailsDialog(
+            transaction = previewTransaction(),
+            state = TransactionDetailsState(),
+            onEvent = {},
+            onDismiss = {},
+        )
+    }
+}
+
+@Preview(showBackground = true, name = "TransactionDetailsDialog - Dark", uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Composable
+private fun TransactionDetailsDialogDarkPreview() {
+    AntCashManagerTheme(darkTheme = true, dynamicColor = false) {
+        TransactionDetailsDialog(
+            transaction = previewTransaction(),
+            state = TransactionDetailsState(),
+            onEvent = {},
+            onDismiss = {},
+        )
+    }
+}
+
+@Preview(showBackground = true, name = "TransactionDetailsDialog - 2x", fontScale = 2.0f)
+@Composable
+private fun TransactionDetailsDialogLargeTextPreview() {
+    AntCashManagerTheme(dynamicColor = false) {
+        TransactionDetailsDialog(
+            transaction = previewTransaction(),
+            state = TransactionDetailsState(),
+            onEvent = {},
+            onDismiss = {},
+        )
+    }
+}
+
+private fun previewTransaction(): Transaction =
+    Transaction(
+        id = 1,
+        title = "Salary Payment",
+        amount = 2500.0,
+        category = "Work",
+        type = TransactionType.INCOME,
+        timestamp = System.currentTimeMillis(),
+        notes = "Monthly salary",
+        payee = "Acme Corp",
+        location = "Office",
+        isRecurring = true,
+        recurrenceInterval = "monthly",
+        tags = "salary, income, work",
+        paymentType = PaymentType.ELECTRONIC,
+    )
+
+private fun startShareChooser(
+    context: Context,
+    shareText: String,
+) {
+    val shareIntent =
+        Intent(Intent.ACTION_SEND).apply {
+            type = "text/plain"
+            putExtra(Intent.EXTRA_TEXT, shareText)
+        }
+    context.startActivity(
+        Intent.createChooser(shareIntent, context.getString(R.string.transaction_details_share)),
     )
 }
 
@@ -71,7 +176,6 @@ private fun TransactionDetailsDialogContent(
     onShareTransaction: (Transaction, Context) -> Unit,
 ) {
     val context = LocalContext.current
-    val analyticsManager: AnalyticsManager = koinInject()
     val isIncome = transaction.type == TransactionType.INCOME
 
     AlertDialog(
@@ -133,7 +237,10 @@ private fun TransactionDetailsDialogContent(
 
                 // Payment Type
                 val isMealVouchers = transaction.paymentType == PaymentType.MEAL_VOUCHERS
-                val hasCashDifference = isMealVouchers && transaction.mealVoucherDifference > 0.001
+                val hasDifference = isMealVouchers && transaction.mealVoucherDifference > 0.001
+                // Righe storiche senza metodo salvato: contanti
+                val differenceIsElectronic =
+                    transaction.mealVoucherDifferencePaymentType == PaymentType.ELECTRONIC
 
                 TransactionDetailRow(
                     label = stringResource(R.string.transaction_details_payment_type),
@@ -142,10 +249,11 @@ private fun TransactionDetailsDialogContent(
                             PaymentType.ELECTRONIC -> stringResource(R.string.payment_type_electronic)
                             PaymentType.CASH -> stringResource(R.string.payment_type_cash)
                             PaymentType.MEAL_VOUCHERS -> {
-                                if (hasCashDifference) {
-                                    stringResource(R.string.payment_type_meal_vouchers_with_cash)
-                                } else {
-                                    stringResource(R.string.payment_type_meal_vouchers)
+                                when {
+                                    hasDifference && differenceIsElectronic ->
+                                        stringResource(R.string.payment_type_meal_vouchers_with_electronic)
+                                    hasDifference -> stringResource(R.string.payment_type_meal_vouchers_with_cash)
+                                    else -> stringResource(R.string.payment_type_meal_vouchers)
                                 }
                             }
                         },
@@ -165,7 +273,7 @@ private fun TransactionDetailsDialogContent(
                             value = "${String.format(Locale.US, "%.2f", voucherCoverage)}€",
                         )
                     }
-                    if (hasCashDifference) {
+                    if (hasDifference) {
                         TransactionDetailRow(
                             label = stringResource(R.string.add_transaction_meal_voucher_difference_paid),
                             value = "${String.format(Locale.US, "%.2f", transaction.mealVoucherDifference)}€",
@@ -285,7 +393,6 @@ private fun TransactionDetailsDialogContent(
         dismissButton = {
             TextButton(
                 onClick = {
-                    analyticsManager.logEvent("transaction_shared")
                     onShareTransaction(transaction, context)
                 },
             ) {

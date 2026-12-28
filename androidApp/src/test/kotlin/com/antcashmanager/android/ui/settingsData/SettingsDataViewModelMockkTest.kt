@@ -1,5 +1,15 @@
 package com.antcashmanager.android.ui.settingsData
 
+import com.antcashmanager.android.domain.usecase.backup.CreateBackupUseCase
+import com.antcashmanager.android.domain.usecase.backup.RestoreBackupUseCase
+import com.antcashmanager.android.domain.usecase.drive.AuthorizeDriveUseCase
+import com.antcashmanager.android.domain.usecase.drive.CompleteDriveConsentUseCase
+import com.antcashmanager.android.domain.usecase.drive.DisconnectDriveUseCase
+import com.antcashmanager.android.domain.usecase.drive.IsDriveAvailableUseCase
+import com.antcashmanager.android.domain.usecase.drive.IsDriveConnectedUseCase
+import com.antcashmanager.domain.usecase.category.DeleteAllCategoriesUseCase
+import com.antcashmanager.domain.usecase.transaction.GetTransactionsUseCase
+import com.antcashmanager.domain.usecase.transaction.UpdateTransactionUseCase
 import com.antcashmanager.android.BaseUnitTest
 import com.antcashmanager.android.analytics.tracker.ErrorTracker
 import com.antcashmanager.android.analytics.tracker.PerformanceTracker
@@ -21,18 +31,22 @@ import io.mockk.every
 import io.mockk.mockk
 import io.mockk.mockkObject
 import io.mockk.unmockkObject
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.advanceUntilIdle
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
-import com.antcashmanager.android.auth.GoogleSignInManager
+import com.antcashmanager.android.drive.DriveBackupGateway
 import com.antcashmanager.android.work.AutoBackupScheduler
+import com.antcashmanager.android.domain.usecase.backup.CancelAutoBackupUseCase
+import com.antcashmanager.android.domain.usecase.backup.ScheduleAutoBackupUseCase
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class SettingsDataViewModelMockkTest : BaseUnitTest() {
@@ -553,21 +567,49 @@ class SettingsDataViewModelMockkTest : BaseUnitTest() {
 
     private fun buildViewModel(): SettingsDataViewModel {
         val autoBackupScheduler: AutoBackupScheduler = mockk(relaxed = true)
-        val googleSignInManager: GoogleSignInManager = mockk(relaxed = true)
+        val driveBackupGateway: DriveBackupGateway = mockk(relaxed = true)
         val performanceTracker: PerformanceTracker = mockk(relaxed = true)
         val errorTracker: ErrorTracker = mockk(relaxed = true)
 
         return SettingsDataViewModel(
             settingsRepository = settingsRepository,
-            categoryRepository = categoryRepository,
-            transactionRepository = mockk(relaxed = true),
+            deleteAllCategoriesUseCase = DeleteAllCategoriesUseCase(categoryRepository, testDispatcher),
+            getTransactionsUseCase = GetTransactionsUseCase(mockk(relaxed = true), testDispatcher),
+            updateTransactionUseCase = UpdateTransactionUseCase(mockk(relaxed = true), testDispatcher),
             deleteAllTransactionsUseCase = deleteAllTransactionsUseCase,
-            backupService = backupService,
-            autoBackupScheduler = autoBackupScheduler,
-            googleSignInManager = googleSignInManager,
+            createBackupUseCase = CreateBackupUseCase(backupService, testDispatcher),
+            restoreBackupUseCase = RestoreBackupUseCase(backupService, testDispatcher),
+            scheduleAutoBackupUseCase = ScheduleAutoBackupUseCase(autoBackupScheduler, testDispatcher),
+            cancelAutoBackupUseCase = CancelAutoBackupUseCase(autoBackupScheduler, testDispatcher),
+            isDriveAvailableUseCase = IsDriveAvailableUseCase(driveBackupGateway, testDispatcher),
+            isDriveConnectedUseCase = IsDriveConnectedUseCase(driveBackupGateway, testDispatcher),
+            authorizeDriveUseCase = AuthorizeDriveUseCase(driveBackupGateway, testDispatcher),
+            completeDriveConsentUseCase = CompleteDriveConsentUseCase(driveBackupGateway, testDispatcher),
+            disconnectDriveUseCase = DisconnectDriveUseCase(driveBackupGateway, testDispatcher),
             performanceTracker = performanceTracker,
             errorTracker = errorTracker,
             analyticsManager = mockk(relaxed = true),
         )
     }
+
+    @Test
+    fun createBackup_shouldReplaceRunningJob_whenRequestedAgain() =
+        runViewModelTest {
+            val gate = CompletableDeferred<Result<String>>()
+            coEvery { backupService.createBackup() } coAnswers { gate.await() }
+            val viewModel = buildViewModel()
+
+            viewModel.emitEvent(SettingsDataEvent.CreateBackupEvent)
+            advanceUntilIdle()
+            assertEquals(BackupResult.Loading, viewModel.state.value.backupResult)
+
+            viewModel.emitEvent(SettingsDataEvent.CreateBackupEvent)
+            advanceUntilIdle()
+            gate.complete(Result.success("{}"))
+            advanceUntilIdle()
+
+            val state = viewModel.state.value
+            assertEquals(BackupResult.Success, state.backupResult)
+            assertNotNull(state.pendingBackupData)
+        }
 }

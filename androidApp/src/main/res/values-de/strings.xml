@@ -286,7 +286,6 @@
     <string name="settings_backup_frequency_biweekly">Alle zwei Wochen</string>
     <string name="settings_backup_frequency_monthly">Monatlich</string>
     <string name="settings_auto_backup_destination_local">Lokaler Speicher</string>
-    <string name="settings_auto_backup_google_drive_coming_soon">Demnächst</string>
     <string name="auto_backup_notification_channel_name">Fehler bei automatischem Backup</string>
     <string name="auto_backup_notification_channel_description">Benachrichtigungen bei Fehlern automatischer Sicherungen</string>
     <string name="auto_backup_notification_failure_title">Automatische Sicherung Fehlgeschlagen</string>
@@ -348,7 +347,6 @@
     <string name="settings_auto_backup_google_drive_sign_in_message">Melden Sie sich mit Ihrem Google-Konto an, um automatische Sicherungen zu Google Drive zu aktivieren. Ihre Daten werden verschl\u00fcsselt und sicher gespeichert.</string>
     <string name="settings_auto_backup_google_drive_sign_in">Mit Google anmelden</string>
     <string name="settings_auto_backup_google_drive_signing_in">Google-Anmeldung l\u00e4uft\u2026</string>
-    <string name="settings_auto_backup_google_drive_sign_out">Von Google abmelden</string>
     <string name="settings_auto_backup_path_button">Sicherungspfad</string>
     <string name="settings_auto_backup_path_not_selected">Kein Ordner ausgewählt</string>
     <string name="settings_auto_backup_path_subtitle">Wählen Sie, wo automatische Sicherungen gespeichert werden sollen</string>
@@ -425,6 +423,7 @@
     <string name="payment_type_cash">Bar</string>
     <string name="payment_type_meal_vouchers">Essensgutscheine</string>
     <string name="payment_type_meal_vouchers_with_cash">Essensgutscheine + Bar/Karte</string>
+    <string name="payment_type_meal_vouchers_with_electronic">Essensgutscheine + Elektronisch/Karte</string>
     <string name="transaction_details_meal_vouchers_covered">Durch Gutscheine gedeckt</string>
     <!-- Add Transaction Payment Type -->
     <string name="add_transaction_payment_type">Zahlungsart</string>
@@ -439,6 +438,7 @@
     <string name="add_transaction_meal_voucher_count">Anzahl der Gutscheine</string>
     <string name="add_transaction_meal_voucher_subtotal">Gutscheine Zwischensumme: %s€</string>
     <string name="add_transaction_meal_voucher_difference_paid">Bezahlte Differenz</string>
+    <string name="add_transaction_difference_payment_type">Differenz bezahlt mit</string>
     <string name="add_transaction_meal_voucher_difference">Bezahlte Differenz (Bar/Karten/Sonstiges)</string>
 
     <!-- Empty State -->
@@ -665,8 +665,13 @@
     <string name="chart_details_percentage">%d%% der Summe</string>
     <string name="chart_details_amount">Betrag</string>
     <string name="chart_details_transactions">Transaktionen</string>
-    <string name="chart_details_info_title">Kategorieinformation</string>
-    <string name="chart_details_info_description">Tippen Sie auf einen Diagrammsektor, um weitere Details zu dieser Kategorie anzuzeigen</string>
+    <string name="chart_details_average">Durchschnitt pro Transaktion</string>
+    <string name="chart_details_largest">Größte Transaktion</string>
+    <string name="chart_details_trend">Trend</string>
+    <string name="chart_details_trend_no_previous">Keine Daten für den Vorzeitraum</string>
+    <string name="chart_details_trend_vs_previous">im Vergleich zum Vorzeitraum</string>
+    <string name="chart_details_recent_title">Letzte Transaktionen</string>
+    <string name="chart_details_no_transactions">Keine Transaktionen in diesem Zeitraum</string>
     <string name="chart_trend_increasing">Ausgabenlauf: Steigernd</string>
     <string name="chart_trend_decreasing">Ausgabenlauf: Fallend</string>
     <string name="chart_trend_stable">Ausgabenlauf: Stabil</string>
@@ -748,4 +753,10 @@
     <string name="secret_animations_button_easter_egg">Ameisen-Easter-Egg</string>
     <string name="secret_animations_button_splash">Splash</string>
     <string name="secret_animations_button_skeleton">Ladeanimation</string>
+    <string name="nav_icon_search_desc">Suchen</string>
+    <string name="nav_icon_filter_desc">Filter</string>
+    <string name="nav_icon_sort_desc">Sortieren</string>
+    <string name="nav_icon_toggle_navigation_desc">Navigation umschalten</string>
+    <string name="categories_color_option_desc">Farboption %1$d</string>
+    <string name="date_range_start_desc">Startdatum bearbeiten: %1$s</string>
 </resources>

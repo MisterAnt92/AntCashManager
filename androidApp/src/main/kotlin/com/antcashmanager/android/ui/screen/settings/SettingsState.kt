@@ -42,6 +42,8 @@ data class SettingsState(
     val activeProfileName: String = "",
     // Analytics / Privacy
     val analyticsConsent: Boolean? = null,
+    // Language change in progress
+    val isLanguageChanging: Boolean = false,
     // Error handling & loading
     val errorState: ErrorState = ErrorState(),
     override val isLoading: Boolean = false,

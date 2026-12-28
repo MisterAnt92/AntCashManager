@@ -27,6 +27,10 @@ public fun TransactionEntity.toDomain(): Transaction =
             },
         mealVoucherCount = mealVoucherCount,
         mealVoucherDifference = mealVoucherDifference,
+        mealVoucherDifferencePaymentType =
+            mealVoucherDifferencePaymentType
+                ?.let { runCatching { PaymentType.valueOf(it) }.getOrNull() }
+                ?.takeIf { it == PaymentType.ELECTRONIC || it == PaymentType.CASH },
         categoryIcon = categoryIcon,
         categoryColor = categoryColor,
     )
@@ -48,6 +52,7 @@ public fun Transaction.toEntity(): TransactionEntity =
         paymentType = paymentType.name,
         mealVoucherCount = mealVoucherCount,
         mealVoucherDifference = mealVoucherDifference,
+        mealVoucherDifferencePaymentType = mealVoucherDifferencePaymentType?.name,
         categoryIcon = categoryIcon,
         categoryColor = categoryColor,
     )

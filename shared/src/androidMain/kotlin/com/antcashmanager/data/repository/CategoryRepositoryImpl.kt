@@ -10,6 +10,7 @@ import com.antcashmanager.domain.repository.CategoryRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 
@@ -28,6 +29,12 @@ public class CategoryRepositoryImpl(
                 if (categories.isEmpty()) ALL_DEFAULT_CATEGORIES else categories
             }
             .flowOn(Dispatchers.Default)
+
+    override suspend fun getStoredCategories(): List<Category> =
+        categoryDao
+            .getAllCategories(profileManager.activeProfileId.first())
+            .first()
+            .map { it.toDomain() }
 
     override suspend fun getCategoryById(id: Long): Category? =
         categoryDao.getCategoryById(id)?.toDomain()

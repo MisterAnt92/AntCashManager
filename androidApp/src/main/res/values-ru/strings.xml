@@ -344,12 +344,10 @@
     <string name="settings_backup_frequency_biweekly">Каждые две недели</string>
     <string name="settings_backup_frequency_monthly">Ежемесячно</string>
     <string name="settings_auto_backup_destination_local">Локально</string>
-    <string name="settings_auto_backup_google_drive_coming_soon">Скоро</string>
     <string name="settings_auto_backup_google_drive_sign_in_title">Включить резервное копирование на Google Drive</string>
     <string name="settings_auto_backup_google_drive_sign_in_message">Войдите с помощью аккаунта Google, чтобы включить автоматическое резервное копирование на Google Drive. Ваши данные будут зашифрованы и безопасно сохранены.</string>
     <string name="settings_auto_backup_google_drive_sign_in">Войти через Google</string>
     <string name="settings_auto_backup_google_drive_signing_in">Вход в Google…</string>
-    <string name="settings_auto_backup_google_drive_sign_out">Выход из Google</string>
     <string name="settings_auto_backup_path_button">Путь резервной копии</string>
     <string name="settings_auto_backup_path_not_selected">Папка не выбрана</string>
     <string name="settings_auto_backup_path_subtitle">Выберите, где сохранять автоматические резервные копии</string>
@@ -427,6 +425,7 @@
     <string name="payment_type_cash">Наличные</string>
     <string name="payment_type_meal_vouchers">Чеки на еду</string>
     <string name="payment_type_meal_vouchers_with_cash">Талоны на питание + Наличные/Карта</string>
+    <string name="payment_type_meal_vouchers_with_electronic">Талоны на питание + Безналичные/Карта</string>
     <string name="transaction_details_meal_vouchers_covered">Покрыто талонами</string>
 
     <!-- Add Transaction Payment Type -->
@@ -442,6 +441,7 @@
     <string name="add_transaction_meal_voucher_count">Количество чеков</string>
     <string name="add_transaction_meal_voucher_subtotal">Сумма по чекам: %s€</string>
     <string name="add_transaction_meal_voucher_difference_paid">Доплата</string>
+    <string name="add_transaction_difference_payment_type">Способ доплаты</string>
     <string name="add_transaction_meal_voucher_difference">Доплата (наличные/карты/прочее)</string>
 
     <!-- Empty State -->
@@ -476,7 +476,6 @@
     <string name="dialog_choose_transaction_display">Выберите тип значка</string>
 
     <!-- Feedback Email Bodies -->
-    <string name="feedback_email_body_russian">Привет команде AntCashManager,\n\nЯ хотел бы поделиться отзывом о приложении:\n\n[Пожалуйста, опишите ваш отзыв здесь]\n\nСпасибо!</string>
 
     <!-- Feedback Error Messages -->
     <string name="no_email_app_installed">Почтовое приложение не установлено</string>
@@ -670,8 +669,13 @@
     <string name="chart_details_percentage">%d%% от всего</string>
     <string name="chart_details_amount">Сумма</string>
     <string name="chart_details_transactions">Транзакции</string>
-    <string name="chart_details_info_title">Информация о категории</string>
-    <string name="chart_details_info_description">Нажмите на любой сектор, чтобы увидеть больше деталей</string>
+    <string name="chart_details_average">Средняя за операцию</string>
+    <string name="chart_details_largest">Самая крупная операция</string>
+    <string name="chart_details_trend">Тренд</string>
+    <string name="chart_details_trend_no_previous">Нет данных за предыдущий период</string>
+    <string name="chart_details_trend_vs_previous">по сравнению с предыдущим периодом</string>
+    <string name="chart_details_recent_title">Последние операции</string>
+    <string name="chart_details_no_transactions">Нет операций за этот период</string>
     <string name="chart_trend_increasing">Тренд расходов: Растущий</string>
     <string name="chart_trend_decreasing">Тренд расходов: Снижающийся</string>
     <string name="chart_trend_stable">Тренд расходов: Стабильный</string>
@@ -760,4 +764,10 @@
     <string name="secret_animations_button_easter_egg">Пасхалка с муравьём</string>
     <string name="secret_animations_button_splash">Заставка</string>
     <string name="secret_animations_button_skeleton">Загрузка</string>
+    <string name="nav_icon_search_desc">Поиск</string>
+    <string name="nav_icon_filter_desc">Фильтры</string>
+    <string name="nav_icon_sort_desc">Сортировка</string>
+    <string name="nav_icon_toggle_navigation_desc">Переключить навигацию</string>
+    <string name="categories_color_option_desc">Вариант цвета %1$d</string>
+    <string name="date_range_start_desc">Изменить дату начала: %1$s</string>
 </resources>

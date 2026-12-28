@@ -349,20 +349,6 @@ private fun SidebarMenuItem(
 }
 
 /**
- * Slot vuoto non cliccabile: stessa altezza di SidebarMenuItem, nessun contenuto visivo.
- * Occupa spazio nello SpaceEvenly per allontanare visivamente gli item reali dal footer.
- */
-@Composable
-private fun SidebarEmptySlot() {
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 8.dp)
-            .height(52.dp),
-    )
-}
-
-/**
  * Footer della sidebar: versione centrata.
  */
 @Composable

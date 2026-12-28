@@ -2,12 +2,11 @@ package com.antcashmanager.android.ui.widget
 
 import androidx.compose.ui.graphics.Color
 import androidx.glance.unit.ColorProvider
-import com.antcashmanager.android.analytics.AnalyticsManager
-import com.antcashmanager.domain.model.AppLanguage
-import com.antcashmanager.domain.model.CurrencyFormat
-import com.antcashmanager.domain.repository.SettingsRepository
-import com.antcashmanager.domain.repository.TransactionRepository
-import kotlinx.coroutines.flow.first
+import com.antcashmanager.android.domain.usecase.widget.LoadWidgetSettingsUseCase
+import com.antcashmanager.android.domain.usecase.widget.TrackWidgetTapUseCase
+import com.antcashmanager.android.domain.usecase.widget.WidgetSettings
+import com.antcashmanager.domain.usecase.transaction.GetTransactionsByDateRangeUseCase
+import com.antcashmanager.domain.usecase.transaction.GetTransactionsUseCase
 import org.koin.core.context.GlobalContext
 
 /**
@@ -15,13 +14,16 @@ import org.koin.core.context.GlobalContext
  * container globale già avviato in `AntCashManagerApp`.
  */
 internal object WidgetDependencies {
-    val transactionRepository: TransactionRepository
+    val getTransactionsUseCase: GetTransactionsUseCase
         get() = safeGet()
 
-    val settingsRepository: SettingsRepository
+    val getTransactionsByDateRangeUseCase: GetTransactionsByDateRangeUseCase
         get() = safeGet()
 
-    val analyticsManager: AnalyticsManager
+    val loadWidgetSettingsUseCase: LoadWidgetSettingsUseCase
+        get() = safeGet()
+
+    val trackWidgetTapUseCase: TrackWidgetTapUseCase
         get() = safeGet()
 
     private inline fun <reified T : Any> safeGet(): T =
@@ -35,17 +37,6 @@ internal object WidgetDependencies {
         }
 }
 
-internal suspend fun loadLanguage(settingsRepository: SettingsRepository): AppLanguage =
-    settingsRepository.getLanguage().first()
-
-internal suspend fun loadCurrencyFormat(settingsRepository: SettingsRepository): CurrencyFormat =
-    CurrencyFormat(
-        currencySymbol = settingsRepository.getCurrencySymbol().first(),
-        decimalDigits = settingsRepository.getDecimalDigits().first(),
-        decimalSeparator = settingsRepository.getDecimalSeparator().first(),
-        thousandsSeparator = settingsRepository.getThousandsSeparator().first(),
-    )
-
 /**
  * Palette risolta per il rendering dei widget, calcolata dallo sfondo/opacità scelti
  * dall'utente. Il testo si adatta alla luminanza dello sfondo per restare leggibile.
@@ -57,10 +48,8 @@ internal data class WidgetPalette(
     val trackBackground: Color,
 )
 
-internal suspend fun loadWidgetPalette(settingsRepository: SettingsRepository): WidgetPalette {
-    val colorLong = settingsRepository.getWidgetBackgroundColor().first()
-    val opacity = settingsRepository.getWidgetOpacity().first()
-    val background = Color(colorLong).copy(alpha = opacity / 100f)
+internal fun WidgetSettings.toWidgetPalette(): WidgetPalette {
+    val background = Color(backgroundColor).copy(alpha = opacity / 100f)
 
     val luminance = 0.299f * background.red + 0.587f * background.green + 0.114f * background.blue
     val isDark = luminance < 0.5f

@@ -341,12 +341,10 @@
     <string name="settings_backup_frequency_biweekly">每兩週</string>
     <string name="settings_backup_frequency_monthly">每月</string>
     <string name="settings_auto_backup_destination_local">本機</string>
-    <string name="settings_auto_backup_google_drive_coming_soon">即將推出</string>
     <string name="settings_auto_backup_google_drive_sign_in_title">啟用Google Drive備份</string>
     <string name="settings_auto_backup_google_drive_sign_in_message">使用您的Google帳戶登入以啟用Google Drive自動備份。您的資料將被加密並安全儲存。</string>
     <string name="settings_auto_backup_google_drive_sign_in">使用Google登入</string>
     <string name="settings_auto_backup_google_drive_signing_in">正在登入Google…</string>
-    <string name="settings_auto_backup_google_drive_sign_out">從Google登出</string>
     <string name="settings_auto_backup_path_button">備份路徑</string>
     <string name="settings_auto_backup_path_not_selected">未選擇資料夾</string>
     <string name="settings_auto_backup_path_subtitle">選擇自動備份的保存位置</string>
@@ -423,6 +421,7 @@
     <string name="payment_type_cash">現金</string>
     <string name="payment_type_meal_vouchers">餐券</string>
     <string name="payment_type_meal_vouchers_with_cash">餐券 + 現金/刷卡</string>
+    <string name="payment_type_meal_vouchers_with_electronic">餐券 + 電子支付/刷卡</string>
     <string name="transaction_details_meal_vouchers_covered">餐券抵扣金額</string>
 
     <!-- Add Transaction Payment Type -->
@@ -438,6 +437,7 @@
     <string name="add_transaction_meal_voucher_count">張數</string>
     <string name="add_transaction_meal_voucher_subtotal">餐券小計：%s€</string>
     <string name="add_transaction_meal_voucher_difference_paid">支付差額</string>
+    <string name="add_transaction_difference_payment_type">差額支付方式</string>
     <string name="add_transaction_meal_voucher_difference">支付差額（現金/卡/其他）</string>
 
     <!-- Empty State -->
@@ -472,7 +472,6 @@
     <string name="dialog_choose_transaction_display">選擇圖示類型</string>
 
     <!-- Feedback Email Bodies -->
-    <string name="feedback_email_body_chinese_traditional">AntCashManager 團隊您好，\n\n我想分享一些關於該應用的回饋：\n\n[請在此描述您的回饋]\n\n謝謝！</string>
 
     <!-- Feedback Error Messages -->
     <string name="no_email_app_installed">未安裝電子郵件應用程式</string>
@@ -666,8 +665,13 @@
     <string name="chart_details_percentage">佔總額的 %d%%</string>
     <string name="chart_details_amount">金額</string>
     <string name="chart_details_transactions">交易紀錄</string>
-    <string name="chart_details_info_title">分類資訊</string>
-    <string name="chart_details_info_description">點擊任何圖表切片以查看該分類的更多詳情</string>
+    <string name="chart_details_average">每筆平均</string>
+    <string name="chart_details_largest">最大交易</string>
+    <string name="chart_details_trend">趨勢</string>
+    <string name="chart_details_trend_no_previous">上一期無資料</string>
+    <string name="chart_details_trend_vs_previous">相較上一期</string>
+    <string name="chart_details_recent_title">最近交易</string>
+    <string name="chart_details_no_transactions">此期間無交易</string>
     <string name="chart_trend_increasing">支出趨勢：增加</string>
     <string name="chart_trend_decreasing">支出趨勢：減少</string>
     <string name="chart_trend_stable">支出趨勢：穩定</string>
@@ -749,4 +753,19 @@
     <string name="secret_animations_button_easter_egg">螞蟻彩蛋</string>
     <string name="secret_animations_button_splash">啟動畫面</string>
     <string name="secret_animations_button_skeleton">載入</string>
+    <string name="auto_backup_notification_channel_description">自動備份失敗的通知</string>
+    <string name="auto_backup_notification_channel_name">自動備份錯誤</string>
+    <string name="auto_backup_notification_failure_message">無法完成自動備份。請檢查您的儲存權限。</string>
+    <string name="auto_backup_notification_failure_title">自動備份失敗</string>
+    <string name="dialog_payment_type_title">選擇預設支付方式</string>
+    <string name="settings_auto_backup_path_selected">已選取路徑：%s</string>
+    <string name="settings_default_payment_type">預設支付方式</string>
+    <string name="settings_default_payment_type_desc">為新交易選擇預設支付方式</string>
+    <string name="settings_payment_type_section">支付方式</string>
+    <string name="nav_icon_search_desc">搜尋</string>
+    <string name="nav_icon_filter_desc">篩選</string>
+    <string name="nav_icon_sort_desc">排序</string>
+    <string name="nav_icon_toggle_navigation_desc">切換導覽</string>
+    <string name="categories_color_option_desc">顏色選項 %1$d</string>
+    <string name="date_range_start_desc">編輯開始日期：%1$s</string>
 </resources>

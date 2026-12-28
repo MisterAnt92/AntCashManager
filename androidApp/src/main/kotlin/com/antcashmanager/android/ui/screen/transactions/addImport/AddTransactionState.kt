@@ -6,18 +6,6 @@ import com.antcashmanager.domain.model.PaymentType
 import com.antcashmanager.domain.model.TransactionType
 
 /**
- * Flusso semplificato:
- * - Nuova transazione: Categoria -> Dettagli (salvataggio diretto)
- * - Modifica transazione: Dettagli (salvataggio diretto)
- *
- * Categoria, Tipo e Data sono sempre modificabili al tap tramite dialog.
- */
-enum class AddTransactionStep {
-    CATEGORY_SELECTION,
-    DETAILS,
-}
-
-/**
  * Data class che rappresenta lo stato della schermata di aggiunta/modifica transazione.
  */
 data class AddTransactionState(
@@ -42,6 +30,7 @@ data class AddTransactionState(
     val mealVoucherCount: String = "0",
     val mealVoucherValue: Double = 5.29,
     val mealVoucherDifference: String = "0",
+    val mealVoucherDifferencePaymentType: PaymentType = PaymentType.CASH, // Metodo della differenza: ELECTRONIC o CASH
     // Dati disponibili
     val categories: List<Category> = emptyList(),
     override val isLoading: Boolean = false,

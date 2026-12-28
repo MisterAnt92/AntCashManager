@@ -246,7 +246,7 @@ La libreria sa automaticamente come connettersi a Google usando i tuoi SHA-1 fin
 
 ### 6.2: Non occorre configurazione aggiuntiva in AndroidManifest.xml
 
-A differenza di Firebase, Google Sign-In non richiede configurazione nel manifest per il Client ID — tutto è gestito via SHA-1 matching.
+A differenza di Firebase, l'autorizzazione Drive (Identity AuthorizationClient) non richiede Client ID nel manifest: il client Android OAuth è identificato da package e SHA-1.
 
 ### 6.3: Configurazione Gradle (già completa)
 
@@ -273,7 +273,7 @@ implementation(libs.google.oauth.client)
 
 ### Opzione 2: Test durante l'implementazione
 
-Quando implementerai `GoogleSignInManager.kt`, potrai testare il flusso OAuth direttamente:
+Il flusso di autorizzazione è in `DriveAuthManager.kt` (flavor full); puoi testarlo direttamente:
 1. Compila l'app
 2. Attiva il toggle "Google Drive" in Settings
 3. Clicca "Sign In"
@@ -333,8 +333,8 @@ Una volta completato il setup di Google Cloud Console:
 1. ✅ Notifica al team che il setup è completato
 2. ✅ Condividi il **Client ID** e **Project ID** (se altri devono lavorare sul progetto)
 3. ✅ Procedi con l'implementazione del codice (Step 3 onwards):
-   - Creare `GoogleSignInManager.kt`
-   - Creare `DriveUploadManager.kt`
+   - `DriveAuthManager.kt` (autorizzazione Identity)
+   - `DriveUploadManager.kt` (Google Drive API)
    - Modificare `AutoBackupWorker.kt`
    - Aggiornare UI
 
@@ -382,8 +382,8 @@ Se incontri problemi:
 Una volta che questo setup è completo, procederemo con:
 
 **Step 3+: Implementazione del Codice**
-- Creare `GoogleSignInManager.kt` (OAuth orchestration)
-- Creare `DriveUploadManager.kt` (Google Drive API calls)
+- `DriveAuthManager.kt` (autorizzazione Identity)
+- `DriveUploadManager.kt` (Google Drive API calls)
 - Modificare `AutoBackupWorker.kt` (dual destination support)
 - Aggiornare UI per il toggle Google Drive
 

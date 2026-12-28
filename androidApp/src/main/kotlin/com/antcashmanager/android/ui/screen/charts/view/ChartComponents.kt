@@ -1,5 +1,6 @@
 package com.antcashmanager.android.ui.screen.charts.view
 
+import android.content.res.Configuration
 import android.graphics.Paint
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -47,6 +48,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.antcashmanager.android.R
@@ -54,8 +56,10 @@ import com.antcashmanager.android.ui.components.layout.HorizontalSpacer
 import com.antcashmanager.android.ui.components.layout.SpacingSize
 import com.antcashmanager.android.ui.components.layout.rememberAdaptiveLayoutInfo
 import com.antcashmanager.android.ui.components.text.AppText
+import com.antcashmanager.android.ui.screen.charts.ChartData
 import com.antcashmanager.android.ui.screen.charts.MonthlyAmount
 import com.antcashmanager.android.ui.screen.charts.YearlyAmount
+import com.antcashmanager.android.ui.theme.AntCashManagerTheme
 import com.antcashmanager.android.ui.theme.LocalReduceMotion
 import com.antcashmanager.android.util.LocalAmountsMasked
 import com.antcashmanager.android.util.LocalCurrencyFormat
@@ -79,20 +83,6 @@ private fun Float.safeValue(fallback: Float = 0f): Float = if (isFinite() && !is
 
 private fun Double.safeValue(fallback: Double = 0.0): Double = if (isFinite() && !isNaN()) this else fallback
 
-private fun safeCalculation(calculation: () -> Float): Float =
-    try {
-        calculation().takeIf { it.isFinite() } ?: 0f
-    } catch (_: Exception) {
-        0f
-    }
-
-private fun safeCalculationDouble(calculation: () -> Double): Double =
-    try {
-        calculation().takeIf { it.isFinite() } ?: 0.0
-    } catch (_: Exception) {
-        0.0
-    }
-
 private val pieColors =
     listOf(
         Color(0xFFE57373),
@@ -108,105 +98,6 @@ private val pieColors =
         Color(0xFFA1887F),
         Color(0xFF90A4AE),
     )
-
-@Composable
-internal fun PieChart(
-    data: Map<String, Double>,
-    modifier: Modifier = Modifier,
-) {
-    val total = data.values.sum()
-    if (total == 0.0) return
-    val reduceMotion = LocalReduceMotion.current
-    val animDuration = if (reduceMotion) 0 else 1200
-    val animatedProgress by animateFloatAsState(
-        targetValue = 1f,
-        animationSpec = tween(animDuration),
-        label = "pie",
-    )
-
-    Canvas(modifier = modifier) {
-        val outerRadius = minOf(size.width, size.height) * 0.38f
-        val innerRadius = outerRadius * 0.5f // Creates donut effect
-        val center = Offset(size.width / 2f, size.height / 2f)
-
-        // Shadow layer
-        val shadowRadius = outerRadius + 8f
-        drawCircle(
-            color = Color.Black.copy(alpha = 0.1f),
-            radius = shadowRadius,
-            center = center.copy(x = center.x + 4f, y = center.y + 6f),
-        )
-
-        var startAngle = -90f
-        data.entries.forEachIndexed { index, (_, value) ->
-            val sweep = (value / total * 360f * animatedProgress).toFloat()
-            val baseColor = pieColors[index % pieColors.size]
-
-            // Outer arc with gradient
-            val outerBrush =
-                Brush.radialGradient(
-                    colors =
-                        listOf(
-                            baseColor.copy(alpha = 0.9f),
-                            baseColor.copy(alpha = 0.7f),
-                            baseColor.copy(alpha = 0.8f),
-                        ),
-                    center = center,
-                    radius = outerRadius,
-                )
-
-            // Draw outer arc
-            drawArc(
-                brush = outerBrush,
-                startAngle = startAngle,
-                sweepAngle = sweep,
-                useCenter = false,
-                topLeft = Offset(center.x - outerRadius, center.y - outerRadius),
-                size = Size(outerRadius * 2, outerRadius * 2),
-                style = Stroke(width = outerRadius - innerRadius),
-            )
-
-            // Highlight effect on the outer edge
-            drawArc(
-                color = baseColor.copy(alpha = 0.3f),
-                startAngle = startAngle,
-                sweepAngle = sweep,
-                useCenter = false,
-                topLeft = Offset(center.x - outerRadius - 2f, center.y - outerRadius - 2f),
-                size = Size((outerRadius + 2f) * 2, (outerRadius + 2f) * 2),
-                style = Stroke(width = 2f),
-            )
-
-            startAngle += sweep
-        }
-
-        // Center circle with gradient
-        val centerBrush =
-            Brush.radialGradient(
-                colors =
-                    listOf(
-                        Color.White.copy(alpha = 0.95f),
-                        Color.White.copy(alpha = 0.8f),
-                        Color.Gray.copy(alpha = 0.1f),
-                    ),
-                center = center,
-                radius = innerRadius,
-            )
-        drawCircle(
-            brush = centerBrush,
-            radius = innerRadius,
-            center = center,
-        )
-
-        // Center border
-        drawCircle(
-            color = Color.Gray.copy(alpha = 0.2f),
-            radius = innerRadius,
-            center = center,
-            style = Stroke(width = 1f),
-        )
-    }
-}
 
 @Composable
 internal fun PieLegend(
@@ -648,343 +539,6 @@ internal fun BarChart(
                         isAntiAlias = true
                         setShadowLayer(2f, 1f, 1f, Color.Black.copy(alpha = 0.1f).toArgb())
                     },
-                )
-            }
-        }
-    }
-}
-
-@Composable
-internal fun YearlyBarChart(
-    data: List<YearlyAmount>,
-    modifier: Modifier = Modifier,
-) {
-    val reduceMotion = LocalReduceMotion.current
-    val animDuration = if (reduceMotion) 0 else 1200
-    val incomeColor = MaterialTheme.colorScheme.primary
-    val expenseColor = MaterialTheme.colorScheme.error
-    val textColor = MaterialTheme.colorScheme.onSurface
-    val gridColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.2f)
-    val labelTextSizePx = with(LocalDensity.current) { MaterialTheme.typography.labelMedium.fontSize.toPx() }
-
-    val animatedProgress by animateFloatAsState(
-        targetValue = 1f,
-        animationSpec = tween(animDuration),
-        label = "yearlyAnim",
-    )
-
-    Canvas(modifier = modifier) {
-        if (data.isEmpty()) return@Canvas
-        val maxValue = data.maxOf { maxOf(it.income, it.expense) }.takeIf { it > 0.0 } ?: 1.0
-        val barWidth = size.width / (data.size * 2.8f)
-        val spacing = barWidth * 0.6f
-        val maxHeight = size.height * 0.75f
-        val baseY = size.height * 0.8f
-
-        // Draw professional grid
-        drawGrid(maxValue, size.width, maxHeight, baseY, gridColor)
-
-        data.forEachIndexed { index, year ->
-            val incomeHeight = (year.income / maxValue * maxHeight * animatedProgress).toFloat()
-            val expenseHeight = (year.expense / maxValue * maxHeight * animatedProgress).toFloat()
-            val x = spacing + index * (barWidth * 2 + spacing * 1.8f)
-
-            // Income bar with gradient and shadow
-            val incomeBrush =
-                Brush.verticalGradient(
-                    colors =
-                        listOf(
-                            incomeColor.copy(alpha = 0.95f),
-                            incomeColor.copy(alpha = 0.8f),
-                            incomeColor,
-                        ),
-                )
-
-            // Shadow for income bar
-            drawRoundRect(
-                color = Color.Black.copy(alpha = 0.08f),
-                topLeft = Offset(x + 3f, baseY - incomeHeight + 3f),
-                size = Size(barWidth, incomeHeight),
-                cornerRadius = CornerRadius(8f, 8f),
-            )
-
-            // Income bar
-            drawRoundRect(
-                brush = incomeBrush,
-                topLeft = Offset(x, baseY - incomeHeight),
-                size = Size(barWidth, incomeHeight),
-                cornerRadius = CornerRadius(8f, 8f),
-            )
-
-            // Income bar top highlight
-            drawRoundRect(
-                color = Color.White.copy(alpha = 0.4f),
-                topLeft = Offset(x + 3f, baseY - incomeHeight + 3f),
-                size = Size(barWidth - 6f, incomeHeight * 0.25f),
-                cornerRadius = CornerRadius(6f, 6f),
-            )
-
-            // Expense bar with gradient and shadow
-            val expenseBrush =
-                Brush.verticalGradient(
-                    colors =
-                        listOf(
-                            expenseColor.copy(alpha = 0.95f),
-                            expenseColor.copy(alpha = 0.8f),
-                            expenseColor,
-                        ),
-                )
-
-            // Shadow for expense bar
-            drawRoundRect(
-                color = Color.Black.copy(alpha = 0.08f),
-                topLeft = Offset(x + barWidth + spacing * 0.7f + 3f, baseY - expenseHeight + 3f),
-                size = Size(barWidth, expenseHeight),
-                cornerRadius = CornerRadius(8f, 8f),
-            )
-
-            // Expense bar
-            drawRoundRect(
-                brush = expenseBrush,
-                topLeft = Offset(x + barWidth + spacing * 0.7f, baseY - expenseHeight),
-                size = Size(barWidth, expenseHeight),
-                cornerRadius = CornerRadius(8f, 8f),
-            )
-
-            // Expense bar top highlight
-            drawRoundRect(
-                color = Color.White.copy(alpha = 0.4f),
-                topLeft = Offset(x + barWidth + spacing * 0.7f + 3f, baseY - expenseHeight + 3f),
-                size = Size(barWidth - 6f, expenseHeight * 0.25f),
-                cornerRadius = CornerRadius(6f, 6f),
-            )
-
-            // Year label with enhanced styling
-            drawContext.canvas.nativeCanvas.apply {
-                drawText(
-                    year.label,
-                    x + barWidth + spacing * 0.35f,
-                    baseY + 40f,
-                    Paint().apply {
-                        color = textColor.toArgb()
-                        textSize = labelTextSizePx
-                        textAlign = Paint.Align.CENTER
-                        isAntiAlias = true
-                        isFakeBoldText = true
-                        setShadowLayer(3f, 1f, 2f, Color.Black.copy(alpha = 0.15f).toArgb())
-                    },
-                )
-            }
-        }
-
-        // Draw subtle chart border
-        drawLine(
-            color = gridColor.copy(alpha = 0.3f),
-            start = Offset(0f, baseY),
-            end = Offset(size.width, baseY),
-            strokeWidth = 2f,
-            cap = StrokeCap.Round,
-        )
-    }
-}
-
-/**
- * Enhanced Zoomable Pie Chart with donut style and gesture support
- * Safe implementation with crash prevention
- */
-@Composable
-internal fun ZoomablePieChart(
-    data: Map<String, Double>,
-    modifier: Modifier = Modifier,
-    zoomEnabled: Boolean = true,
-) {
-    val total = data.values.sum()
-    if (total <= 0.0) return
-
-    // FASE 3: Wider zoom range on tablets for better chart exploration
-    val adaptiveLayoutInfo = rememberAdaptiveLayoutInfo()
-    val zoomMin = if (adaptiveLayoutInfo.isExpanded) 0.3f else 0.5f
-    val zoomMax = if (adaptiveLayoutInfo.isExpanded) 4f else 3f
-
-    val reduceMotion = LocalReduceMotion.current
-    val animDuration = if (reduceMotion) 0 else 1200
-    val animatedProgress by animateFloatAsState(
-        targetValue = 1f,
-        animationSpec = tween(animDuration),
-        label = "pie",
-    )
-
-    // Zoom and pan state with safe initial values
-    var scale by remember { mutableFloatStateOf(1f) }
-    var offsetX by remember { mutableFloatStateOf(0f) }
-    var offsetY by remember { mutableFloatStateOf(0f) }
-
-    Box(modifier = modifier) {
-        Canvas(
-            modifier =
-                Modifier
-                    .matchParentSize()
-                    .pointerInput(zoomEnabled) {
-                        if (!zoomEnabled) return@pointerInput
-                        detectTransformGestures { _, pan, zoom, _ ->
-                            try {
-                                // Safe zoom calculation with validation
-                                val newScale = (scale * zoom).takeIf { it.isFinite() } ?: scale
-                                scale = newScale.coerceIn(zoomMin, zoomMax)
-
-                                // Safe pan calculation with validation
-                                val newOffsetX = (offsetX + pan.x).takeIf { it.isFinite() } ?: offsetX
-                                val newOffsetY = (offsetY + pan.y).takeIf { it.isFinite() } ?: offsetY
-
-                                // Constrain pan to reasonable bounds
-                                val maxOffset = (size.width * 0.3f).takeIf { it.isFinite() } ?: 100f
-                                offsetX = newOffsetX.coerceIn(-maxOffset, maxOffset)
-                                offsetY = newOffsetY.coerceIn(-maxOffset, maxOffset)
-                            } catch (_: Exception) {
-                                // Reset to safe values on any calculation error
-                                scale = 1f
-                                offsetX = 0f
-                                offsetY = 0f
-                            }
-                        }
-                    }
-                    .graphicsLayer(
-                        scaleX = scale.takeIf { it.isFinite() && it > 0f } ?: 1f,
-                        scaleY = scale.takeIf { it.isFinite() && it > 0f } ?: 1f,
-                        translationX = offsetX.takeIf { it.isFinite() } ?: 0f,
-                        translationY = offsetY.takeIf { it.isFinite() } ?: 0f,
-                    ),
-        ) {
-            if (size.width <= 0f || size.height <= 0f) return@Canvas
-
-            val outerRadius = minOf(size.width, size.height) * 0.38f
-            if (!outerRadius.isFinite() || outerRadius <= 0f) return@Canvas
-
-            val innerRadius = outerRadius * 0.5f // Creates donut effect
-            val center = Offset(size.width / 2f, size.height / 2f)
-
-            // Shadow layer - enhanced for zoom
-            val shadowRadius = outerRadius + 8f
-            if (shadowRadius.isFinite() && shadowRadius > 0f) {
-                try {
-                    drawCircle(
-                        color = Color.Black.copy(alpha = 0.1f),
-                        radius = shadowRadius,
-                        center = center.copy(x = center.x + 4f, y = center.y + 6f),
-                    )
-                } catch (_: Exception) {
-                    // Skip shadow on error
-                }
-            }
-
-            var startAngle = -90f
-            data.entries.forEachIndexed { index, (_, value) ->
-                try {
-                    val sweep =
-                        ((value / total * 360f * animatedProgress).toFloat())
-                            .takeIf { it.isFinite() } ?: 0f
-                    if (sweep <= 0f) return@forEachIndexed
-
-                    val baseColor = pieColors[index % pieColors.size]
-
-                    // Outer arc with gradient
-                    val outerBrush =
-                        Brush.radialGradient(
-                            colors =
-                                listOf(
-                                    baseColor.copy(alpha = 0.9f),
-                                    baseColor.copy(alpha = 0.7f),
-                                    baseColor.copy(alpha = 0.8f),
-                                ),
-                            center = center,
-                            radius = outerRadius,
-                        )
-
-                    // Draw outer arc with safe parameters
-                    drawArc(
-                        brush = outerBrush,
-                        startAngle = startAngle,
-                        sweepAngle = sweep,
-                        useCenter = false,
-                        topLeft = Offset(center.x - outerRadius, center.y - outerRadius),
-                        size = Size(outerRadius * 2, outerRadius * 2),
-                        style = Stroke(width = (outerRadius - innerRadius).coerceAtLeast(1f)),
-                    )
-
-                    // Highlight effect on the outer edge
-                    drawArc(
-                        color = baseColor.copy(alpha = 0.3f),
-                        startAngle = startAngle,
-                        sweepAngle = sweep,
-                        useCenter = false,
-                        topLeft = Offset(center.x - outerRadius - 2f, center.y - outerRadius - 2f),
-                        size = Size((outerRadius + 2f) * 2, (outerRadius + 2f) * 2),
-                        style = Stroke(width = 2f),
-                    )
-
-                    startAngle += sweep
-                } catch (_: Exception) {
-                    // Skip this arc segment on error
-                }
-            }
-
-            // Center circle with gradient
-            if (innerRadius > 0f) {
-                try {
-                    val centerBrush =
-                        Brush.radialGradient(
-                            colors =
-                                listOf(
-                                    Color.White.copy(alpha = 0.95f),
-                                    Color.White.copy(alpha = 0.8f),
-                                    Color.Gray.copy(alpha = 0.1f),
-                                ),
-                            center = center,
-                            radius = innerRadius,
-                        )
-                    drawCircle(
-                        brush = centerBrush,
-                        radius = innerRadius,
-                        center = center,
-                    )
-
-                    // Center border
-                    drawCircle(
-                        color = Color.Gray.copy(alpha = 0.2f),
-                        radius = innerRadius,
-                        center = center,
-                        style = Stroke(width = 1f),
-                    )
-                } catch (_: Exception) {
-                    // Skip center circle on error
-                }
-            }
-        }
-
-        // Reset zoom button with validation
-        if ((scale != 1f || offsetX != 0f || offsetY != 0f) &&
-            scale.isFinite() &&
-            offsetX.isFinite() &&
-            offsetY.isFinite()
-        ) {
-            FloatingActionButton(
-                onClick = {
-                    scale = 1f
-                    offsetX = 0f
-                    offsetY = 0f
-                },
-                modifier =
-                    Modifier
-                        .align(Alignment.TopEnd)
-                        .padding(8.dp)
-                        .size(40.dp),
-                containerColor = MaterialTheme.colorScheme.secondaryContainer,
-            ) {
-                Icon(
-                    imageVector = Icons.Default.ZoomOutMap,
-                    contentDescription = stringResource(R.string.chart_reset_zoom),
-                    modifier = Modifier.size(20.dp),
-                    tint = MaterialTheme.colorScheme.onSecondaryContainer,
                 )
             }
         }
@@ -1558,5 +1112,158 @@ internal fun ZoomableYearlyBarChart(
                 )
             }
         }
+    }
+}
+
+@Preview(showBackground = true, name = "PieLegend - Light")
+@Composable
+private fun PieLegendLightPreview() {
+    AntCashManagerTheme(dynamicColor = false) {
+        PieLegend(data = mapOf("Spesa" to 420.0, "Casa" to 310.0, "Svago" to 120.0))
+    }
+}
+
+@Preview(showBackground = true, name = "PieLegend - Dark", uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Composable
+private fun PieLegendDarkPreview() {
+    AntCashManagerTheme(darkTheme = true, dynamicColor = false) {
+        PieLegend(data = mapOf("Spesa" to 420.0, "Casa" to 310.0, "Svago" to 120.0))
+    }
+}
+
+@Preview(showBackground = true, name = "PieLegend - 2x", fontScale = 2.0f)
+@Composable
+private fun PieLegendLargeTextPreview() {
+    AntCashManagerTheme(dynamicColor = false) {
+        PieLegend(data = mapOf("Spesa" to 420.0, "Casa" to 310.0, "Svago" to 120.0))
+    }
+}
+
+@Preview(showBackground = true, name = "BarChartLegend - Light")
+@Composable
+private fun BarChartLegendLightPreview() {
+    AntCashManagerTheme(dynamicColor = false) {
+        BarChartLegend()
+    }
+}
+
+@Preview(showBackground = true, name = "BarChartLegend - Dark", uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Composable
+private fun BarChartLegendDarkPreview() {
+    AntCashManagerTheme(darkTheme = true, dynamicColor = false) {
+        BarChartLegend()
+    }
+}
+
+@Preview(showBackground = true, name = "BarChartLegend - 2x", fontScale = 2.0f)
+@Composable
+private fun BarChartLegendLargeTextPreview() {
+    AntCashManagerTheme(dynamicColor = false) {
+        BarChartLegend()
+    }
+}
+
+@Preview(showBackground = true, name = "BarChart - Light")
+@Composable
+private fun BarChartLightPreview() {
+    AntCashManagerTheme(dynamicColor = false) {
+        BarChart(
+            data = listOf(MonthlyAmount("Gen", 1200.0, 900.0), MonthlyAmount("Feb", 1300.0, 1100.0)),
+            modifier = Modifier.size(width = 320.dp, height = 180.dp),
+        )
+    }
+}
+
+@Preview(showBackground = true, name = "BarChart - Dark", uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Composable
+private fun BarChartDarkPreview() {
+    AntCashManagerTheme(darkTheme = true, dynamicColor = false) {
+        BarChart(
+            data = listOf(MonthlyAmount("Gen", 1200.0, 900.0), MonthlyAmount("Feb", 1300.0, 1100.0)),
+            modifier = Modifier.size(width = 320.dp, height = 180.dp),
+        )
+    }
+}
+
+@Preview(showBackground = true, name = "BarChart - 2x", fontScale = 2.0f)
+@Composable
+private fun BarChartLargeTextPreview() {
+    AntCashManagerTheme(dynamicColor = false) {
+        BarChart(
+            data = listOf(MonthlyAmount("Gen", 1200.0, 900.0), MonthlyAmount("Feb", 1300.0, 1100.0)),
+            modifier = Modifier.size(width = 320.dp, height = 180.dp),
+        )
+    }
+}
+
+@Preview(showBackground = true, name = "ZoomableBarChart - Light")
+@Composable
+private fun ZoomableBarChartLightPreview() {
+    AntCashManagerTheme(dynamicColor = false) {
+        ZoomableBarChart(
+            data = listOf(MonthlyAmount("Gen", 1200.0, 900.0), MonthlyAmount("Feb", 1300.0, 1100.0)),
+            modifier = Modifier.size(width = 320.dp, height = 180.dp),
+            zoomEnabled = true,
+        )
+    }
+}
+
+@Preview(showBackground = true, name = "ZoomableBarChart - Dark", uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Composable
+private fun ZoomableBarChartDarkPreview() {
+    AntCashManagerTheme(darkTheme = true, dynamicColor = false) {
+        ZoomableBarChart(
+            data = listOf(MonthlyAmount("Gen", 1200.0, 900.0), MonthlyAmount("Feb", 1300.0, 1100.0)),
+            modifier = Modifier.size(width = 320.dp, height = 180.dp),
+            zoomEnabled = true,
+        )
+    }
+}
+
+@Preview(showBackground = true, name = "ZoomableBarChart - 2x", fontScale = 2.0f)
+@Composable
+private fun ZoomableBarChartLargeTextPreview() {
+    AntCashManagerTheme(dynamicColor = false) {
+        ZoomableBarChart(
+            data = listOf(MonthlyAmount("Gen", 1200.0, 900.0), MonthlyAmount("Feb", 1300.0, 1100.0)),
+            modifier = Modifier.size(width = 320.dp, height = 180.dp),
+            zoomEnabled = true,
+        )
+    }
+}
+
+@Preview(showBackground = true, name = "ZoomableYearlyBarChart - Light")
+@Composable
+private fun ZoomableYearlyBarChartLightPreview() {
+    AntCashManagerTheme(dynamicColor = false) {
+        ZoomableYearlyBarChart(
+            data = listOf(YearlyAmount(2024, "2024", 14000.0, 11000.0), YearlyAmount(2025, "2025", 15000.0, 12500.0)),
+            modifier = Modifier.size(width = 320.dp, height = 180.dp),
+            zoomEnabled = true,
+        )
+    }
+}
+
+@Preview(showBackground = true, name = "ZoomableYearlyBarChart - Dark", uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Composable
+private fun ZoomableYearlyBarChartDarkPreview() {
+    AntCashManagerTheme(darkTheme = true, dynamicColor = false) {
+        ZoomableYearlyBarChart(
+            data = listOf(YearlyAmount(2024, "2024", 14000.0, 11000.0), YearlyAmount(2025, "2025", 15000.0, 12500.0)),
+            modifier = Modifier.size(width = 320.dp, height = 180.dp),
+            zoomEnabled = true,
+        )
+    }
+}
+
+@Preview(showBackground = true, name = "ZoomableYearlyBarChart - 2x", fontScale = 2.0f)
+@Composable
+private fun ZoomableYearlyBarChartLargeTextPreview() {
+    AntCashManagerTheme(dynamicColor = false) {
+        ZoomableYearlyBarChart(
+            data = listOf(YearlyAmount(2024, "2024", 14000.0, 11000.0), YearlyAmount(2025, "2025", 15000.0, 12500.0)),
+            modifier = Modifier.size(width = 320.dp, height = 180.dp),
+            zoomEnabled = true,
+        )
     }
 }

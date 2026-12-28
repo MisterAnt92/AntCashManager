@@ -92,24 +92,6 @@ data class NavigationRailItem(
     val badge: Int = 0,
 )
 
-/**
- * Optimized vertical spacing for tablet navigation rails.
- *
- * Returns different spacing based on screen size:
- * - Compact (phones): 4.dp between items
- * - Medium (7" tablets): 8.dp between items
- * - Expanded (10"+ tablets): 12.dp between items
- */
-@Composable
-fun getNavigationRailSpacing(): androidx.compose.ui.unit.Dp {
-    val adaptiveInfo = rememberAdaptiveLayoutInfo()
-    return when {
-        adaptiveInfo.isExpanded -> 12.dp
-        adaptiveInfo.isMedium -> 8.dp
-        else -> 4.dp
-    }
-}
-
 @Preview(showBackground = true, name = "NavigationRailTablet - Light", widthDp = 100, heightDp = 600)
 @Composable
 private fun NavigationRailTabletLightPreview() {

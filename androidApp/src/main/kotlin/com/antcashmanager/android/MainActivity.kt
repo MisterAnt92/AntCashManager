@@ -1,5 +1,11 @@
 package com.antcashmanager.android
 
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.size
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.tooling.preview.Preview
+import com.antcashmanager.android.ui.theme.AntCashManagerTheme
 import android.content.pm.ActivityInfo
 import android.content.res.Configuration
 import android.os.Bundle
@@ -34,8 +40,7 @@ import com.antcashmanager.android.ui.theme.AppThemeProvider
 import com.antcashmanager.domain.model.AppLanguage
 import com.antcashmanager.domain.model.AppTheme
 import com.antcashmanager.domain.repository.SettingsRepository
-import com.antcashmanager.domain.usecase.settings.GetLanguageUseCase
-import com.antcashmanager.domain.usecase.settings.GetThemeUseCase
+import com.antcashmanager.domain.usecase.settings.GetSettingUseCase
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -43,9 +48,13 @@ import org.koin.android.ext.android.inject
 import java.util.Locale
 
 class MainActivity : ComponentActivity() {
-    private val getLanguageUseCase: GetLanguageUseCase by inject()
-    private val getThemeUseCase: GetThemeUseCase by inject()
     private val settingsRepository: SettingsRepository by inject()
+    private val getLanguageUseCase by lazy {
+        GetSettingUseCase<AppLanguage>(getter = settingsRepository::getLanguage)
+    }
+    private val getThemeUseCase by lazy {
+        GetSettingUseCase<AppTheme>(getter = settingsRepository::getTheme)
+    }
     private val sessionTracker: SessionTracker by inject()
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -234,5 +243,57 @@ fun WithMultiPaneCoordinator(
 ) {
     CompositionLocalProvider(LocalMultiPaneCoordinator provides coordinator) {
         content()
+    }
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+// PREVIEWS — locale and display-feature wrappers
+// ══════════════════════════════════════════════════════════════════════════════
+
+@Preview(showBackground = true, name = "WithAppLocale - Light")
+@Composable
+private fun WithAppLocaleLightPreview() {
+    WithAppLocale(language = AppLanguage.SYSTEM) {
+        AntCashManagerTheme(dynamicColor = false) { Spacer(Modifier.size(24.dp)) }
+    }
+}
+
+@Preview(showBackground = true, name = "WithAppLocale - Dark", uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Composable
+private fun WithAppLocaleDarkPreview() {
+    WithAppLocale(language = AppLanguage.ITALIAN) {
+        AntCashManagerTheme(darkTheme = true, dynamicColor = false) { Spacer(Modifier.size(24.dp)) }
+    }
+}
+
+@Preview(showBackground = true, name = "WithAppLocale - 2x", fontScale = 2.0f)
+@Composable
+private fun WithAppLocaleLargeTextPreview() {
+    WithAppLocale(language = AppLanguage.ITALIAN) {
+        AntCashManagerTheme(dynamicColor = false) { Spacer(Modifier.size(24.dp)) }
+    }
+}
+
+@Preview(showBackground = true, name = "WithDisplayFeatures - Light")
+@Composable
+private fun WithDisplayFeaturesLightPreview() {
+    WithDisplayFeatures(displayFeatures = emptyList()) {
+        AntCashManagerTheme(dynamicColor = false) { Spacer(Modifier.size(24.dp)) }
+    }
+}
+
+@Preview(showBackground = true, name = "WithDisplayFeatures - Dark", uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Composable
+private fun WithDisplayFeaturesDarkPreview() {
+    WithDisplayFeatures(displayFeatures = emptyList()) {
+        AntCashManagerTheme(darkTheme = true, dynamicColor = false) { Spacer(Modifier.size(24.dp)) }
+    }
+}
+
+@Preview(showBackground = true, name = "WithDisplayFeatures - 2x", fontScale = 2.0f)
+@Composable
+private fun WithDisplayFeaturesLargeTextPreview() {
+    WithDisplayFeatures(displayFeatures = emptyList()) {
+        AntCashManagerTheme(dynamicColor = false) { Spacer(Modifier.size(24.dp)) }
     }
 }

@@ -27,11 +27,11 @@ class ThemeViewModelTest : BaseUnitTest() {
         runViewModelTest {
             val collectJob =
                 launch(UnconfinedTestDispatcher(testScheduler)) {
-                    viewModel.appTheme.collect {}
+                    viewModel.state.collect {}
                 }
             advanceUntilIdle()
 
-            assertEquals(AppTheme.SYSTEM, viewModel.appTheme.value)
+            assertEquals(AppTheme.SYSTEM, viewModel.state.value.appTheme)
             collectJob.cancel()
         }
 
@@ -49,14 +49,14 @@ class ThemeViewModelTest : BaseUnitTest() {
         runViewModelTest {
             val collectJob =
                 launch(UnconfinedTestDispatcher(testScheduler)) {
-                    viewModel.appTheme.collect {}
+                    viewModel.state.collect {}
                 }
             advanceUntilIdle()
 
             viewModel.emitEvent(ThemeEvent.SetThemeEvent(AppTheme.LIGHT))
             advanceUntilIdle()
 
-            assertEquals(AppTheme.LIGHT, viewModel.appTheme.value)
+            assertEquals(AppTheme.LIGHT, viewModel.state.value.appTheme)
             collectJob.cancel()
         }
 }

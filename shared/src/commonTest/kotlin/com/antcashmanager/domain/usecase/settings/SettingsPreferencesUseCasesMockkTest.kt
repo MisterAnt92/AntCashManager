@@ -12,7 +12,7 @@ import org.junit.Before
 import org.junit.Test
 
 /**
- * Test sui 22 nuovi use case granulari per le preferenze settings.
+ * Test dei use case generici GetSettingUseCase / SetSettingUseCase per le preferenze settings.
  * Verifica che ciascun getter/setter deleghi correttamente al repository sottostante.
  */
 class SettingsPreferencesUseCasesMockkTest {
@@ -31,7 +31,7 @@ class SettingsPreferencesUseCasesMockkTest {
     fun getShowChartsUseCase_shouldDelegateToRepository() =
         runTest {
             every { settingsRepository.getShowCharts() } returns flowOf(true)
-            val useCase = GetShowChartsUseCase(settingsRepository)
+            val useCase = GetSettingUseCase<Boolean>(getter = settingsRepository::getShowCharts)
 
             val result = useCase().collect { /* consume flow */ }
 
@@ -42,7 +42,7 @@ class SettingsPreferencesUseCasesMockkTest {
     fun setShowChartsUseCase_shouldPassBooleanToRepository() =
         runTest {
             coEvery { settingsRepository.setShowCharts(any()) } returns Unit
-            val useCase = SetShowChartsUseCase(settingsRepository)
+            val useCase = SetSettingUseCase<Boolean>(setter = settingsRepository::setShowCharts)
 
             useCase(false)
 
@@ -53,7 +53,7 @@ class SettingsPreferencesUseCasesMockkTest {
     fun getHighContrastUseCase_shouldDelegateToRepository() =
         runTest {
             every { settingsRepository.getHighContrast() } returns flowOf(false)
-            val useCase = GetHighContrastUseCase(settingsRepository)
+            val useCase = GetSettingUseCase<Boolean>(getter = settingsRepository::getHighContrast)
 
             useCase().collect { }
 
@@ -64,7 +64,7 @@ class SettingsPreferencesUseCasesMockkTest {
     fun setHighContrastUseCase_shouldPassBooleanToRepository() =
         runTest {
             coEvery { settingsRepository.setHighContrast(any()) } returns Unit
-            val useCase = SetHighContrastUseCase(settingsRepository)
+            val useCase = SetSettingUseCase<Boolean>(setter = settingsRepository::setHighContrast)
 
             useCase(true)
 
@@ -75,7 +75,7 @@ class SettingsPreferencesUseCasesMockkTest {
     fun getLargeTextUseCase_shouldDelegateToRepository() =
         runTest {
             every { settingsRepository.getLargeText() } returns flowOf(true)
-            val useCase = GetLargeTextUseCase(settingsRepository)
+            val useCase = GetSettingUseCase<Boolean>(getter = settingsRepository::getLargeText)
 
             useCase().collect { }
 
@@ -86,7 +86,7 @@ class SettingsPreferencesUseCasesMockkTest {
     fun setLargeTextUseCase_shouldPassBooleanToRepository() =
         runTest {
             coEvery { settingsRepository.setLargeText(any()) } returns Unit
-            val useCase = SetLargeTextUseCase(settingsRepository)
+            val useCase = SetSettingUseCase<Boolean>(setter = settingsRepository::setLargeText)
 
             useCase(false)
 
@@ -97,7 +97,7 @@ class SettingsPreferencesUseCasesMockkTest {
     fun getReduceMotionUseCase_shouldDelegateToRepository() =
         runTest {
             every { settingsRepository.getReduceMotion() } returns flowOf(false)
-            val useCase = GetReduceMotionUseCase(settingsRepository)
+            val useCase = GetSettingUseCase<Boolean>(getter = settingsRepository::getReduceMotion)
 
             useCase().collect { }
 
@@ -108,7 +108,7 @@ class SettingsPreferencesUseCasesMockkTest {
     fun setReduceMotionUseCase_shouldPassBooleanToRepository() =
         runTest {
             coEvery { settingsRepository.setReduceMotion(any()) } returns Unit
-            val useCase = SetReduceMotionUseCase(settingsRepository)
+            val useCase = SetSettingUseCase<Boolean>(setter = settingsRepository::setReduceMotion)
 
             useCase(true)
 
@@ -119,7 +119,7 @@ class SettingsPreferencesUseCasesMockkTest {
     fun getShowTransactionNotesUseCase_shouldDelegateToRepository() =
         runTest {
             every { settingsRepository.getShowTransactionNotes() } returns flowOf(true)
-            val useCase = GetShowTransactionNotesUseCase(settingsRepository)
+            val useCase = GetSettingUseCase<Boolean>(getter = settingsRepository::getShowTransactionNotes)
 
             useCase().collect { }
 
@@ -130,7 +130,7 @@ class SettingsPreferencesUseCasesMockkTest {
     fun setShowTransactionNotesUseCase_shouldPassBooleanToRepository() =
         runTest {
             coEvery { settingsRepository.setShowTransactionNotes(any()) } returns Unit
-            val useCase = SetShowTransactionNotesUseCase(settingsRepository)
+            val useCase = SetSettingUseCase<Boolean>(setter = settingsRepository::setShowTransactionNotes)
 
             useCase(false)
 
@@ -145,7 +145,7 @@ class SettingsPreferencesUseCasesMockkTest {
     fun getCurrencySymbolUseCase_shouldDelegateToRepository() =
         runTest {
             every { settingsRepository.getCurrencySymbol() } returns flowOf("€")
-            val useCase = GetCurrencySymbolUseCase(settingsRepository)
+            val useCase = GetSettingUseCase<String>(getter = settingsRepository::getCurrencySymbol)
 
             useCase().collect { }
 
@@ -156,7 +156,7 @@ class SettingsPreferencesUseCasesMockkTest {
     fun setCurrencySymbolUseCase_shouldPassStringToRepository() =
         runTest {
             coEvery { settingsRepository.setCurrencySymbol(any()) } returns Unit
-            val useCase = SetCurrencySymbolUseCase(settingsRepository)
+            val useCase = SetSettingUseCase<String>(setter = settingsRepository::setCurrencySymbol)
 
             useCase("$")
 
@@ -167,7 +167,7 @@ class SettingsPreferencesUseCasesMockkTest {
     fun getDecimalSeparatorUseCase_shouldDelegateToRepository() =
         runTest {
             every { settingsRepository.getDecimalSeparator() } returns flowOf(",")
-            val useCase = GetDecimalSeparatorUseCase(settingsRepository)
+            val useCase = GetSettingUseCase<String>(getter = settingsRepository::getDecimalSeparator)
 
             useCase().collect { }
 
@@ -178,7 +178,7 @@ class SettingsPreferencesUseCasesMockkTest {
     fun setDecimalSeparatorUseCase_shouldPassStringToRepository() =
         runTest {
             coEvery { settingsRepository.setDecimalSeparator(any()) } returns Unit
-            val useCase = SetDecimalSeparatorUseCase(settingsRepository)
+            val useCase = SetSettingUseCase<String>(setter = settingsRepository::setDecimalSeparator)
 
             useCase(".")
 
@@ -189,7 +189,7 @@ class SettingsPreferencesUseCasesMockkTest {
     fun getThousandsSeparatorUseCase_shouldDelegateToRepository() =
         runTest {
             every { settingsRepository.getThousandsSeparator() } returns flowOf(".")
-            val useCase = GetThousandsSeparatorUseCase(settingsRepository)
+            val useCase = GetSettingUseCase<String>(getter = settingsRepository::getThousandsSeparator)
 
             useCase().collect { }
 
@@ -200,7 +200,7 @@ class SettingsPreferencesUseCasesMockkTest {
     fun setThousandsSeparatorUseCase_shouldPassStringToRepository() =
         runTest {
             coEvery { settingsRepository.setThousandsSeparator(any()) } returns Unit
-            val useCase = SetThousandsSeparatorUseCase(settingsRepository)
+            val useCase = SetSettingUseCase<String>(setter = settingsRepository::setThousandsSeparator)
 
             useCase(",")
 
@@ -215,7 +215,7 @@ class SettingsPreferencesUseCasesMockkTest {
     fun getDecimalDigitsUseCase_shouldDelegateToRepository() =
         runTest {
             every { settingsRepository.getDecimalDigits() } returns flowOf(2)
-            val useCase = GetDecimalDigitsUseCase(settingsRepository)
+            val useCase = GetSettingUseCase<Int>(getter = settingsRepository::getDecimalDigits)
 
             useCase().collect { }
 
@@ -226,7 +226,7 @@ class SettingsPreferencesUseCasesMockkTest {
     fun setDecimalDigitsUseCase_shouldPassIntToRepository() =
         runTest {
             coEvery { settingsRepository.setDecimalDigits(any()) } returns Unit
-            val useCase = SetDecimalDigitsUseCase(settingsRepository)
+            val useCase = SetSettingUseCase<Int>(setter = settingsRepository::setDecimalDigits)
 
             useCase(3)
 
@@ -244,7 +244,7 @@ class SettingsPreferencesUseCasesMockkTest {
                 flowOf(
                     TransactionDisplayType.TREND,
                 )
-            val useCase = GetTransactionDisplayTypeUseCase(settingsRepository)
+            val useCase = GetSettingUseCase<TransactionDisplayType>(getter = settingsRepository::getTransactionDisplayType)
 
             useCase().collect { }
 
@@ -255,7 +255,7 @@ class SettingsPreferencesUseCasesMockkTest {
     fun setTransactionDisplayTypeUseCase_shouldPassEnumToRepository() =
         runTest {
             coEvery { settingsRepository.setTransactionDisplayType(any()) } returns Unit
-            val useCase = SetTransactionDisplayTypeUseCase(settingsRepository)
+            val useCase = SetSettingUseCase<TransactionDisplayType>(setter = settingsRepository::setTransactionDisplayType)
 
             useCase(TransactionDisplayType.CATEGORY)
 
@@ -270,7 +270,7 @@ class SettingsPreferencesUseCasesMockkTest {
     fun setTutorialCompletedUseCase_shouldPassBooleanToRepository() =
         runTest {
             coEvery { settingsRepository.setIsTutorialCompleted(any()) } returns Unit
-            val useCase = SetTutorialCompletedUseCase(settingsRepository)
+            val useCase = SetSettingUseCase<Boolean>(setter = settingsRepository::setIsTutorialCompleted)
 
             useCase(true)
 

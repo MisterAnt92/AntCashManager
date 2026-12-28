@@ -1,5 +1,6 @@
 package com.antcashmanager.android.ui.components.transaction
 
+import android.content.res.Configuration
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
@@ -15,11 +16,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.antcashmanager.android.ui.components.layout.HorizontalSpacer
 import com.antcashmanager.android.ui.components.layout.SpacingSize
 import com.antcashmanager.android.ui.components.text.AppText
 import com.antcashmanager.android.ui.screen.categories.view.categoryIconMap
+import com.antcashmanager.android.ui.theme.AntCashManagerTheme
 import com.antcashmanager.android.ui.theme.expenseColor
 import com.antcashmanager.android.ui.theme.incomeColor
 import com.antcashmanager.domain.model.TransactionDisplayType
@@ -94,5 +97,50 @@ fun TransactionIconBadge(
         TransactionDisplayType.NONE -> {
             // No icon
         }
+    }
+}
+
+@Preview(showBackground = true, name = "TransactionIconBadge - Light")
+@Composable
+private fun TransactionIconBadgeLightPreview() {
+    AntCashManagerTheme(dynamicColor = false) {
+        TransactionIconBadge(
+            isIncome = false,
+            displayType = TransactionDisplayType.CATEGORY,
+            categoryIcon = "🛒",
+            categoryColor = 0xFF4CAF50L,
+            categoryName = "Spesa",
+            categoryInitial = "S",
+        )
+    }
+}
+
+@Preview(showBackground = true, name = "TransactionIconBadge - Dark", uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Composable
+private fun TransactionIconBadgeDarkPreview() {
+    AntCashManagerTheme(darkTheme = true, dynamicColor = false) {
+        TransactionIconBadge(
+            isIncome = false,
+            displayType = TransactionDisplayType.CATEGORY,
+            categoryIcon = "🛒",
+            categoryColor = 0xFF4CAF50L,
+            categoryName = "Spesa",
+            categoryInitial = "S",
+        )
+    }
+}
+
+@Preview(showBackground = true, name = "TransactionIconBadge - 2x", fontScale = 2.0f)
+@Composable
+private fun TransactionIconBadgeLargeTextPreview() {
+    AntCashManagerTheme(dynamicColor = false) {
+        TransactionIconBadge(
+            isIncome = false,
+            displayType = TransactionDisplayType.CATEGORY,
+            categoryIcon = "🛒",
+            categoryColor = 0xFF4CAF50L,
+            categoryName = "Spesa",
+            categoryInitial = "S",
+        )
     }
 }

@@ -138,18 +138,6 @@ fun NavController.navigateToCategories() {
 }
 
 /**
- * Type-safe navigation to Settings main screen.
- *
- * **Uso:**
- * ```kotlin
- * navController.navigateToSettings()
- * ```
- */
-fun NavController.navigateToSettingsMain() {
-    navigateToSettings(AppRoute.SettingsRoute.Main.route)
-}
-
-/**
  * Type-safe navigation to Display preferences screen.
  *
  * **Uso:**
@@ -209,8 +197,4 @@ fun NavController.navigateToAddTransaction() {
  */
 fun NavController.navigateToEditTransaction(transactionId: Long) {
     navigateToTransaction(AppRoute.TransactionRoute.Edit.createRoute(transactionId))
-}
-
-fun NavController.navigateToProfiles() {
-    navigateToSettings(AppRoute.SettingsRoute.Profiles.route)
 }

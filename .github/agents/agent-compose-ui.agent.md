@@ -8,6 +8,8 @@ Rules live in [AGENTS.md §8, §9, §11](../../AGENTS.md). This file gives the r
 
 ## Screen wiring (from `home/HomeScreen.kt`)
 
+Pattern: `XRoute` (binding Koin, senza UI e senza preview) → `XScreen(state, onEvent, navController, modifier)` stateless, con i 3 `@Preview` → `XContent` in `view/`. Esempio sotto: la parte di `HomeRoute`/`HomeScreen`.
+
 ```kotlin
 @Composable
 fun HomeScreen(navController: NavController, modifier: Modifier = Modifier) {
@@ -28,8 +30,8 @@ internal fun HomeContent(state: HomeState, onEvent: (HomeEvent) -> Unit, onAddTr
 - `Content` gets plain values + lambdas → previewable and testable. Sub-composables in `view/`.
 - Navigation: only `NavigationExtensions.kt` and `AppRoute`. No string literals. Full list:
   `navigateToHome()`, `navigateToCharts()`, `navigateToTransactions()`, `navigateToCategories()`,
-  `navigateToSettingsMain()`, `navigateToDisplaySettings()`, `navigateToDataManagement()`,
-  `navigateToProfiles()`, `navigateToReceiptScan()`, `navigateToAddTransaction()`,
+  `navigateToDisplaySettings()`, `navigateToDataManagement()`,
+  `navigateToReceiptScan()`, `navigateToAddTransaction()`,
   `navigateToEditTransaction(transactionId: Long)`,
   `navigateToBottomTab(route)`, `navigateToSettings(route)`, `navigateToTransaction(route)`,
   `safePopBackStack()`.
@@ -48,7 +50,7 @@ internal fun HomeContent(state: HomeState, onEvent: (HomeEvent) -> Unit, onAddTr
 | Need | Use |
 |---|---|
 | Screen scaffold / header | `AntScreenScaffold`, `ScreenHeader`, `OptimizedScaffold` |
-| Cards | `AppCard`, `AppCardSectionHeader`, `AppCategoryCard`, `AppSelectionItemCard`, `AnimatedCard`, `ExpandableAnimatedCard` |
+| Cards | `AppCard`, `AppCardSectionHeader`, `AppCategoryCard`, `AppSelectionItemCard`, `AnimatedCard`, `ExpandableAnimatedCard`, `EqualHeightRow` + `equalHeightCell()` (card affiancate, stessa altezza) |
 | Buttons / links | `AppButton`, `TextLink`, `VisibilityToggleButton`, `ReorderButtons`, `HelpButton` |
 | Inputs | `AppTextField`, `AutocompleteTextField`, `AppSwitch`, `AppRadioButton`, `AppSlider`, `AppUnitDropdown` |
 | Lists | `AppListItem`, `AppCategoryListItem`, `AnimatedListItem` |
@@ -72,6 +74,9 @@ internal fun HomeContent(state: HomeState, onEvent: (HomeEvent) -> Unit, onAddTr
 | `ChartsDetailsBottomSheet` | `charts/view/ChartsDetailsBottomSheet.kt` | Bottom sheet con breakdown categoria + `TrendDirection` reale |
 | `SavingsRateCard` | `home/view/SavingsRateCard.kt` | Risparmio del periodo + tasso% + barra progresso vs goal. Visibile quando `totalIncome > 0`. Params: `savingsAmount`, `savingsRate`, `savingsGoalRate` |
 | `BudgetEditDialog` | `categories/view/BudgetEditDialog.kt` | Dialog per impostare/aggiornare/eliminare il budget mensile di una categoria. Params: `categoryName`, `existingBudget`, `onConfirm`, `onDelete`, `onDismiss` |
+| `DisplaySections` (`FormattingSection`, `PaymentTypeSection`, `OtherSection`, …) | `displaySettings/view/DisplaySections.kt` | Sezioni della schermata Display; `internal` perché usate da `DisplayContent` |
+| `ProfilesSections` (`ActiveProfileHeader`, `ProfileItem`, `ProfileFormDialog`, `ColorSwatch`) | `profiles/view/ProfilesSections.kt` | Componenti Profili; `ProfilesContent` è la parte previewabile di `ProfilesScreen` |
+| `SettingsDataSections` (`DataManagementSection`, `AutoBackupPathSection`, `SecuritySection`, …) | `dataManagement/view/SettingsDataSections.kt` | Sezioni Dati e backup; `SettingsDataContent` in `view/SettingsDataContent.kt` |
 
 Regenerate: `grep -rhoE "^(internal )?fun [A-Z]\w+\(" androidApp/src/main/kotlin/com/antcashmanager/android/ui/components | sort -u`
 
@@ -131,6 +136,6 @@ private fun ComponentNameLargeTextPreview() {
 - [ ] Reused inventory components; new component only if none fits, placed in `ui/components/<kind>/`
 - [ ] Strings via `stringResource`, present in all 13 locales
 - [ ] Colors/typography from `MaterialTheme`; spacing 8/16/24
-- [ ] Previews Light+Dark+2x for **every** composable (components, `view/`, and root `*Screen`)
+- [ ] Previews Light+Dark+2x for **every** composable (components, `view/`, and stateless `*Screen`; `*Route` binders are exempt)
 - [ ] Screen ≤ 400 lines; sub-composables in `view/`
 - [ ] Imports clean, package matches directory

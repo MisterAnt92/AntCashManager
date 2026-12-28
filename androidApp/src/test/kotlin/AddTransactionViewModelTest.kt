@@ -8,16 +8,13 @@ import com.antcashmanager.android.testutil.FakeCategoryRepository
 import com.antcashmanager.android.testutil.FakeSettingsRepository
 import com.antcashmanager.android.testutil.FakeTransactionRepository
 import com.antcashmanager.android.ui.screen.transactions.addImport.event.AddTransactionEvent
-import com.antcashmanager.android.ui.screen.transactions.addImport.manager.SuggestionsManager
-import com.antcashmanager.android.ui.screen.transactions.addImport.manager.TransactionLoadManager
-import com.antcashmanager.android.ui.screen.transactions.addImport.manager.TransactionSubmitManager
 import com.antcashmanager.domain.model.Category
 import com.antcashmanager.domain.model.PaymentType
 import com.antcashmanager.domain.model.Transaction
 import com.antcashmanager.domain.model.TransactionSuggestions
 import com.antcashmanager.domain.model.TransactionType
 import com.antcashmanager.domain.usecase.category.GetCategoriesUseCase
-import com.antcashmanager.domain.usecase.settings.GetMealVoucherValueUseCase
+import com.antcashmanager.domain.usecase.settings.GetSettingUseCase
 import com.antcashmanager.domain.usecase.transaction.DeleteTransactionUseCase
 import com.antcashmanager.domain.usecase.transaction.GetTransactionByIdUseCase
 import com.antcashmanager.domain.usecase.transaction.GetTransactionSuggestionsUseCase
@@ -1321,7 +1318,8 @@ class AddTransactionViewModelTest : BaseUnitTest() {
             viewModel.emitEvent(AddTransactionEvent.UpdateAmountEvent("10"))
             testDispatcher.scheduler.advanceUntilIdle()
 
-            viewModel.reset()
+            viewModel.emitEvent(AddTransactionEvent.CancelEvent)
+            testDispatcher.scheduler.advanceUntilIdle()
 
             val state = viewModel.state.value
             assertEquals("Title should be empty", "", state.title)
@@ -1510,7 +1508,7 @@ class AddTransactionViewModelTest : BaseUnitTest() {
 
     private fun createViewModel(transactionId: Long? = null): AddTransactionViewModel {
         val getCategoriesUC = GetCategoriesUseCase(categoryRepository, testDispatcher)
-        val getMealVoucherValueUC = GetMealVoucherValueUseCase(settingsRepository, testDispatcher)
+        val getMealVoucherValueUC = GetSettingUseCase<Double>(getter = settingsRepository::getMealVoucherValue, testDispatcher)
         val getTransactionByIdUC = GetTransactionByIdUseCase(transactionRepository, testDispatcher)
         val insertTransactionUC = InsertTransactionUseCase(transactionRepository, testDispatcher)
         val updateTransactionUC = UpdateTransactionUseCase(transactionRepository, testDispatcher)
@@ -1522,28 +1520,12 @@ class AddTransactionViewModelTest : BaseUnitTest() {
                 testDispatcher,
             )
 
-        val loadManager =
-            TransactionLoadManager(
-                getTransactionByIdUseCase = getTransactionByIdUC,
-                getCategoriesUseCase = getCategoriesUC,
-                getMealVoucherValueUseCase = getMealVoucherValueUC,
-            )
-
-        val submitManager =
-            TransactionSubmitManager(
-                insertTransactionUseCase = insertTransactionUC,
-                updateTransactionUseCase = updateTransactionUC,
-            )
-
-        val suggestionsManager =
-            SuggestionsManager(
-                getTransactionSuggestionsUseCase = getTransactionSuggestionsUC,
-            )
-
         return AddTransactionViewModel(
-            loadManager = loadManager,
-            submitManager = submitManager,
-            suggestionsManager = suggestionsManager,
+            getCategoriesUseCase = getCategoriesUC,
+            getMealVoucherValueUseCase = getMealVoucherValueUC,
+            getTransactionSuggestionsUseCase = getTransactionSuggestionsUC,
+            insertTransactionUseCase = insertTransactionUC,
+            updateTransactionUseCase = updateTransactionUC,
             deleteTransactionUseCase = deleteTransactionUC,
             getTransactionByIdUseCase = getTransactionByIdUC,
             analyticsManager = analyticsManager,
