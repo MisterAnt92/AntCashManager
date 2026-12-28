@@ -764,4 +764,10 @@
     <string name="secret_animations_button_easter_egg">Пасхалка с муравьём</string>
     <string name="secret_animations_button_splash">Заставка</string>
     <string name="secret_animations_button_skeleton">Загрузка</string>
+    <string name="nav_icon_search_desc">Поиск</string>
+    <string name="nav_icon_filter_desc">Фильтры</string>
+    <string name="nav_icon_sort_desc">Сортировка</string>
+    <string name="nav_icon_toggle_navigation_desc">Переключить навигацию</string>
+    <string name="categories_color_option_desc">Вариант цвета %1$d</string>
+    <string name="date_range_start_desc">Изменить дату начала: %1$s</string>
 </resources>

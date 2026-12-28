@@ -704,4 +704,10 @@
     <string name="secret_animations_button_easter_egg">Easter egg de la hormiga</string>
     <string name="secret_animations_button_splash">Splash</string>
     <string name="secret_animations_button_skeleton">Carga</string>
+    <string name="nav_icon_search_desc">Buscar</string>
+    <string name="nav_icon_filter_desc">Filtros</string>
+    <string name="nav_icon_sort_desc">Ordenar</string>
+    <string name="nav_icon_toggle_navigation_desc">Alternar navegación</string>
+    <string name="categories_color_option_desc">Opción de color %1$d</string>
+    <string name="date_range_start_desc">Editar fecha de inicio: %1$s</string>
 </resources>

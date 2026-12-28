@@ -764,4 +764,10 @@
     <string name="secret_animations_button_easter_egg">蚂蚁彩蛋</string>
     <string name="secret_animations_button_splash">启动画面</string>
     <string name="secret_animations_button_skeleton">加载</string>
+    <string name="nav_icon_search_desc">搜索</string>
+    <string name="nav_icon_filter_desc">筛选</string>
+    <string name="nav_icon_sort_desc">排序</string>
+    <string name="nav_icon_toggle_navigation_desc">切换导航</string>
+    <string name="categories_color_option_desc">颜色选项 %1$d</string>
+    <string name="date_range_start_desc">编辑开始日期：%1$s</string>
 </resources>

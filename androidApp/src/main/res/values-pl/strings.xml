@@ -764,4 +764,10 @@
     <string name="secret_animations_button_easter_egg">Easter egg mrówki</string>
     <string name="secret_animations_button_splash">Splash</string>
     <string name="secret_animations_button_skeleton">Ładowanie</string>
+    <string name="nav_icon_search_desc">Szukaj</string>
+    <string name="nav_icon_filter_desc">Filtry</string>
+    <string name="nav_icon_sort_desc">Sortuj</string>
+    <string name="nav_icon_toggle_navigation_desc">Przełącz nawigację</string>
+    <string name="categories_color_option_desc">Opcja koloru %1$d</string>
+    <string name="date_range_start_desc">Edytuj datę początkową: %1$s</string>
 </resources>

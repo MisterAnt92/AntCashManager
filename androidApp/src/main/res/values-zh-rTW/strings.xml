@@ -762,4 +762,10 @@
     <string name="settings_default_payment_type">預設支付方式</string>
     <string name="settings_default_payment_type_desc">為新交易選擇預設支付方式</string>
     <string name="settings_payment_type_section">支付方式</string>
+    <string name="nav_icon_search_desc">搜尋</string>
+    <string name="nav_icon_filter_desc">篩選</string>
+    <string name="nav_icon_sort_desc">排序</string>
+    <string name="nav_icon_toggle_navigation_desc">切換導覽</string>
+    <string name="categories_color_option_desc">顏色選項 %1$d</string>
+    <string name="date_range_start_desc">編輯開始日期：%1$s</string>
 </resources>

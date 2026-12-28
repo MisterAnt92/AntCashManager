@@ -766,4 +766,10 @@
     <string name="secret_animations_button_easter_egg">Пасхалка з мурашкою</string>
     <string name="secret_animations_button_splash">Заставка</string>
     <string name="secret_animations_button_skeleton">Завантаження</string>
+    <string name="nav_icon_search_desc">Пошук</string>
+    <string name="nav_icon_filter_desc">Фільтри</string>
+    <string name="nav_icon_sort_desc">Сортування</string>
+    <string name="nav_icon_toggle_navigation_desc">Перемкнути навігацію</string>
+    <string name="categories_color_option_desc">Варіант кольору %1$d</string>
+    <string name="date_range_start_desc">Змінити дату початку: %1$s</string>
 </resources>

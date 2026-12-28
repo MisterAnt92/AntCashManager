@@ -1,5 +1,6 @@
 package com.antcashmanager.android.navigation
 
+import com.antcashmanager.android.R
 import android.app.Activity
 import android.content.Context
 import android.content.ContextWrapper
@@ -463,7 +464,7 @@ fun AntCashManagerNavHost() {
                                 // Nested navigation graph per Settings e sub-screens
                                 navigation(
                                     startDestination = AppRoute.SettingsRoute.Main.route,
-                                    route = "settings_graph",
+                                    route = AppRoute.SettingsRoute.Graph.route,
                                 ) {
                                     composable(AppRoute.SettingsRoute.Main.route) {
                                         SettingsRoute(navController = navController)
@@ -556,7 +557,7 @@ fun AntCashManagerNavHost() {
                                                 ) {
                                                     Icon(
                                                         imageVector = Icons.Default.Search,
-                                                        contentDescription = "Search",
+                                                        contentDescription = stringResource(R.string.nav_icon_search_desc),
                                                         modifier = Modifier.size(24.dp),
                                                         tint = MaterialTheme.colorScheme.primary,
                                                     )
@@ -572,7 +573,7 @@ fun AntCashManagerNavHost() {
                                                     Box {
                                                         Icon(
                                                             imageVector = Icons.Default.FilterList,
-                                                            contentDescription = "Filtri",
+                                                            contentDescription = stringResource(R.string.nav_icon_filter_desc),
                                                             modifier = Modifier.size(24.dp),
                                                             tint = MaterialTheme.colorScheme.primary,
                                                         )
@@ -610,7 +611,7 @@ fun AntCashManagerNavHost() {
                                                 ) {
                                                     Icon(
                                                         imageVector = Icons.AutoMirrored.Filled.Sort,
-                                                        contentDescription = "Ordinamento",
+                                                        contentDescription = stringResource(R.string.nav_icon_sort_desc),
                                                         modifier = Modifier.size(24.dp),
                                                         tint = MaterialTheme.colorScheme.primary,
                                                     )
@@ -744,7 +745,7 @@ fun AntCashManagerNavHost() {
                                                     ) {
                                                         Icon(
                                                             imageVector = Icons.Default.Menu,
-                                                            contentDescription = "Toggle Navigation",
+                                                            contentDescription = stringResource(R.string.nav_icon_toggle_navigation_desc),
                                                             modifier = Modifier.size(24.dp),
                                                             tint = MaterialTheme.colorScheme.primary,
                                                         )
@@ -777,7 +778,7 @@ fun AntCashManagerNavHost() {
                                                         ) {
                                                             Icon(
                                                                 imageVector = Icons.Default.Search,
-                                                                contentDescription = "Search",
+                                                                contentDescription = stringResource(R.string.nav_icon_search_desc),
                                                                 modifier = Modifier.size(24.dp),
                                                                 tint = MaterialTheme.colorScheme.primary,
                                                             )
@@ -793,7 +794,7 @@ fun AntCashManagerNavHost() {
                                                             Box {
                                                                 Icon(
                                                                     imageVector = Icons.Default.FilterList,
-                                                                    contentDescription = "Filtri",
+                                                                    contentDescription = stringResource(R.string.nav_icon_filter_desc),
                                                                     modifier = Modifier.size(24.dp),
                                                                     tint = MaterialTheme.colorScheme.primary,
                                                                 )
@@ -831,7 +832,7 @@ fun AntCashManagerNavHost() {
                                                         ) {
                                                             Icon(
                                                                 imageVector = Icons.AutoMirrored.Filled.Sort,
-                                                                contentDescription = "Ordinamento",
+                                                                contentDescription = stringResource(R.string.nav_icon_sort_desc),
                                                                 modifier = Modifier.size(24.dp),
                                                                 tint = MaterialTheme.colorScheme.primary,
                                                             )

@@ -764,4 +764,10 @@
     <string name="secret_animations_button_easter_egg">개미 이스터 에그</string>
     <string name="secret_animations_button_splash">스플래시</string>
     <string name="secret_animations_button_skeleton">로딩</string>
+    <string name="nav_icon_search_desc">검색</string>
+    <string name="nav_icon_filter_desc">필터</string>
+    <string name="nav_icon_sort_desc">정렬</string>
+    <string name="nav_icon_toggle_navigation_desc">탐색 전환</string>
+    <string name="categories_color_option_desc">색상 옵션 %1$d</string>
+    <string name="date_range_start_desc">시작 날짜 편집: %1$s</string>
 </resources>

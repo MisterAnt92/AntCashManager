@@ -701,4 +701,10 @@
     <string name="secret_animations_button_easter_egg">Easter egg formica</string>
     <string name="secret_animations_button_splash">Splash</string>
     <string name="secret_animations_button_skeleton">Caricamento</string>
+    <string name="nav_icon_search_desc">Cerca</string>
+    <string name="nav_icon_filter_desc">Filtri</string>
+    <string name="nav_icon_sort_desc">Ordinamento</string>
+    <string name="nav_icon_toggle_navigation_desc">Attiva/disattiva navigazione</string>
+    <string name="categories_color_option_desc">Opzione colore %1$d</string>
+    <string name="date_range_start_desc">Modifica data inizio: %1$s</string>
 </resources>

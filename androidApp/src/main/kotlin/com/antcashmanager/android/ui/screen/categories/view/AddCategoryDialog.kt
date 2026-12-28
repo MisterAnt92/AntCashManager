@@ -179,6 +179,7 @@ fun AddCategoryDialog(
                 ) {
                     categoryColors.forEachIndexed { index, color ->
                         val isSelected = color == selectedColor
+                        val colorOptionDesc = stringResource(R.string.categories_color_option_desc, index + 1)
                         Box(
                             modifier =
                                 Modifier
@@ -197,7 +198,7 @@ fun AddCategoryDialog(
                                         },
                                     )
                                     .semantics {
-                                        contentDescription = "Color option ${index + 1}"
+                                        contentDescription = colorOptionDesc
                                     }
                                     .selectable(
                                         selected = isSelected,

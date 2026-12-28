@@ -248,17 +248,15 @@ fun DateRangeFilter(
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.weight(1f),
                         )
+                        val editStartDateDesc =
+                            stringResource(R.string.date_range_start_desc, dateFormat.format(Date(dateRangeFrom)))
                         IconButton(
                             onClick = onFromDateEdit,
                             modifier =
                                 Modifier
                                     .size(48.dp)
                                     .semantics {
-                                        contentDescription = "Modifica data inizio: ${
-                                            dateFormat.format(
-                                                Date(dateRangeFrom),
-                                            )
-                                        }"
+                                        contentDescription = editStartDateDesc
                                     },
                         ) {
                             Icon(

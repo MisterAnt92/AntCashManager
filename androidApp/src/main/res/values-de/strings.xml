@@ -753,4 +753,10 @@
     <string name="secret_animations_button_easter_egg">Ameisen-Easter-Egg</string>
     <string name="secret_animations_button_splash">Splash</string>
     <string name="secret_animations_button_skeleton">Ladeanimation</string>
+    <string name="nav_icon_search_desc">Suchen</string>
+    <string name="nav_icon_filter_desc">Filter</string>
+    <string name="nav_icon_sort_desc">Sortieren</string>
+    <string name="nav_icon_toggle_navigation_desc">Navigation umschalten</string>
+    <string name="categories_color_option_desc">Farboption %1$d</string>
+    <string name="date_range_start_desc">Startdatum bearbeiten: %1$s</string>
 </resources>

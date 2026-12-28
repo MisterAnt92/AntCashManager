@@ -768,4 +768,10 @@
     <string name="secret_animations_button_easter_egg">Ant easter egg</string>
     <string name="secret_animations_button_splash">Splash</string>
     <string name="secret_animations_button_skeleton">Loading</string>
+    <string name="nav_icon_search_desc">Search</string>
+    <string name="nav_icon_filter_desc">Filters</string>
+    <string name="nav_icon_sort_desc">Sort</string>
+    <string name="nav_icon_toggle_navigation_desc">Toggle navigation</string>
+    <string name="categories_color_option_desc">Color option %1$d</string>
+    <string name="date_range_start_desc">Edit start date: %1$s</string>
 </resources>

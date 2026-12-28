@@ -761,4 +761,10 @@
     <string name="secret_animations_button_easter_egg">चींटी ईस्टर एग</string>
     <string name="secret_animations_button_splash">स्प्लैश</string>
     <string name="secret_animations_button_skeleton">लोड हो रहा है</string>
+    <string name="nav_icon_search_desc">खोजें</string>
+    <string name="nav_icon_filter_desc">फ़िल्टर</string>
+    <string name="nav_icon_sort_desc">क्रमबद्ध करें</string>
+    <string name="nav_icon_toggle_navigation_desc">नेविगेशन टॉगल करें</string>
+    <string name="categories_color_option_desc">रंग विकल्प %1$d</string>
+    <string name="date_range_start_desc">आरंभ तिथि संपादित करें: %1$s</string>
 </resources>
