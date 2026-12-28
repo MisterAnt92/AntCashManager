@@ -1,5 +1,6 @@
 package com.antcashmanager.android.ui.screen.transactions.view
 
+import android.content.res.Configuration
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -55,6 +56,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
@@ -76,6 +78,7 @@ import com.antcashmanager.android.ui.components.layout.rememberAdaptiveLayoutInf
 import com.antcashmanager.android.ui.components.state.AntEmptyState
 import com.antcashmanager.android.ui.components.state.AntErrorState
 import com.antcashmanager.android.ui.components.text.AppText
+import com.antcashmanager.android.ui.theme.AntCashManagerTheme
 import com.antcashmanager.domain.model.Transaction
 import com.antcashmanager.domain.model.TransactionDisplayType
 import kotlinx.coroutines.launch
@@ -784,4 +787,49 @@ private object TransactionsScreenDefaults {
     val FilterHeaderFontWeight = FontWeight.SemiBold
     val FilterSectionSpacing = 6.dp
     val ListBottomSpacer = 80.dp
+}
+
+@Preview(showBackground = true, name = "TransactionsContent - Light")
+@Composable
+private fun TransactionsContentLightPreview() {
+    AntCashManagerTheme(dynamicColor = false) {
+        TransactionsContent(
+            params = TransactionsContentParams(
+                state = TransactionsState(),
+                onEvent = {},
+                navController = null,
+                transactionDisplayType = TransactionDisplayType.TREND,
+            ),
+        )
+    }
+}
+
+@Preview(showBackground = true, name = "TransactionsContent - Dark", uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Composable
+private fun TransactionsContentDarkPreview() {
+    AntCashManagerTheme(darkTheme = true, dynamicColor = false) {
+        TransactionsContent(
+            params = TransactionsContentParams(
+                state = TransactionsState(),
+                onEvent = {},
+                navController = null,
+                transactionDisplayType = TransactionDisplayType.TREND,
+            ),
+        )
+    }
+}
+
+@Preview(showBackground = true, name = "TransactionsContent - 2x", fontScale = 2.0f)
+@Composable
+private fun TransactionsContentLargeTextPreview() {
+    AntCashManagerTheme(dynamicColor = false) {
+        TransactionsContent(
+            params = TransactionsContentParams(
+                state = TransactionsState(),
+                onEvent = {},
+                navController = null,
+                transactionDisplayType = TransactionDisplayType.TREND,
+            ),
+        )
+    }
 }

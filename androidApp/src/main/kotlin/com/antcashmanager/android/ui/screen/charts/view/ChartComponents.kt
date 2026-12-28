@@ -1,5 +1,6 @@
 package com.antcashmanager.android.ui.screen.charts.view
 
+import android.content.res.Configuration
 import android.graphics.Paint
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -47,6 +48,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.antcashmanager.android.R
@@ -54,8 +56,10 @@ import com.antcashmanager.android.ui.components.layout.HorizontalSpacer
 import com.antcashmanager.android.ui.components.layout.SpacingSize
 import com.antcashmanager.android.ui.components.layout.rememberAdaptiveLayoutInfo
 import com.antcashmanager.android.ui.components.text.AppText
+import com.antcashmanager.android.ui.screen.charts.ChartData
 import com.antcashmanager.android.ui.screen.charts.MonthlyAmount
 import com.antcashmanager.android.ui.screen.charts.YearlyAmount
+import com.antcashmanager.android.ui.theme.AntCashManagerTheme
 import com.antcashmanager.android.ui.theme.LocalReduceMotion
 import com.antcashmanager.android.util.LocalAmountsMasked
 import com.antcashmanager.android.util.LocalCurrencyFormat
@@ -1108,5 +1112,158 @@ internal fun ZoomableYearlyBarChart(
                 )
             }
         }
+    }
+}
+
+@Preview(showBackground = true, name = "PieLegend - Light")
+@Composable
+private fun PieLegendLightPreview() {
+    AntCashManagerTheme(dynamicColor = false) {
+        PieLegend(data = mapOf("Spesa" to 420.0, "Casa" to 310.0, "Svago" to 120.0))
+    }
+}
+
+@Preview(showBackground = true, name = "PieLegend - Dark", uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Composable
+private fun PieLegendDarkPreview() {
+    AntCashManagerTheme(darkTheme = true, dynamicColor = false) {
+        PieLegend(data = mapOf("Spesa" to 420.0, "Casa" to 310.0, "Svago" to 120.0))
+    }
+}
+
+@Preview(showBackground = true, name = "PieLegend - 2x", fontScale = 2.0f)
+@Composable
+private fun PieLegendLargeTextPreview() {
+    AntCashManagerTheme(dynamicColor = false) {
+        PieLegend(data = mapOf("Spesa" to 420.0, "Casa" to 310.0, "Svago" to 120.0))
+    }
+}
+
+@Preview(showBackground = true, name = "BarChartLegend - Light")
+@Composable
+private fun BarChartLegendLightPreview() {
+    AntCashManagerTheme(dynamicColor = false) {
+        BarChartLegend()
+    }
+}
+
+@Preview(showBackground = true, name = "BarChartLegend - Dark", uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Composable
+private fun BarChartLegendDarkPreview() {
+    AntCashManagerTheme(darkTheme = true, dynamicColor = false) {
+        BarChartLegend()
+    }
+}
+
+@Preview(showBackground = true, name = "BarChartLegend - 2x", fontScale = 2.0f)
+@Composable
+private fun BarChartLegendLargeTextPreview() {
+    AntCashManagerTheme(dynamicColor = false) {
+        BarChartLegend()
+    }
+}
+
+@Preview(showBackground = true, name = "BarChart - Light")
+@Composable
+private fun BarChartLightPreview() {
+    AntCashManagerTheme(dynamicColor = false) {
+        BarChart(
+            data = listOf(MonthlyAmount("Gen", 1200.0, 900.0), MonthlyAmount("Feb", 1300.0, 1100.0)),
+            modifier = Modifier.size(width = 320.dp, height = 180.dp),
+        )
+    }
+}
+
+@Preview(showBackground = true, name = "BarChart - Dark", uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Composable
+private fun BarChartDarkPreview() {
+    AntCashManagerTheme(darkTheme = true, dynamicColor = false) {
+        BarChart(
+            data = listOf(MonthlyAmount("Gen", 1200.0, 900.0), MonthlyAmount("Feb", 1300.0, 1100.0)),
+            modifier = Modifier.size(width = 320.dp, height = 180.dp),
+        )
+    }
+}
+
+@Preview(showBackground = true, name = "BarChart - 2x", fontScale = 2.0f)
+@Composable
+private fun BarChartLargeTextPreview() {
+    AntCashManagerTheme(dynamicColor = false) {
+        BarChart(
+            data = listOf(MonthlyAmount("Gen", 1200.0, 900.0), MonthlyAmount("Feb", 1300.0, 1100.0)),
+            modifier = Modifier.size(width = 320.dp, height = 180.dp),
+        )
+    }
+}
+
+@Preview(showBackground = true, name = "ZoomableBarChart - Light")
+@Composable
+private fun ZoomableBarChartLightPreview() {
+    AntCashManagerTheme(dynamicColor = false) {
+        ZoomableBarChart(
+            data = listOf(MonthlyAmount("Gen", 1200.0, 900.0), MonthlyAmount("Feb", 1300.0, 1100.0)),
+            modifier = Modifier.size(width = 320.dp, height = 180.dp),
+            zoomEnabled = true,
+        )
+    }
+}
+
+@Preview(showBackground = true, name = "ZoomableBarChart - Dark", uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Composable
+private fun ZoomableBarChartDarkPreview() {
+    AntCashManagerTheme(darkTheme = true, dynamicColor = false) {
+        ZoomableBarChart(
+            data = listOf(MonthlyAmount("Gen", 1200.0, 900.0), MonthlyAmount("Feb", 1300.0, 1100.0)),
+            modifier = Modifier.size(width = 320.dp, height = 180.dp),
+            zoomEnabled = true,
+        )
+    }
+}
+
+@Preview(showBackground = true, name = "ZoomableBarChart - 2x", fontScale = 2.0f)
+@Composable
+private fun ZoomableBarChartLargeTextPreview() {
+    AntCashManagerTheme(dynamicColor = false) {
+        ZoomableBarChart(
+            data = listOf(MonthlyAmount("Gen", 1200.0, 900.0), MonthlyAmount("Feb", 1300.0, 1100.0)),
+            modifier = Modifier.size(width = 320.dp, height = 180.dp),
+            zoomEnabled = true,
+        )
+    }
+}
+
+@Preview(showBackground = true, name = "ZoomableYearlyBarChart - Light")
+@Composable
+private fun ZoomableYearlyBarChartLightPreview() {
+    AntCashManagerTheme(dynamicColor = false) {
+        ZoomableYearlyBarChart(
+            data = listOf(YearlyAmount(2024, "2024", 14000.0, 11000.0), YearlyAmount(2025, "2025", 15000.0, 12500.0)),
+            modifier = Modifier.size(width = 320.dp, height = 180.dp),
+            zoomEnabled = true,
+        )
+    }
+}
+
+@Preview(showBackground = true, name = "ZoomableYearlyBarChart - Dark", uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Composable
+private fun ZoomableYearlyBarChartDarkPreview() {
+    AntCashManagerTheme(darkTheme = true, dynamicColor = false) {
+        ZoomableYearlyBarChart(
+            data = listOf(YearlyAmount(2024, "2024", 14000.0, 11000.0), YearlyAmount(2025, "2025", 15000.0, 12500.0)),
+            modifier = Modifier.size(width = 320.dp, height = 180.dp),
+            zoomEnabled = true,
+        )
+    }
+}
+
+@Preview(showBackground = true, name = "ZoomableYearlyBarChart - 2x", fontScale = 2.0f)
+@Composable
+private fun ZoomableYearlyBarChartLargeTextPreview() {
+    AntCashManagerTheme(dynamicColor = false) {
+        ZoomableYearlyBarChart(
+            data = listOf(YearlyAmount(2024, "2024", 14000.0, 11000.0), YearlyAmount(2025, "2025", 15000.0, 12500.0)),
+            modifier = Modifier.size(width = 320.dp, height = 180.dp),
+            zoomEnabled = true,
+        )
     }
 }

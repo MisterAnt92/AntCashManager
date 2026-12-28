@@ -1,5 +1,6 @@
 package com.antcashmanager.android.ui.screen.home
 
+import android.content.res.Configuration
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.material3.DatePicker
@@ -16,8 +17,10 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
+import androidx.navigation.compose.rememberNavController
 import com.antcashmanager.android.BuildConfig
 import com.antcashmanager.android.R
 import com.antcashmanager.android.navigation.LocalScreenHeaderConfigCallback
@@ -37,6 +40,7 @@ import com.antcashmanager.android.ui.screen.home.transactionDetail.TransactionDe
 import com.antcashmanager.android.ui.screen.home.view.HomeListPane
 import com.antcashmanager.android.ui.screen.home.view.HomeSkeletonLoader
 import com.antcashmanager.android.ui.screen.home.view.HomeTopCardsOrderDialog
+import com.antcashmanager.android.ui.theme.AntCashManagerTheme
 import org.koin.androidx.compose.koinViewModel
 
 // ══════════════════════════════════════════════════════════════════════════════
@@ -217,5 +221,53 @@ private fun HomeDatePickerDialog(
         },
     ) {
         DatePicker(state = datePickerState)
+    }
+}
+
+@Preview(showBackground = true, name = "HomeContent - Light")
+@Composable
+private fun HomeContentLightPreview() {
+    AntCashManagerTheme(dynamicColor = false) {
+        HomeContent(state = HomeState(), onEvent = {}, navController = rememberNavController())
+    }
+}
+
+@Preview(showBackground = true, name = "HomeContent - Dark", uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Composable
+private fun HomeContentDarkPreview() {
+    AntCashManagerTheme(darkTheme = true, dynamicColor = false) {
+        HomeContent(state = HomeState(), onEvent = {}, navController = rememberNavController())
+    }
+}
+
+@Preview(showBackground = true, name = "HomeContent - 2x", fontScale = 2.0f)
+@Composable
+private fun HomeContentLargeTextPreview() {
+    AntCashManagerTheme(dynamicColor = false) {
+        HomeContent(state = HomeState(), onEvent = {}, navController = rememberNavController())
+    }
+}
+
+@Preview(showBackground = true, name = "HomeDatePickerDialog - Light")
+@Composable
+private fun HomeDatePickerDialogLightPreview() {
+    AntCashManagerTheme(dynamicColor = false) {
+        HomeDatePickerDialog(initialDate = 1_700_000_000_000L, onConfirm = {}, onDismiss = {})
+    }
+}
+
+@Preview(showBackground = true, name = "HomeDatePickerDialog - Dark", uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Composable
+private fun HomeDatePickerDialogDarkPreview() {
+    AntCashManagerTheme(darkTheme = true, dynamicColor = false) {
+        HomeDatePickerDialog(initialDate = 1_700_000_000_000L, onConfirm = {}, onDismiss = {})
+    }
+}
+
+@Preview(showBackground = true, name = "HomeDatePickerDialog - 2x", fontScale = 2.0f)
+@Composable
+private fun HomeDatePickerDialogLargeTextPreview() {
+    AntCashManagerTheme(dynamicColor = false) {
+        HomeDatePickerDialog(initialDate = 1_700_000_000_000L, onConfirm = {}, onDismiss = {})
     }
 }

@@ -1,5 +1,6 @@
 package com.antcashmanager.android.ui.screen.home.view
 
+import android.content.res.Configuration
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -13,6 +14,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowUpward
 import androidx.compose.material3.FloatingActionButton
@@ -28,6 +30,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.antcashmanager.android.R
@@ -45,6 +48,7 @@ import com.antcashmanager.android.ui.screen.home.model.HomeTopCardType
 import androidx.compose.foundation.layout.Box
 import com.antcashmanager.android.navigation.LocalRevealState
 import com.antcashmanager.android.ui.screen.tutorial.TutorialKey
+import com.antcashmanager.android.ui.theme.AntCashManagerTheme
 import com.svenjacobs.reveal.revealable
 import kotlinx.coroutines.launch
 import kotlin.math.abs
@@ -232,5 +236,80 @@ private fun TopCard(
 
         HomeTopCardType.MEAL_VOUCHERS ->
             state.mealVoucherSummary?.let { MealVoucherCard(summary = it) }
+    }
+}
+
+@Preview(showBackground = true, name = "HomeListPane - Light")
+@Composable
+private fun HomeListPaneLightPreview() {
+    AntCashManagerTheme(dynamicColor = false) {
+        HomeListPane(
+            state = HomeState(),
+            onEvent = {},
+            listState = rememberLazyListState(),
+            horizontalPadding = 16.dp,
+            isExpanded = false,
+            onFromDateEdit = {},
+            onToDateEdit = {},
+            onTransactionClick = {},
+        )
+    }
+}
+
+@Preview(showBackground = true, name = "HomeListPane - Dark", uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Composable
+private fun HomeListPaneDarkPreview() {
+    AntCashManagerTheme(darkTheme = true, dynamicColor = false) {
+        HomeListPane(
+            state = HomeState(),
+            onEvent = {},
+            listState = rememberLazyListState(),
+            horizontalPadding = 16.dp,
+            isExpanded = false,
+            onFromDateEdit = {},
+            onToDateEdit = {},
+            onTransactionClick = {},
+        )
+    }
+}
+
+@Preview(showBackground = true, name = "HomeListPane - 2x", fontScale = 2.0f)
+@Composable
+private fun HomeListPaneLargeTextPreview() {
+    AntCashManagerTheme(dynamicColor = false) {
+        HomeListPane(
+            state = HomeState(),
+            onEvent = {},
+            listState = rememberLazyListState(),
+            horizontalPadding = 16.dp,
+            isExpanded = false,
+            onFromDateEdit = {},
+            onToDateEdit = {},
+            onTransactionClick = {},
+        )
+    }
+}
+
+@Preview(showBackground = true, name = "TopCard - Light")
+@Composable
+private fun TopCardLightPreview() {
+    AntCashManagerTheme(dynamicColor = false) {
+        TopCard(type = HomeTopCardType.BALANCE, state = HomeState())
+    }
+}
+
+@Preview(showBackground = true, name = "TopCard - Dark", uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Composable
+private fun TopCardDarkPreview() {
+    AntCashManagerTheme(darkTheme = true, dynamicColor = false) {
+        TopCard(type = HomeTopCardType.BALANCE, state = HomeState())
+    }
+}
+
+@Preview(showBackground = true, name = "TopCard - 2x", fontScale = 2.0f)
+@Composable
+private fun TopCardLargeTextPreview() {
+    AntCashManagerTheme(dynamicColor = false) {
+        TopCard(type = HomeTopCardType.BALANCE, state = HomeState())
     }
 }

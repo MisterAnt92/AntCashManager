@@ -1,5 +1,6 @@
 package com.antcashmanager.android.ui.screen.home.view
 
+import android.content.res.Configuration
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -18,11 +19,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.antcashmanager.android.R
 import com.antcashmanager.android.ui.components.animation.AnimatedCard
 import com.antcashmanager.android.ui.components.text.AppText
 import com.antcashmanager.android.ui.components.text.CompactMoneyText
+import com.antcashmanager.android.ui.theme.AntCashManagerTheme
 import com.antcashmanager.domain.model.MealVoucherSummary
 
 @Composable
@@ -136,5 +139,56 @@ fun MealVoucherCard(
                 )
             }
         }
+    }
+}
+
+@Preview(showBackground = true, name = "MealVoucherCard - Light")
+@Composable
+private fun MealVoucherCardLightPreview() {
+    AntCashManagerTheme(dynamicColor = false) {
+        MealVoucherCard(
+            summary = MealVoucherSummary(
+                received = 10,
+                used = 4,
+                remaining = 6,
+                voucherValue = 5.29,
+                remainingValue = 31.74,
+                usedValue = 21.16,
+            ),
+        )
+    }
+}
+
+@Preview(showBackground = true, name = "MealVoucherCard - Dark", uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Composable
+private fun MealVoucherCardDarkPreview() {
+    AntCashManagerTheme(darkTheme = true, dynamicColor = false) {
+        MealVoucherCard(
+            summary = MealVoucherSummary(
+                received = 10,
+                used = 4,
+                remaining = 6,
+                voucherValue = 5.29,
+                remainingValue = 31.74,
+                usedValue = 21.16,
+            ),
+        )
+    }
+}
+
+@Preview(showBackground = true, name = "MealVoucherCard - 2x", fontScale = 2.0f)
+@Composable
+private fun MealVoucherCardLargeTextPreview() {
+    AntCashManagerTheme(dynamicColor = false) {
+        MealVoucherCard(
+            summary = MealVoucherSummary(
+                received = 10,
+                used = 4,
+                remaining = 6,
+                voucherValue = 5.29,
+                remainingValue = 31.74,
+                usedValue = 21.16,
+            ),
+        )
     }
 }

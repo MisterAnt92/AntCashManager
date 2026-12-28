@@ -1,13 +1,16 @@
 package com.antcashmanager.android.ui.screen.transactions.addImport.view
 
+import android.content.res.Configuration
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.tooling.preview.Preview
 import com.antcashmanager.android.R
 import com.antcashmanager.android.ui.components.input.AutocompleteTextField
 import com.antcashmanager.android.ui.components.layout.SpacingSize
 import com.antcashmanager.android.ui.components.layout.VerticalSpacer
+import com.antcashmanager.android.ui.theme.AntCashManagerTheme
 
 /**
  * Composable per i campi opzionali nella form di aggiunta/modifica transazione.
@@ -73,4 +76,58 @@ internal fun DetailsOptionalFieldsSection(
         label = stringResource(R.string.add_transaction_location_label),
         modifier = Modifier.fillMaxWidth(),
     )
+}
+
+@Preview(showBackground = true, name = "DetailsOptionalFieldsSection - Light")
+@Composable
+private fun DetailsOptionalFieldsSectionLightPreview() {
+    AntCashManagerTheme(dynamicColor = false) {
+        DetailsOptionalFieldsSection(
+            notes = "Cena con amici",
+            payee = "Trattoria",
+            location = "Milano",
+            notesSuggestions = emptyList(),
+            payeeSuggestions = listOf("Trattoria"),
+            locationSuggestions = listOf("Milano"),
+            onNotesChanged = {},
+            onPayeeChanged = {},
+            onLocationChanged = {},
+        )
+    }
+}
+
+@Preview(showBackground = true, name = "DetailsOptionalFieldsSection - Dark", uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Composable
+private fun DetailsOptionalFieldsSectionDarkPreview() {
+    AntCashManagerTheme(darkTheme = true, dynamicColor = false) {
+        DetailsOptionalFieldsSection(
+            notes = "Cena con amici",
+            payee = "Trattoria",
+            location = "Milano",
+            notesSuggestions = emptyList(),
+            payeeSuggestions = listOf("Trattoria"),
+            locationSuggestions = listOf("Milano"),
+            onNotesChanged = {},
+            onPayeeChanged = {},
+            onLocationChanged = {},
+        )
+    }
+}
+
+@Preview(showBackground = true, name = "DetailsOptionalFieldsSection - 2x", fontScale = 2.0f)
+@Composable
+private fun DetailsOptionalFieldsSectionLargeTextPreview() {
+    AntCashManagerTheme(dynamicColor = false) {
+        DetailsOptionalFieldsSection(
+            notes = "Cena con amici",
+            payee = "Trattoria",
+            location = "Milano",
+            notesSuggestions = emptyList(),
+            payeeSuggestions = listOf("Trattoria"),
+            locationSuggestions = listOf("Milano"),
+            onNotesChanged = {},
+            onPayeeChanged = {},
+            onLocationChanged = {},
+        )
+    }
 }

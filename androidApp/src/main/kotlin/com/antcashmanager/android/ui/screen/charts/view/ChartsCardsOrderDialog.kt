@@ -1,5 +1,6 @@
 package com.antcashmanager.android.ui.screen.charts.view
 
+import android.content.res.Configuration
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -13,11 +14,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.antcashmanager.android.R
 import com.antcashmanager.android.ui.components.button.ReorderButtons
 import com.antcashmanager.android.ui.components.text.AppText
 import com.antcashmanager.android.ui.screen.charts.model.ChartCardType
+import com.antcashmanager.android.ui.theme.AntCashManagerTheme
 
 /**
  * Dialog to reorder chart cards in Charts Screen.
@@ -93,4 +96,46 @@ fun ChartsCardsOrderDialog(
             }
         },
     )
+}
+
+@Preview(showBackground = true, name = "ChartsCardsOrderDialog - Light")
+@Composable
+private fun ChartsCardsOrderDialogLightPreview() {
+    AntCashManagerTheme(dynamicColor = false) {
+        ChartsCardsOrderDialog(
+            order = ChartCardType.entries.toList(),
+            onMoveUp = {},
+            onMoveDown = {},
+            onDismiss = {},
+            onConfirm = {},
+        )
+    }
+}
+
+@Preview(showBackground = true, name = "ChartsCardsOrderDialog - Dark", uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Composable
+private fun ChartsCardsOrderDialogDarkPreview() {
+    AntCashManagerTheme(darkTheme = true, dynamicColor = false) {
+        ChartsCardsOrderDialog(
+            order = ChartCardType.entries.toList(),
+            onMoveUp = {},
+            onMoveDown = {},
+            onDismiss = {},
+            onConfirm = {},
+        )
+    }
+}
+
+@Preview(showBackground = true, name = "ChartsCardsOrderDialog - 2x", fontScale = 2.0f)
+@Composable
+private fun ChartsCardsOrderDialogLargeTextPreview() {
+    AntCashManagerTheme(dynamicColor = false) {
+        ChartsCardsOrderDialog(
+            order = ChartCardType.entries.toList(),
+            onMoveUp = {},
+            onMoveDown = {},
+            onDismiss = {},
+            onConfirm = {},
+        )
+    }
 }

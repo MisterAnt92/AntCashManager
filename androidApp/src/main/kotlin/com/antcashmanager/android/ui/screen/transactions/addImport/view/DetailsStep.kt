@@ -1,5 +1,6 @@
 package com.antcashmanager.android.ui.screen.transactions.addImport.view
 
+import android.content.res.Configuration
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -30,6 +31,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.antcashmanager.android.R
@@ -40,6 +42,9 @@ import com.antcashmanager.android.ui.components.layout.VerticalSpacer
 import com.antcashmanager.android.ui.components.text.AppText
 import com.antcashmanager.android.ui.screen.transactions.addImport.AddTransactionState
 import com.antcashmanager.android.ui.screen.transactions.addImport.event.AddTransactionEvent
+import com.antcashmanager.android.ui.theme.AntCashManagerTheme
+import com.antcashmanager.domain.model.Category
+import com.antcashmanager.domain.model.PaymentType
 import com.antcashmanager.domain.model.TransactionType
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
@@ -331,5 +336,56 @@ internal fun DetailsStep(
             }
             VerticalSpacer(SpacingSize.MD)
         }
+    }
+}
+
+@Preview(showBackground = true, name = "DetailsStep - Light")
+@Composable
+private fun DetailsStepLightPreview() {
+    AntCashManagerTheme(dynamicColor = false) {
+        DetailsStep(
+            state = AddTransactionState(
+                selectedCategory = Category(id = 1L, name = "Spesa", icon = "🛒", color = 0xFF4CAF50L, type = "EXPENSE", isDefault = true, sortOrder = 1, isHidden = false),
+                selectedType = TransactionType.EXPENSE,
+                title = "Cena",
+                amount = "42.50",
+            ),
+            onEvent = {},
+            onNavigateBack = {},
+        )
+    }
+}
+
+@Preview(showBackground = true, name = "DetailsStep - Dark", uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Composable
+private fun DetailsStepDarkPreview() {
+    AntCashManagerTheme(darkTheme = true, dynamicColor = false) {
+        DetailsStep(
+            state = AddTransactionState(
+                selectedCategory = Category(id = 1L, name = "Spesa", icon = "🛒", color = 0xFF4CAF50L, type = "EXPENSE", isDefault = true, sortOrder = 1, isHidden = false),
+                selectedType = TransactionType.EXPENSE,
+                title = "Cena",
+                amount = "42.50",
+            ),
+            onEvent = {},
+            onNavigateBack = {},
+        )
+    }
+}
+
+@Preview(showBackground = true, name = "DetailsStep - 2x", fontScale = 2.0f)
+@Composable
+private fun DetailsStepLargeTextPreview() {
+    AntCashManagerTheme(dynamicColor = false) {
+        DetailsStep(
+            state = AddTransactionState(
+                selectedCategory = Category(id = 1L, name = "Spesa", icon = "🛒", color = 0xFF4CAF50L, type = "EXPENSE", isDefault = true, sortOrder = 1, isHidden = false),
+                selectedType = TransactionType.EXPENSE,
+                title = "Cena",
+                amount = "42.50",
+            ),
+            onEvent = {},
+            onNavigateBack = {},
+        )
     }
 }

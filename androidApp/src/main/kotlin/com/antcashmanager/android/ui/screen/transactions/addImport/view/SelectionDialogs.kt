@@ -1,5 +1,6 @@
 package com.antcashmanager.android.ui.screen.transactions.addImport.view
 
+import android.content.res.Configuration
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -21,10 +22,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.antcashmanager.android.R
 import com.antcashmanager.android.ui.components.card.AppCategoryCard
 import com.antcashmanager.android.ui.components.text.AppText
+import com.antcashmanager.android.ui.theme.AntCashManagerTheme
 import com.antcashmanager.domain.model.Category
 import com.antcashmanager.domain.model.PaymentType
 import com.antcashmanager.domain.model.TransactionType
@@ -220,5 +223,125 @@ internal fun PaymentTypeRadioButton(
             style = MaterialTheme.typography.bodyLarge,
             modifier = Modifier.weight(1f),
         )
+    }
+}
+
+@Preview(showBackground = true, name = "CategorySelectionDialog - Light")
+@Composable
+private fun CategorySelectionDialogLightPreview() {
+    AntCashManagerTheme(dynamicColor = false) {
+        CategorySelectionDialog(categories = listOf(Category(id = 1L, name = "Spesa", icon = "🛒", color = 0xFF4CAF50L, type = "EXPENSE", isDefault = true, sortOrder = 1, isHidden = false)), selectedCategory = Category(id = 1L, name = "Spesa", icon = "🛒", color = 0xFF4CAF50L, type = "EXPENSE", isDefault = true, sortOrder = 1, isHidden = false), onSelectCategory = {}, onDismiss = {})
+    }
+}
+
+@Preview(showBackground = true, name = "CategorySelectionDialog - Dark", uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Composable
+private fun CategorySelectionDialogDarkPreview() {
+    AntCashManagerTheme(darkTheme = true, dynamicColor = false) {
+        CategorySelectionDialog(categories = listOf(Category(id = 1L, name = "Spesa", icon = "🛒", color = 0xFF4CAF50L, type = "EXPENSE", isDefault = true, sortOrder = 1, isHidden = false)), selectedCategory = Category(id = 1L, name = "Spesa", icon = "🛒", color = 0xFF4CAF50L, type = "EXPENSE", isDefault = true, sortOrder = 1, isHidden = false), onSelectCategory = {}, onDismiss = {})
+    }
+}
+
+@Preview(showBackground = true, name = "CategorySelectionDialog - 2x", fontScale = 2.0f)
+@Composable
+private fun CategorySelectionDialogLargeTextPreview() {
+    AntCashManagerTheme(dynamicColor = false) {
+        CategorySelectionDialog(categories = listOf(Category(id = 1L, name = "Spesa", icon = "🛒", color = 0xFF4CAF50L, type = "EXPENSE", isDefault = true, sortOrder = 1, isHidden = false)), selectedCategory = Category(id = 1L, name = "Spesa", icon = "🛒", color = 0xFF4CAF50L, type = "EXPENSE", isDefault = true, sortOrder = 1, isHidden = false), onSelectCategory = {}, onDismiss = {})
+    }
+}
+
+@Preview(showBackground = true, name = "TypeSelectionDialog - Light")
+@Composable
+private fun TypeSelectionDialogLightPreview() {
+    AntCashManagerTheme(dynamicColor = false) {
+        TypeSelectionDialog(selectedType = TransactionType.EXPENSE, onSelectType = {}, onDismiss = {})
+    }
+}
+
+@Preview(showBackground = true, name = "TypeSelectionDialog - Dark", uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Composable
+private fun TypeSelectionDialogDarkPreview() {
+    AntCashManagerTheme(darkTheme = true, dynamicColor = false) {
+        TypeSelectionDialog(selectedType = TransactionType.EXPENSE, onSelectType = {}, onDismiss = {})
+    }
+}
+
+@Preview(showBackground = true, name = "TypeSelectionDialog - 2x", fontScale = 2.0f)
+@Composable
+private fun TypeSelectionDialogLargeTextPreview() {
+    AntCashManagerTheme(dynamicColor = false) {
+        TypeSelectionDialog(selectedType = TransactionType.EXPENSE, onSelectType = {}, onDismiss = {})
+    }
+}
+
+@Preview(showBackground = true, name = "TypeRadioButton - Light")
+@Composable
+private fun TypeRadioButtonLightPreview() {
+    AntCashManagerTheme(dynamicColor = false) {
+        TypeRadioButton(type = TransactionType.INCOME, isSelected = true, onClick = {})
+    }
+}
+
+@Preview(showBackground = true, name = "TypeRadioButton - Dark", uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Composable
+private fun TypeRadioButtonDarkPreview() {
+    AntCashManagerTheme(darkTheme = true, dynamicColor = false) {
+        TypeRadioButton(type = TransactionType.INCOME, isSelected = true, onClick = {})
+    }
+}
+
+@Preview(showBackground = true, name = "TypeRadioButton - 2x", fontScale = 2.0f)
+@Composable
+private fun TypeRadioButtonLargeTextPreview() {
+    AntCashManagerTheme(dynamicColor = false) {
+        TypeRadioButton(type = TransactionType.INCOME, isSelected = true, onClick = {})
+    }
+}
+
+@Preview(showBackground = true, name = "PaymentTypeSelectionDialog - Light")
+@Composable
+private fun PaymentTypeSelectionDialogLightPreview() {
+    AntCashManagerTheme(dynamicColor = false) {
+        PaymentTypeSelectionDialog(selectedPaymentType = PaymentType.CASH, onSelectPaymentType = {}, onDismiss = {})
+    }
+}
+
+@Preview(showBackground = true, name = "PaymentTypeSelectionDialog - Dark", uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Composable
+private fun PaymentTypeSelectionDialogDarkPreview() {
+    AntCashManagerTheme(darkTheme = true, dynamicColor = false) {
+        PaymentTypeSelectionDialog(selectedPaymentType = PaymentType.CASH, onSelectPaymentType = {}, onDismiss = {})
+    }
+}
+
+@Preview(showBackground = true, name = "PaymentTypeSelectionDialog - 2x", fontScale = 2.0f)
+@Composable
+private fun PaymentTypeSelectionDialogLargeTextPreview() {
+    AntCashManagerTheme(dynamicColor = false) {
+        PaymentTypeSelectionDialog(selectedPaymentType = PaymentType.CASH, onSelectPaymentType = {}, onDismiss = {})
+    }
+}
+
+@Preview(showBackground = true, name = "PaymentTypeRadioButton - Light")
+@Composable
+private fun PaymentTypeRadioButtonLightPreview() {
+    AntCashManagerTheme(dynamicColor = false) {
+        PaymentTypeRadioButton(paymentType = PaymentType.CASH, isSelected = true, onClick = {})
+    }
+}
+
+@Preview(showBackground = true, name = "PaymentTypeRadioButton - Dark", uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Composable
+private fun PaymentTypeRadioButtonDarkPreview() {
+    AntCashManagerTheme(darkTheme = true, dynamicColor = false) {
+        PaymentTypeRadioButton(paymentType = PaymentType.CASH, isSelected = true, onClick = {})
+    }
+}
+
+@Preview(showBackground = true, name = "PaymentTypeRadioButton - 2x", fontScale = 2.0f)
+@Composable
+private fun PaymentTypeRadioButtonLargeTextPreview() {
+    AntCashManagerTheme(dynamicColor = false) {
+        PaymentTypeRadioButton(paymentType = PaymentType.CASH, isSelected = true, onClick = {})
     }
 }

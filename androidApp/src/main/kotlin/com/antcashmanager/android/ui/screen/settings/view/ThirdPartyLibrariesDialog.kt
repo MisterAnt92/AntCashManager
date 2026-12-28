@@ -2,6 +2,7 @@ package com.antcashmanager.android.ui.screen.settings.view
 
 import android.content.Context
 import android.content.Intent
+import android.content.res.Configuration
 import android.net.Uri
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -14,13 +15,16 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.antcashmanager.android.R
 import com.antcashmanager.android.ui.components.common.AppListItem
 import com.antcashmanager.android.ui.components.text.AppText
 import com.antcashmanager.android.ui.screen.settings.model.thirdPartyLibraries
+import com.antcashmanager.android.ui.theme.AntCashManagerTheme
 
 @Composable
 fun ThirdPartyLibrariesDialog(
@@ -64,4 +68,28 @@ fun ThirdPartyLibrariesDialog(
             TextButton(onClick = onDismiss) { AppText(stringResource(R.string.common_close)) }
         },
     )
+}
+
+@Preview(showBackground = true, name = "ThirdPartyLibrariesDialog - Light")
+@Composable
+private fun ThirdPartyLibrariesDialogLightPreview() {
+    AntCashManagerTheme(dynamicColor = false) {
+        ThirdPartyLibrariesDialog(context = LocalContext.current, onDismiss = {})
+    }
+}
+
+@Preview(showBackground = true, name = "ThirdPartyLibrariesDialog - Dark", uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Composable
+private fun ThirdPartyLibrariesDialogDarkPreview() {
+    AntCashManagerTheme(darkTheme = true, dynamicColor = false) {
+        ThirdPartyLibrariesDialog(context = LocalContext.current, onDismiss = {})
+    }
+}
+
+@Preview(showBackground = true, name = "ThirdPartyLibrariesDialog - 2x", fontScale = 2.0f)
+@Composable
+private fun ThirdPartyLibrariesDialogLargeTextPreview() {
+    AntCashManagerTheme(dynamicColor = false) {
+        ThirdPartyLibrariesDialog(context = LocalContext.current, onDismiss = {})
+    }
 }

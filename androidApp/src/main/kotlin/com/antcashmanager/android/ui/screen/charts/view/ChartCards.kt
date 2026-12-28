@@ -1,10 +1,12 @@
 package com.antcashmanager.android.ui.screen.charts.view
 
+import android.content.res.Configuration
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
@@ -17,12 +19,15 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.antcashmanager.android.R
 import com.antcashmanager.android.ui.components.layout.SpacingSize
 import com.antcashmanager.android.ui.components.layout.VerticalSpacer
 import com.antcashmanager.android.ui.components.text.AppText
 import com.antcashmanager.android.ui.screen.charts.ChartData
+import com.antcashmanager.android.ui.screen.charts.MonthlyAmount
+import com.antcashmanager.android.ui.theme.AntCashManagerTheme
 import com.antcashmanager.android.util.LocalCurrencyFormat
 import com.antcashmanager.android.util.formatAmount
 import com.antcashmanager.android.util.translateWeekday
@@ -305,5 +310,197 @@ internal fun WeekdayExpenseCard(
                 }
             }
         }
+    }
+}
+
+@Preview(showBackground = true, name = "SpendingForecastCard - Light")
+@Composable
+private fun SpendingForecastCardLightPreview() {
+    AntCashManagerTheme(dynamicColor = false) {
+        SpendingForecastCard(
+            chartData = ChartData(
+            totalIncome = 2500.0,
+            totalExpense = 1800.0,
+            expenseByCategory = mapOf("Spesa" to 420.0, "Casa" to 310.0, "Svago" to 120.0),
+            monthlyData = listOf(MonthlyAmount("Gen", 1200.0, 900.0), MonthlyAmount("Feb", 1300.0, 900.0)),
+            expenseByWeekday = mapOf(0 to 40.0, 1 to 55.0, 2 to 30.0, 3 to 70.0, 4 to 25.0),
+            ),
+        )
+    }
+}
+
+@Preview(showBackground = true, name = "SpendingForecastCard - Dark", uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Composable
+private fun SpendingForecastCardDarkPreview() {
+    AntCashManagerTheme(darkTheme = true, dynamicColor = false) {
+        SpendingForecastCard(
+            chartData = ChartData(
+            totalIncome = 2500.0,
+            totalExpense = 1800.0,
+            expenseByCategory = mapOf("Spesa" to 420.0, "Casa" to 310.0, "Svago" to 120.0),
+            monthlyData = listOf(MonthlyAmount("Gen", 1200.0, 900.0), MonthlyAmount("Feb", 1300.0, 900.0)),
+            expenseByWeekday = mapOf(0 to 40.0, 1 to 55.0, 2 to 30.0, 3 to 70.0, 4 to 25.0),
+            ),
+        )
+    }
+}
+
+@Preview(showBackground = true, name = "SpendingForecastCard - 2x", fontScale = 2.0f)
+@Composable
+private fun SpendingForecastCardLargeTextPreview() {
+    AntCashManagerTheme(dynamicColor = false) {
+        SpendingForecastCard(
+            chartData = ChartData(
+            totalIncome = 2500.0,
+            totalExpense = 1800.0,
+            expenseByCategory = mapOf("Spesa" to 420.0, "Casa" to 310.0, "Svago" to 120.0),
+            monthlyData = listOf(MonthlyAmount("Gen", 1200.0, 900.0), MonthlyAmount("Feb", 1300.0, 900.0)),
+            expenseByWeekday = mapOf(0 to 40.0, 1 to 55.0, 2 to 30.0, 3 to 70.0, 4 to 25.0),
+            ),
+        )
+    }
+}
+
+@Preview(showBackground = true, name = "QuickStatsCard - Light")
+@Composable
+private fun QuickStatsCardLightPreview() {
+    AntCashManagerTheme(dynamicColor = false) {
+        QuickStatsCard(
+            chartData = ChartData(
+            totalIncome = 2500.0,
+            totalExpense = 1800.0,
+            expenseByCategory = mapOf("Spesa" to 420.0, "Casa" to 310.0, "Svago" to 120.0),
+            monthlyData = listOf(MonthlyAmount("Gen", 1200.0, 900.0), MonthlyAmount("Feb", 1300.0, 900.0)),
+            expenseByWeekday = mapOf(0 to 40.0, 1 to 55.0, 2 to 30.0, 3 to 70.0, 4 to 25.0),
+            ),
+        )
+    }
+}
+
+@Preview(showBackground = true, name = "QuickStatsCard - Dark", uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Composable
+private fun QuickStatsCardDarkPreview() {
+    AntCashManagerTheme(darkTheme = true, dynamicColor = false) {
+        QuickStatsCard(
+            chartData = ChartData(
+            totalIncome = 2500.0,
+            totalExpense = 1800.0,
+            expenseByCategory = mapOf("Spesa" to 420.0, "Casa" to 310.0, "Svago" to 120.0),
+            monthlyData = listOf(MonthlyAmount("Gen", 1200.0, 900.0), MonthlyAmount("Feb", 1300.0, 900.0)),
+            expenseByWeekday = mapOf(0 to 40.0, 1 to 55.0, 2 to 30.0, 3 to 70.0, 4 to 25.0),
+            ),
+        )
+    }
+}
+
+@Preview(showBackground = true, name = "QuickStatsCard - 2x", fontScale = 2.0f)
+@Composable
+private fun QuickStatsCardLargeTextPreview() {
+    AntCashManagerTheme(dynamicColor = false) {
+        QuickStatsCard(
+            chartData = ChartData(
+            totalIncome = 2500.0,
+            totalExpense = 1800.0,
+            expenseByCategory = mapOf("Spesa" to 420.0, "Casa" to 310.0, "Svago" to 120.0),
+            monthlyData = listOf(MonthlyAmount("Gen", 1200.0, 900.0), MonthlyAmount("Feb", 1300.0, 900.0)),
+            expenseByWeekday = mapOf(0 to 40.0, 1 to 55.0, 2 to 30.0, 3 to 70.0, 4 to 25.0),
+            ),
+        )
+    }
+}
+
+@Preview(showBackground = true, name = "DailyExpenseLineChartCard - Light")
+@Composable
+private fun DailyExpenseLineChartCardLightPreview() {
+    AntCashManagerTheme(dynamicColor = false) {
+        DailyExpenseLineChartCard(
+            chartData = ChartData(
+            totalIncome = 2500.0,
+            totalExpense = 1800.0,
+            expenseByCategory = mapOf("Spesa" to 420.0, "Casa" to 310.0, "Svago" to 120.0),
+            monthlyData = listOf(MonthlyAmount("Gen", 1200.0, 900.0), MonthlyAmount("Feb", 1300.0, 900.0)),
+            expenseByWeekday = mapOf(0 to 40.0, 1 to 55.0, 2 to 30.0, 3 to 70.0, 4 to 25.0),
+            ),
+        )
+    }
+}
+
+@Preview(showBackground = true, name = "DailyExpenseLineChartCard - Dark", uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Composable
+private fun DailyExpenseLineChartCardDarkPreview() {
+    AntCashManagerTheme(darkTheme = true, dynamicColor = false) {
+        DailyExpenseLineChartCard(
+            chartData = ChartData(
+            totalIncome = 2500.0,
+            totalExpense = 1800.0,
+            expenseByCategory = mapOf("Spesa" to 420.0, "Casa" to 310.0, "Svago" to 120.0),
+            monthlyData = listOf(MonthlyAmount("Gen", 1200.0, 900.0), MonthlyAmount("Feb", 1300.0, 900.0)),
+            expenseByWeekday = mapOf(0 to 40.0, 1 to 55.0, 2 to 30.0, 3 to 70.0, 4 to 25.0),
+            ),
+        )
+    }
+}
+
+@Preview(showBackground = true, name = "DailyExpenseLineChartCard - 2x", fontScale = 2.0f)
+@Composable
+private fun DailyExpenseLineChartCardLargeTextPreview() {
+    AntCashManagerTheme(dynamicColor = false) {
+        DailyExpenseLineChartCard(
+            chartData = ChartData(
+            totalIncome = 2500.0,
+            totalExpense = 1800.0,
+            expenseByCategory = mapOf("Spesa" to 420.0, "Casa" to 310.0, "Svago" to 120.0),
+            monthlyData = listOf(MonthlyAmount("Gen", 1200.0, 900.0), MonthlyAmount("Feb", 1300.0, 900.0)),
+            expenseByWeekday = mapOf(0 to 40.0, 1 to 55.0, 2 to 30.0, 3 to 70.0, 4 to 25.0),
+            ),
+        )
+    }
+}
+
+@Preview(showBackground = true, name = "WeekdayExpenseCard - Light")
+@Composable
+private fun WeekdayExpenseCardLightPreview() {
+    AntCashManagerTheme(dynamicColor = false) {
+        WeekdayExpenseCard(
+            chartData = ChartData(
+            totalIncome = 2500.0,
+            totalExpense = 1800.0,
+            expenseByCategory = mapOf("Spesa" to 420.0, "Casa" to 310.0, "Svago" to 120.0),
+            monthlyData = listOf(MonthlyAmount("Gen", 1200.0, 900.0), MonthlyAmount("Feb", 1300.0, 900.0)),
+            expenseByWeekday = mapOf(0 to 40.0, 1 to 55.0, 2 to 30.0, 3 to 70.0, 4 to 25.0),
+            ),
+        )
+    }
+}
+
+@Preview(showBackground = true, name = "WeekdayExpenseCard - Dark", uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Composable
+private fun WeekdayExpenseCardDarkPreview() {
+    AntCashManagerTheme(darkTheme = true, dynamicColor = false) {
+        WeekdayExpenseCard(
+            chartData = ChartData(
+            totalIncome = 2500.0,
+            totalExpense = 1800.0,
+            expenseByCategory = mapOf("Spesa" to 420.0, "Casa" to 310.0, "Svago" to 120.0),
+            monthlyData = listOf(MonthlyAmount("Gen", 1200.0, 900.0), MonthlyAmount("Feb", 1300.0, 900.0)),
+            expenseByWeekday = mapOf(0 to 40.0, 1 to 55.0, 2 to 30.0, 3 to 70.0, 4 to 25.0),
+            ),
+        )
+    }
+}
+
+@Preview(showBackground = true, name = "WeekdayExpenseCard - 2x", fontScale = 2.0f)
+@Composable
+private fun WeekdayExpenseCardLargeTextPreview() {
+    AntCashManagerTheme(dynamicColor = false) {
+        WeekdayExpenseCard(
+            chartData = ChartData(
+            totalIncome = 2500.0,
+            totalExpense = 1800.0,
+            expenseByCategory = mapOf("Spesa" to 420.0, "Casa" to 310.0, "Svago" to 120.0),
+            monthlyData = listOf(MonthlyAmount("Gen", 1200.0, 900.0), MonthlyAmount("Feb", 1300.0, 900.0)),
+            expenseByWeekday = mapOf(0 to 40.0, 1 to 55.0, 2 to 30.0, 3 to 70.0, 4 to 25.0),
+            ),
+        )
     }
 }

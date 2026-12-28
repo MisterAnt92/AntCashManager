@@ -1,5 +1,6 @@
 package com.antcashmanager.android.ui.components.layout
 
+import android.content.res.Configuration
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -7,11 +8,14 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.width
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.window.layout.FoldingFeature
+import com.antcashmanager.android.ui.theme.AntCashManagerTheme
 
 /**
  * Composable that renders content aware of foldable device configuration.
@@ -111,3 +115,36 @@ fun isFoldHorizontal(foldingFeature: FoldingFeature?): Boolean =
 
 // Constants
 private val HINGE_WIDTH = 20.dp // Approximate hinge/fold width for spacing
+
+@Preview(showBackground = true, name = "FoldableAwareLayout - Light")
+@Composable
+private fun FoldableAwareLayoutLightPreview() {
+    AntCashManagerTheme(dynamicColor = false) {
+        FoldableAwareLayout(
+            foldingFeature = null,
+            topContent = { _, _ -> Text("Pannello superiore") },
+        )
+    }
+}
+
+@Preview(showBackground = true, name = "FoldableAwareLayout - Dark", uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Composable
+private fun FoldableAwareLayoutDarkPreview() {
+    AntCashManagerTheme(darkTheme = true, dynamicColor = false) {
+        FoldableAwareLayout(
+            foldingFeature = null,
+            topContent = { _, _ -> Text("Pannello superiore") },
+        )
+    }
+}
+
+@Preview(showBackground = true, name = "FoldableAwareLayout - 2x", fontScale = 2.0f)
+@Composable
+private fun FoldableAwareLayoutLargeTextPreview() {
+    AntCashManagerTheme(dynamicColor = false) {
+        FoldableAwareLayout(
+            foldingFeature = null,
+            topContent = { _, _ -> Text("Pannello superiore") },
+        )
+    }
+}
