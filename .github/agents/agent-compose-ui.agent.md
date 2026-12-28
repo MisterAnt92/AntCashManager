@@ -72,6 +72,9 @@ internal fun HomeContent(state: HomeState, onEvent: (HomeEvent) -> Unit, onAddTr
 | `ChartsDetailsBottomSheet` | `charts/view/ChartsDetailsBottomSheet.kt` | Bottom sheet con breakdown categoria + `TrendDirection` reale |
 | `SavingsRateCard` | `home/view/SavingsRateCard.kt` | Risparmio del periodo + tasso% + barra progresso vs goal. Visibile quando `totalIncome > 0`. Params: `savingsAmount`, `savingsRate`, `savingsGoalRate` |
 | `BudgetEditDialog` | `categories/view/BudgetEditDialog.kt` | Dialog per impostare/aggiornare/eliminare il budget mensile di una categoria. Params: `categoryName`, `existingBudget`, `onConfirm`, `onDelete`, `onDismiss` |
+| `DisplaySections` (`FormattingSection`, `PaymentTypeSection`, `OtherSection`, …) | `displaySettings/view/DisplaySections.kt` | Sezioni della schermata Display; `internal` perché usate da `DisplayContent` |
+| `ProfilesSections` (`ActiveProfileHeader`, `ProfileItem`, `ProfileFormDialog`, `ColorSwatch`) | `profiles/view/ProfilesSections.kt` | Componenti Profili; `ProfilesContent` è la parte previewabile di `ProfilesScreen` |
+| `SettingsDataSections` (`DataManagementSection`, `AutoBackupPathSection`, `SecuritySection`, …) | `dataManagement/view/SettingsDataSections.kt` | Sezioni Dati e backup; `SettingsDataContent` in `view/SettingsDataContent.kt` |
 
 Regenerate: `grep -rhoE "^(internal )?fun [A-Z]\w+\(" androidApp/src/main/kotlin/com/antcashmanager/android/ui/components | sort -u`
 

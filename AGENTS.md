@@ -101,6 +101,7 @@ fun FeatureScreen(navController: NavController, modifier: Modifier = Modifier) {
 - Card affiancate: sempre `EqualHeightRow` + `equalHeightCell()` (`ui/components/card/`), gutter `SpacingSize.MD`. Pulsanti affiancati: stessa altezza da `appButtonTouchTargetHeight()`.
 - Reuse `ui/components/` (inventory in `agent-compose-ui.agent.md`).
 - **MANDATORY — every new `@Composable` (including root `*Screen` composables, `ui/components/`, and `screen/<feature>/view/`) must include 3 `@Preview` variants immediately: Light, Dark (`uiMode = Configuration.UI_MODE_NIGHT_YES`, `darkTheme = true`), and 2× font scale (`fontScale = 2.0f`).** See `.github/agents/agent-compose-ui.agent.md` for the exact template.
+- **Eccezione documentata (root `*Screen`):** le Screen che ottengono il ViewModel da `koinViewModel()` (`HomeScreen`, `ChartsScreen`, `TransactionsScreen`, `DisplayScreen`, `SettingsDataScreen`, `ProfilesScreen`) non si anteprimano senza il contenitore Koin. Il loro `Content` in `view/` ha i 3 `@Preview`. `NavGraph` e `MainActivity` sono esclusi.
 
 ## 9. Feature layout & limits
 
