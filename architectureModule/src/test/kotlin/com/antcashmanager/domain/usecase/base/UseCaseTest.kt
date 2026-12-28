@@ -7,6 +7,8 @@ import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlin.coroutines.CoroutineContext
 import org.junit.Test
 
 class UseCaseTest {
@@ -66,4 +68,26 @@ class UseCaseTest {
             assertEquals("c", e.message)
         }
     }
+
+    private class RecordingDispatcher : CoroutineDispatcher() {
+        var dispatchCount = 0
+
+        override fun dispatch(context: CoroutineContext, block: Runnable) {
+            dispatchCount++
+            block.run()
+        }
+    }
+
+    @Test
+    fun invoke_shouldRunOnConfiguredDispatcher() =
+        runTest {
+            val dispatcher = RecordingDispatcher()
+            val useCase =
+                object : UseCase<Int, Int>(dispatcher) {
+                    override suspend fun execute(params: Int): Int = params + 1
+                }
+
+            assertEquals(8, useCase(7).getOrThrow())
+            assertTrue(dispatcher.dispatchCount > 0)
+        }
 }

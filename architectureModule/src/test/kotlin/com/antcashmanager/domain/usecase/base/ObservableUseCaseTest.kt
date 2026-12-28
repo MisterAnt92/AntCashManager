@@ -2,12 +2,16 @@ package com.antcashmanager.domain.usecase.base
 
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlin.coroutines.CoroutineContext
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOf
 import org.junit.Test
 
 class ObservableUseCaseTest {
@@ -62,4 +66,26 @@ class ObservableUseCaseTest {
             cancelling(Unit).first()
         }
     }
+
+    private class RecordingDispatcher : CoroutineDispatcher() {
+        var dispatchCount = 0
+
+        override fun dispatch(context: CoroutineContext, block: Runnable) {
+            dispatchCount++
+            block.run()
+        }
+    }
+
+    @Test
+    fun invoke_shouldRunOnConfiguredDispatcher() =
+        runTest {
+            val dispatcher = RecordingDispatcher()
+            val useCase =
+                object : ObservableUseCase<Int, Int>(dispatcher) {
+                    override fun execute(params: Int): Flow<Int> = flowOf(params + 1)
+                }
+
+            assertEquals(8, useCase(7).first().getOrThrow())
+            assertTrue(dispatcher.dispatchCount > 0)
+        }
 }
