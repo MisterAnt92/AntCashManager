@@ -67,9 +67,16 @@
     <string name="categories_tab_expense">खर्च</string>
     <string name="categories_tab_income">आय</string>
     <string name="categories_default_badge">डिफ़ॉल्ट</string>
+    <string name="categories_default_section">डिफ़ॉल्ट</string>
+    <string name="categories_custom_section">कस्टम</string>
     <string name="categories_icon_label">आइकन</string>
     <string name="categories_hide">श्रेणी छिपाएं</string>
     <string name="categories_show">श्रेणी दिखाएं</string>
+    <string name="categories_budget_set">बजट सेट करें</string>
+    <string name="categories_budget_indicator">बजट: %1$s/माह</string>
+    <string name="categories_budget_monthly">मासिक सीमा</string>
+    <string name="categories_budget_exceeded">बजट पार हो गया</string>
+    <string name="categories_budget_progress">%1$s में से %2$s</string>
     <string name="categories_hidden_section_title">छिपी हुई श्रेणियां (%d)</string>
     <string name="categories_reorder">श्रेणियों को पुनर्व्यवस्थित करें</string>
     <string name="categories_selection_hint">चुनने के लिए श्रेणी पर टैप करें (वास्तविक ऐप में स्वतः आगे बढ़ता है)</string>
@@ -336,12 +343,10 @@
     <string name="settings_backup_frequency_biweekly">हर दो सप्ताह</string>
     <string name="settings_backup_frequency_monthly">मासिक</string>
     <string name="settings_auto_backup_destination_local">स्थानीय</string>
-    <string name="settings_auto_backup_google_drive_coming_soon">जल्द आ रहा है</string>
     <string name="settings_auto_backup_google_drive_sign_in_title">Google Drive बैकअप सक्षम करें</string>
     <string name="settings_auto_backup_google_drive_sign_in_message">Google Drive पर स्वचालित बैकअप सक्षम करने के लिए अपने Google खाते से साइन इन करें। आपके डेटा को एनक्रिप्ट किया जाएगा और सुरक्षित रूप से संग्रहित किया जाएगा।</string>
     <string name="settings_auto_backup_google_drive_sign_in">Google से साइन इन करें</string>
     <string name="settings_auto_backup_google_drive_signing_in">Google में साइन इन किया जा रहा है…</string>
-    <string name="settings_auto_backup_google_drive_sign_out">Google से साइन आउट करें</string>
     <string name="settings_auto_backup_path_button">बैकअप पथ</string>
     <string name="settings_auto_backup_path_not_selected">कोई फ़ोल्डर चयनित नहीं</string>
     <string name="settings_auto_backup_path_subtitle">स्वचालित बैकअप कहाँ सहेजे जाएं यह चुनें</string>
@@ -419,6 +424,7 @@
     <string name="payment_type_cash">नकद</string>
     <string name="payment_type_meal_vouchers">भोजन वाउचर</string>
     <string name="payment_type_meal_vouchers_with_cash">मील वाउचर + नकद/कार्ड</string>
+    <string name="payment_type_meal_vouchers_with_electronic">मील वाउचर + इलेक्ट्रॉनिक/कार्ड</string>
     <string name="transaction_details_meal_vouchers_covered">वाउचर द्वारा कवर किया गया</string>
 
     <!-- Add Transaction Payment Type -->
@@ -434,6 +440,7 @@
     <string name="add_transaction_meal_voucher_count">वाउचर की संख्या</string>
     <string name="add_transaction_meal_voucher_subtotal">वाउचर उप-योग: %s€</string>
     <string name="add_transaction_meal_voucher_difference_paid">भुगतान किया गया अंतर</string>
+    <string name="add_transaction_difference_payment_type">अंतर किससे चुकाया</string>
     <string name="add_transaction_meal_voucher_difference">भुगतान किया गया अंतर (नकद/कार्ड/अन्य)</string>
 
     <!-- Empty State -->
@@ -485,6 +492,9 @@
     <string name="settings_mask_amounts_subtitle_enabled">अंकों को तारांकन चिह्नों से ढका गया है</string>
     <string name="settings_mask_amounts_subtitle_disabled">अंक सामान्य रूप से दिखाए गए हैं</string>
     <string name="settings_mask_amounts_preview">पूर्वावलोकन: %s</string>
+    <string name="settings_use_dynamic_color">डायनामिक रंग</string>
+    <string name="settings_use_dynamic_color_subtitle_enabled">सिस्टम रंग पैलेट का उपयोग (Material You)</string>
+    <string name="settings_use_dynamic_color_subtitle_disabled">ऐप रंग पैलेट का उपयोग</string>
     <string name="settings_transaction_icon_display_trend">ट्रेंड तीर</string>
     <string name="settings_transaction_icon_display_category">श्रेणी</string>
     <string name="settings_transaction_icon_display_none">कोई नहीं</string>
@@ -494,22 +504,16 @@
     <string name="settings_tutorial">ट्यूटोरियल</string>
     <string name="settings_show_tutorial">ट्यूटोरियल दिखाएं</string>
     <string name="settings_show_tutorial_subtitle">प्रारंभिक ऐप ट्यूटोरियल को फिर से देखें</string>
-    <string name="tutorial_welcome_title">AntCashManager में आपका स्वागत है! 🐜</string>
-    <string name="tutorial_welcome_desc">आइए यह देखने के लिए एक त्वरित दौरा करें कि हमारी नन्ही चींटी आपके पैसे का प्रबंधन करने में आपकी कैसे मदद करती है।</string>
-    <string name="tutorial_welcome_point_track">सेकंड में आय और खर्च ट्रैक करें।</string>
-    <string name="tutorial_welcome_point_insights">एक नज़र में शेष और ट्रेंड देखें।</string>
-    <string name="tutorial_welcome_point_categories">स्मार्ट श्रेणियों के साथ खर्च व्यवस्थित करें।</string>
-    <string name="tutorial_welcome_point_customize">भाषा, थीम और प्रारूप कस्टमाइज़ करें।</string>
-    <string name="tutorial_dashboard_title">डैशबोर्ड</string>
-    <string name="tutorial_dashboard_desc">यहाँ आप एक नज़र में अपना कुल शेष, मासिक आय और खर्च देख सकते हैं।</string>
-    <string name="tutorial_transactions_title">लेनदेन</string>
-    <string name="tutorial_transactions_desc">अपनी सभी गतिविधियों को यहाँ प्रबंधित करें। आप आसानी से खोज, फ़िल्टर और नई प्रविष्टियाँ जोड़ सकते हैं।</string>
+    <string name="tutorial_transactions_title">होम</string>
+    <string name="tutorial_transactions_desc">यहाँ आप अपनी सभी लेनदेन देख सकते हैं और वित्तीय सारांश साझा कर सकते हैं।</string>
     <string name="tutorial_charts_title">चार्ट और अंतर्दृष्टि</string>
     <string name="tutorial_charts_desc">इंटरैक्टिव चार्ट के साथ अपनी खर्च करने की आदतों की कल्पना करें। देखें आपका पैसा कहाँ जाता है!</string>
+    <string name="tutorial_add_transaction_title">लेनदेन जोड़ें</string>
+    <string name="tutorial_add_transaction_desc">नई आय या व्यय जल्दी दर्ज करने के लिए यहाँ टैप करें।</string>
     <string name="tutorial_categories_title">श्रेणियां</string>
     <string name="tutorial_categories_desc">कस्टम श्रेणियों, आइकन और रंगों के साथ अपने लेनदेन व्यवस्थित करें।</string>
-    <string name="tutorial_settings_title">अनुकूलन</string>
-    <string name="tutorial_settings_desc">ऐप को अपनी आवश्यकताओं के अनुरूप बनाएं: मुद्रा, तिथि प्रारूप, पहुँच योग्यता और थीम।</string>
+    <string name="tutorial_sidebar_title">मेनू और श्रेणियां</string>
+    <string name="tutorial_sidebar_desc">साइडबार से श्रेणियां, सेटिंग और अन्य सुविधाओं तक पहुंचने के लिए मेनू आइकन पर टैप करें।</string>
     <string name="tutorial_finish_title">आप पूरी तरह तैयार हैं!</string>
     <string name="tutorial_finish_desc">आज ही AntCashManager के साथ अपनी वित्तीय यात्रा शुरू करें। खुश बचत!</string>
     <string name="tutorial_next">अगला</string>
@@ -614,6 +618,8 @@
     <string name="preview_app_text_clickable">क्लिक करने योग्य टेक्स्ट</string>
     <string name="preview_app_text_all_caps">यह टेक्स्ट सभी बड़े अक्षरों में है</string>
     <string name="home_balance_negative">📉 ऋणात्मक</string>
+    <string name="home_balance_stats_transactions">%d लेनदेन</string>
+    <string name="home_balance_stats_daily_avg">औसत %s/दिन</string>
     <string name="transactions_title">लेनदेन</string>
 
     <string name="dialog_cancel">रद्द करें</string>
@@ -627,6 +633,11 @@
     <!-- Chart Cards - New Visualizations -->
     <string name="chart_spending_forecast_title">खर्च का पूर्वानुमान</string>
     <string name="chart_avg_monthly">मासिक औसत</string>
+    <string name="chart_projected_month_end">अनुमानित माह समाप्ति</string>
+    <string name="home_vs_previous_period">vs. previous period</string>
+    <string name="home_savings_rate">बचत दर</string>
+    <string name="home_savings_goal">लक्ष्य</string>
+    <string name="home_savings_amount">इस अवधि में बचत</string>
     <string name="chart_period">अवधि</string>
     <string name="chart_last_3_months">पिछले 3 महीने</string>
     <string name="chart_quick_stats_title">त्वरित आँकड़े</string>
@@ -655,8 +666,13 @@
     <string name="chart_details_percentage">%d%% कुल का</string>
     <string name="chart_details_amount">राशि</string>
     <string name="chart_details_transactions">लेनदेन</string>
-    <string name="chart_details_info_title">श्रेणी की जानकारी</string>
-    <string name="chart_details_info_description">उस श्रेणी के बारे में अधिक विवरण देखने के लिए किसी भी चार्ट स्लाइस पर टैप करें</string>
+    <string name="chart_details_average">प्रति लेनदेन औसत</string>
+    <string name="chart_details_largest">सबसे बड़ा लेनदेन</string>
+    <string name="chart_details_trend">रुझान</string>
+    <string name="chart_details_trend_no_previous">पिछली अवधि का कोई डेटा नहीं</string>
+    <string name="chart_details_trend_vs_previous">पिछली अवधि की तुलना में</string>
+    <string name="chart_details_recent_title">हाल के लेनदेन</string>
+    <string name="chart_details_no_transactions">इस अवधि में कोई लेनदेन नहीं</string>
     <string name="chart_trend_increasing">खर्च का रुझान: बढ़ रहा है</string>
     <string name="chart_trend_decreasing">खर्च का रुझान: कम हो रहा है</string>
     <string name="chart_trend_stable">खर्च का रुझान: स्थिर</string>
@@ -714,4 +730,41 @@
     <string name="month_short_10">Oct</string>
     <string name="month_short_11">Nov</string>
     <string name="month_short_12">Dec</string>
+    <string name="error_generic_subtitle">पुनः प्रयास करें</string>
+    <string name="meal_voucher_error_invalid">अमान्य मूल्य</string>
+    <string name="meal_voucher_error_positive">मूल्य 0 से अधिक होना चाहिए</string>
+    <string name="chart_days_tracked_cd">ट्रैक किए गए दिन: %d</string>
+    <string name="chart_max_daily_cd">अधिकतम दैनिक: %s</string>
+    <string name="chart_avg_daily_cd">औसत दैनिक: %s</string>
+    <string name="chart_weekday_bar_cd">%1$s: %2$s</string>
+    <string name="app_icon_description">ऐप आइकन</string>
+    <string name="transaction_add_tag_description">टैग जोड़ें</string>
+    <string name="transaction_remove_tag_description">हटाएं</string>
+    <string name="categories_restore_defaults">डिफ़ॉल्ट श्रेणियाँ पुनर्स्थापित करें</string>
+    <string name="trend_badge_increased">%1$s%2$.0f%% बढ़ा</string>
+    <string name="trend_badge_decreased">%1$s%2$.0f%% घटा</string>
+    <string name="trend_badge_stable">%1$s%2$.0f%% स्थिर</string>
+    <string name="empty_state_add_transaction_cta">लेनदेन जोड़ें</string>
+    <string name="empty_state_clear_filters_cta">फ़िल्टर साफ़ करें</string>
+    <string name="add_transaction_discard_dialog_title">बदलाव रद्द करें?</string>
+    <string name="add_transaction_discard_dialog_message">आपके पास सहेजे नहीं गए बदलाव हैं। क्या आप उन्हें रद्द करना चाहते हैं?</string>
+    <string name="add_transaction_discard_dialog_confirm">रद्द करें</string>
+    <string name="add_transaction_discard_dialog_cancel">संपादन जारी रखें</string>
+    <!-- Hidden animations section (7 taps on the drawer version) -->
+    <string name="secret_animations_title">गुप्त एनिमेशन</string>
+    <string name="secret_animations_hat_sample">सांता क्लॉज़</string>
+    <string name="secret_animations_button_hat">टोपी</string>
+    <string name="secret_animations_button_snow">बर्फ़</string>
+    <string name="secret_animations_button_ice">बर्फ़ के क्रिस्टल</string>
+    <string name="secret_animations_button_gift">उपहार</string>
+    <string name="secret_animations_button_santa">बोरे वाले सांता</string>
+    <string name="secret_animations_button_easter_egg">चींटी ईस्टर एग</string>
+    <string name="secret_animations_button_splash">स्प्लैश</string>
+    <string name="secret_animations_button_skeleton">लोड हो रहा है</string>
+    <string name="nav_icon_search_desc">खोजें</string>
+    <string name="nav_icon_filter_desc">फ़िल्टर</string>
+    <string name="nav_icon_sort_desc">क्रमबद्ध करें</string>
+    <string name="nav_icon_toggle_navigation_desc">नेविगेशन टॉगल करें</string>
+    <string name="categories_color_option_desc">रंग विकल्प %1$d</string>
+    <string name="date_range_start_desc">आरंभ तिथि संपादित करें: %1$s</string>
 </resources>

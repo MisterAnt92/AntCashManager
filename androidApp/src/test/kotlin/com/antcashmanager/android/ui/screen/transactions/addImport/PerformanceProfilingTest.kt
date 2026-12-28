@@ -4,14 +4,11 @@ import com.antcashmanager.android.BaseUnitTest
 import com.antcashmanager.android.testutil.FakeCategoryRepository
 import com.antcashmanager.android.testutil.FakeSettingsRepository
 import com.antcashmanager.android.testutil.FakeTransactionRepository
-import com.antcashmanager.android.ui.screen.transactions.addImport.manager.SuggestionsManager
-import com.antcashmanager.android.ui.screen.transactions.addImport.manager.TransactionLoadManager
-import com.antcashmanager.android.ui.screen.transactions.addImport.manager.TransactionSubmitManager
 import com.antcashmanager.domain.model.Category
 import com.antcashmanager.domain.model.Transaction
 import com.antcashmanager.domain.model.TransactionType
 import com.antcashmanager.domain.usecase.category.GetCategoriesUseCase
-import com.antcashmanager.domain.usecase.settings.GetMealVoucherValueUseCase
+import com.antcashmanager.domain.usecase.settings.GetSettingUseCase
 import com.antcashmanager.domain.usecase.transaction.GetTransactionByIdUseCase
 import com.antcashmanager.domain.usecase.transaction.GetTransactionSuggestionsUseCase
 import com.antcashmanager.domain.usecase.transaction.InsertTransactionUseCase
@@ -114,22 +111,16 @@ class PerformanceProfilingTest : BaseUnitTest() {
     // ── Manager Performance Tests ──
 
     @Test
-    fun `performance measure loadCategories operation`() =
+    fun loadCategories_shouldMeasurePerformance() =
         runUnitTest {
             val getCategoriesUC = GetCategoriesUseCase(categoryRepository)
-            val loadManager =
-                TransactionLoadManager(
-                    getTransactionByIdUseCase = mockk(relaxed = true),
-                    getCategoriesUseCase = getCategoriesUC,
-                    getMealVoucherValueUseCase = mockk(relaxed = true),
-                )
 
             val iterations = 100
             val times = mutableListOf<Long>()
 
             repeat(iterations) {
                 val start = System.nanoTime()
-                val result = loadManager.loadCategories()
+                val result = AddTransactionFormLogic.pickerCategories(getCategoriesUC().first().getOrThrow())
                 val end = System.nanoTime()
                 times.add(end - start)
             }
@@ -145,22 +136,16 @@ class PerformanceProfilingTest : BaseUnitTest() {
         }
 
     @Test
-    fun `performance measure loadMealVoucherValue operation`() =
+    fun loadMealVoucherValue_shouldMeasurePerformance() =
         runUnitTest {
-            val getMealVoucherUC = GetMealVoucherValueUseCase(settingsRepository)
-            val loadManager =
-                TransactionLoadManager(
-                    getTransactionByIdUseCase = mockk(relaxed = true),
-                    getCategoriesUseCase = mockk(relaxed = true),
-                    getMealVoucherValueUseCase = getMealVoucherUC,
-                )
+            val getMealVoucherUC = GetSettingUseCase<Double>(getter = settingsRepository::getMealVoucherValue)
 
             val iterations = 100
             val times = mutableListOf<Long>()
 
             repeat(iterations) {
                 val start = System.nanoTime()
-                val result = loadManager.loadMealVoucherValue()
+                val result = getMealVoucherUC().first()
                 val end = System.nanoTime()
                 times.add(end - start)
             }
@@ -176,15 +161,8 @@ class PerformanceProfilingTest : BaseUnitTest() {
         }
 
     @Test
-    fun `performance measure transaction validation`() =
+    fun transactionValidation_shouldMeasurePerformance() =
         runUnitTest {
-            val insertUC = InsertTransactionUseCase(transactionRepository, testDispatcher)
-            val updateUC = UpdateTransactionUseCase(transactionRepository, testDispatcher)
-            val submitManager =
-                TransactionSubmitManager(
-                    insertTransactionUseCase = insertUC,
-                    updateTransactionUseCase = updateUC,
-                )
 
             val iterations = 50
             val times = mutableListOf<Long>()
@@ -200,7 +178,7 @@ class PerformanceProfilingTest : BaseUnitTest() {
                     )
 
                 val start = System.nanoTime()
-                val result = submitManager.validateTransactionState(state)
+                val result = AddTransactionFormLogic.validate(state)
                 val end = System.nanoTime()
                 times.add(end - start)
             }
@@ -216,54 +194,7 @@ class PerformanceProfilingTest : BaseUnitTest() {
         }
 
     @Test
-    fun `performance measure suggestions filtering`() =
-        runUnitTest {
-            val getSuggestionsUC =
-                GetTransactionSuggestionsUseCase(
-                    transactionRepository,
-                    settingsRepository,
-                    testDispatcher,
-                )
-            val suggestionsManager =
-                SuggestionsManager(
-                    getTransactionSuggestionsUseCase = getSuggestionsUC,
-                )
-
-            // Load suggestions once
-            val suggestionsFlow = suggestionsManager.getSuggestions()
-            val suggestionsResult = suggestionsFlow.first()
-            val allSuggestions = mutableListOf<String>()
-
-            suggestionsResult.onSuccess { suggestions ->
-                allSuggestions.addAll(suggestions.titles)
-                allSuggestions.addAll(suggestions.payees)
-                allSuggestions.addAll(suggestions.notes)
-            }
-
-            val iterations = 1000
-            val times = mutableListOf<Long>()
-            val queries = listOf("", "a", "fo", "sal", "tax")
-
-            repeat(iterations) {
-                val query = queries[it % queries.size]
-                val start = System.nanoTime()
-                val filtered = suggestionsManager.filterSuggestions(allSuggestions, query)
-                val end = System.nanoTime()
-                times.add(end - start)
-            }
-
-            val avgTimeNs = times.average()
-            val maxTimeNs = times.maxOrNull()!!
-            val minTimeNs = times.minOrNull()!!
-
-            println("\n📊 SuggestionsFiltering Performance (1000 iterations, 5 queries):")
-            println("  Average: ${(avgTimeNs / 1_000.0).roundToInt()} µs")
-            println("  Max:     ${(maxTimeNs / 1_000.0).roundToInt()} µs")
-            println("  Min:     ${(minTimeNs / 1_000.0).roundToInt()} µs")
-        }
-
-    @Test
-    fun `performance measure database operations`() =
+    fun databaseOperations_shouldMeasurePerformance() =
         runUnitTest {
             val insertUC = InsertTransactionUseCase(transactionRepository, testDispatcher)
             val updateUC = UpdateTransactionUseCase(transactionRepository, testDispatcher)
@@ -331,7 +262,7 @@ class PerformanceProfilingTest : BaseUnitTest() {
         }
 
     @Test
-    fun `performance summary report`() =
+    fun performanceSummary_shouldReportResults() =
         runUnitTest {
             val report =
                 """

@@ -30,6 +30,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.antcashmanager.android.ui.components.text.AppText
 import com.antcashmanager.android.ui.theme.AntCashManagerTheme
+import com.antcashmanager.android.ui.theme.LocalReduceMotion
 
 @Composable
 fun AnimatedCard(
@@ -39,12 +40,15 @@ fun AnimatedCard(
     borderRadius: Int = 12,
     content: @Composable () -> Unit,
 ) {
-    val scale = remember { Animatable(0.8f) }
-    val alpha = remember { Animatable(0f) }
+    val reduceMotion = LocalReduceMotion.current
+    val scale = remember { Animatable(if (reduceMotion) 1f else 0.8f) }
+    val alpha = remember { Animatable(if (reduceMotion) 1f else 0f) }
 
     LaunchedEffect(Unit) {
-        scale.animateTo(1f, animationSpec = tween(300, easing = FastOutSlowInEasing))
-        alpha.animateTo(1f, animationSpec = tween(300, easing = FastOutSlowInEasing))
+        if (!reduceMotion) {
+            scale.animateTo(1f, animationSpec = tween(300, easing = FastOutSlowInEasing))
+            alpha.animateTo(1f, animationSpec = tween(300, easing = FastOutSlowInEasing))
+        }
     }
 
     Card(
@@ -59,42 +63,6 @@ fun AnimatedCard(
                 .RoundedCornerShape(borderRadius.dp),
     ) {
         content()
-    }
-}
-
-@Composable
-fun ExpandableAnimatedCard(
-    title: @Composable () -> Unit,
-    expanded: Boolean,
-    onExpandChange: (Boolean) -> Unit,
-    modifier: Modifier = Modifier,
-    content: @Composable () -> Unit,
-) {
-    Column(
-        modifier =
-            modifier
-                .fillMaxWidth()
-                .animateContentSize(animationSpec = tween(300)),
-    ) {
-        Box(
-            modifier =
-                Modifier
-                    .fillMaxWidth()
-                    .padding(12.dp),
-            contentAlignment = Alignment.CenterStart,
-        ) {
-            title()
-        }
-
-        AnimatedVisibility(
-            visible = expanded,
-            enter = expandVertically() + fadeIn(),
-            exit = shrinkVertically() + fadeOut(),
-        ) {
-            Box(modifier = Modifier.padding(12.dp)) {
-                content()
-            }
-        }
     }
 }
 

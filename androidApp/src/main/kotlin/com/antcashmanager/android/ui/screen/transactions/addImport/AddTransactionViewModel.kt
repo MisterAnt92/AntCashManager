@@ -1,5 +1,12 @@
 package com.antcashmanager.android.ui.screen.transactions.addImport
 
+import com.antcashmanager.domain.model.Transaction
+import com.antcashmanager.domain.usecase.category.GetCategoriesUseCase
+import com.antcashmanager.domain.usecase.settings.GetSettingUseCase
+import com.antcashmanager.domain.usecase.transaction.GetTransactionSuggestionsUseCase
+import com.antcashmanager.domain.usecase.transaction.InsertTransactionUseCase
+import com.antcashmanager.domain.usecase.transaction.UpdateTransactionUseCase
+import kotlinx.coroutines.flow.first
 import android.os.Bundle
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
@@ -9,9 +16,6 @@ import com.antcashmanager.android.analytics.tracker.PerformanceTracker
 import com.antcashmanager.android.ui.base.AndroidBaseViewModel
 import com.antcashmanager.android.ui.screen.settings.displaySettings.DisplayConstant
 import com.antcashmanager.android.ui.screen.transactions.addImport.event.AddTransactionEvent
-import com.antcashmanager.android.ui.screen.transactions.addImport.manager.SuggestionsManager
-import com.antcashmanager.android.ui.screen.transactions.addImport.manager.TransactionLoadManager
-import com.antcashmanager.android.ui.screen.transactions.addImport.manager.TransactionSubmitManager
 import com.antcashmanager.domain.model.Category
 import com.antcashmanager.domain.model.PaymentType
 import com.antcashmanager.domain.model.TransactionType
@@ -28,9 +32,11 @@ import java.util.Locale
 // ══════════════════════════════════════════════════════════════════════════════
 
 class AddTransactionViewModel(
-    private val loadManager: TransactionLoadManager,
-    private val submitManager: TransactionSubmitManager,
-    private val suggestionsManager: SuggestionsManager,
+    private val getCategoriesUseCase: GetCategoriesUseCase,
+    private val getMealVoucherValueUseCase: GetSettingUseCase<Double>,
+    private val getTransactionSuggestionsUseCase: GetTransactionSuggestionsUseCase,
+    private val insertTransactionUseCase: InsertTransactionUseCase,
+    private val updateTransactionUseCase: UpdateTransactionUseCase,
     private val deleteTransactionUseCase: DeleteTransactionUseCase,
     private val getTransactionByIdUseCase: GetTransactionByIdUseCase,
     private val analyticsManager: AnalyticsManager,
@@ -54,6 +60,10 @@ class AddTransactionViewModel(
     private var settingsMealVoucherValue = DisplayConstant.DEFAULT_MEAL_VOUCHER_VALUE
 
     init {
+        analyticsManager.logEvent(
+            "transaction_form_opened",
+            Bundle().apply { putString("mode", if (transactionId != null) "update" else "create") },
+        )
         loadCategories()
         loadTransactionSuggestions()
         loadMealVoucherValue()
@@ -67,9 +77,9 @@ class AddTransactionViewModel(
 
     private fun loadMealVoucherValue() {
         viewModelScope.launch {
-            loadManager
-                .loadMealVoucherValue()
-                .onSuccess { mealVoucherValue ->
+            runCatching {
+                getMealVoucherValueUseCase().first().getOrDefault(DisplayConstant.DEFAULT_MEAL_VOUCHER_VALUE)
+            }.onSuccess { mealVoucherValue ->
                     settingsMealVoucherValue = mealVoucherValue
                     // Non aggiornare lo state se stiamo editando una tx MEAL_VOUCHERS
                     // (il valore derivato da prepareEditState ha la priorità)
@@ -86,9 +96,7 @@ class AddTransactionViewModel(
     private fun loadAvailableMealVouchers() {
         viewModelScope.launch {
             try {
-                // TODO: Calcolare realmente i buoni disponibili da tutte le transazioni:
-                // available = sum(INCOME con MEAL_VOUCHERS) - sum(EXPENSE con MEAL_VOUCHERS)
-                // Per ora: impostare a 999 (unlimited per test; sarà la validazione client-side a prevenire negativi)
+                // TODO: compute from sum(INCOME MEAL_VOUCHERS) - sum(EXPENSE MEAL_VOUCHERS)
                 _state.update { it.copy(availableMealVouchers = 999) }
             } catch (e: Exception) {
                 if (e is CancellationException) throw e
@@ -123,9 +131,9 @@ class AddTransactionViewModel(
 
     private fun loadCategories() {
         viewModelScope.launch {
-            loadManager
-                .loadCategories()
-                .onSuccess { categories ->
+            runCatching {
+                AddTransactionFormLogic.pickerCategories(getCategoriesUseCase().first().getOrThrow())
+            }.onSuccess { categories ->
                     _state.update { it.copy(categories = categories) }
                 }.onFailure { error ->
                     if (error is CancellationException) throw error
@@ -138,7 +146,7 @@ class AddTransactionViewModel(
     private fun loadTransactionSuggestions() {
         logDebug("Loading transaction suggestions")
         viewModelScope.launch {
-            suggestionsManager.getSuggestions().collect { result ->
+            getTransactionSuggestionsUseCase().collect { result ->
                 result
                     .onSuccess { suggestions ->
                         logDebug(
@@ -165,22 +173,42 @@ class AddTransactionViewModel(
         }
     }
 
+    /** Legge transazione e categorie tramite use case, poi costruisce lo stato di modifica. */
+    private suspend fun loadEditState(transactionId: Long): Result<AddTransactionState> =
+        runCatching {
+            val transaction =
+                getTransactionByIdUseCase(transactionId).getOrThrow()
+                    ?: throw IllegalArgumentException("Transaction with id $transactionId not found")
+            val categoryList = getCategoriesUseCase().first().getOrThrow()
+            AddTransactionFormLogic.buildEditState(transactionId, transaction, categoryList, _state.value)
+        }
+
+    /** Inserisce o aggiorna la transazione tramite use case. */
+    private suspend fun saveTransaction(
+        transaction: Transaction,
+        isModifying: Boolean,
+    ): Result<Unit> =
+        runCatching {
+            if (isModifying) {
+                updateTransactionUseCase(transaction).getOrThrow()
+            } else {
+                insertTransactionUseCase(transaction).getOrThrow()
+            }
+        }
+
     private fun loadTransactionForEdit(id: Long) {
         viewModelScope.launch {
             try {
                 _state.update { it.copy(isLoading = true) }
                 logDebug("Loading transaction with id: $id")
 
-                loadManager
-                    .prepareEditState(
-                        transactionId = id,
-                        currentStateProvider = { _state.value },
-                    )
+                loadEditState(id)
                     .onSuccess { newState ->
-                        _state.value =
+                        _state.update {
                             newState.copy(
                                 currentStep = AddTransactionStep.DETAILS,
                             )
+                        }
                         logDebug("Transaction loaded: ${newState.title}, category: ${newState.selectedCategory?.name}")
                     }.onFailure { error ->
                         if (error is CancellationException) throw error
@@ -282,8 +310,14 @@ class AddTransactionViewModel(
                 }
             }
 
+            is AddTransactionEvent.UpdateMealVoucherDifferencePaymentTypeEvent ->
+                _state.update { it.copy(mealVoucherDifferencePaymentType = event.paymentType) }
+
             is AddTransactionEvent.UpdateTimestampEvent -> _state.update { it.copy(timestamp = event.timestamp) }
-            is AddTransactionEvent.SetRecurringEvent -> _state.update { it.copy(isRecurring = event.isRecurring) }
+            is AddTransactionEvent.SetRecurringEvent -> {
+                analyticsManager.logEvent("transaction_recurring_toggled")
+                _state.update { it.copy(isRecurring = event.isRecurring) }
+            }
             is AddTransactionEvent.UpdateRecurrenceIntervalEvent -> {
                 // Track recurring interval selection
                 analyticsManager.logEvent(
@@ -331,7 +365,15 @@ class AddTransactionViewModel(
 
             is AddTransactionEvent.DismissDatePickerEvent -> _state.update { it.copy(showDatePicker = false) }
             is AddTransactionEvent.SubmitEvent -> submitTransaction()
-            is AddTransactionEvent.CancelEvent -> _state.value = AddTransactionState()
+            is AddTransactionEvent.CancelEvent -> _state.update { AddTransactionState() }
+            is AddTransactionEvent.FormCancelledEvent -> analyticsManager.logEvent("transaction_form_cancelled")
+            is AddTransactionEvent.TitleSuggestionAcceptedEvent -> analyticsManager.logEvent(
+                "transaction_duplicate_suggestion_accepted",
+                Bundle().apply {
+                    putString("suggestion_type", "title")
+                    putInt("suggestion_length", event.suggestionLength)
+                },
+            )
             is AddTransactionEvent.ShowDeleteConfirmDialogEvent ->
                 _state.update {
                     it.copy(
@@ -346,7 +388,16 @@ class AddTransactionViewModel(
                     )
                 }
 
-            is AddTransactionEvent.ConfirmDeleteEvent -> deleteTransaction()
+            is AddTransactionEvent.ConfirmDeleteEvent -> {
+                analyticsManager.logEvent("transaction_deleted")
+                deleteTransaction()
+            }
+
+            is AddTransactionEvent.ShowDiscardConfirmDialogEvent ->
+                _state.update { it.copy(showDiscardConfirmDialog = true) }
+
+            is AddTransactionEvent.DismissDiscardConfirmDialogEvent ->
+                _state.update { it.copy(showDiscardConfirmDialog = false) }
         }
     }
 
@@ -427,6 +478,8 @@ class AddTransactionViewModel(
                 showPaymentTypeDialog = false,
                 mealVoucherCount = if (isSwitchingMealVoucherMode) "0" else currentState.mealVoucherCount,
                 mealVoucherDifference = if (isSwitchingMealVoucherMode) "0" else currentState.mealVoucherDifference,
+                mealVoucherDifferencePaymentType =
+                    if (isSwitchingMealVoucherMode) PaymentType.CASH else currentState.mealVoucherDifferencePaymentType,
                 amount = if (isSwitchingMealVoucherMode) "" else currentState.amount,
                 mealVoucherValue = newMealVoucherValue,
             )
@@ -462,8 +515,8 @@ class AddTransactionViewModel(
         val currentState = _state.value
         val submitStartTime = System.currentTimeMillis()
 
-        // Valida lo stato usando il manager
-        val validationError = submitManager.validateTransactionState(currentState)
+        // Valida lo stato
+        val validationError = AddTransactionFormLogic.validate(currentState)
         if (validationError != null) {
             _state.update { it.copy(error = validationError) }
             val errorType =
@@ -499,16 +552,16 @@ class AddTransactionViewModel(
             try {
                 _state.update { it.copy(isLoading = true) }
 
-                // Costruisce il Transaction usando il manager
-                val transaction = submitManager.buildTransaction(currentState, transactionId)
+                // Costruisce il Transaction
+                val transaction = AddTransactionFormLogic.buildTransaction(currentState, transactionId)
 
-                // Salva il Transaction usando il manager
-                submitManager
-                    .saveTransaction(transaction, currentState.isModifying)
+                // Salva il Transaction
+                saveTransaction(transaction, currentState.isModifying)
                     .onSuccess {
                         logDebug("Transaction ${if (currentState.isModifying) "updated" else "inserted"} successfully")
                         val duration = System.currentTimeMillis() - submitStartTime
                         performanceTracker.trackTransactionFormSubmitLatency(duration, hasReceipt = false)
+                        trackSubmitSuccess()
                         _state.update { it.copy(isTransactionSaved = true, isLoading = false) }
                     }.onFailure { error ->
                         if (error is CancellationException) throw error
@@ -534,6 +587,18 @@ class AddTransactionViewModel(
         }
     }
 
+    /** Traccia il salvataggio riuscito con la modalità e il tipo correnti dello stato. */
+    private fun trackSubmitSuccess() {
+        val current = _state.value
+        analyticsManager.logEvent(
+            "transaction_submit_success",
+            Bundle().apply {
+                putString("mode", if (current.isModifying) "update" else "create")
+                putString("transaction_type", current.selectedType?.name ?: "unknown")
+            },
+        )
+    }
+
     private fun deleteTransaction() {
         launchCancelling {
             try {
@@ -546,6 +611,7 @@ class AddTransactionViewModel(
                     result
                         .onSuccess {
                             logDebug("Transaction deleted successfully")
+                            trackSubmitSuccess()
                             _state.update {
                                 it.copy(
                                     isTransactionSaved = true,
@@ -586,10 +652,5 @@ class AddTransactionViewModel(
                 }
             }
         }
-    }
-
-    fun reset() {
-        logDebug("Resetting state")
-        _state.value = AddTransactionState()
     }
 }

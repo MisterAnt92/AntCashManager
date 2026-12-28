@@ -291,3 +291,23 @@ public class Migration_14_15 : Migration(14, 15) {
         ensureDefaultProfileAndCleanOrphans(db)
     }
 }
+
+/**
+ * Aggiunge la colonna nullable del metodo di pagamento della differenza dei buoni pasto.
+ * Nessun backfill: le righe storiche restano `NULL` e vengono lette come contanti dal dominio.
+ */
+public class Migration_16_17 : Migration(16, 17) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE `transactions` ADD COLUMN `meal_voucher_difference_payment_type` TEXT")
+    }
+}
+
+public class Migration_15_16 : Migration(15, 16) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL(
+            "CREATE TABLE IF NOT EXISTS `category_budgets` " +
+                "(`categoryId` INTEGER NOT NULL, `monthlyLimit` REAL NOT NULL, " +
+                "PRIMARY KEY(`categoryId`))",
+        )
+    }
+}

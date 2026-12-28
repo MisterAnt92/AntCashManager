@@ -2,11 +2,11 @@ package com.antcashmanager.android.ui.widget
 
 import android.content.Context
 import android.content.Intent
-import android.os.Bundle
 import androidx.glance.GlanceId
 import androidx.glance.action.ActionParameters
 import androidx.glance.appwidget.action.ActionCallback
 import com.antcashmanager.android.MainActivity
+import com.antcashmanager.android.domain.usecase.widget.TrackWidgetTapParams
 
 /**
  * Apre l'app e traccia l'evento di utilizzo del widget al tap. Usato al posto di
@@ -27,13 +27,8 @@ class RecentTransactionsWidgetTapAction : ActionCallback {
         glanceId: GlanceId,
         parameters: ActionParameters,
     ) {
-        WidgetDependencies.analyticsManager.logEvent("widget_recent_transactions_opened")
-        // Track widget tap action
-        WidgetDependencies.analyticsManager.logEvent(
-            "widget_tap_action_triggered",
-            Bundle().apply {
-                putString("action", "view_recent")
-            },
+        WidgetDependencies.trackWidgetTapUseCase(
+            TrackWidgetTapParams(openedEvent = "widget_recent_transactions_opened", action = "view_recent"),
         )
         openApp(context)
     }
@@ -45,13 +40,8 @@ class CategoryBreakdownWidgetTapAction : ActionCallback {
         glanceId: GlanceId,
         parameters: ActionParameters,
     ) {
-        WidgetDependencies.analyticsManager.logEvent("widget_category_breakdown_opened")
-        // Track widget tap action
-        WidgetDependencies.analyticsManager.logEvent(
-            "widget_tap_action_triggered",
-            Bundle().apply {
-                putString("action", "view_breakdown")
-            },
+        WidgetDependencies.trackWidgetTapUseCase(
+            TrackWidgetTapParams(openedEvent = "widget_category_breakdown_opened", action = "view_breakdown"),
         )
         openApp(context)
     }

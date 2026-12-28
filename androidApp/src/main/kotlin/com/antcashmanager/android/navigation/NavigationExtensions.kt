@@ -63,6 +63,13 @@ fun NavController.navigateToTransaction(route: String) {
     }
 }
 
+/** Opens the hidden "Animazioni" section (reached with 7 taps on the drawer version). */
+fun NavController.navigateToSecretAnimations() {
+    navigate(AppRoute.SecretRoute.Animations.route) {
+        launchSingleTop = true
+    }
+}
+
 /**
  * Extension function per popolare il back stack in modo sicuro.
  *
@@ -131,18 +138,6 @@ fun NavController.navigateToCategories() {
 }
 
 /**
- * Type-safe navigation to Settings main screen.
- *
- * **Uso:**
- * ```kotlin
- * navController.navigateToSettings()
- * ```
- */
-fun NavController.navigateToSettingsMain() {
-    navigateToSettings(AppRoute.SettingsRoute.Main.route)
-}
-
-/**
  * Type-safe navigation to Display preferences screen.
  *
  * **Uso:**
@@ -164,18 +159,6 @@ fun NavController.navigateToDisplaySettings() {
  */
 fun NavController.navigateToDataManagement() {
     navigateToSettings(AppRoute.SettingsRoute.DataManagement.route)
-}
-
-/**
- * Type-safe navigation to Tutorial screen.
- *
- * **Uso:**
- * ```kotlin
- * navController.navigateToTutorial()
- * ```
- */
-fun NavController.navigateToTutorial() {
-    navigateToBottomTab(AppRoute.BottomRoute.Tutorial.route)
 }
 
 /**
@@ -214,8 +197,4 @@ fun NavController.navigateToAddTransaction() {
  */
 fun NavController.navigateToEditTransaction(transactionId: Long) {
     navigateToTransaction(AppRoute.TransactionRoute.Edit.createRoute(transactionId))
-}
-
-fun NavController.navigateToProfiles() {
-    navigateToSettings(AppRoute.SettingsRoute.Profiles.route)
 }

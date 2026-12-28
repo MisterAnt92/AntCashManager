@@ -12,8 +12,8 @@ import com.antcashmanager.domain.model.TransactionSuggestions
 import com.antcashmanager.domain.model.TransactionType
 import com.antcashmanager.domain.repository.SettingsRepository
 import com.antcashmanager.domain.usecase.category.GetCategoriesUseCase
-import com.antcashmanager.domain.usecase.settings.GetTransactionsDateFilterStateUseCase
-import com.antcashmanager.domain.usecase.settings.SetTransactionsDateFilterStateUseCase
+import com.antcashmanager.domain.usecase.settings.GetSettingUseCase
+import com.antcashmanager.domain.usecase.settings.SetSettingUseCase
 import com.antcashmanager.domain.usecase.transaction.DeleteTransactionUseCase
 import com.antcashmanager.domain.usecase.transaction.FilterTransactionsUseCase
 import com.antcashmanager.domain.usecase.transaction.GetTransactionSuggestionsUseCase
@@ -42,8 +42,8 @@ class TransactionsViewModelMockkTest : BaseUnitTest() {
     private lateinit var getCategoriesUseCase: GetCategoriesUseCase
     private lateinit var filterTransactionsUseCase: FilterTransactionsUseCase
     private lateinit var getTransactionSuggestionsUseCase: GetTransactionSuggestionsUseCase
-    private lateinit var getTransactionsDateFilterStateUseCase: GetTransactionsDateFilterStateUseCase
-    private lateinit var setTransactionsDateFilterStateUseCase: SetTransactionsDateFilterStateUseCase
+    private lateinit var getDateFilterStateUseCase: GetSettingUseCase<SavedDateFilter>
+    private lateinit var setDateFilterStateUseCase: SetSettingUseCase<SavedDateFilter>
     private lateinit var settingsRepository: SettingsRepository
     private lateinit var analyticsManager: AnalyticsManager
     private lateinit var engagementTracker: EngagementTracker
@@ -57,8 +57,8 @@ class TransactionsViewModelMockkTest : BaseUnitTest() {
         getCategoriesUseCase = mockk()
         filterTransactionsUseCase = mockk()
         getTransactionSuggestionsUseCase = mockk()
-        getTransactionsDateFilterStateUseCase = mockk()
-        setTransactionsDateFilterStateUseCase = mockk(relaxed = true)
+        getDateFilterStateUseCase = mockk()
+        setDateFilterStateUseCase = mockk(relaxed = true)
         settingsRepository = mockk(relaxed = true)
         analyticsManager = mockk(relaxed = true)
         engagementTracker = mockk(relaxed = true)
@@ -74,7 +74,7 @@ class TransactionsViewModelMockkTest : BaseUnitTest() {
                     TransactionSuggestions(),
                 ),
             )
-        every { getTransactionsDateFilterStateUseCase() } returns
+        every { getDateFilterStateUseCase() } returns
             flowOf(
                 Result.success(
                     SavedDateFilter(
@@ -94,7 +94,7 @@ class TransactionsViewModelMockkTest : BaseUnitTest() {
         runViewModelTest {
             val viewModel = buildViewModel()
 
-            viewModel.onEvent(
+            viewModel.emitEvent(
                 TransactionsEvent.AddTransactionEvent(
                     title = "Lunch",
                     amount = 18.5,
@@ -122,7 +122,7 @@ class TransactionsViewModelMockkTest : BaseUnitTest() {
         }
 
     @Test
-    fun onEvent_shouldCallDeleteUseCase_whenDeleteTransactionEventArrives() =
+    fun emitEvent_shouldCallDeleteUseCase_whenDeleteTransactionEventArrives() =
         runViewModelTest {
             val viewModel = buildViewModel()
             val transaction =
@@ -135,14 +135,14 @@ class TransactionsViewModelMockkTest : BaseUnitTest() {
                     timestamp = 1_712_100_000_000L,
                 )
 
-            viewModel.onEvent(TransactionsEvent.DeleteTransactionEvent(transaction))
+            viewModel.emitEvent(TransactionsEvent.DeleteTransactionEvent(transaction))
             advanceUntilIdle()
 
             coVerify(atLeast = 1) { deleteTransactionUseCase(transaction) }
         }
 
     @Test
-    fun onEvent_shouldDelegateToUpdateUseCase_whenUpdateTransactionEventArrives() =
+    fun emitEvent_shouldDelegateToUpdateUseCase_whenUpdateTransactionEventArrives() =
         runViewModelTest {
             val viewModel = buildViewModel()
             val transaction =
@@ -155,7 +155,7 @@ class TransactionsViewModelMockkTest : BaseUnitTest() {
                     timestamp = 1_712_200_000_000L,
                 )
 
-            viewModel.onEvent(TransactionsEvent.UpdateTransactionEvent(transaction))
+            viewModel.emitEvent(TransactionsEvent.UpdateTransactionEvent(transaction))
             advanceUntilIdle()
 
             coVerify(exactly = 1) { updateTransactionUseCase(transaction) }
@@ -171,7 +171,7 @@ class TransactionsViewModelMockkTest : BaseUnitTest() {
                 launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.state.collect {} }
             advanceUntilIdle()
 
-            viewModel.onEvent(
+            viewModel.emitEvent(
                 TransactionsEvent.AddTransactionEvent(
                     title = "Lunch",
                     amount = 18.5,
@@ -188,7 +188,7 @@ class TransactionsViewModelMockkTest : BaseUnitTest() {
         }
 
     @Test
-    fun onEvent_shouldNotBeLoading_whenUpdateTransactionUseCaseFails() =
+    fun emitEvent_shouldNotBeLoading_whenUpdateTransactionUseCaseFails() =
         runViewModelTest {
             coEvery { updateTransactionUseCase(any()) } returns
                 Result.failure(IllegalStateException("update failed"))
@@ -206,7 +206,7 @@ class TransactionsViewModelMockkTest : BaseUnitTest() {
                     timestamp = 1_712_200_000_000L,
                 )
 
-            viewModel.onEvent(TransactionsEvent.UpdateTransactionEvent(transaction))
+            viewModel.emitEvent(TransactionsEvent.UpdateTransactionEvent(transaction))
             advanceUntilIdle()
 
             coVerify(exactly = 1) { updateTransactionUseCase(transaction) }
@@ -215,7 +215,7 @@ class TransactionsViewModelMockkTest : BaseUnitTest() {
         }
 
     @Test
-    fun onEvent_shouldNotBeLoading_whenDeleteTransactionUseCaseFails() =
+    fun emitEvent_shouldNotBeLoading_whenDeleteTransactionUseCaseFails() =
         runViewModelTest {
             coEvery { deleteTransactionUseCase(any()) } returns
                 Result.failure(IllegalStateException("delete failed"))
@@ -233,7 +233,7 @@ class TransactionsViewModelMockkTest : BaseUnitTest() {
                     timestamp = 1_712_100_000_000L,
                 )
 
-            viewModel.onEvent(TransactionsEvent.DeleteTransactionEvent(transaction))
+            viewModel.emitEvent(TransactionsEvent.DeleteTransactionEvent(transaction))
             advanceUntilIdle()
 
             coVerify(exactly = 1) { deleteTransactionUseCase(transaction) }
@@ -242,9 +242,9 @@ class TransactionsViewModelMockkTest : BaseUnitTest() {
         }
 
     @Test
-    fun onEvent_shouldUpdateStateOptimistically_whenSetTransactionsDateFilterStateUseCaseFails() =
+    fun emitEvent_shouldUpdateStateOptimistically_whenSetTransactionsDateFilterStateUseCaseFails() =
         runViewModelTest {
-            coEvery { setTransactionsDateFilterStateUseCase(any()) } returns
+            coEvery { setDateFilterStateUseCase(any()) } returns
                 Result.failure(IllegalStateException("persist failed"))
             val viewModel = buildViewModel()
             val collectJob =
@@ -253,11 +253,11 @@ class TransactionsViewModelMockkTest : BaseUnitTest() {
                 }
             advanceUntilIdle()
 
-            viewModel.onEvent(TransactionsEvent.SelectPresetEvent(2))
+            viewModel.emitEvent(TransactionsEvent.SelectPresetEvent(2))
             advanceUntilIdle()
 
             assertEquals(2, viewModel.state.value.selectedPresetIndex)
-            coVerify(exactly = 1) { setTransactionsDateFilterStateUseCase(any()) }
+            coVerify(exactly = 1) { setDateFilterStateUseCase(any()) }
             collectJob.cancel()
         }
 
@@ -270,8 +270,8 @@ class TransactionsViewModelMockkTest : BaseUnitTest() {
             getCategoriesUseCase = getCategoriesUseCase,
             filterTransactionsUseCase = filterTransactionsUseCase,
             getTransactionSuggestionsUseCase = getTransactionSuggestionsUseCase,
-            getTransactionsDateFilterStateUseCase = getTransactionsDateFilterStateUseCase,
-            setTransactionsDateFilterStateUseCase = setTransactionsDateFilterStateUseCase,
+            getDateFilterStateUseCase = getDateFilterStateUseCase,
+            setDateFilterStateUseCase = setDateFilterStateUseCase,
             settingsRepository = settingsRepository,
             engagementTracker = engagementTracker,
             analyticsManager = analyticsManager,

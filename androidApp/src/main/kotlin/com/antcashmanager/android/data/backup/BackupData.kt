@@ -39,6 +39,8 @@ data class TransactionBackup(
     val paymentType: String = "ELECTRONIC",
     val mealVoucherCount: Int = 0,
     val mealVoucherDifference: Double = 0.0,
+    // Null nei backup precedenti: la differenza è trattata come contanti
+    val mealVoucherDifferencePaymentType: String? = null,
     val categoryIcon: String = "",
     val categoryColor: Long = 0xFF90A4AE,
 )

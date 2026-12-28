@@ -4,19 +4,6 @@ import androidx.annotation.StringRes
 import com.antcashmanager.android.R
 import com.antcashmanager.domain.model.RecurrenceInterval
 
-/**
- * Persisted keys for [Transaction.recurrenceInterval] (lower-case) and their labels.
- * The domain stores the interval as a raw string; this is the only place that knows the keys.
- */
-object RecurrenceIntervalKeys {
-    const val DAILY = "daily"
-    const val WEEKLY = "weekly"
-    const val MONTHLY = "monthly"
-    const val YEARLY = "yearly"
-
-    val ALL: List<String> = listOf(DAILY, WEEKLY, MONTHLY, YEARLY)
-}
-
 fun RecurrenceInterval.key(): String = name.lowercase()
 
 /** Returns the domain enum for a persisted key, or `null` when the key is blank/unknown. */

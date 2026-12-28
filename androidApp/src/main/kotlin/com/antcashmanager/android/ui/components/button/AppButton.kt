@@ -45,6 +45,16 @@ import com.antcashmanager.android.ui.components.text.AppText
  * - icon: Int = 0 -> nessuna icona
  * - optional shape, elevation e contentPadding per personalizzazione
  */
+/**
+ * Altezza del touch target dei pulsanti: 48dp su telefono, 56dp su tablet (WCAG 2.5.8).
+ * Usarla per i pulsanti affiancati, così hanno tutti la stessa altezza.
+ */
+@Composable
+fun appButtonTouchTargetHeight(): Dp {
+    val adaptiveLayoutInfo = rememberAdaptiveLayoutInfo()
+    return if (adaptiveLayoutInfo.isExpanded) 56.dp else 48.dp
+}
+
 @Composable
 fun AppButton(
     text: String = "",
@@ -66,9 +76,7 @@ fun AppButton(
     useDefaultSize: Boolean = true,
     content: (@Composable () -> Unit)? = null,
 ) {
-    // Adaptive touch target: 48dp on phones, 56dp on tablets (WCAG 2.5.8)
-    val adaptiveLayoutInfo = rememberAdaptiveLayoutInfo()
-    val touchTargetHeight = if (adaptiveLayoutInfo.isExpanded) 56.dp else 48.dp
+    val touchTargetHeight = appButtonTouchTargetHeight()
 
     // Animazione di scala al press
     val interactionSource = remember { MutableInteractionSource() }

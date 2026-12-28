@@ -82,4 +82,10 @@ sealed class DisplayEvent : UIEvent() {
     ) : DisplayEvent()
 
     data object RetryLastOperationEvent : DisplayEvent()
+
+    data object ResetAllPreferencesEvent : DisplayEvent()
+
+    data class SetUseDynamicColorEvent(
+        val value: Boolean,
+    ) : DisplayEvent()
 }

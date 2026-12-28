@@ -1,5 +1,6 @@
 package com.antcashmanager.android.ui.screen.home.view
 
+import android.content.res.Configuration
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -12,6 +13,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowUpward
 import androidx.compose.material3.FloatingActionButton
@@ -27,6 +30,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.antcashmanager.android.R
@@ -41,6 +45,11 @@ import com.antcashmanager.android.ui.screen.home.HomeConstant
 import com.antcashmanager.android.ui.screen.home.HomeState
 import com.antcashmanager.android.ui.screen.home.event.HomeEvent
 import com.antcashmanager.android.ui.screen.home.model.HomeTopCardType
+import androidx.compose.foundation.layout.Box
+import com.antcashmanager.android.navigation.LocalRevealState
+import com.antcashmanager.android.ui.screen.tutorial.TutorialKey
+import com.antcashmanager.android.ui.theme.AntCashManagerTheme
+import com.svenjacobs.reveal.revealable
 import kotlinx.coroutines.launch
 import kotlin.math.abs
 
@@ -59,17 +68,22 @@ fun HomeListPane(
     onFromDateEdit: () -> Unit,
     onToDateEdit: () -> Unit,
     onTransactionClick: (TransactionUi) -> Unit,
+    onAddTransaction: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
 ) {
+    val revealState = LocalRevealState.current
     val coroutineScope = rememberCoroutineScope()
     val showScrollToTop by remember {
         derivedStateOf { listState.firstVisibleItemIndex > HomeConstant.SCROLL_TO_TOP_ITEM_THRESHOLD }
     }
 
     Scaffold(
-        modifier = modifier
-            .fillMaxSize()
-            .testTag(HOME_SCREEN_TAG),
+        modifier = if (revealState != null) {
+            modifier.fillMaxSize().testTag(HOME_SCREEN_TAG)
+                .revealable(TutorialKey.HOME_TRANSACTIONS, state = revealState)
+        } else {
+            modifier.fillMaxSize().testTag(HOME_SCREEN_TAG)
+        },
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         floatingActionButton = {
             AnimatedVisibility(
@@ -98,8 +112,8 @@ fun HomeListPane(
                     .fillMaxSize()
                     .padding(innerPadding)
                     .padding(horizontal = horizontalPadding, vertical = 0.dp)
-                    .padding(top = if (isExpanded) 16.dp else 12.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+                    .padding(top = 4.dp),
+            verticalArrangement = Arrangement.spacedBy(SpacingSize.MD.dp),
         ) {
             if (!state.isSearchExpanded) {
                 item {
@@ -116,7 +130,19 @@ fun HomeListPane(
                     )
                 }
                 state.visibleTopCards.forEach { topCardType ->
-                    item(key = topCardType.storageKey) { TopCard(topCardType, state) }
+                    item(key = topCardType.storageKey) {
+                        TopCard(topCardType, state)
+                    }
+                }
+                val savingsRate = state.savingsRate
+                if (savingsRate != null) {
+                    item(key = "savings_rate_card") {
+                        SavingsRateCard(
+                            savingsAmount = state.savingsAmount,
+                            savingsRate = savingsRate,
+                            savingsGoalRate = state.savingsGoalRate,
+                        )
+                    }
                 }
             }
 
@@ -149,12 +175,18 @@ fun HomeListPane(
                         mascotRes = R.drawable.ic_piggy_bank,
                         title = stringResource(R.string.empty_state_no_transactions),
                         subtitle = stringResource(R.string.empty_state_no_transactions_subtitle),
+                        actionLabel = onAddTransaction?.let { stringResource(R.string.empty_state_add_transaction_cta) },
+                        onAction = onAddTransaction,
                     )
                 }
             } else {
-                items(items = state.recentTransactions, key = { it.id }) { transaction ->
+                itemsIndexed(
+                    items = state.recentTransactions,
+                    key = { _, transaction -> transaction.id },
+                ) { idx, transaction ->
                     RecentTransactionItem(
                         transaction = transaction,
+                        index = idx,
                         onClick = { onTransactionClick(transaction) },
                         displayType = state.transactionDisplayType,
                     )
@@ -178,10 +210,19 @@ private fun TopCard(
                 showPaymentTypeBreakdown = state.showPaymentTypeBreakdown,
                 balanceByPaymentType = state.balanceByPaymentTypeOrdered,
                 reduceMotion = state.reduceMotion,
+                transactionCount = state.transactionCount,
+                dailyAverageExpense = state.dailyAverageExpense,
             )
 
         HomeTopCardType.INCOME_EXPENSE ->
-            IncomeExpenseRow(totalIncome = state.totalIncome, totalExpense = abs(state.totalExpense))
+            IncomeExpenseRow(
+                totalIncome = state.totalIncome,
+                totalExpense = abs(state.totalExpense),
+                incomeDeltaPercent = state.incomeDeltaPercent,
+                expenseDeltaPercent = state.expenseDeltaPercent,
+                incomeAbsoluteDelta = state.incomeAbsoluteDelta,
+                expenseAbsoluteDelta = state.expenseAbsoluteDelta,
+            )
 
         HomeTopCardType.QUICK_INSIGHTS ->
             QuickInsightsCard(
@@ -195,5 +236,80 @@ private fun TopCard(
 
         HomeTopCardType.MEAL_VOUCHERS ->
             state.mealVoucherSummary?.let { MealVoucherCard(summary = it) }
+    }
+}
+
+@Preview(showBackground = true, name = "HomeListPane - Light")
+@Composable
+private fun HomeListPaneLightPreview() {
+    AntCashManagerTheme(dynamicColor = false) {
+        HomeListPane(
+            state = HomeState(),
+            onEvent = {},
+            listState = rememberLazyListState(),
+            horizontalPadding = 16.dp,
+            isExpanded = false,
+            onFromDateEdit = {},
+            onToDateEdit = {},
+            onTransactionClick = {},
+        )
+    }
+}
+
+@Preview(showBackground = true, name = "HomeListPane - Dark", uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Composable
+private fun HomeListPaneDarkPreview() {
+    AntCashManagerTheme(darkTheme = true, dynamicColor = false) {
+        HomeListPane(
+            state = HomeState(),
+            onEvent = {},
+            listState = rememberLazyListState(),
+            horizontalPadding = 16.dp,
+            isExpanded = false,
+            onFromDateEdit = {},
+            onToDateEdit = {},
+            onTransactionClick = {},
+        )
+    }
+}
+
+@Preview(showBackground = true, name = "HomeListPane - 2x", fontScale = 2.0f)
+@Composable
+private fun HomeListPaneLargeTextPreview() {
+    AntCashManagerTheme(dynamicColor = false) {
+        HomeListPane(
+            state = HomeState(),
+            onEvent = {},
+            listState = rememberLazyListState(),
+            horizontalPadding = 16.dp,
+            isExpanded = false,
+            onFromDateEdit = {},
+            onToDateEdit = {},
+            onTransactionClick = {},
+        )
+    }
+}
+
+@Preview(showBackground = true, name = "TopCard - Light")
+@Composable
+private fun TopCardLightPreview() {
+    AntCashManagerTheme(dynamicColor = false) {
+        TopCard(type = HomeTopCardType.BALANCE, state = HomeState())
+    }
+}
+
+@Preview(showBackground = true, name = "TopCard - Dark", uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Composable
+private fun TopCardDarkPreview() {
+    AntCashManagerTheme(darkTheme = true, dynamicColor = false) {
+        TopCard(type = HomeTopCardType.BALANCE, state = HomeState())
+    }
+}
+
+@Preview(showBackground = true, name = "TopCard - 2x", fontScale = 2.0f)
+@Composable
+private fun TopCardLargeTextPreview() {
+    AntCashManagerTheme(dynamicColor = false) {
+        TopCard(type = HomeTopCardType.BALANCE, state = HomeState())
     }
 }

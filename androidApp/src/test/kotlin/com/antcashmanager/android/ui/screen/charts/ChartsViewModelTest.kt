@@ -1,5 +1,6 @@
 package com.antcashmanager.android.ui.screen.charts
 
+import com.antcashmanager.android.ui.screen.charts.ChartEvent
 import com.antcashmanager.android.BaseUnitTest
 import com.antcashmanager.android.analytics.tracker.PerformanceTracker
 import com.antcashmanager.android.analytics.tracker.SegmentationTracker
@@ -39,6 +40,7 @@ class ChartsViewModelTest : BaseUnitTest() {
                 dispatcher = testDispatcher,
                 performanceTracker = performanceTracker,
                 segmentationTracker = segmentationTracker,
+                analyticsManager = mockk(relaxed = true),
             )
     }
 
@@ -47,11 +49,11 @@ class ChartsViewModelTest : BaseUnitTest() {
         runViewModelTest {
             val collectJob =
                 launchInBackground {
-                    viewModel.chartData.collect { }
+                    viewModel.state.collect { }
                 }
             advanceUntilIdle()
 
-            val chartData = viewModel.chartData.value
+            val chartData = viewModel.state.value.chartData
             assertEquals(0, chartData.dailyTimeline.size)
             assertEquals(0, chartData.expenseByWeekday.size)
 
@@ -125,13 +127,13 @@ class ChartsViewModelTest : BaseUnitTest() {
 
             val collectJob =
                 launchInBackground {
-                    viewModel.chartData.collect { }
+                    viewModel.state.collect { }
                 }
 
-            viewModel.setDateRange(jan1 - 86_400_000L, jan3 + 86_400_000L)
+            viewModel.emitEvent(ChartEvent.SetDateRangeEvent(jan1 - 86_400_000L, jan3 + 86_400_000L))
             advanceUntilIdle()
 
-            val chartData = viewModel.chartData.value
+            val chartData = viewModel.state.value.chartData
             assertEquals(3, chartData.dailyTimeline.size)
             assertEquals(150.0, chartData.dailyTimeline[0].expense, 0.01)
             assertEquals(75.0, chartData.dailyTimeline[1].expense, 0.01)
@@ -174,7 +176,7 @@ class ChartsViewModelTest : BaseUnitTest() {
 
             val collectJob =
                 launchInBackground {
-                    viewModel.chartData.collect { }
+                    viewModel.state.collect { }
                 }
 
             cal.set(2024, 0, 1, 0, 0, 0)
@@ -182,10 +184,10 @@ class ChartsViewModelTest : BaseUnitTest() {
             cal.set(2024, 0, 10, 23, 59, 59)
             val endDate = cal.timeInMillis
 
-            viewModel.setDateRange(startDate, endDate)
+            viewModel.emitEvent(ChartEvent.SetDateRangeEvent(startDate, endDate))
             advanceUntilIdle()
 
-            val chartData = viewModel.chartData.value
+            val chartData = viewModel.state.value.chartData
             assertTrue(chartData.expenseByWeekday.isNotEmpty())
 
             // Monday is day 1 in EU convention (sum = 150.0)
@@ -230,7 +232,7 @@ class ChartsViewModelTest : BaseUnitTest() {
 
             val collectJob =
                 launchInBackground {
-                    viewModel.chartData.collect { }
+                    viewModel.state.collect { }
                 }
 
             cal.set(2024, 0, 1, 0, 0, 0)
@@ -238,10 +240,10 @@ class ChartsViewModelTest : BaseUnitTest() {
             cal.set(2024, 0, 10, 23, 59, 59)
             val endDate = cal.timeInMillis
 
-            viewModel.setDateRange(startDate, endDate)
+            viewModel.emitEvent(ChartEvent.SetDateRangeEvent(startDate, endDate))
             advanceUntilIdle()
 
-            val chartData = viewModel.chartData.value
+            val chartData = viewModel.state.value.chartData
             // Monday expense should be 100.0 (only the expense, not the income of 5000)
             val mondayExpense = chartData.expenseByWeekday[1]
             // The value should only include the -100.0 expense, not the +5000.0 income
@@ -276,16 +278,54 @@ class ChartsViewModelTest : BaseUnitTest() {
 
             val collectJob =
                 launchInBackground {
-                    viewModel.chartData.collect { }
+                    viewModel.state.collect { }
                 }
 
-            viewModel.setDateRange(date1 - 86_400_000L, date1 + 86_400_000L)
+            viewModel.emitEvent(ChartEvent.SetDateRangeEvent(date1 - 86_400_000L, date1 + 86_400_000L))
             advanceUntilIdle()
 
-            val chartData = viewModel.chartData.value
+            val chartData = viewModel.state.value.chartData
             assertEquals(1, chartData.dailyTimeline.size)
             assertEquals(42.50, chartData.dailyTimeline[0].expense, 0.01)
             assertTrue(chartData.expenseByWeekday.isNotEmpty())
+
+            collectJob.cancel()
+        }
+
+    @Test
+    fun chartData_shouldHavePreviousPeriodValues_whenTransactionsExistInBothPeriods() =
+        runViewModelTest {
+            val now = System.currentTimeMillis()
+            val prevExpense = Transaction(
+                id = 10,
+                title = "PrevFood",
+                amount = -50.0,
+                timestamp = now - 86_400_000L * 10, // 10 days ago
+                category = "Food",
+                type = TransactionType.EXPENSE,
+                paymentType = PaymentType.CASH,
+            )
+            val currExpense = Transaction(
+                id = 11,
+                title = "CurrFood",
+                amount = -80.0,
+                timestamp = now - 86_400_000L * 2, // 2 days ago
+                category = "Food",
+                type = TransactionType.EXPENSE,
+                paymentType = PaymentType.CASH,
+            )
+            fakeTransactionRepo.transactions.value = listOf(prevExpense, currExpense)
+
+            val collectJob = launchInBackground { viewModel.state.collect { } }
+
+            // 7-day window: prev period = [now-14d, now-7d], curr = [now-7d, now]
+            val from = now - 86_400_000L * 7
+            viewModel.emitEvent(ChartEvent.SetDateRangeEvent(from, now))
+            advanceUntilIdle()
+
+            val data = viewModel.state.value.chartData
+            assertEquals(80.0, data.totalExpense, 0.01)
+            assertEquals(50.0, data.previousPeriodExpense, 0.01)
 
             collectJob.cancel()
         }

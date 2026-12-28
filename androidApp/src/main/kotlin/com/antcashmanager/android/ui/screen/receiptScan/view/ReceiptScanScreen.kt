@@ -1,10 +1,13 @@
 package com.antcashmanager.android.ui.screen.receiptScan.view
 
+import android.content.res.Configuration
+import androidx.navigation.compose.rememberNavController
 import android.Manifest
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -36,6 +39,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.res.stringResource
@@ -49,7 +53,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import co.touchlab.kermit.Logger
 import com.antcashmanager.android.R
-import com.antcashmanager.android.analytics.AnalyticsManager
+import com.antcashmanager.android.navigation.safePopBackStack
 import com.antcashmanager.android.ui.components.button.AppButton
 import com.antcashmanager.android.ui.components.layout.SpacingSize
 import com.antcashmanager.android.ui.components.layout.VerticalSpacer
@@ -67,8 +71,8 @@ import com.antcashmanager.domain.model.Category
 import com.antcashmanager.domain.model.PaymentType
 import kotlinx.coroutines.launch
 import org.koin.androidx.compose.koinViewModel
-import org.koin.compose.koinInject
 import java.io.File
+import com.antcashmanager.domain.model.ReceiptData
 
 // ══════════════════════════════════════════════════════════════════════════════
 // SCREEN ENTRY POINT (FASE 7c: Refactored to remove callbacks)
@@ -79,41 +83,59 @@ import java.io.File
  * Gestisce il ciclo fotocamera → OCR → revisione → salvataggio transazione EXPENSE.
  * FASE 7c: Refactored to use navController directly instead of callbacks.
  */
+/**
+ * Route: binds [ReceiptScanViewModel] from Koin and forwards state to [ReceiptScanScreen].
+ * Glue only, no UI of its own.
+ */
+
 @Composable
-fun ReceiptScanScreen(
+fun ReceiptScanRoute(
     navController: NavController? = null,
     modifier: Modifier = Modifier,
 ) {
     val viewModel: ReceiptScanViewModel = koinViewModel()
-    val analyticsManager: AnalyticsManager = koinInject()
-
     val state by viewModel.state.collectAsStateWithLifecycle()
 
+    ReceiptScanScreen(
+        state = state,
+        onEvent = viewModel::emitEvent,
+        navController = navController,
+        modifier = modifier,
+    )
+}
+
+/** Stateless receipt scan screen: all data comes from [state], all actions go to [onEvent]. */
+@Composable
+internal fun ReceiptScanScreen(
+    state: ReceiptScanState,
+    onEvent: (ReceiptScanEvent) -> Unit,
+    navController: NavController? = null,
+    modifier: Modifier = Modifier,
+) {
     LaunchedEffect(state.isTransactionSaved) {
         if (state.isTransactionSaved) {
-            analyticsManager.logEvent("receipt_scan_saved")
-            navController?.popBackStack()
+            navController?.safePopBackStack()
         }
     }
 
     ReceiptScanContent(
         state = state,
-        onImageBytes = { viewModel.emitEvent(ReceiptScanEvent.ScanReceiptEvent(it)) },
-        onUpdateTitle = { viewModel.emitEvent(ReceiptScanEvent.UpdateTitleEvent(it)) },
-        onUpdatePayee = { viewModel.emitEvent(ReceiptScanEvent.UpdatePayeeEvent(it)) },
-        onUpdateLocation = { viewModel.emitEvent(ReceiptScanEvent.UpdateLocationEvent(it)) },
-        onUpdateNotes = { viewModel.emitEvent(ReceiptScanEvent.UpdateNotesEvent(it)) },
-        onUpdateAmount = { viewModel.emitEvent(ReceiptScanEvent.UpdateAmountEvent(it)) },
-        onSelectCategory = { viewModel.emitEvent(ReceiptScanEvent.SelectCategoryEvent(it)) },
-        onShowCategoryDialog = { viewModel.emitEvent(ReceiptScanEvent.ShowCategoryDialogEvent) },
-        onDismissCategoryDialog = { viewModel.emitEvent(ReceiptScanEvent.DismissCategoryDialogEvent) },
-        onSelectPaymentType = { viewModel.emitEvent(ReceiptScanEvent.SelectPaymentTypeEvent(it)) },
-        onShowPaymentTypeDialog = { viewModel.emitEvent(ReceiptScanEvent.ShowPaymentTypeDialogEvent) },
-        onDismissPaymentTypeDialog = { viewModel.emitEvent(ReceiptScanEvent.DismissPaymentTypeDialogEvent) },
-        onRetry = { viewModel.emitEvent(ReceiptScanEvent.RetryCaptureEvent) },
-        onSave = viewModel::saveTransaction,
-        onClearError = viewModel::clearError,
-        onNavigateBack = { navController?.popBackStack() },
+        onImageBytes = { onEvent(ReceiptScanEvent.ScanReceiptEvent(it)) },
+        onUpdateTitle = { onEvent(ReceiptScanEvent.UpdateTitleEvent(it)) },
+        onUpdatePayee = { onEvent(ReceiptScanEvent.UpdatePayeeEvent(it)) },
+        onUpdateLocation = { onEvent(ReceiptScanEvent.UpdateLocationEvent(it)) },
+        onUpdateNotes = { onEvent(ReceiptScanEvent.UpdateNotesEvent(it)) },
+        onUpdateAmount = { onEvent(ReceiptScanEvent.UpdateAmountEvent(it)) },
+        onSelectCategory = { onEvent(ReceiptScanEvent.SelectCategoryEvent(it)) },
+        onShowCategoryDialog = { onEvent(ReceiptScanEvent.ShowCategoryDialogEvent) },
+        onDismissCategoryDialog = { onEvent(ReceiptScanEvent.DismissCategoryDialogEvent) },
+        onSelectPaymentType = { onEvent(ReceiptScanEvent.SelectPaymentTypeEvent(it)) },
+        onShowPaymentTypeDialog = { onEvent(ReceiptScanEvent.ShowPaymentTypeDialogEvent) },
+        onDismissPaymentTypeDialog = { onEvent(ReceiptScanEvent.DismissPaymentTypeDialogEvent) },
+        onRetry = { onEvent(ReceiptScanEvent.RetryCaptureEvent) },
+        onSave = { onEvent(ReceiptScanEvent.SaveTransactionEvent) },
+        onClearError = { onEvent(ReceiptScanEvent.ClearErrorEvent) },
+        onNavigateBack = { navController?.safePopBackStack() },
         modifier = modifier,
     )
 }
@@ -121,554 +143,3 @@ fun ReceiptScanScreen(
 // ══════════════════════════════════════════════════════════════════════════════
 // CONTENT COMPOSABLE
 // ══════════════════════════════════════════════════════════════════════════════
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-internal fun ReceiptScanContent(
-    state: ReceiptScanState,
-    onImageBytes: (ByteArray) -> Unit,
-    onUpdateTitle: (String) -> Unit,
-    onUpdatePayee: (String) -> Unit,
-    onUpdateLocation: (String) -> Unit,
-    onUpdateNotes: (String) -> Unit,
-    onUpdateAmount: (Double) -> Unit,
-    onSelectCategory: (Category) -> Unit,
-    onShowCategoryDialog: () -> Unit,
-    onDismissCategoryDialog: () -> Unit,
-    onSelectPaymentType: (PaymentType) -> Unit,
-    onShowPaymentTypeDialog: () -> Unit,
-    onDismissPaymentTypeDialog: () -> Unit,
-    onRetry: () -> Unit,
-    onSave: () -> Unit,
-    onClearError: () -> Unit,
-    onNavigateBack: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    val snackbarHostState = remember { SnackbarHostState() }
-    val scope = rememberCoroutineScope()
-
-    LaunchedEffect(state.error) {
-        state.error?.let { msg ->
-            scope.launch { snackbarHostState.showSnackbar(msg) }
-            onClearError()
-        }
-    }
-
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = { AppText(stringResource(R.string.receipt_scan_title)) },
-                navigationIcon = {
-                    IconButton(onClick = onNavigateBack) {
-                        Icon(
-                            Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = stringResource(R.string.common_back),
-                        )
-                    }
-                },
-            )
-        },
-        snackbarHost = { SnackbarHost(snackbarHostState) },
-        modifier =
-            modifier
-                .fillMaxSize()
-                .padding(horizontal = 16.dp, vertical = 12.dp),
-    ) { innerPadding ->
-        val contentModifier = Modifier.padding(innerPadding)
-        when (state.step) {
-            ReceiptScanStep.CAPTURE ->
-                CaptureStep(
-                    onImageBytes = onImageBytes,
-                    modifier = contentModifier,
-                )
-
-            ReceiptScanStep.PROCESSING ->
-                ProcessingStep(modifier = contentModifier)
-
-            ReceiptScanStep.REVIEW ->
-                ReviewStep(
-                    state = state,
-                    onUpdateTitle = onUpdateTitle,
-                    onUpdatePayee = onUpdatePayee,
-                    onUpdateLocation = onUpdateLocation,
-                    onUpdateNotes = onUpdateNotes,
-                    onUpdateAmount = onUpdateAmount,
-                    onShowCategoryDialog = onShowCategoryDialog,
-                    onShowPaymentTypeDialog = onShowPaymentTypeDialog,
-                    onRetry = onRetry,
-                    onSave = onSave,
-                    modifier = contentModifier,
-                )
-        }
-    }
-
-    if (state.showCategoryDialog) {
-        CategorySelectionDialog(
-            categories = state.categories,
-            selectedCategory = state.selectedCategory,
-            onSelectCategory = onSelectCategory,
-            onDismiss = onDismissCategoryDialog,
-        )
-    }
-
-    if (state.showPaymentTypeDialog) {
-        PaymentTypeSelectionDialog(
-            selectedPaymentType = state.selectedPaymentType,
-            onSelectPaymentType = onSelectPaymentType,
-            onDismiss = onDismissPaymentTypeDialog,
-        )
-    }
-}
-
-// ══════════════════════════════════════════════════════════════════════════════
-// STEP: CAPTURE
-// ══════════════════════════════════════════════════════════════════════════════
-
-@Composable
-private fun CaptureStep(
-    onImageBytes: (ByteArray) -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    val context = LocalContext.current
-    val isPreview = LocalInspectionMode.current
-    val analyticsManager: AnalyticsManager = koinInject()
-
-    // Launcher per foto dalla fotocamera (salva in file temp)
-    val tempFile = remember { File.createTempFile("receipt_", ".jpg", context.cacheDir) }
-    val tempUri =
-        remember {
-            if (isPreview) {
-                Uri.EMPTY
-            } else {
-                FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", tempFile)
-            }
-        }
-
-    val cameraLauncher =
-        if (isPreview) {
-            null
-        } else {
-            rememberLauncherForActivityResult(
-                ActivityResultContracts.TakePicture(),
-            ) { success ->
-                if (success && tempFile.exists()) {
-                    val bytes = tempFile.readBytes()
-                    if (bytes.isNotEmpty()) {
-                        analyticsManager.logEvent("receipt_scan_captured")
-
-                        // ▼ AGGIUNTO: Comprimi immagine prima di passare a OCR
-                        try {
-                            val compressedBytes = ImageCompressionHelper.compressImage(bytes)
-                            onImageBytes(compressedBytes)
-                        } catch (e: Exception) {
-                            Logger.e(throwable = e) { "Image compression failed, using original" }
-                            // Fallback: usa comunque l'immagine originale (downsampling in
-                            // MlKitReceiptOcrService gestirà il ridimensionamento)
-                            onImageBytes(bytes)
-                        }
-                        // ▲ FINE AGGIUNTO
-                    }
-                }
-            }
-        }
-
-    val requestCameraPermissionLauncher =
-        if (isPreview) {
-            null
-        } else {
-            rememberLauncherForActivityResult(
-                ActivityResultContracts.RequestPermission(),
-            ) { granted ->
-                if (granted) {
-                    cameraLauncher?.launch(tempUri)
-                }
-            }
-        }
-
-    val galleryLauncher =
-        if (isPreview) {
-            null
-        } else {
-            rememberLauncherForActivityResult(
-                ActivityResultContracts.GetContent(),
-            ) { uri: Uri? ->
-                uri?.let {
-                    val bytes =
-                        context.contentResolver.openInputStream(it)?.use { stream ->
-                            stream.readBytes()
-                        }
-                    if (bytes != null && bytes.isNotEmpty()) {
-                        analyticsManager.logEvent("receipt_scan_captured")
-
-                        // ▼ AGGIUNTO: Comprimi immagine prima di passare a OCR
-                        try {
-                            val compressedBytes = ImageCompressionHelper.compressImage(bytes)
-                            onImageBytes(compressedBytes)
-                        } catch (e: Exception) {
-                            Logger.e(throwable = e) { "Image compression failed, using original" }
-                            // Fallback: usa comunque l'immagine originale (downsampling in
-                            // MlKitReceiptOcrService gestirà il ridimensionamento)
-                            onImageBytes(bytes)
-                        }
-                        // ▲ FINE AGGIUNTO
-                    }
-                }
-            }
-        }
-
-    Column(
-        modifier =
-            modifier
-                .fillMaxSize(),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center,
-    ) {
-        Icon(
-            imageVector = Icons.Default.Receipt,
-            contentDescription = null,
-            modifier = Modifier.size(80.dp),
-            tint = MaterialTheme.colorScheme.primary,
-        )
-        VerticalSpacer(SpacingSize.LG)
-        AppText(
-            text = stringResource(R.string.receipt_scan_capture_hint),
-            style = MaterialTheme.typography.bodyLarge,
-            textAlign = TextAlign.Center,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        VerticalSpacer(SpacingSize.XL)
-        AppButton(
-            onClick = {
-                when {
-                    cameraLauncher == null -> Unit
-                    ContextCompat.checkSelfPermission(
-                        context,
-                        Manifest.permission.CAMERA,
-                    ) == android.content.pm.PackageManager.PERMISSION_GRANTED -> {
-                        cameraLauncher.launch(tempUri)
-                    }
-
-                    else -> requestCameraPermissionLauncher?.launch(Manifest.permission.CAMERA)
-                }
-            },
-            modifier = Modifier.fillMaxWidth(),
-            text = stringResource(R.string.receipt_scan_take_photo),
-        )
-        VerticalSpacer(SpacingSize.SM)
-        AppButton(
-            onClick = { galleryLauncher?.launch("image/*") },
-            modifier = Modifier.fillMaxWidth(),
-            text = stringResource(R.string.receipt_scan_pick_gallery),
-            buttonColor = MaterialTheme.colorScheme.secondary,
-            textColor = MaterialTheme.colorScheme.onSecondary,
-        )
-    }
-}
-
-// ══════════════════════════════════════════════════════════════════════════════
-// STEP: PROCESSING
-// ══════════════════════════════════════════════════════════════════════════════
-
-@Composable
-private fun ProcessingStep(modifier: Modifier = Modifier) {
-    Box(
-        modifier = modifier.fillMaxSize(),
-        contentAlignment = Alignment.Center,
-    ) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            CircularProgressIndicator()
-            VerticalSpacer(SpacingSize.MD)
-            AppText(
-                text = stringResource(R.string.receipt_scan_processing),
-                style = MaterialTheme.typography.bodyLarge,
-            )
-        }
-    }
-}
-
-// ══════════════════════════════════════════════════════════════════════════════
-// STEP: REVIEW
-// ══════════════════════════════════════════════════════════════════════════════
-
-@Composable
-private fun ReviewStep(
-    state: ReceiptScanState,
-    onUpdateTitle: (String) -> Unit,
-    onUpdatePayee: (String) -> Unit,
-    onUpdateLocation: (String) -> Unit,
-    onUpdateNotes: (String) -> Unit,
-    onUpdateAmount: (Double) -> Unit,
-    onShowCategoryDialog: () -> Unit,
-    onShowPaymentTypeDialog: () -> Unit,
-    onRetry: () -> Unit,
-    onSave: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    val analyticsManager: AnalyticsManager = koinInject()
-    Column(
-        modifier =
-            modifier
-                .fillMaxSize()
-                .verticalScroll(rememberScrollState()),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        // Importo estratto
-        ReceiptAmountCard(
-            amount = state.receiptData?.totalAmount ?: 0.0,
-            editedAmount = state.editedAmount,
-            onAmountChange = { newAmount ->
-                analyticsManager.logEvent("receipt_scan_amount_edited")
-                onUpdateAmount(newAmount)
-            },
-            vatNote = state.vatNote,
-        )
-
-        // Selezione categoria (AppSelectionItemCard style)
-        AppSelectionItemCard(
-            label = stringResource(R.string.add_transaction_select_category),
-            value =
-                state.selectedCategory?.name
-                    ?: stringResource(R.string.add_transaction_none),
-            icon = state.selectedCategory?.icon,
-            isEditable = true,
-            onClick = onShowCategoryDialog,
-        )
-
-        // Selezione tipo pagamento (AppSelectionItemCard style)
-        AppSelectionItemCard(
-            label = stringResource(R.string.receipt_scan_select_payment_type),
-            value =
-                when (state.selectedPaymentType) {
-                    PaymentType.ELECTRONIC -> stringResource(R.string.payment_type_electronic)
-                    PaymentType.CASH -> stringResource(R.string.payment_type_cash)
-                    PaymentType.MEAL_VOUCHERS -> stringResource(R.string.payment_type_meal_vouchers)
-                },
-            icon =
-                when (state.selectedPaymentType) {
-                    PaymentType.ELECTRONIC -> "💳"
-                    PaymentType.CASH -> "💵"
-                    PaymentType.MEAL_VOUCHERS -> "🎫"
-                },
-            isEditable = true,
-            onClick = onShowPaymentTypeDialog,
-        )
-
-        // Campo titolo (con shape RoundedCornerShape)
-        OutlinedTextField(
-            value = state.title,
-            onValueChange = onUpdateTitle,
-            label = { AppText(stringResource(R.string.receipt_scan_title_label)) },
-            modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(16.dp),
-            singleLine = true,
-        )
-
-        // Campo beneficiario
-        OutlinedTextField(
-            value = state.payee,
-            onValueChange = onUpdatePayee,
-            label = { AppText(stringResource(R.string.receipt_scan_payee_label)) },
-            modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(16.dp),
-            singleLine = true,
-        )
-
-        // Campo luogo
-        OutlinedTextField(
-            value = state.location,
-            onValueChange = onUpdateLocation,
-            label = { AppText(stringResource(R.string.receipt_scan_location_label)) },
-            modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(16.dp),
-            singleLine = true,
-        )
-
-        // Campo note (Dettaglio prodotti)
-        OutlinedTextField(
-            value = state.notes,
-            onValueChange = onUpdateNotes,
-            label = { AppText(stringResource(R.string.add_transaction_notes_label)) },
-            modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(16.dp),
-            minLines = 3,
-        )
-
-        VerticalSpacer(SpacingSize.SM)
-
-        AppButton(
-            text = stringResource(R.string.receipt_scan_save),
-            enabled = !state.isLoading && state.selectedCategory != null,
-            onClick = onSave,
-            modifier = Modifier.fillMaxWidth(),
-        )
-
-        AppButton(
-            text = stringResource(R.string.receipt_scan_retry),
-            onClick = {
-                analyticsManager.logEvent("receipt_scan_retry")
-                onRetry()
-            },
-            modifier = Modifier.fillMaxWidth(),
-            buttonColor = MaterialTheme.colorScheme.secondary,
-            textColor = MaterialTheme.colorScheme.onSecondary,
-        )
-    }
-}
-
-@Composable
-private fun ReceiptAmountCard(
-    amount: Double,
-    editedAmount: Double?,
-    onAmountChange: (Double) -> Unit,
-    vatNote: String,
-    modifier: Modifier = Modifier,
-) {
-    val displayAmount = editedAmount ?: amount
-    val isEdited = editedAmount != null
-
-    Column(
-        modifier =
-            modifier
-                .fillMaxWidth()
-                .background(
-                    color =
-                        if (isEdited) {
-                            MaterialTheme.colorScheme.secondaryContainer
-                        } else {
-                            MaterialTheme.colorScheme.primaryContainer
-                        },
-                    shape = MaterialTheme.shapes.medium,
-                )
-                .padding(16.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        AppText(
-            text = stringResource(R.string.receipt_scan_total_label),
-            style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.onPrimaryContainer,
-        )
-
-        OutlinedTextField(
-            value = "%.2f".format(displayAmount),
-            onValueChange = { newValue ->
-                newValue.replace(',', '.').toDoubleOrNull()?.let { validAmount ->
-                    if (validAmount > 0.0) {
-                        onAmountChange(validAmount)
-                    }
-                }
-            },
-            label = { AppText(stringResource(R.string.receipt_scan_total_label)) },
-            modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(12.dp),
-            singleLine = true,
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-            supportingText =
-                if (isEdited) {
-                    {
-                        AppText(
-                            text = stringResource(R.string.receipt_scan_amount_edited),
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.secondary,
-                        )
-                    }
-                } else {
-                    null
-                },
-        )
-
-        if (vatNote.isNotBlank()) {
-            AppText(
-                text = vatNote,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onPrimaryContainer,
-            )
-        }
-    }
-}
-
-// ══════════════════════════════════════════════════════════════════════════════
-// PREVIEW
-// ══════════════════════════════════════════════════════════════════════════════
-
-@Preview(showBackground = true)
-@Preview(showBackground = true, name = "ReceiptScanScreen - 7 inch", widthDp = 600, heightDp = 960)
-@Preview(
-    showBackground = true,
-    name = "ReceiptScanScreen - 10 inch",
-    widthDp = 840,
-    heightDp = 1280,
-)
-@Composable
-fun ReceiptScanCapturePreview() {
-    AntCashManagerTheme {
-        ReceiptScanContent(
-            state = ReceiptScanState(step = ReceiptScanStep.CAPTURE),
-            onImageBytes = {},
-            onUpdateTitle = {},
-            onUpdatePayee = {},
-            onUpdateLocation = {},
-            onUpdateNotes = {},
-            onUpdateAmount = {},
-            onSelectCategory = {},
-            onShowCategoryDialog = {},
-            onDismissCategoryDialog = {},
-            onSelectPaymentType = {},
-            onShowPaymentTypeDialog = {},
-            onDismissPaymentTypeDialog = {},
-            onRetry = {},
-            onSave = {},
-            onClearError = {},
-            onNavigateBack = {},
-            modifier = Modifier,
-        )
-    }
-}
-
-@Preview(showBackground = true)
-@Composable
-fun ReceiptScanReviewPreview() {
-    AntCashManagerTheme {
-        val category =
-            Category(name = "Alimentari", type = "EXPENSE", icon = "🛒", color = 0xFF4CAF50)
-        ReceiptScanContent(
-            state =
-                ReceiptScanState(
-                    step = ReceiptScanStep.REVIEW,
-                    title = "Esselunga",
-                    payee = "Esselunga S.p.A.",
-                    location = "Via Roma 1, Milano",
-                    vatNote = "IVA 22%: €12.50",
-                    selectedCategory = category,
-                    selectedPaymentType = PaymentType.ELECTRONIC,
-                    categories = listOf(category),
-                    receiptData =
-                        com.antcashmanager.domain.model.ReceiptData(
-                            totalAmount = 68.90,
-                            vatRate = 22.0,
-                            vatAmount = 12.50,
-                            payee = "Esselunga S.p.A.",
-                            location = "Via Roma 1, Milano",
-                            paymentType = PaymentType.ELECTRONIC,
-                        ),
-                ),
-            onImageBytes = {},
-            onUpdateTitle = {},
-            onUpdatePayee = {},
-            onUpdateLocation = {},
-            onUpdateNotes = {},
-            onUpdateAmount = {},
-            onSelectCategory = {},
-            onShowCategoryDialog = {},
-            onDismissCategoryDialog = {},
-            onSelectPaymentType = {},
-            onShowPaymentTypeDialog = {},
-            onDismissPaymentTypeDialog = {},
-            onRetry = {},
-            onSave = {},
-            onClearError = {},
-            onNavigateBack = {},
-            modifier = Modifier,
-        )
-    }
-}

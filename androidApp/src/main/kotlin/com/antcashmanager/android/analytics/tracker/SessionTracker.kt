@@ -142,8 +142,4 @@ class SessionTracker(
         )
     }
 
-    /**
-     * Ritorna l'ID sessione corrente (per correlazione con altri eventi).
-     */
-    fun getSessionId(): String = sessionId
 }

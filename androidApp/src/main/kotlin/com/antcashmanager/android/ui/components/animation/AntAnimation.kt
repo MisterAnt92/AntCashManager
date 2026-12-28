@@ -36,10 +36,14 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.antcashmanager.android.R
+import com.antcashmanager.android.ui.components.festive.FestiveOverlay
 import com.antcashmanager.android.ui.components.layout.SpacingSize
 import com.antcashmanager.android.ui.components.layout.VerticalSpacer
 import com.antcashmanager.android.ui.components.text.AppText
+import com.antcashmanager.android.ui.festive.FestiveVariant
+import com.antcashmanager.android.ui.festive.isFestiveSeason
 import com.antcashmanager.android.ui.theme.AntCashManagerTheme
+import com.antcashmanager.android.ui.theme.LocalReduceMotion
 import kotlinx.coroutines.delay
 
 @Composable
@@ -100,11 +104,12 @@ fun AntSplashScreen(
 
 @Composable
 fun BouncingAnt(modifier: Modifier = Modifier) {
+    val reduceMotion = LocalReduceMotion.current
     val infiniteTransition = rememberInfiniteTransition(label = "AntBounce")
 
     val scale by infiniteTransition.animateFloat(
         initialValue = 1f,
-        targetValue = 1.1f,
+        targetValue = if (reduceMotion) 1f else 1.1f,
         animationSpec =
             infiniteRepeatable(
                 animation = tween(600, easing = FastOutSlowInEasing),
@@ -115,7 +120,7 @@ fun BouncingAnt(modifier: Modifier = Modifier) {
 
     val translationY by infiniteTransition.animateFloat(
         initialValue = 0f,
-        targetValue = -20f,
+        targetValue = if (reduceMotion) 0f else -20f,
         animationSpec =
             infiniteRepeatable(
                 animation = tween(600, easing = FastOutSlowInEasing),
@@ -227,6 +232,20 @@ fun AntEasterEggAnimation(
                     AppText(
                         text = stringResource(R.string.common_close),
                         style = MaterialTheme.typography.labelLarge,
+                    )
+                }
+            }
+
+            // Festive (December only): one random variant when the thanks dialog opens.
+            // dismissOnTap = false so the ant and the close button stay clickable meanwhile.
+            if (isFestiveSeason()) {
+                val festiveVariant = remember { FestiveVariant.entries.random() }
+                var showFestive by remember { mutableStateOf(true) }
+                if (showFestive) {
+                    FestiveOverlay(
+                        variant = festiveVariant,
+                        onFinished = { showFestive = false },
+                        dismissOnTap = false,
                     )
                 }
             }

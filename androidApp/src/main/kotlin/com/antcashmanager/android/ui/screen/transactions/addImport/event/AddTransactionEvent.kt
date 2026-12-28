@@ -72,6 +72,10 @@ sealed class AddTransactionEvent : UIEvent() {
         val difference: String,
     ) : AddTransactionEvent()
 
+    data class UpdateMealVoucherDifferencePaymentTypeEvent(
+        val paymentType: PaymentType,
+    ) : AddTransactionEvent()
+
     // ── Navigazione ──
     data object NextStepEvent : AddTransactionEvent()
 
@@ -110,4 +114,15 @@ sealed class AddTransactionEvent : UIEvent() {
     data object DismissDeleteConfirmDialogEvent : AddTransactionEvent()
 
     data object ConfirmDeleteEvent : AddTransactionEvent()
+
+    // ── Dialog abbandono modifiche ──
+    data object ShowDiscardConfirmDialogEvent : AddTransactionEvent()
+
+    data object DismissDiscardConfirmDialogEvent : AddTransactionEvent()
+
+    data object FormCancelledEvent : AddTransactionEvent()
+
+    data class TitleSuggestionAcceptedEvent(
+        val suggestionLength: Int,
+    ) : AddTransactionEvent()
 }

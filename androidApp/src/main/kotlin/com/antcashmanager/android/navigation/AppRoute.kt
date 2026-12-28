@@ -26,8 +26,6 @@ sealed class AppRoute(
         object Categories : BottomRoute("categories")
 
         object Settings : BottomRoute("settings")
-
-        object Tutorial : BottomRoute("tutorial")
     }
 
     // Transaction routes
@@ -56,6 +54,8 @@ sealed class AppRoute(
         object DataManagement : SettingsRoute("settings_data")
 
         object Profiles : SettingsRoute("profiles")
+
+        object Graph : SettingsRoute("settings_graph")
     }
 
     // Chart routes
@@ -79,18 +79,18 @@ sealed class AppRoute(
         object Home : HomeRoute("home")
     }
 
-    // Tutorial routes
-    sealed class TutorialRoute(
-        route: String,
-    ) : AppRoute(route) {
-        object Tutorial : TutorialRoute("tutorial")
-    }
-
     // Receipt Scan routes
     sealed class ReceiptRoute(
         route: String,
     ) : AppRoute(route) {
         object ReceiptScan : ReceiptRoute("receipt_scan")
+    }
+
+    // Hidden section reached by 7 taps on the drawer version (not a bottom/settings destination)
+    sealed class SecretRoute(
+        route: String,
+    ) : AppRoute(route) {
+        object Animations : SecretRoute("secret_animations")
     }
 
     companion object {
@@ -118,7 +118,8 @@ sealed class AppRoute(
                 route == TransactionRoute.ReceiptScan.route ||
                 route == SettingsRoute.Display.route ||
                 route == SettingsRoute.DataManagement.route ||
-                route == SettingsRoute.Profiles.route)
+                route == SettingsRoute.Profiles.route ||
+                route == SecretRoute.Animations.route)
         }
     }
 }

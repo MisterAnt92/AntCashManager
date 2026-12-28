@@ -1,5 +1,6 @@
 package com.antcashmanager.android.ui.screen.transactions.addImport.view
 
+import android.content.res.Configuration
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -27,11 +28,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.antcashmanager.android.R
 import com.antcashmanager.android.ui.components.layout.SpacingSize
 import com.antcashmanager.android.ui.components.layout.VerticalSpacer
 import com.antcashmanager.android.ui.components.text.AppText
+import com.antcashmanager.android.ui.theme.AntCashManagerTheme
 
 /**
  * Composable per la gestione dei tag nelle transazioni.
@@ -56,6 +60,7 @@ internal fun DetailsTagsSection(
     modifier: Modifier = Modifier,
 ) {
     var tagInput by remember { mutableStateOf("") }
+    val keyboardController = LocalSoftwareKeyboardController.current
     val currentTags =
         remember(tags) {
             tags.split(",").map { it.trim() }.filter { it.isNotBlank() }
@@ -89,7 +94,7 @@ internal fun DetailsTagsSection(
                     ) {
                         androidx.compose.material3.Icon(
                             Icons.Default.Add,
-                            contentDescription = "Add Tag",
+                            contentDescription = stringResource(R.string.transaction_add_tag_description),
                         )
                     }
                 }
@@ -113,7 +118,7 @@ internal fun DetailsTagsSection(
                         trailingIcon = {
                             androidx.compose.material3.Icon(
                                 Icons.Default.Close,
-                                contentDescription = "Remove",
+                                contentDescription = stringResource(R.string.transaction_remove_tag_description),
                                 modifier =
                                     Modifier
                                         .size(16.dp)
@@ -162,6 +167,7 @@ internal fun DetailsTagsSection(
                             val newTags = (currentTags + suggestion).joinToString(", ")
                             onTagsChange(newTags)
                             tagInput = ""
+                            keyboardController?.hide()
                         },
                         label = {
                             AppText(
@@ -174,5 +180,29 @@ internal fun DetailsTagsSection(
                 }
             }
         }
+    }
+}
+
+@Preview(showBackground = true, name = "DetailsTagsSection - Light")
+@Composable
+private fun DetailsTagsSectionLightPreview() {
+    AntCashManagerTheme(dynamicColor = false) {
+        DetailsTagsSection(tags = "cena, amici", onTagsChange = {}, suggestions = listOf("viaggio"))
+    }
+}
+
+@Preview(showBackground = true, name = "DetailsTagsSection - Dark", uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Composable
+private fun DetailsTagsSectionDarkPreview() {
+    AntCashManagerTheme(darkTheme = true, dynamicColor = false) {
+        DetailsTagsSection(tags = "cena, amici", onTagsChange = {}, suggestions = listOf("viaggio"))
+    }
+}
+
+@Preview(showBackground = true, name = "DetailsTagsSection - 2x", fontScale = 2.0f)
+@Composable
+private fun DetailsTagsSectionLargeTextPreview() {
+    AntCashManagerTheme(dynamicColor = false) {
+        DetailsTagsSection(tags = "cena, amici", onTagsChange = {}, suggestions = listOf("viaggio"))
     }
 }

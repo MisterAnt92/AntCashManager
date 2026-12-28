@@ -2,7 +2,6 @@ package com.antcashmanager.android.ui.screen.charts
 
 import com.antcashmanager.architecture.ErrorState
 import com.antcashmanager.architecture.UIState
-import com.antcashmanager.android.ui.screen.charts.view.ChartDetailsData
 import com.antcashmanager.domain.usecase.transaction.DateRange
 
 /**
@@ -18,4 +17,7 @@ data class ChartsState(
     val chartData: ChartData = ChartData(),
     // Error handling (FASE 5: Error Feedback UX)
     val errorState: ErrorState = ErrorState(),
+    override val isLoading: Boolean = false,
+    val chartsZoomEnabled: Boolean = false,
+    val chartsCardOrder: String = ChartsConstant.DEFAULT_CHARTS_CARDS_ORDER,
 ) : UIState()

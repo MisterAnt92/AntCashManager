@@ -1,21 +1,26 @@
 package com.antcashmanager.android.ui.screen.charts
 
-import androidx.annotation.StringRes
+import android.os.Bundle
 import androidx.lifecycle.viewModelScope
 import com.antcashmanager.android.R
+import com.antcashmanager.android.analytics.AnalyticsConstants.Events
+import com.antcashmanager.android.analytics.AnalyticsConstants.Params
+import com.antcashmanager.android.analytics.AnalyticsManager
 import com.antcashmanager.android.analytics.tracker.PerformanceTracker
 import com.antcashmanager.android.analytics.tracker.SegmentationTracker
 import com.antcashmanager.android.ui.base.AndroidBaseViewModel
-import com.antcashmanager.android.ui.screen.charts.view.ChartDetailsData
-import com.antcashmanager.android.ui.screen.charts.view.TrendDirection
+import com.antcashmanager.android.ui.screen.common.DateRangePreset
 import com.antcashmanager.android.util.withCorrectAmounts
+import com.antcashmanager.architecture.ErrorState
+import com.antcashmanager.domain.model.PaymentType
 import com.antcashmanager.domain.model.SavedDateFilter
 import com.antcashmanager.domain.model.Transaction
 import com.antcashmanager.domain.model.TransactionType
+import com.antcashmanager.domain.model.sumAmountsByPaymentMethod
 import com.antcashmanager.domain.repository.SettingsRepository
 import com.antcashmanager.domain.repository.TransactionRepository
-import com.antcashmanager.domain.usecase.settings.GetChartsDateFilterStateUseCase
-import com.antcashmanager.domain.usecase.settings.SetChartsDateFilterStateUseCase
+import com.antcashmanager.domain.usecase.settings.GetSettingUseCase
+import com.antcashmanager.domain.usecase.settings.SetSettingUseCase
 import com.antcashmanager.domain.usecase.transaction.DateRange
 import com.antcashmanager.domain.usecase.transaction.GetTransactionsByDateRangeUseCase
 import kotlinx.coroutines.CoroutineDispatcher
@@ -25,77 +30,98 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.mapNotNull
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import com.antcashmanager.architecture.ErrorState
 import java.util.Calendar
 import kotlin.math.abs
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class ChartsViewModel(
     private val getTransactionsByDateRangeUseCase: GetTransactionsByDateRangeUseCase,
-    private val getChartsDateFilterStateUseCase: GetChartsDateFilterStateUseCase,
-    private val setChartsDateFilterStateUseCase: SetChartsDateFilterStateUseCase,
+    private val getDateFilterStateUseCase: GetSettingUseCase<SavedDateFilter>,
+    private val setDateFilterStateUseCase: SetSettingUseCase<SavedDateFilter>,
     private val performanceTracker: PerformanceTracker,
     private val segmentationTracker: SegmentationTracker,
     private val settingsRepository: SettingsRepository,
+    private val analyticsManager: AnalyticsManager,
     dispatcher: CoroutineDispatcher = Dispatchers.Default,
-) : AndroidBaseViewModel<ChartEvent, ChartsState>(ChartsState(), dispatcher) {
+) : AndroidBaseViewModel<ChartEvent, ChartsState>(ChartsState()) {
     constructor(
         transactionRepository: TransactionRepository,
         settingsRepository: SettingsRepository,
         dispatcher: CoroutineDispatcher = Dispatchers.Default,
         performanceTracker: PerformanceTracker,
         segmentationTracker: SegmentationTracker,
+        analyticsManager: AnalyticsManager,
     ) : this(
         getTransactionsByDateRangeUseCase =
             GetTransactionsByDateRangeUseCase(
                 transactionRepository = transactionRepository,
                 dispatcher = dispatcher,
             ),
-        getChartsDateFilterStateUseCase = GetChartsDateFilterStateUseCase(settingsRepository),
-        setChartsDateFilterStateUseCase =
-            SetChartsDateFilterStateUseCase(
-                settingsRepository = settingsRepository,
+        getDateFilterStateUseCase = GetSettingUseCase<SavedDateFilter>(getter = settingsRepository::getDateFilterState),
+        setDateFilterStateUseCase =
+            SetSettingUseCase<SavedDateFilter>(
+                setter = settingsRepository::setDateFilterState,
                 dispatcher = dispatcher,
             ),
         performanceTracker = performanceTracker,
         segmentationTracker = segmentationTracker,
         settingsRepository = settingsRepository,
+        analyticsManager = analyticsManager,
         dispatcher = dispatcher,
     )
 
     private val _dateRange = MutableStateFlow(getDefaultDateRange())
-    val dateRange: StateFlow<DateRange> = _dateRange.asStateFlow()
-    private val _selectedPresetIndex = MutableStateFlow(1)
-    val selectedPresetIndex: StateFlow<Int> = _selectedPresetIndex.asStateFlow()
+    private val dateRange: StateFlow<DateRange> = _dateRange.asStateFlow()
+    private val _selectedPresetIndex = MutableStateFlow(DateRangePreset.DEFAULT_PRESET_INDEX)
+    private val selectedPresetIndex: StateFlow<Int> = _selectedPresetIndex.asStateFlow()
 
     // Chart details for tap-to-details interaction
     private val _selectedChartDetails = MutableStateFlow<ChartDetailsData?>(null)
-    val selectedChartDetails: StateFlow<ChartDetailsData?> = _selectedChartDetails.asStateFlow()
+    private val selectedChartDetails: StateFlow<ChartDetailsData?> = _selectedChartDetails.asStateFlow()
 
     // Locale tag supplied by the Screen via UpdateLocale event; avoids JVM-default locale bug.
     private val _localeTag = MutableStateFlow(java.util.Locale.getDefault().toLanguageTag())
 
-    val chartData: StateFlow<ChartData> =
+    private val _chartDataLoaded = MutableStateFlow(false)
+
+    // Pre-warmed Eagerly so the saved filter is ready before the first chartData emission,
+    // eliminating the default-range → saved-range double query cycle on cold start.
+    private val savedDateFilterFlow: StateFlow<SavedDateFilter?> =
+        getDateFilterStateUseCase()
+            .mapNotNull { it.getOrNull() }
+            .stateIn(viewModelScope, SharingStarted.Eagerly, null)
+
+    private val chartData: StateFlow<ChartData> =
         kotlinx.coroutines.flow.combine(_dateRange, _localeTag) { range, localeTag ->
             range to localeTag
         }
             .flatMapLatest { (range, localeTag) ->
-                getTransactionsByDateRangeUseCase(range).map { result ->
-                    // Apply amount correction for EXPENSE transactions
-                    buildChartData(result.getOrElse { emptyList() }.withCorrectAmounts(), localeTag)
+                val prevRange = previousPeriodRange(range)
+                combine(
+                    getTransactionsByDateRangeUseCase(range),
+                    getTransactionsByDateRangeUseCase(prevRange),
+                ) { currentResult, prevResult ->
+                    val current  = currentResult.getOrElse { emptyList() }.withCorrectAmounts()
+                    val previous = prevResult.getOrElse { emptyList() }.withCorrectAmounts()
+                    buildChartData(current, previous, localeTag)
                 }
-            }.stateIn(
+            }
+            .onEach { _chartDataLoaded.value = true }
+            .stateIn(
                 scope = viewModelScope,
                 started = SharingStarted.WhileSubscribed(5_000),
                 initialValue = ChartData(),
             )
 
-    val chartsZoomEnabled: StateFlow<Boolean> =
+    private val chartsZoomEnabled: StateFlow<Boolean> =
         settingsRepository
             .getChartsZoomEnabled()
             .stateIn(
@@ -104,7 +130,7 @@ class ChartsViewModel(
                 initialValue = false,
             )
 
-    val chartsCardOrder: StateFlow<String> =
+    private val chartsCardOrder: StateFlow<String> =
         settingsRepository
             .getChartCardsOrder()
             .stateIn(
@@ -122,22 +148,28 @@ class ChartsViewModel(
             chartData,
             chartsZoomEnabled,
             chartsCardOrder,
+            _chartDataLoaded,
         ) { args ->
             @Suppress("UNCHECKED_CAST")
             val values = args
+            val chartDataLoaded = (values[6] as? Boolean) ?: false
             ChartsState(
-                dateRange = values[0] as DateRange,
-                selectedPresetIndex = values[1] as Int,
+                dateRange            = values[0] as DateRange,
+                selectedPresetIndex  = values[1] as Int,
                 selectedChartDetails = values[2] as ChartDetailsData?,
-                chartData = values[3] as ChartData,
-                errorState = ErrorState(),
+                chartData            = values[3] as ChartData,
+                chartsZoomEnabled    = (values[4] as? Boolean) ?: false,
+                chartsCardOrder      = (values[5] as? String) ?: ChartsConstant.DEFAULT_CHARTS_CARDS_ORDER,
+                errorState           = ErrorState(),
+                isLoading            = !chartDataLoaded,
             )
         }.stateIn(
             viewModelScope,
             SharingStarted.WhileSubscribed(5_000),
             ChartsState(
                 dateRange = getDefaultDateRange(),
-                selectedPresetIndex = 1,
+                selectedPresetIndex = DateRangePreset.DEFAULT_PRESET_INDEX,
+                isLoading = true,
             ),
         )
 
@@ -149,19 +181,52 @@ class ChartsViewModel(
         logDebug("Event: $event")
         when (event) {
             is ChartEvent.SetDateRangeEvent -> setDateRange(event.from, event.to)
-            is ChartEvent.SetPresetRangeEvent -> setPresetRange(event.preset)
+            is ChartEvent.SetPresetRangeEvent -> setPresetRange(event.presetIndex)
             is ChartEvent.SelectChartCategoryEvent ->
                 selectChartCategory(
                     event.categoryName,
                     event.amount,
                     event.colorHex,
                     event.isExpense,
+                    event.paymentType,
                 )
 
             is ChartEvent.ClearChartSelectionEvent -> clearChartSelection()
             is ChartEvent.RetryLastOperationEvent -> logInfo("Retry requested")
             is ChartEvent.SetChartCardsOrderEvent -> setChartCardsOrder(event.order)
             is ChartEvent.UpdateLocaleEvent -> _localeTag.value = event.languageTag
+            is ChartEvent.LogChartLoadingCompletedEvent -> analyticsManager.logEvent(
+                Events.CHART_LOADING_COMPLETED,
+                Bundle().apply { putInt(Params.DATA_POINTS, event.dataPoints) },
+            )
+            is ChartEvent.LogChartItemClickedEvent -> analyticsManager.logEvent(
+                Events.CHART_ITEM_CLICKED,
+                Bundle().apply {
+                    putString(Params.CHART_TYPE, event.chartType)
+                    putString(Params.CATEGORY, event.category)
+                },
+            )
+            is ChartEvent.LogPresetFilterAppliedEvent -> {
+                analyticsManager.logEvent(Events.CHART_DATE_FILTER_CHANGED)
+                analyticsManager.logEvent(
+                    Events.FILTER_COMBINATION_APPLIED,
+                    Bundle().apply {
+                        putInt(Params.FILTER_COUNT, 1)
+                        putString(Params.TYPES, "date")
+                    },
+                )
+            }
+            is ChartEvent.LogChartSharedEvent -> analyticsManager.logEvent(Events.CHART_SHARED)
+            is ChartEvent.LogCustomDateFilterAppliedEvent -> {
+                analyticsManager.logEvent(Events.CHART_CUSTOM_DATE_RANGE_SET)
+                analyticsManager.logEvent(
+                    Events.FILTER_COMBINATION_APPLIED,
+                    Bundle().apply {
+                        putInt(Params.FILTER_COUNT, 1)
+                        putString(Params.TYPES, "date")
+                    },
+                )
+            }
         }
     }
 
@@ -171,7 +236,7 @@ class ChartsViewModel(
         }
     }
 
-    fun setDateRange(
+    private fun setDateRange(
         from: Long,
         to: Long,
     ) {
@@ -189,13 +254,13 @@ class ChartsViewModel(
         )
     }
 
-    private fun setPresetRange(preset: RangePreset) {
-        val range = buildPresetDateRange(preset)
-        _selectedPresetIndex.value = preset.ordinal
+    private fun setPresetRange(presetIndex: Int) {
+        val range = buildPresetDateRange(presetIndex)
+        _selectedPresetIndex.value = presetIndex
         _dateRange.value = range
         persistDateFilter(
             SavedDateFilter(
-                presetIndex = preset.ordinal,
+                presetIndex = presetIndex,
                 from = range.from,
                 to = range.to,
             ),
@@ -204,8 +269,8 @@ class ChartsViewModel(
 
     private fun observeSavedDateFilter() {
         viewModelScope.launch {
-            getChartsDateFilterStateUseCase()
-                .mapNotNull { result: Result<SavedDateFilter> -> result.getOrNull() }
+            savedDateFilterFlow
+                .filterNotNull()
                 .collect { savedFilter: SavedDateFilter ->
                     _selectedPresetIndex.value = savedFilter.presetIndex
                     _dateRange.value = DateRange(savedFilter.from, savedFilter.to)
@@ -213,22 +278,10 @@ class ChartsViewModel(
         }
     }
 
-    private fun buildPresetDateRange(preset: RangePreset): DateRange {
+    private fun buildPresetDateRange(presetIndex: Int): DateRange {
         val now = Calendar.getInstance()
         val from = Calendar.getInstance()
-
-        when (preset) {
-            RangePreset.WEEK -> from.add(Calendar.DAY_OF_YEAR, -7)
-            RangePreset.MONTH -> from.add(Calendar.MONTH, -1)
-            RangePreset.THREE_MONTHS -> from.add(Calendar.MONTH, -3)
-            RangePreset.SIX_MONTHS -> from.add(Calendar.MONTH, -6)
-            RangePreset.YEAR -> from.add(Calendar.YEAR, -1)
-            RangePreset.TWO_YEARS -> from.add(Calendar.YEAR, -2)
-            RangePreset.THREE_YEARS -> from.add(Calendar.YEAR, -3)
-            RangePreset.FIVE_YEARS -> from.add(Calendar.YEAR, -5)
-            RangePreset.SIX_YEARS -> from.add(Calendar.YEAR, -6)
-            RangePreset.ALL -> from.set(2000, 0, 1)
-        }
+        from.timeInMillis = DateRangePreset.dateFromForPreset(presetIndex)
 
         from.set(Calendar.HOUR_OF_DAY, 0)
         from.set(Calendar.MINUTE, 0)
@@ -245,7 +298,7 @@ class ChartsViewModel(
 
     private fun persistDateFilter(filter: SavedDateFilter) {
         viewModelScope.launch {
-            val result = setChartsDateFilterStateUseCase(filter)
+            val result = setDateFilterStateUseCase(filter)
             result.onFailure { error ->
                 if (error is kotlinx.coroutines.CancellationException) throw error
                 logError("Failed to persist charts date filter: ${error.message}", error)
@@ -253,22 +306,18 @@ class ChartsViewModel(
         }
     }
 
-    private fun getDefaultDateRange(): DateRange {
-        val now = Calendar.getInstance()
-        val from = Calendar.getInstance()
-        from.add(Calendar.MONTH, -1)
-        from.set(Calendar.HOUR_OF_DAY, 0)
-        from.set(Calendar.MINUTE, 0)
-        from.set(Calendar.SECOND, 0)
-        from.set(Calendar.MILLISECOND, 0)
-        now.set(Calendar.HOUR_OF_DAY, 23)
-        now.set(Calendar.MINUTE, 59)
-        now.set(Calendar.SECOND, 59)
-        now.set(Calendar.MILLISECOND, 999)
-        return DateRange(from.timeInMillis, now.timeInMillis)
+    private fun getDefaultDateRange(): DateRange = buildPresetDateRange(DateRangePreset.DEFAULT_PRESET_INDEX)
+
+    private fun previousPeriodRange(range: DateRange): DateRange {
+        val duration = range.to - range.from
+        return DateRange(from = maxOf(0L, range.from - duration), to = range.from - 1L)
     }
 
-    private fun buildChartData(transactions: List<Transaction>, localeTag: String = java.util.Locale.getDefault().toLanguageTag()): ChartData {
+    private fun buildChartData(
+        transactions: List<Transaction>,
+        previousTransactions: List<Transaction> = emptyList(),
+        localeTag: String = java.util.Locale.getDefault().toLanguageTag(),
+    ): ChartData {
         val startTime = System.currentTimeMillis()
         logDebug("Building chart data from ${transactions.size} transactions")
 
@@ -362,10 +411,11 @@ class ChartsViewModel(
         logDebug("Yearly data: ${yearlyData.map { "${it.label}: income=${it.income}, expense=${it.expense}" }}")
 
         // Ripartizione per metodo di pagamento (entrate + uscite nette, come HomeViewModel).
+        // La differenza dei buoni pasto è contata nel suo metodo (elettronico o contanti)
         val paymentTypeBreakdown =
             transactions
-                .groupBy { it.paymentType }
-                .mapValues { (_, txs) -> abs(txs.sumOf { it.amount }) }
+                .sumAmountsByPaymentMethod()
+                .mapValues { (_, total) -> abs(total) }
                 .filterValues { it != 0.0 }
 
         // Calculate expense by weekday (1=Mon...7=Sun per EU convention)
@@ -412,7 +462,7 @@ class ChartsViewModel(
             if (maxExpenseCategory != null) {
                 val avgExpense =
                     maxExpenseCategory.value /
-                        kotlin.math.max(1, expenseTransactions.count { it.category == maxExpenseCategory.key })
+                        kotlin.math.max(1, expenseCountByCategory[maxExpenseCategory.key] ?: 1)
                 segmentationTracker.trackSpendingPatternDetected("category_focus", maxExpenseCategory.key, avgExpense)
             }
         }
@@ -423,16 +473,28 @@ class ChartsViewModel(
             if (maxIncomeCategory != null) {
                 val avgIncome =
                     maxIncomeCategory.value /
-                        kotlin.math.max(1, incomeTransactions.count { it.category == maxIncomeCategory.key })
+                        kotlin.math.max(1, incomeCountByCategory[maxIncomeCategory.key] ?: 1)
                 segmentationTracker.trackIncomeSourceTracking(maxIncomeCategory.key, "monthly", avgIncome)
             }
         }
+
+        val prevIncome = previousTransactions
+            .filter { it.type == TransactionType.INCOME }
+            .sumOf { it.amount }
+        val prevExpense = previousTransactions
+            .filter { it.type == TransactionType.EXPENSE }
+            .sumOf { abs(it.amount) }
+
+        val (incomeGroups, expenseGroups, paymentGroups) = buildChartGroups(transactions, previousTransactions)
 
         return ChartData(
             incomeByCategory = incomeByCategory,
             expenseByCategory = expenseByCategory,
             incomeCountByCategory = incomeCountByCategory,
             expenseCountByCategory = expenseCountByCategory,
+            incomeGroups = incomeGroups,
+            expenseGroups = expenseGroups,
+            paymentGroups = paymentGroups,
             totalIncome = totalIncome,
             totalExpense = totalExpense, // Positive absolute value (sum of |expense| per category)
             monthlyData = monthlyData,
@@ -440,52 +502,58 @@ class ChartsViewModel(
             paymentTypeBreakdown = paymentTypeBreakdown,
             dailyTimeline = dailyTimeline,
             expenseByWeekday = expenseByWeekday,
+            previousPeriodIncome = prevIncome,
+            previousPeriodExpense = prevExpense,
         )
     }
 
     /**
-     * Select a chart category to show details in bottom sheet.
+     * Seleziona una categoria o un metodo di pagamento e calcola i dettagli per il bottom sheet.
      *
-     * @param categoryName The category to select
-     * @param amount The total amount for this category
-     * @param colorHex The color code for visualization
-     * @param isExpense Whether this is an expense category
+     * @param categoryName Etichetta del gruppo (categoria, o etichetta del metodo di pagamento)
+     * @param amount Importo totale del gruppo
+     * @param colorHex Colore della fetta
+     * @param isExpense Se true cerca nelle uscite, altrimenti nelle entrate
+     * @param paymentType Valorizzato quando la selezione arriva dal grafico dei pagamenti
      */
     private fun selectChartCategory(
         categoryName: String,
         amount: Double,
         colorHex: Long,
         isExpense: Boolean = true,
+        paymentType: PaymentType? = null,
     ) {
-        val currentData = chartData.value
-        val totalAmount = if (isExpense) currentData.totalExpense else currentData.totalIncome
+        val data = chartData.value
+        val absAmount = abs(amount)
+
+        val (stats, total) =
+            when {
+                paymentType != null ->
+                    (data.paymentGroups[paymentType] ?: ChartGroupStats()) to data.paymentTypeBreakdown.values.sum()
+                isExpense ->
+                    (data.expenseGroups[categoryName] ?: ChartGroupStats()) to data.totalExpense
+                else ->
+                    (data.incomeGroups[categoryName] ?: ChartGroupStats()) to data.totalIncome
+            }
 
         val percentage =
-            if (totalAmount != 0.0) {
-                ((abs(amount) / totalAmount) * 100).toInt().coerceIn(0, 100)
-            } else {
-                0
-            }
+            if (total != 0.0) ((absAmount / total) * 100).toInt().coerceIn(0, 100) else 0
+        val delta = stats.deltaPercentAgainst(absAmount)
 
-        // Calculate trend based on transaction count for this category
-        val transactionCount =
-            when {
-                isExpense -> currentData.expenseCountByCategory[categoryName] ?: 0
-                else -> currentData.incomeCountByCategory[categoryName] ?: 0
-            }
-
-        val details =
+        _selectedChartDetails.value =
             ChartDetailsData(
                 categoryName = categoryName,
                 amount = amount,
                 percentage = percentage,
                 colorHex = colorHex,
-                transactionCount = transactionCount,
-                trend = TrendDirection.NEUTRAL, // Can be enhanced with trend analysis
+                transactionCount = stats.count,
+                averageAmount = if (stats.count > 0) absAmount / stats.count else 0.0,
+                trend = trendOf(delta),
+                trendDeltaPercent = delta,
+                largestTransaction = stats.largest,
+                recentTransactions = stats.recent,
             )
-
-        _selectedChartDetails.value = details
-        logDebug("Selected chart category: $categoryName (${abs(amount)}, $percentage%)")
+        logDebug("Selected chart group: $categoryName ($absAmount, $percentage%)")
     }
 
     /**
@@ -495,19 +563,4 @@ class ChartsViewModel(
         _selectedChartDetails.value = null
         logDebug("Cleared chart selection")
     }
-}
-
-enum class RangePreset(
-    @StringRes val labelResId: Int,
-) {
-    WEEK(R.string.range_week),
-    MONTH(R.string.range_month),
-    THREE_MONTHS(R.string.range_three_months),
-    SIX_MONTHS(R.string.range_six_months),
-    YEAR(R.string.range_year),
-    TWO_YEARS(R.string.range_two_years),
-    THREE_YEARS(R.string.range_three_years),
-    FIVE_YEARS(R.string.range_five_years),
-    SIX_YEARS(R.string.range_six_years),
-    ALL(R.string.range_all),
 }

@@ -6,12 +6,14 @@ import com.antcashmanager.android.ui.screen.settings.SettingsViewModel
 import com.antcashmanager.domain.model.AppLanguage
 import com.antcashmanager.domain.model.AppTheme
 import com.antcashmanager.domain.service.WidgetUpdateNotifier
-import com.antcashmanager.domain.usecase.SendFeedbackEmailUseCase
+import com.antcashmanager.android.domain.usecase.widget.NotifyWidgetsTransactionsChangedUseCase
+import com.antcashmanager.domain.usecase.feedback.SendFeedbackEmailUseCase
+import com.antcashmanager.domain.usecase.profile.ObserveActiveProfileIdUseCase
 import com.antcashmanager.domain.usecase.settings.GetSettingUseCase
 import com.antcashmanager.domain.usecase.settings.ImportDebugDataUseCase
 import com.antcashmanager.domain.usecase.settings.ResetAllPreferencesUseCase
 import com.antcashmanager.domain.usecase.settings.SetSettingUseCase
-import com.antcashmanager.domain.usecase.settings.SettingsUseCasesProvider
+import com.antcashmanager.domain.usecase.settings.provider.SettingsUseCasesProvider
 import com.antcashmanager.domain.usecase.transaction.DeleteAllTransactionsUseCase
 import com.antcashmanager.domain.usecase.transaction.InsertTransactionUseCase
 import io.mockk.coEvery
@@ -19,6 +21,7 @@ import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import com.antcashmanager.domain.repository.SettingsRepository
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.advanceUntilIdle
@@ -142,7 +145,7 @@ class SettingsViewModelMockkTest : BaseUnitTest() {
         runViewModelTest {
             val viewModel = buildViewModel()
 
-            viewModel.onEvent(SettingEvent.SetThemeEvent(AppTheme.LIGHT))
+            viewModel.emitEvent(SettingEvent.SetThemeEvent(AppTheme.LIGHT))
             advanceUntilIdle()
 
             coVerify(exactly = 1) { setThemeUseCase(any()) }
@@ -153,7 +156,7 @@ class SettingsViewModelMockkTest : BaseUnitTest() {
         runViewModelTest {
             val viewModel = buildViewModel()
 
-            viewModel.onEvent(SettingEvent.SetLanguageEvent(AppLanguage.SPANISH))
+            viewModel.emitEvent(SettingEvent.SetLanguageEvent(AppLanguage.SPANISH))
             advanceUntilIdle()
 
             coVerify(exactly = 1) { setLanguageUseCase(any()) }
@@ -164,7 +167,7 @@ class SettingsViewModelMockkTest : BaseUnitTest() {
         runViewModelTest {
             val viewModel = buildViewModel()
 
-            viewModel.onEvent(SettingEvent.SetShowChartsEvent(false))
+            viewModel.emitEvent(SettingEvent.SetShowChartsEvent(false))
             advanceUntilIdle()
 
             coVerify(exactly = 1) { setShowChartsUseCase(any()) }
@@ -175,7 +178,7 @@ class SettingsViewModelMockkTest : BaseUnitTest() {
         runViewModelTest {
             val viewModel = buildViewModel()
 
-            viewModel.onEvent(SettingEvent.ResetAllPreferencesEvent)
+            viewModel.emitEvent(SettingEvent.ResetAllPreferencesEvent)
             advanceUntilIdle()
 
             coVerify(exactly = 1) { resetAllPreferencesUseCase() }
@@ -244,12 +247,16 @@ class SettingsViewModelMockkTest : BaseUnitTest() {
 
         return SettingsViewModel(
             getProfilesUseCase = mockk(relaxed = true),
-            profileManager = mockk(relaxed = true),
+            observeActiveProfileIdUseCase = ObserveActiveProfileIdUseCase(profileManager = mockk(relaxed = true)),
             settingsUseCases = settingsUseCasesProvider,
-            settingsRepository = mockk(relaxed = true),
-            widgetUpdateNotifier = widgetUpdateNotifier,
+            settingsRepository =
+                mockk(relaxed = true) {
+                    every { getAnalyticsConsent() } returns flowOf(null)
+                },
+            notifyWidgetsTransactionsChangedUseCase = NotifyWidgetsTransactionsChangedUseCase(widgetUpdateNotifier),
             sendFeedbackEmailUseCase = sendFeedbackEmailUseCase,
             importDebugDataUseCase = importDebugDataUseCase,
+            analyticsManager = mockk(relaxed = true),
         )
     }
 }

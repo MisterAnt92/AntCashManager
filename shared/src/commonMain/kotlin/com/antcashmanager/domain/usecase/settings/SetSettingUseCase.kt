@@ -10,7 +10,7 @@ import kotlinx.coroutines.Dispatchers
  *
  * **Usage Example**:
  * ```kotlin
- * // Instead of creating SetLanguageUseCase, SetThemeUseCase, etc.
+ * // One instance per preference key, instead of a class per setting
  * val setLanguageUseCase = SetSettingUseCase(
  *     setter = settingsRepository::setLanguage
  * )

@@ -6,9 +6,13 @@ import com.antcashmanager.android.ui.screen.categories.CategoriesViewModel
 import com.antcashmanager.android.ui.screen.categories.CategoryEvent
 import com.antcashmanager.domain.exception.CategoryException
 import com.antcashmanager.domain.model.Category
+import com.antcashmanager.domain.usecase.category.DeleteCategoryBudgetUseCase
 import com.antcashmanager.domain.usecase.category.DeleteCategoryUseCase
+import com.antcashmanager.domain.usecase.category.GetCategoryBudgetsUseCase
+import com.antcashmanager.domain.usecase.category.SetCategoryBudgetUseCase
 import com.antcashmanager.domain.usecase.category.GetCategoriesUseCase
 import com.antcashmanager.domain.usecase.category.InsertCategoryUseCase
+import com.antcashmanager.domain.usecase.category.RestoreDefaultCategoriesUseCase
 import com.antcashmanager.domain.usecase.category.UpdateCategoryUseCase
 import com.antcashmanager.domain.usecase.transaction.SyncTransactionCategoriesUseCase
 import io.mockk.coEvery
@@ -30,6 +34,10 @@ class CategoriesViewModelTest : BaseUnitTest() {
     private lateinit var updateCategoryUseCase: UpdateCategoryUseCase
     private lateinit var deleteCategoryUseCase: DeleteCategoryUseCase
     private lateinit var syncTransactionCategoriesUseCase: SyncTransactionCategoriesUseCase
+    private lateinit var restoreDefaultCategoriesUseCase: RestoreDefaultCategoriesUseCase
+    private lateinit var getCategoryBudgetsUseCase: GetCategoryBudgetsUseCase
+    private lateinit var setCategoryBudgetUseCase: SetCategoryBudgetUseCase
+    private lateinit var deleteCategoryBudgetUseCase: DeleteCategoryBudgetUseCase
     private lateinit var analyticsManager: AnalyticsManager
 
     @Before
@@ -39,7 +47,15 @@ class CategoriesViewModelTest : BaseUnitTest() {
         updateCategoryUseCase = mockk()
         deleteCategoryUseCase = mockk()
         syncTransactionCategoriesUseCase = mockk()
+        restoreDefaultCategoriesUseCase = mockk(relaxed = true)
+        getCategoryBudgetsUseCase = mockk()
+        setCategoryBudgetUseCase = mockk()
+        deleteCategoryBudgetUseCase = mockk()
         analyticsManager = mockk(relaxed = true)
+
+        every { getCategoryBudgetsUseCase() } returns flowOf(Result.success(emptyList()))
+        coEvery { setCategoryBudgetUseCase(any()) } returns Result.success(Unit)
+        coEvery { deleteCategoryBudgetUseCase(any()) } returns Result.success(Unit)
 
         every { getCategoriesUseCase() } returns flowOf(Result.success(emptyList()))
         coEvery { insertCategoryUseCase(any()) } returns Result.success(1L)
@@ -67,7 +83,7 @@ class CategoriesViewModelTest : BaseUnitTest() {
         runViewModelTest {
             val viewModel = buildViewModel()
 
-            viewModel.onEvent(CategoryEvent.AddCategoryEvent("Food", "category", 0xFFE57373, "EXPENSE"))
+            viewModel.emitEvent(CategoryEvent.AddCategoryEvent("Food", "category", 0xFFE57373, "EXPENSE"))
             advanceUntilIdle()
 
             coVerify(exactly = 1) {
@@ -81,7 +97,7 @@ class CategoriesViewModelTest : BaseUnitTest() {
             val viewModel = buildViewModel()
             val category = Category(id = 1, name = "Food", icon = "category", color = 0xFFE57373)
 
-            viewModel.onEvent(CategoryEvent.UpdateCategoryEvent(category))
+            viewModel.emitEvent(CategoryEvent.UpdateCategoryEvent(category))
             advanceUntilIdle()
 
             coVerify(exactly = 1) { updateCategoryUseCase(category) }
@@ -94,7 +110,7 @@ class CategoriesViewModelTest : BaseUnitTest() {
             val viewModel = buildViewModel()
             val category = Category(id = 1, name = "Food", icon = "category", color = 0xFFE57373)
 
-            viewModel.onEvent(CategoryEvent.UpdateCategoryEvent(category))
+            viewModel.emitEvent(CategoryEvent.UpdateCategoryEvent(category))
             advanceUntilIdle()
 
             coVerify(exactly = 0) { syncTransactionCategoriesUseCase(any()) }
@@ -116,7 +132,7 @@ class CategoriesViewModelTest : BaseUnitTest() {
             advanceUntilIdle()
 
             val renamedCategory = originalCategory.copy(name = "Pranzi/Cene fuori")
-            viewModel.onEvent(CategoryEvent.UpdateCategoryEvent(renamedCategory))
+            viewModel.emitEvent(CategoryEvent.UpdateCategoryEvent(renamedCategory))
             advanceUntilIdle()
 
             coVerify(exactly = 1) {
@@ -141,7 +157,7 @@ class CategoriesViewModelTest : BaseUnitTest() {
             advanceUntilIdle()
 
             val recoloredCategory = originalCategory.copy(color = 0xFF00FF00)
-            viewModel.onEvent(CategoryEvent.UpdateCategoryEvent(recoloredCategory))
+            viewModel.emitEvent(CategoryEvent.UpdateCategoryEvent(recoloredCategory))
             advanceUntilIdle()
 
             coVerify(exactly = 1) {
@@ -162,7 +178,7 @@ class CategoriesViewModelTest : BaseUnitTest() {
             val viewModel = buildViewModel()
             advanceUntilIdle()
 
-            viewModel.onEvent(CategoryEvent.UpdateCategoryEvent(originalCategory.copy(name = "New Name")))
+            viewModel.emitEvent(CategoryEvent.UpdateCategoryEvent(originalCategory.copy(name = "New Name")))
             advanceUntilIdle()
 
             coVerify(exactly = 1) { syncTransactionCategoriesUseCase(any()) }
@@ -175,7 +191,7 @@ class CategoriesViewModelTest : BaseUnitTest() {
             val viewModel = buildViewModel()
             val category = Category(id = 1, name = "Food", icon = "category", color = 0xFFE57373)
 
-            viewModel.onEvent(CategoryEvent.DeleteCategoryEvent(category))
+            viewModel.emitEvent(CategoryEvent.DeleteCategoryEvent(category))
             advanceUntilIdle()
 
             coVerify(exactly = 1) { deleteCategoryUseCase(category) }
@@ -217,6 +233,27 @@ class CategoriesViewModelTest : BaseUnitTest() {
                 viewModel.state.value.categories[1]
                     .name,
             )
+        }
+
+    @Test
+    fun state_shouldSplitExpenseAndIncomeCategories_whenLoadingCategories() =
+        runViewModelTest {
+            val categories =
+                listOf(
+                    Category(id = 1, name = "Rent", type = "EXPENSE", isDefault = true),
+                    Category(id = 2, name = "Gym", type = "EXPENSE", isDefault = false, isHidden = true),
+                    Category(id = 3, name = "Salary", type = "INCOME", isDefault = true),
+                    Category(id = 4, name = "Refund", type = "INCOME", isDefault = false),
+                )
+            every { getCategoriesUseCase() } returns flowOf(Result.success(categories))
+            val viewModel = buildViewModel()
+
+            advanceUntilIdle()
+
+            assertEquals(listOf("Rent"), viewModel.state.value.defaultExpenseCategories.map { it.name })
+            assertEquals(listOf("Gym"), viewModel.state.value.customExpenseCategories.map { it.name })
+            assertEquals(listOf("Salary"), viewModel.state.value.defaultIncomeCategories.map { it.name })
+            assertEquals(listOf("Refund"), viewModel.state.value.customIncomeCategories.map { it.name })
         }
 
     @Test
@@ -354,11 +391,56 @@ class CategoriesViewModelTest : BaseUnitTest() {
                 viewModel.state.value.expenseCategories
                     .map { it.name },
             )
-            assertEquals(
-                listOf("Hidden"),
-                viewModel.state.value.hiddenExpenseCategories
-                    .map { it.name },
-            )
+        }
+
+    @Test
+    fun state_shouldExcludeHiddenCategoriesFromVisibleLists() =
+        runViewModelTest {
+            val categories =
+                listOf(
+                    Category(
+                        id = 1,
+                        name = "Hidden Expense",
+                        icon = "category",
+                        color = 0xFFE57373,
+                        type = "EXPENSE",
+                        isHidden = true,
+                    ),
+                    Category(
+                        id = 2,
+                        name = "Hidden Income",
+                        icon = "category",
+                        color = 0xFF51CF66,
+                        type = "INCOME",
+                        isHidden = true,
+                    ),
+                )
+            every { getCategoriesUseCase() } returns flowOf(Result.success(categories))
+            val viewModel = buildViewModel()
+
+            advanceUntilIdle()
+
+            assertTrue(viewModel.state.value.expenseCategories.isEmpty())
+            assertTrue(viewModel.state.value.incomeCategories.isEmpty())
+        }
+
+    @Test
+    fun setCategoryUnhidden_shouldCallUpdateUseCaseWithIsHiddenFalse() =
+        runViewModelTest {
+            val viewModel = buildViewModel()
+            val category =
+                Category(
+                    id = 1,
+                    name = "Food",
+                    icon = "category",
+                    color = 0xFFE57373,
+                    isHidden = true,
+                )
+
+            viewModel.emitEvent(CategoryEvent.SetCategoryHiddenEvent(category, false))
+            advanceUntilIdle()
+
+            coVerify(exactly = 1) { updateCategoryUseCase(category.copy(isHidden = false)) }
         }
 
     @Test
@@ -379,7 +461,7 @@ class CategoriesViewModelTest : BaseUnitTest() {
             val viewModel = buildViewModel()
             advanceUntilIdle()
 
-            viewModel.onEvent(CategoryEvent.AddCategoryEvent("New", "category", 0xFFE57373, "EXPENSE"))
+            viewModel.emitEvent(CategoryEvent.AddCategoryEvent("New", "category", 0xFFE57373, "EXPENSE"))
             advanceUntilIdle()
 
             coVerify(exactly = 1) { insertCategoryUseCase(match { it.name == "New" && it.sortOrder == 3 }) }
@@ -398,7 +480,7 @@ class CategoriesViewModelTest : BaseUnitTest() {
                     isHidden = false,
                 )
 
-            viewModel.onEvent(CategoryEvent.SetCategoryHiddenEvent(category, true))
+            viewModel.emitEvent(CategoryEvent.SetCategoryHiddenEvent(category, true))
             advanceUntilIdle()
 
             coVerify(exactly = 1) { updateCategoryUseCase(category.copy(isHidden = true)) }
@@ -414,7 +496,7 @@ class CategoriesViewModelTest : BaseUnitTest() {
             val changed =
                 Category(id = 2, name = "Second", icon = "category", color = 0xFFE57373, sortOrder = 5)
 
-            viewModel.onEvent(CategoryEvent.ReorderCategoriesEvent(listOf(unchanged, changed)))
+            viewModel.emitEvent(CategoryEvent.ReorderCategoriesEvent(listOf(unchanged, changed)))
             advanceUntilIdle()
 
             coVerify(exactly = 0) { updateCategoryUseCase(unchanged) }
@@ -430,7 +512,7 @@ class CategoriesViewModelTest : BaseUnitTest() {
                 Result.failure(CategoryException.DuplicateName("Food"))
             val viewModel = buildViewModel()
 
-            viewModel.onEvent(CategoryEvent.AddCategoryEvent("Food", "category", 0xFFE57373, "EXPENSE"))
+            viewModel.emitEvent(CategoryEvent.AddCategoryEvent("Food", "category", 0xFFE57373, "EXPENSE"))
             advanceUntilIdle()
 
             coVerify(exactly = 1) { insertCategoryUseCase(any()) }
@@ -447,7 +529,7 @@ class CategoriesViewModelTest : BaseUnitTest() {
                 Result.failure(IllegalArgumentException("Invalid amount"))
             val viewModel = buildViewModel()
 
-            viewModel.onEvent(CategoryEvent.AddCategoryEvent("Food", "category", 0xFFE57373, "EXPENSE"))
+            viewModel.emitEvent(CategoryEvent.AddCategoryEvent("Food", "category", 0xFFE57373, "EXPENSE"))
             advanceUntilIdle()
 
             coVerify(exactly = 1) { insertCategoryUseCase(any()) }
@@ -466,7 +548,7 @@ class CategoriesViewModelTest : BaseUnitTest() {
             val category =
                 Category(id = 99, name = "Nonexistent", icon = "icon", color = 0xFF000000)
 
-            viewModel.onEvent(CategoryEvent.UpdateCategoryEvent(category))
+            viewModel.emitEvent(CategoryEvent.UpdateCategoryEvent(category))
             advanceUntilIdle()
 
             coVerify(exactly = 1) { updateCategoryUseCase(category) }
@@ -482,7 +564,7 @@ class CategoriesViewModelTest : BaseUnitTest() {
             val category =
                 Category(id = 99, name = "Nonexistent", icon = "icon", color = 0xFF000000)
 
-            viewModel.onEvent(CategoryEvent.DeleteCategoryEvent(category))
+            viewModel.emitEvent(CategoryEvent.DeleteCategoryEvent(category))
             advanceUntilIdle()
 
             coVerify(exactly = 1) { deleteCategoryUseCase(category) }
@@ -511,6 +593,10 @@ class CategoriesViewModelTest : BaseUnitTest() {
             updateCategoryUseCase = updateCategoryUseCase,
             deleteCategoryUseCase = deleteCategoryUseCase,
             syncTransactionCategoriesUseCase = syncTransactionCategoriesUseCase,
+            restoreDefaultCategoriesUseCase = restoreDefaultCategoriesUseCase,
+            getCategoryBudgetsUseCase = getCategoryBudgetsUseCase,
+            setCategoryBudgetUseCase = setCategoryBudgetUseCase,
+            deleteCategoryBudgetUseCase = deleteCategoryBudgetUseCase,
             analyticsManager = analyticsManager,
         )
 }

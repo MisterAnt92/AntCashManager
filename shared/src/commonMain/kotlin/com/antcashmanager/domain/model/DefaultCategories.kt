@@ -30,3 +30,34 @@ public val DEFAULT_INCOME_CATEGORIES: List<Category> = listOf(
 )
 
 public val ALL_DEFAULT_CATEGORIES: List<Category> = DEFAULT_EXPENSE_CATEGORIES + DEFAULT_INCOME_CATEGORIES
+
+/**
+ * Predefinite di [ALL_DEFAULT_CATEGORIES] assenti nel profilo, da ricreare.
+ *
+ * Una predefinita è presente se esiste una categoria salvata con stesso nome e tipo.
+ * Una predefinita rinominata dall'utente resta presente: si abbina a una categoria
+ * predefinita salvata con stessa icona, colore e tipo che non corrisponde a nessun nome
+ * di default. Le categorie nascoste ([Category.isHidden]) contano come presenti.
+ */
+public fun missingDefaultCategories(stored: List<Category>): List<Category> {
+    val defaultNames = ALL_DEFAULT_CATEGORIES.mapTo(mutableSetOf()) { it.name to it.type }
+    val presentByName = stored.mapTo(mutableSetOf()) { it.name to it.type }
+    val renamedCandidates =
+        stored
+            .filter { it.isDefault && (it.name to it.type) !in defaultNames }
+            .groupingBy { Triple(it.icon, it.color, it.type) }
+            .eachCount()
+            .toMutableMap()
+
+    return ALL_DEFAULT_CATEGORIES.filter { default ->
+        if ((default.name to default.type) in presentByName) return@filter false
+        val style = Triple(default.icon, default.color, default.type)
+        val renamedLeft = renamedCandidates[style] ?: 0
+        if (renamedLeft > 0) {
+            renamedCandidates[style] = renamedLeft - 1
+            false
+        } else {
+            true
+        }
+    }
+}

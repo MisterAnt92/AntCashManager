@@ -6,6 +6,13 @@ import kotlinx.coroutines.flow.Flow
 public interface CategoryRepository {
     public fun getAllCategories(): Flow<List<Category>>
 
+    /**
+     * Categorie realmente salvate nel profilo attivo, senza il fallback in memoria a
+     * [com.antcashmanager.domain.model.ALL_DEFAULT_CATEGORIES] di [getAllCategories].
+     * Usato per decidere quali predefinite mancano davvero nel database.
+     */
+    public suspend fun getStoredCategories(): List<Category>
+
     public suspend fun getCategoryById(id: Long): Category?
 
     public suspend fun getCategoryByName(name: String): Category?

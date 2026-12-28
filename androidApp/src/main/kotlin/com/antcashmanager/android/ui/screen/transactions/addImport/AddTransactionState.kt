@@ -6,18 +6,6 @@ import com.antcashmanager.domain.model.PaymentType
 import com.antcashmanager.domain.model.TransactionType
 
 /**
- * Flusso semplificato:
- * - Nuova transazione: Categoria -> Dettagli (salvataggio diretto)
- * - Modifica transazione: Dettagli (salvataggio diretto)
- *
- * Categoria, Tipo e Data sono sempre modificabili al tap tramite dialog.
- */
-enum class AddTransactionStep {
-    CATEGORY_SELECTION,
-    DETAILS,
-}
-
-/**
  * Data class che rappresenta lo stato della schermata di aggiunta/modifica transazione.
  */
 data class AddTransactionState(
@@ -42,9 +30,10 @@ data class AddTransactionState(
     val mealVoucherCount: String = "0",
     val mealVoucherValue: Double = 5.29,
     val mealVoucherDifference: String = "0",
+    val mealVoucherDifferencePaymentType: PaymentType = PaymentType.CASH, // Metodo della differenza: ELECTRONIC o CASH
     // Dati disponibili
     val categories: List<Category> = emptyList(),
-    val isLoading: Boolean = false,
+    override val isLoading: Boolean = false,
     val error: String? = null,
     val isTransactionSaved: Boolean = false,
     // Suggerimenti per campi
@@ -59,11 +48,20 @@ data class AddTransactionState(
     val showDatePicker: Boolean = false,
     val showDeleteConfirmDialog: Boolean = false,
     val showPaymentTypeDialog: Boolean = false,
+    val showDiscardConfirmDialog: Boolean = false,
     // Meal vouchers available (calcolato dal ViewModel)
     val availableMealVouchers: Int = 0,
 ) : UIState() {
     val isMealVouchersPayment: Boolean
         get() = selectedPaymentType == PaymentType.MEAL_VOUCHERS
+
+    /** True when the user has touched any field in the DETAILS step. */
+    val hasUnsavedChanges: Boolean
+        get() = currentStep == AddTransactionStep.DETAILS && (
+            title.isNotBlank() || amount.isNotBlank() || notes.isNotBlank() ||
+                payee.isNotBlank() || location.isNotBlank() || tags.isNotBlank() ||
+                isRecurring || selectedPaymentType != PaymentType.ELECTRONIC
+            )
 
     val isFormValid: Boolean
         get() =

@@ -14,6 +14,9 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.withContext
+import com.antcashmanager.data.local.entity.TransactionEntity
+import com.antcashmanager.domain.model.TransactionSuggestions
 
 public class TransactionRepositoryImpl(
     private val transactionDao: TransactionDao,
@@ -28,8 +31,9 @@ public class TransactionRepositoryImpl(
         profileManager.sharedProfileIds
             .flatMapLatest { ids ->
                 transactionDao.getAllTransactionsByProfiles(ids)
-            }.flowOn(Dispatchers.Default)
+            }
             .map { entities -> entities.map { decryptEntity(it).toDomain() } }
+            .flowOn(Dispatchers.Default)
 
     override fun getTransactionsPaginated(
         pageSize: Int,
@@ -42,8 +46,9 @@ public class TransactionRepositoryImpl(
                     limit = pageSize,
                     offset = pageIndex * pageSize,
                 )
-            }.flowOn(Dispatchers.Default)
+            }
             .map { entities -> entities.map { decryptEntity(it).toDomain() } }
+            .flowOn(Dispatchers.Default)
 
     override fun getTransactionsByCategory(
         category: String,
@@ -58,8 +63,9 @@ public class TransactionRepositoryImpl(
                     limit = pageSize,
                     offset = pageIndex * pageSize,
                 )
-            }.flowOn(Dispatchers.Default)
+            }
             .map { entities -> entities.map { decryptEntity(it).toDomain() } }
+            .flowOn(Dispatchers.Default)
 
     override fun searchTransactions(
         query: String,
@@ -75,15 +81,16 @@ public class TransactionRepositoryImpl(
                         limit = pageSize,
                         offset = pageIndex * pageSize,
                     )
-                }.flowOn(Dispatchers.Default)
+                }
                 .map { entities -> entities.map { decryptEntity(it).toDomain() } }
+                .flowOn(Dispatchers.Default)
         }
 
         // Encryption enabled: load all visible transactions, decrypt, filter in memory
         return profileManager.sharedProfileIds
             .flatMapLatest { ids ->
                 transactionDao.getAllTransactionsByProfiles(ids)
-            }.flowOn(Dispatchers.Default)
+            }
             .map { entities ->
                 entities
                     .map { decryptEntity(it).toDomain() }
@@ -95,6 +102,7 @@ public class TransactionRepositoryImpl(
                     }.drop(pageIndex * pageSize)
                     .take(pageSize)
             }
+            .flowOn(Dispatchers.Default)
     }
 
     override suspend fun getTransactionById(id: Long): Transaction? =
@@ -154,15 +162,17 @@ public class TransactionRepositoryImpl(
         profileManager.sharedProfileIds
             .flatMapLatest { ids ->
                 transactionDao.getTransactionsByDateRangeMulti(ids, from, to)
-            }.flowOn(Dispatchers.Default)
+            }
             .map { entities -> entities.map { decryptEntity(it).toDomain() } }
+            .flowOn(Dispatchers.Default)
 
     override fun getRecurringTransactions(): Flow<List<Transaction>> =
         profileManager.sharedProfileIds
             .flatMapLatest { ids ->
                 transactionDao.getRecurringTransactionsMulti(ids)
-            }.flowOn(Dispatchers.Default)
+            }
             .map { entities -> entities.map { decryptEntity(it).toDomain() } }
+            .flowOn(Dispatchers.Default)
 
     override suspend fun renameCategory(
         oldCategoryName: String,
@@ -178,17 +188,18 @@ public class TransactionRepositoryImpl(
             return profileManager.sharedProfileIds
                 .flatMapLatest { ids ->
                     transactionDao.getDistinctTitlesMulti(ids, since)
-                }.flowOn(Dispatchers.Default)
+                }
                 .map { values -> values.map(localDataCipher::decryptString).distinct() }
+                .flowOn(Dispatchers.Default)
         }
         return profileManager.sharedProfileIds
             .flatMapLatest { ids -> transactionDao.getAllTransactionsByProfiles(ids) }
-            .flowOn(Dispatchers.Default)
             .map { entities ->
                 entities.asSequence()
                     .map { localDataCipher.decryptString(it.title) }
                     .filter { it.isNotEmpty() }.distinct().take(20).toList()
             }
+            .flowOn(Dispatchers.Default)
     }
 
     override fun getDistinctPayees(since: Long): Flow<List<String>> {
@@ -196,17 +207,18 @@ public class TransactionRepositoryImpl(
             return profileManager.sharedProfileIds
                 .flatMapLatest { ids ->
                     transactionDao.getDistinctPayeesMulti(ids, since)
-                }.flowOn(Dispatchers.Default)
+                }
                 .map { values -> values.map(localDataCipher::decryptString).distinct() }
+                .flowOn(Dispatchers.Default)
         }
         return profileManager.sharedProfileIds
             .flatMapLatest { ids -> transactionDao.getAllTransactionsByProfiles(ids) }
-            .flowOn(Dispatchers.Default)
             .map { entities ->
                 entities.asSequence()
                     .map { localDataCipher.decryptString(it.payee) }
                     .filter { it.isNotEmpty() }.distinct().take(20).toList()
             }
+            .flowOn(Dispatchers.Default)
     }
 
     override fun getDistinctNotes(since: Long): Flow<List<String>> {
@@ -214,17 +226,18 @@ public class TransactionRepositoryImpl(
             return profileManager.sharedProfileIds
                 .flatMapLatest { ids ->
                     transactionDao.getDistinctNotesMulti(ids, since)
-                }.flowOn(Dispatchers.Default)
+                }
                 .map { values -> values.map(localDataCipher::decryptString).distinct() }
+                .flowOn(Dispatchers.Default)
         }
         return profileManager.sharedProfileIds
             .flatMapLatest { ids -> transactionDao.getAllTransactionsByProfiles(ids) }
-            .flowOn(Dispatchers.Default)
             .map { entities ->
                 entities.asSequence()
                     .map { localDataCipher.decryptString(it.notes) }
                     .filter { it.isNotEmpty() }.distinct().take(20).toList()
             }
+            .flowOn(Dispatchers.Default)
     }
 
     override fun getDistinctLocations(since: Long): Flow<List<String>> {
@@ -232,17 +245,18 @@ public class TransactionRepositoryImpl(
             return profileManager.sharedProfileIds
                 .flatMapLatest { ids ->
                     transactionDao.getDistinctLocationsMulti(ids, since)
-                }.flowOn(Dispatchers.Default)
+                }
                 .map { values -> values.map(localDataCipher::decryptString).distinct() }
+                .flowOn(Dispatchers.Default)
         }
         return profileManager.sharedProfileIds
             .flatMapLatest { ids -> transactionDao.getAllTransactionsByProfiles(ids) }
-            .flowOn(Dispatchers.Default)
             .map { entities ->
                 entities.asSequence()
                     .map { localDataCipher.decryptString(it.location) }
                     .filter { it.isNotEmpty() }.distinct().take(20).toList()
             }
+            .flowOn(Dispatchers.Default)
     }
 
     override fun getDistinctTags(since: Long): Flow<List<String>> {
@@ -250,57 +264,59 @@ public class TransactionRepositoryImpl(
             return profileManager.sharedProfileIds
                 .flatMapLatest { ids ->
                     transactionDao.getDistinctTagsMulti(ids, since)
-                }.flowOn(Dispatchers.Default)
+                }
                 .map { values -> values.map(localDataCipher::decryptString).distinct() }
+                .flowOn(Dispatchers.Default)
         }
         return profileManager.sharedProfileIds
             .flatMapLatest { ids -> transactionDao.getAllTransactionsByProfiles(ids) }
-            .flowOn(Dispatchers.Default)
             .map { entities ->
                 entities.asSequence()
                     .map { localDataCipher.decryptString(it.tags) }
                     .filter { it.isNotEmpty() }.distinct().take(20).toList()
             }
+            .flowOn(Dispatchers.Default)
     }
 
-    override suspend fun getSuggestions(since: Long): com.antcashmanager.domain.model.TransactionSuggestions {
-        val ids = profileManager.sharedProfileIds.value
-        val rows = transactionDao.getSuggestionsMulti(ids, since)
-        val decryptedRows = rows.mapNotNull { row ->
-            val title = localDataCipher.decryptString(row.title)
-            val payee = localDataCipher.decryptString(row.payee)
-            val notes = localDataCipher.decryptString(row.notes)
-            val location = localDataCipher.decryptString(row.location)
-            val tags = localDataCipher.decryptString(row.tags)
-            if (title.isEmpty() && payee.isEmpty() && notes.isEmpty() &&
-                location.isEmpty() && tags.isEmpty()
-            ) {
-                null
-            } else {
-                DecryptedSuggestionRow(title, payee, notes, location, tags)
+    override suspend fun getSuggestions(since: Long): TransactionSuggestions =
+        withContext(Dispatchers.Default) {
+            val ids = profileManager.sharedProfileIds.value
+            val rows = transactionDao.getSuggestionsMulti(ids, since)
+            val decryptedRows = rows.mapNotNull { row ->
+                val title = localDataCipher.decryptString(row.title)
+                val payee = localDataCipher.decryptString(row.payee)
+                val notes = localDataCipher.decryptString(row.notes)
+                val location = localDataCipher.decryptString(row.location)
+                val tags = localDataCipher.decryptString(row.tags)
+                if (title.isEmpty() && payee.isEmpty() && notes.isEmpty() &&
+                    location.isEmpty() && tags.isEmpty()
+                ) {
+                    null
+                } else {
+                    DecryptedSuggestionRow(title, payee, notes, location, tags)
+                }
             }
-        }
 
-        val titleSet = mutableSetOf<String>()
-        val payeeSet = mutableSetOf<String>()
-        val noteSet = mutableSetOf<String>()
-        val locationSet = mutableSetOf<String>()
-        val tagSet = mutableSetOf<String>()
-        decryptedRows.forEach { row ->
-            if (row.title.isNotEmpty()) titleSet.add(row.title)
-            if (row.payee.isNotEmpty()) payeeSet.add(row.payee)
-            if (row.notes.isNotEmpty()) noteSet.add(row.notes)
-            if (row.location.isNotEmpty()) locationSet.add(row.location)
-            if (row.tags.isNotEmpty()) tagSet.add(row.tags)
+            val titleSet = mutableSetOf<String>()
+            val payeeSet = mutableSetOf<String>()
+            val noteSet = mutableSetOf<String>()
+            val locationSet = mutableSetOf<String>()
+            val tagSet = mutableSetOf<String>()
+            decryptedRows.forEach { row ->
+                if (row.title.isNotEmpty()) titleSet.add(row.title)
+                if (row.payee.isNotEmpty()) payeeSet.add(row.payee)
+                if (row.notes.isNotEmpty()) noteSet.add(row.notes)
+                if (row.location.isNotEmpty()) locationSet.add(row.location)
+                if (row.tags.isNotEmpty()) tagSet.add(row.tags)
+            }
+            TransactionSuggestions(
+                titles = titleSet.toList(),
+                payees = payeeSet.toList(),
+                notes = noteSet.toList(),
+                locations = locationSet.toList(),
+                tags = tagSet.toList(),
+            )
         }
-        return com.antcashmanager.domain.model.TransactionSuggestions(
-            titles = titleSet.toList(),
-            payees = payeeSet.toList(),
-            notes = noteSet.toList(),
-            locations = locationSet.toList(),
-            tags = tagSet.toList(),
-        )
-    }
 
     private data class DecryptedSuggestionRow(
         val title: String,
@@ -310,7 +326,7 @@ public class TransactionRepositoryImpl(
         val tags: String,
     )
 
-    private fun encryptEntity(entity: com.antcashmanager.data.local.entity.TransactionEntity) =
+    private fun encryptEntity(entity: TransactionEntity) =
         entity.copy(
             title = localDataCipher.encryptString(entity.title),
             notes = localDataCipher.encryptString(entity.notes),
@@ -319,7 +335,7 @@ public class TransactionRepositoryImpl(
             tags = localDataCipher.encryptString(entity.tags),
         )
 
-    private fun decryptEntity(entity: com.antcashmanager.data.local.entity.TransactionEntity) =
+    private fun decryptEntity(entity: TransactionEntity) =
         entity.copy(
             title = localDataCipher.decryptString(entity.title),
             notes = localDataCipher.decryptString(entity.notes),

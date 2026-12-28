@@ -1,5 +1,6 @@
 package com.antcashmanager.android.ui.screen.settings.dataManagement
 
+import android.app.PendingIntent
 import com.antcashmanager.architecture.UIState
 import com.antcashmanager.domain.model.BackupDestination
 import com.antcashmanager.domain.model.BackupFrequency
@@ -11,7 +12,6 @@ import com.antcashmanager.domain.model.BackupFrequency
  * - `autoBackupEnabled`: Toggle abilitazione backup automatico
  * - `autoBackupDestination`: LOCAL o GOOGLE_DRIVE
  * - `autoBackupFolderUri`: URI della cartella locale (Phase 1)
- * - `googleDriveUserEmail`: Email utente loggato (Phase 2)
  * - `isGoogleDriveSignedIn`: Flag se l'utente è autenticato con Google
  * - `showGoogleSignInDialog`: Mostra dialog di login
  * - `googleDriveSignInLoading`: Loading state durante sign-in flow
@@ -43,12 +43,12 @@ data class SettingsDataState(
     val autoBackupFolderUri: String? = null,
     val autoBackupFrequency: BackupFrequency = BackupFrequency.WEEKLY,
     // ── Google Drive Backup (Phase 2) ──
-    val googleDriveUserEmail: String? = null,
     val googleDriveFolderId: String? = null,
-    val googleDriveFolderName: String? = null,
     val isGoogleDriveSignedIn: Boolean = false,
     val showGoogleSignInDialog: Boolean = false,
     val googleDriveSignInLoading: Boolean = false,
+    /** Consenso Drive da mostrare: la UI lancia questo PendingIntent e risponde con un evento. */
+    val pendingDriveConsent: PendingIntent? = null,
 ) : UIState()
 
 data class RestoreSuccessInfo(

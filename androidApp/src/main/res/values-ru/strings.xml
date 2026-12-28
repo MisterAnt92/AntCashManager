@@ -68,9 +68,16 @@
     <string name="categories_tab_expense">Расход</string>
     <string name="categories_tab_income">Доход</string>
     <string name="categories_default_badge">По умолчанию</string>
+    <string name="categories_default_section">По умолчанию</string>
+    <string name="categories_custom_section">Пользовательские</string>
     <string name="categories_icon_label">Значок</string>
     <string name="categories_hide">Скрыть кат��горию</string>
     <string name="categories_show">Показать категорию</string>
+    <string name="categories_budget_set">Установить бюджет</string>
+    <string name="categories_budget_indicator">Бюджет: %1$s/мес.</string>
+    <string name="categories_budget_monthly">Месячный лимит</string>
+    <string name="categories_budget_exceeded">Бюджет превышен</string>
+    <string name="categories_budget_progress">%1$s из %2$s</string>
     <string name="categories_hidden_section_title">Скрытые категории (%d)</string>
     <string name="categories_reorder">Изменить порядок категорий</string>
     <string name="categories_selection_hint">Нажмите на категорию, чтобы выбрать её (автоматически переходит далее в реальном приложении)</string>
@@ -337,12 +344,10 @@
     <string name="settings_backup_frequency_biweekly">Каждые две недели</string>
     <string name="settings_backup_frequency_monthly">Ежемесячно</string>
     <string name="settings_auto_backup_destination_local">Локально</string>
-    <string name="settings_auto_backup_google_drive_coming_soon">Скоро</string>
     <string name="settings_auto_backup_google_drive_sign_in_title">Включить резервное копирование на Google Drive</string>
     <string name="settings_auto_backup_google_drive_sign_in_message">Войдите с помощью аккаунта Google, чтобы включить автоматическое резервное копирование на Google Drive. Ваши данные будут зашифрованы и безопасно сохранены.</string>
     <string name="settings_auto_backup_google_drive_sign_in">Войти через Google</string>
     <string name="settings_auto_backup_google_drive_signing_in">Вход в Google…</string>
-    <string name="settings_auto_backup_google_drive_sign_out">Выход из Google</string>
     <string name="settings_auto_backup_path_button">Путь резервной копии</string>
     <string name="settings_auto_backup_path_not_selected">Папка не выбрана</string>
     <string name="settings_auto_backup_path_subtitle">Выберите, где сохранять автоматические резервные копии</string>
@@ -420,6 +425,7 @@
     <string name="payment_type_cash">Наличные</string>
     <string name="payment_type_meal_vouchers">Чеки на еду</string>
     <string name="payment_type_meal_vouchers_with_cash">Талоны на питание + Наличные/Карта</string>
+    <string name="payment_type_meal_vouchers_with_electronic">Талоны на питание + Безналичные/Карта</string>
     <string name="transaction_details_meal_vouchers_covered">Покрыто талонами</string>
 
     <!-- Add Transaction Payment Type -->
@@ -435,6 +441,7 @@
     <string name="add_transaction_meal_voucher_count">Количество чеков</string>
     <string name="add_transaction_meal_voucher_subtotal">Сумма по чекам: %s€</string>
     <string name="add_transaction_meal_voucher_difference_paid">Доплата</string>
+    <string name="add_transaction_difference_payment_type">Способ доплаты</string>
     <string name="add_transaction_meal_voucher_difference">Доплата (наличные/карты/прочее)</string>
 
     <!-- Empty State -->
@@ -469,7 +476,6 @@
     <string name="dialog_choose_transaction_display">Выберите тип значка</string>
 
     <!-- Feedback Email Bodies -->
-    <string name="feedback_email_body_russian">Привет команде AntCashManager,\n\nЯ хотел бы поделиться отзывом о приложении:\n\n[Пожалуйста, опишите ваш отзыв здесь]\n\nСпасибо!</string>
 
     <!-- Feedback Error Messages -->
     <string name="no_email_app_installed">Почтовое приложение не установлено</string>
@@ -489,6 +495,9 @@
     <string name="settings_mask_amounts_subtitle_enabled">Цифры скрыты звездочками</string>
     <string name="settings_mask_amounts_subtitle_disabled">Цифры отображаются нормально</string>
     <string name="settings_mask_amounts_preview">Предпросмотр: %s</string>
+    <string name="settings_use_dynamic_color">Динамические цвета</string>
+    <string name="settings_use_dynamic_color_subtitle_enabled">Используется системная палитра (Material You)</string>
+    <string name="settings_use_dynamic_color_subtitle_disabled">Используется палитра приложения</string>
     <string name="settings_transaction_icon_display_trend">Стрелки тренда</string>
     <string name="settings_transaction_icon_display_category">Категория</string>
     <string name="settings_transaction_icon_display_none">Нет</string>
@@ -498,22 +507,16 @@
     <string name="settings_tutorial">Обучение</string>
     <string name="settings_show_tutorial">Показать обучение</string>
     <string name="settings_show_tutorial_subtitle">Просмотреть начальное обучение заново</string>
-    <string name="tutorial_welcome_title">Добро пожаловать в AntCashManager! 🐜</string>
-    <string name="tutorial_welcome_desc">Давайте совершим короткую экскурсию и посмотрим, как наш муравей поможет вам управлять деньгами.</string>
-    <string name="tutorial_welcome_point_track">Отслеживайте доходы и расходы за секунды.</string>
-    <string name="tutorial_welcome_point_insights">Следите за балансом и трендами одним взглядом.</string>
-    <string name="tutorial_welcome_point_categories">Организуйте расходы с помощью умных категорий.</string>
-    <string name="tutorial_welcome_point_customize">Настройте язык, тему и форматы.</string>
-    <string name="tutorial_dashboard_title">Панель управления</string>
-    <string name="tutorial_dashboard_desc">Здесь вы видите общий баланс, доходы и расходы за месяц.</string>
-    <string name="tutorial_transactions_title">Транзакции</string>
-    <string name="tutorial_transactions_desc">Управляйте вс��ми движениями средств здесь. Поиск, фильтры и добавление записей — это просто.</string>
+    <string name="tutorial_transactions_title">Главная</string>
+    <string name="tutorial_transactions_desc">Здесь вы можете просматривать все транзакции и делиться финансовой сводкой.</string>
     <string name="tutorial_charts_title">Графики и аналитика</string>
     <string name="tutorial_charts_desc">Визуализируйте свои привычки с помощью интерактивных графиков. Посмотрите, куда уходят деньги!</string>
+    <string name="tutorial_add_transaction_title">Добавить транзакцию</string>
+    <string name="tutorial_add_transaction_desc">Нажмите здесь, чтобы быстро записать новый доход или расход.</string>
     <string name="tutorial_categories_title">Категории</string>
     <string name="tutorial_categories_desc">Организуйте транзакции с помощью собственных категорий, значков и цветов.</string>
-    <string name="tutorial_settings_title">Настройка</string>
-    <string name="tutorial_settings_desc">Адаптируйте приложение под себя: валюта, форматы дат, доступность и темы.</string>
+    <string name="tutorial_sidebar_title">Меню и категории</string>
+    <string name="tutorial_sidebar_desc">Нажмите на иконку меню, чтобы открыть Категории, Настройки и другие функции из боковой панели.</string>
     <string name="tutorial_finish_title">Все готово!</string>
     <string name="tutorial_finish_desc">Начните свой финансовый путь с AntCashManager сегодня. Удачных накоплений!</string>
     <string name="tutorial_next">Далее</string>
@@ -618,6 +621,8 @@
     <string name="preview_app_text_clickable">Кликабельный текст</string>
     <string name="preview_app_text_all_caps">ЭТОТ ТЕКСТ ВЕРХНИМ РЕГИСТРОМ</string>
     <string name="home_balance_negative">📉 Отрицательно</string>
+    <string name="home_balance_stats_transactions">%d операций</string>
+    <string name="home_balance_stats_daily_avg">Ср. %s/день</string>
     <string name="transactions_title">Транзакции</string>
 
     <string name="dialog_cancel">Отмена</string>
@@ -631,6 +636,11 @@
     <!-- Chart Cards - New Visualizations -->
     <string name="chart_spending_forecast_title">Прогноз расходов</string>
     <string name="chart_avg_monthly">Среднее за месяц</string>
+    <string name="chart_projected_month_end">Прогноз конца месяца</string>
+    <string name="home_vs_previous_period">vs. previous period</string>
+    <string name="home_savings_rate">Норма сбережений</string>
+    <string name="home_savings_goal">Цель</string>
+    <string name="home_savings_amount">Сэкономлено за период</string>
     <string name="chart_period">Период</string>
     <string name="chart_last_3_months">Последние 3 месяца</string>
     <string name="chart_quick_stats_title">Быстрая статистика</string>
@@ -659,8 +669,13 @@
     <string name="chart_details_percentage">%d%% от всего</string>
     <string name="chart_details_amount">Сумма</string>
     <string name="chart_details_transactions">Транзакции</string>
-    <string name="chart_details_info_title">Информация о категории</string>
-    <string name="chart_details_info_description">Нажмите на любой сектор, чтобы увидеть больше деталей</string>
+    <string name="chart_details_average">Средняя за операцию</string>
+    <string name="chart_details_largest">Самая крупная операция</string>
+    <string name="chart_details_trend">Тренд</string>
+    <string name="chart_details_trend_no_previous">Нет данных за предыдущий период</string>
+    <string name="chart_details_trend_vs_previous">по сравнению с предыдущим периодом</string>
+    <string name="chart_details_recent_title">Последние операции</string>
+    <string name="chart_details_no_transactions">Нет операций за этот период</string>
     <string name="chart_trend_increasing">Тренд расходов: Растущий</string>
     <string name="chart_trend_decreasing">Тренд расходов: Снижающийся</string>
     <string name="chart_trend_stable">Тренд расходов: Стабильный</string>
@@ -718,4 +733,41 @@
     <string name="month_short_10">Окт</string>
     <string name="month_short_11">Ноя</string>
     <string name="month_short_12">Дек</string>
+    <string name="error_generic_subtitle">Повторите попытку</string>
+    <string name="meal_voucher_error_invalid">Неверное значение</string>
+    <string name="meal_voucher_error_positive">Значение должно быть больше 0</string>
+    <string name="chart_days_tracked_cd">Дней отслежено: %d</string>
+    <string name="chart_max_daily_cd">Максимум в день: %s</string>
+    <string name="chart_avg_daily_cd">Среднее в день: %s</string>
+    <string name="chart_weekday_bar_cd">%1$s: %2$s</string>
+    <string name="app_icon_description">Значок приложения</string>
+    <string name="transaction_add_tag_description">Добавить тег</string>
+    <string name="transaction_remove_tag_description">Удалить</string>
+    <string name="categories_restore_defaults">Восстановить категории по умолчанию</string>
+    <string name="trend_badge_increased">%1$s%2$.0f%% выросло</string>
+    <string name="trend_badge_decreased">%1$s%2$.0f%% снизилось</string>
+    <string name="trend_badge_stable">%1$s%2$.0f%% стабильно</string>
+    <string name="empty_state_add_transaction_cta">Добавить транзакцию</string>
+    <string name="empty_state_clear_filters_cta">Очистить фильтры</string>
+    <string name="add_transaction_discard_dialog_title">Отменить изменения?</string>
+    <string name="add_transaction_discard_dialog_message">У вас есть несохранённые изменения. Вы уверены, что хотите их отменить?</string>
+    <string name="add_transaction_discard_dialog_confirm">Отменить</string>
+    <string name="add_transaction_discard_dialog_cancel">Продолжить редактирование</string>
+    <!-- Hidden animations section (7 taps on the drawer version) -->
+    <string name="secret_animations_title">Скрытые анимации</string>
+    <string name="secret_animations_hat_sample">Санта-Клаус</string>
+    <string name="secret_animations_button_hat">Шапка</string>
+    <string name="secret_animations_button_snow">Снег</string>
+    <string name="secret_animations_button_ice">Ледяные кристаллы</string>
+    <string name="secret_animations_button_gift">Подарок</string>
+    <string name="secret_animations_button_santa">Санта с мешком</string>
+    <string name="secret_animations_button_easter_egg">Пасхалка с муравьём</string>
+    <string name="secret_animations_button_splash">Заставка</string>
+    <string name="secret_animations_button_skeleton">Загрузка</string>
+    <string name="nav_icon_search_desc">Поиск</string>
+    <string name="nav_icon_filter_desc">Фильтры</string>
+    <string name="nav_icon_sort_desc">Сортировка</string>
+    <string name="nav_icon_toggle_navigation_desc">Переключить навигацию</string>
+    <string name="categories_color_option_desc">Вариант цвета %1$d</string>
+    <string name="date_range_start_desc">Изменить дату начала: %1$s</string>
 </resources>

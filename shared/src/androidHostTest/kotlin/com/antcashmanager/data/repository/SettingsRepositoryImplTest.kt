@@ -3,12 +3,16 @@ package com.antcashmanager.data.repository
 import android.content.Context
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
+import androidx.datastore.preferences.core.MutablePreferences
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.intPreferencesKey
+import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import com.antcashmanager.data.local.DatabaseEncryptionManager
 import com.antcashmanager.domain.model.AppLanguage
 import com.antcashmanager.domain.model.AppTheme
+import com.antcashmanager.domain.model.DateFilterPreset
 import com.antcashmanager.domain.model.SavedDateFilter
 import com.antcashmanager.domain.model.TransactionDisplayType
 import io.mockk.Runs
@@ -32,6 +36,7 @@ import org.junit.Before
 import org.junit.Test
 import java.io.File
 import java.nio.file.Files
+import com.antcashmanager.domain.manager.ProfileManager
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class SettingsRepositoryImplTest {
@@ -52,12 +57,29 @@ class SettingsRepositoryImplTest {
         context = mockk(relaxed = true)
         every { context.applicationContext } returns context
         every { context.filesDir } returns tempDir
-        val profileManager: com.antcashmanager.domain.manager.ProfileManager = mockk(relaxed = true)
+        val profileManager: ProfileManager = mockk(relaxed = true)
         every { profileManager.activeProfileId } returns kotlinx.coroutines.flow.MutableStateFlow(1L)
         every { profileManager.getActiveProfileIdSync() } returns 1L
         mockkObject(DatabaseEncryptionManager)
         every { DatabaseEncryptionManager.setEncryptionDesired(any(), any()) } just Runs
         repository = SettingsRepositoryImpl(context = context, profileManager = profileManager)
+    }
+
+
+    /** Scrive nello stesso file che il repository apre per il profilo 1 (settings_profile_1). */
+    private suspend fun seedProfileStore(block: MutablePreferences.() -> Unit) {
+        File(tempDir, "datastore").mkdirs()
+        // Scope dedicato: va cancellato prima che il repository apra lo stesso file
+        val seedScope = CoroutineScope(UnconfinedTestDispatcher() + Job())
+        try {
+            val profileStore =
+                PreferenceDataStoreFactory.create(scope = seedScope) {
+                    File(tempDir, "datastore/settings_profile_1.preferences_pb")
+                }
+            profileStore.edit { it.block() }
+        } finally {
+            seedScope.cancel()
+        }
     }
 
     @After
@@ -106,66 +128,73 @@ class SettingsRepositoryImplTest {
         }
 
     @Test
-    fun getHomeDateFilterState_shouldReturnNormalizedDefault_whenNothingStored() =
+    fun getDateFilterState_shouldReturnNormalizedDefault_whenNothingStored() =
         runTest {
-            val filter = repository.getHomeDateFilterState().first()
+            val filter = repository.getDateFilterState().first()
 
-            assertEquals(1, filter.presetIndex)
+            assertEquals(DateFilterPreset.DEFAULT_INDEX, filter.presetIndex)
             assertTrue(filter.from <= filter.to)
         }
 
     @Test
-    fun setHomeDateFilterState_shouldNormalizeFromAndTo_whenFromIsAfterTo() =
+    fun setDateFilterState_shouldNormalizeFromAndTo_whenFromIsAfterTo() =
         runTest {
-            repository.setHomeDateFilterState(
-                SavedDateFilter(
-                    presetIndex = 2,
-                    from = 2000L,
-                    to = 1000L,
-                ),
+            repository.setDateFilterState(
+                SavedDateFilter(presetIndex = 2, from = 2000L, to = 1000L),
             )
 
-            val filter = repository.getHomeDateFilterState().first()
+            val filter = repository.getDateFilterState().first()
             assertEquals(1000L, filter.from)
             assertEquals(2000L, filter.to)
         }
 
     @Test
-    fun setTransactionsDateFilterState_shouldNormalizeFromAndTo_whenFromIsAfterTo() =
+    fun setDateFilterState_shouldBeReadableBack_whenStored() =
         runTest {
-            repository.setTransactionsDateFilterState(
-                SavedDateFilter(presetIndex = 2, from = 5000L, to = 3000L),
-            )
+            repository.setDateFilterState(SavedDateFilter(presetIndex = 5, from = 1000L, to = 3000L))
 
-            val filter = repository.getTransactionsDateFilterState().first()
-            assertEquals(3000L, filter.from)
-            assertEquals(5000L, filter.to)
+            val filter = repository.getDateFilterState().first()
+            assertEquals(5, filter.presetIndex)
+            assertEquals(1000L, filter.from)
+            assertEquals(3000L, filter.to)
         }
 
     @Test
-    fun setChartsDateFilterState_shouldNormalizeFromAndTo_whenFromIsAfterTo() =
+    fun getDateFilterState_shouldMigrateLegacyHomeIndex_whenOnlyLegacyHomeKeysExist() =
         runTest {
-            repository.setChartsDateFilterState(
-                SavedDateFilter(presetIndex = 2, from = 9000L, to = 4000L),
-            )
+            // Vecchio indice Home 3 = "Anno", nell'elenco unico è 5
+            seedProfileStore {
+                this[intPreferencesKey("home_date_filter_preset")] = 3
+                this[longPreferencesKey("home_date_filter_from")] = 1000L
+                this[longPreferencesKey("home_date_filter_to")] = 2000L
+            }
 
-            val filter = repository.getChartsDateFilterState().first()
-            assertEquals(4000L, filter.from)
-            assertEquals(9000L, filter.to)
+            val filter = repository.getDateFilterState().first()
+            assertEquals(5, filter.presetIndex)
+            assertEquals(1000L, filter.from)
+            assertEquals(2000L, filter.to)
         }
 
     @Test
-    fun getChartsDateFilterState_shouldReturnDefaultWithMonthDuration_whenNothingStored() =
+    fun getDateFilterState_shouldMigrateLegacyChartsIndex_whenOnlyLegacyChartsKeysExist() =
         runTest {
-            val homeFilter = repository.getHomeDateFilterState().first()
-            val chartsFilter = repository.getChartsDateFilterState().first()
+            // Vecchio indice Grafici 2 = "3 mesi", nell'elenco unico è 3
+            seedProfileStore {
+                this[intPreferencesKey("charts_date_filter_preset")] = 2
+            }
 
-            val homeDuration = homeFilter.to - homeFilter.from
-            val chartsDuration = chartsFilter.to - chartsFilter.from
-            assertTrue(
-                "Charts default duration should be longer than Home's",
-                chartsDuration > homeDuration,
-            )
+            assertEquals(3, repository.getDateFilterState().first().presetIndex)
+        }
+
+    @Test
+    fun getDateFilterState_shouldPreferNewKey_whenNewAndLegacyKeysExist() =
+        runTest {
+            seedProfileStore {
+                this[intPreferencesKey("home_date_filter_preset")] = 1
+            }
+            repository.setDateFilterState(SavedDateFilter(presetIndex = 4, from = 1000L, to = 2000L))
+
+            assertEquals(4, repository.getDateFilterState().first().presetIndex)
         }
 
     @Test

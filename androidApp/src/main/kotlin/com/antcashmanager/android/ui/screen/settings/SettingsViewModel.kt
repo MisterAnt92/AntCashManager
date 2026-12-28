@@ -1,22 +1,27 @@
 package com.antcashmanager.android.ui.screen.settings
 
+import android.os.Bundle
 import androidx.lifecycle.viewModelScope
+import com.antcashmanager.android.analytics.AnalyticsConstants.Events
+import com.antcashmanager.android.analytics.AnalyticsConstants.Params
+import com.antcashmanager.android.analytics.AnalyticsManager
+import com.antcashmanager.android.domain.usecase.widget.NotifyWidgetsTransactionsChangedUseCase
 import com.antcashmanager.android.ui.base.AndroidBaseViewModel
-import com.antcashmanager.domain.manager.ProfileManager
 import com.antcashmanager.domain.model.AppLanguage
 import com.antcashmanager.domain.model.AppTheme
 import com.antcashmanager.domain.model.TransactionDisplayType
 import com.antcashmanager.domain.repository.SettingsRepository
-import com.antcashmanager.domain.service.WidgetUpdateNotifier
-import com.antcashmanager.domain.usecase.SendFeedbackEmailUseCase
+import com.antcashmanager.domain.usecase.feedback.SendFeedbackEmailUseCase
 import com.antcashmanager.domain.usecase.profile.GetProfilesUseCase
+import com.antcashmanager.domain.usecase.profile.ObserveActiveProfileIdUseCase
 import com.antcashmanager.domain.usecase.settings.ImportDebugDataUseCase
-import com.antcashmanager.domain.usecase.settings.SettingsUseCasesProvider
+import com.antcashmanager.domain.usecase.settings.provider.SettingsUseCasesProvider
 import com.antcashmanager.domain.usecase.transaction.DeleteAllTransactionsUseCase
 import com.antcashmanager.domain.usecase.transaction.InsertTransactionUseCase
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -31,11 +36,12 @@ import kotlinx.coroutines.launch
 class SettingsViewModel(
     private val settingsUseCases: SettingsUseCasesProvider,
     private val settingsRepository: SettingsRepository,
-    private val widgetUpdateNotifier: WidgetUpdateNotifier,
+    private val notifyWidgetsTransactionsChangedUseCase: NotifyWidgetsTransactionsChangedUseCase,
     private val sendFeedbackEmailUseCase: SendFeedbackEmailUseCase,
     private val importDebugDataUseCase: ImportDebugDataUseCase,
     private val getProfilesUseCase: GetProfilesUseCase,
-    profileManager: ProfileManager,
+    private val observeActiveProfileIdUseCase: ObserveActiveProfileIdUseCase,
+    private val analyticsManager: AnalyticsManager,
 ) : AndroidBaseViewModel<SettingEvent, SettingsState>(SettingsState()) {
     // Convenience properties for readability (delegate to provider)
     private val getThemeUseCase get() = settingsUseCases.getTheme
@@ -72,7 +78,6 @@ class SettingsViewModel(
     // This flag allows AppExitConfirmationDialog to increase its delay from 300ms to 500ms
     // to ensure the new context is fully established before Activity.finish() is called
     private val _isLanguageChanging = MutableStateFlow(false)
-    val isLanguageChanging: StateFlow<Boolean> = _isLanguageChanging.asStateFlow()
 
     override fun handleEvent(event: SettingEvent) {
         logDebug("Event: $event")
@@ -94,6 +99,18 @@ class SettingsViewModel(
             is SettingEvent.SendFeedbackEmailEvent -> sendFeedbackEmail(event.emailBody)
             is SettingEvent.RetryLastOperationEvent -> logInfo("Retry requested")
             is SettingEvent.SetAnalyticsConsentEvent -> setAnalyticsConsent(event.granted)
+            is SettingEvent.SubmenuOpenedEvent -> analyticsManager.logEvent(
+                Events.SETTINGS_SUBMENU_OPENED,
+                Bundle().apply { putString(Params.SUBMENU, event.submenu) },
+            )
+            is SettingEvent.DialogDismissedEvent -> analyticsManager.logEvent(
+                Events.SETTINGS_DIALOG_DISMISSED,
+                Bundle().apply { putString(Params.DIALOG_TYPE, event.dialogType) },
+            )
+            is SettingEvent.FeedbackEmailOpenedEvent -> analyticsManager.logEvent(Events.FEEDBACK_EMAIL_SENT)
+            is SettingEvent.PrivacyPolicyOpenedEvent -> analyticsManager.logEvent(Events.SETTINGS_PRIVACY_POLICY_OPENED)
+            is SettingEvent.EasterEggOpenedEvent -> analyticsManager.logEvent(Events.EASTER_EGG_ANIMATION_OPENED)
+            is SettingEvent.ThirdPartyLibsOpenedEvent -> analyticsManager.logEvent(Events.SETTINGS_THIRD_PARTY_LIBRARIES_OPENED)
         }
     }
 
@@ -245,11 +262,16 @@ class SettingsViewModel(
             SettingsPreferencesAll(prefs1, prefs2, showTransactionNotes, transactionDisplayType)
         }
 
+    /** Consenso analytics: letto come sorgente separata e combinato nello state. */
+    private val analyticsConsentFlow: Flow<Boolean?> = settingsRepository.getAnalyticsConsent()
+
     override val state: StateFlow<SettingsState> =
         combine(
             _prefsState,
             _activeProfileName,
-        ) { prefs, activeProfileName ->
+            _isLanguageChanging,
+            analyticsConsentFlow,
+        ) { prefs, activeProfileName, isLanguageChanging, analyticsConsent ->
             SettingsState(
                 theme = prefs.prefs1.theme,
                 language = prefs.prefs1.language,
@@ -264,6 +286,8 @@ class SettingsViewModel(
                 showTransactionNotes = prefs.showTransactionNotes,
                 transactionDisplayType = prefs.transactionDisplayType,
                 activeProfileName = activeProfileName,
+                isLanguageChanging = isLanguageChanging,
+                analyticsConsent = analyticsConsent,
             )
         }.stateIn(
             viewModelScope,
@@ -274,18 +298,15 @@ class SettingsViewModel(
     init {
         combine(
             getProfilesUseCase(),
-            profileManager.activeProfileId,
-        ) { profilesResult, activeId ->
+            observeActiveProfileIdUseCase(),
+        ) { profilesResult, activeIdResult ->
+            val activeId = activeIdResult.getOrNull()
             profilesResult.getOrNull()?.firstOrNull { it.id == activeId }?.name ?: ""
         }.onEach { name ->
             _activeProfileName.value = name
         }.launchIn(viewModelScope)
     }
 
-    /** Separate flow for analytics consent — not included in the heavy combine() above. */
-    val analyticsConsent: StateFlow<Boolean?> =
-        settingsRepository.getAnalyticsConsent()
-            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(SettingsConstant.SHARING_TIMEOUT), null)
 
     /**
      * Funzione di utilità per loggare e lanciare l'azione in coroutine.
@@ -318,6 +339,7 @@ class SettingsViewModel(
         setThemeJob =
             viewModelScope.launch {
                 delay(300)
+                analyticsManager.logEvent(Events.THEME_CHANGED, Bundle().apply { putString(Params.THEME, theme.name) })
                 updatePreference(
                     logMsg = "Setting theme to: $theme",
                     action = { setThemeUseCase(theme.name) },
@@ -333,11 +355,12 @@ class SettingsViewModel(
         setLanguageJob =
             viewModelScope.launch {
                 delay(300)
+                analyticsManager.logEvent(Events.LANGUAGE_CHANGED, Bundle().apply { putString(Params.SETTING, language.name) })
                 updatePreference(
                     logMsg = "Setting language to: $language",
                     action = {
                         val result = setLanguageUseCase(language.name)
-                        widgetUpdateNotifier.notifyTransactionsChanged()
+                        notifyWidgetsTransactionsChangedUseCase().getOrThrow()
                         result
                     },
                 )
@@ -354,53 +377,69 @@ class SettingsViewModel(
             action = { setShowChartsUseCase(show) },
         )
 
-    private fun setHighContrast(enabled: Boolean) =
+    private fun setHighContrast(enabled: Boolean) {
+        analyticsManager.logEvent(Events.SETTINGS_HIGH_CONTRAST_TOGGLED, Bundle().apply { putBoolean(Params.ENABLED, enabled) })
         updatePreference(
             logMsg = "Setting high contrast: $enabled",
             action = { setHighContrastUseCase(enabled) },
         )
+    }
 
-    private fun setLargeText(enabled: Boolean) =
+    private fun setLargeText(enabled: Boolean) {
+        analyticsManager.logEvent(Events.SETTINGS_LARGE_TEXT_TOGGLED, Bundle().apply { putBoolean(Params.ENABLED, enabled) })
         updatePreference(
             logMsg = "Setting large text: $enabled",
             action = { setLargeTextUseCase(enabled) },
         )
+    }
 
-    private fun setReduceMotion(enabled: Boolean) =
+    private fun setReduceMotion(enabled: Boolean) {
+        analyticsManager.logEvent(Events.SETTINGS_REDUCE_MOTION_TOGGLED, Bundle().apply { putBoolean(Params.ENABLED, enabled) })
         updatePreference(
             logMsg = "Setting reduce motion: $enabled",
             action = { setReduceMotionUseCase(enabled) },
         )
+    }
 
-    private fun setCurrencySymbol(symbol: String) =
+    private fun setCurrencySymbol(symbol: String) {
+        analyticsManager.logEvent(Events.CURRENCY_FORMAT_CHANGED)
         updatePreference(
             logMsg = "Setting currency symbol: $symbol",
             action = { setCurrencySymbolUseCase(symbol) },
         )
+    }
 
-    private fun setDecimalDigits(digits: Int) =
+    private fun setDecimalDigits(digits: Int) {
+        analyticsManager.logEvent(Events.DECIMAL_DIGITS_CHANGED, Bundle().apply { putInt(Params.VALUE, digits) })
         updatePreference(
             logMsg = "Setting decimal digits: $digits",
             action = { setDecimalDigitsUseCase(digits) },
         )
+    }
 
-    private fun setDecimalSeparator(separator: String) =
+    private fun setDecimalSeparator(separator: String) {
+        analyticsManager.logEvent(Events.DECIMAL_SEPARATOR_CHANGED)
         updatePreference(
             logMsg = "Setting decimal separator: $separator",
             action = { setDecimalSeparatorUseCase(separator) },
         )
+    }
 
-    private fun setThousandsSeparator(separator: String) =
+    private fun setThousandsSeparator(separator: String) {
+        analyticsManager.logEvent(Events.THOUSANDS_SEPARATOR_CHANGED)
         updatePreference(
             logMsg = "Setting thousands separator: $separator",
             action = { setThousandsSeparatorUseCase(separator) },
         )
+    }
 
-    private fun setTransactionDisplayType(displayType: TransactionDisplayType) =
+    private fun setTransactionDisplayType(displayType: TransactionDisplayType) {
+        analyticsManager.logEvent(Events.TRANSACTION_DISPLAY_TYPE_CHANGED, Bundle().apply { putString(Params.TYPE, displayType.name) })
         updatePreference(
             logMsg = "Setting transaction display type: $displayType",
             action = { setTransactionDisplayTypeUseCase(displayType.name) },
         )
+    }
 
     private fun setIsTutorialCompleted(completed: Boolean) =
         updatePreference(
@@ -415,15 +454,17 @@ class SettingsViewModel(
         }
     }
 
-    private fun resetAllPreferences() =
+    private fun resetAllPreferences() {
+        analyticsManager.logEvent(Events.RESET_PREFERENCES_CONFIRMED)
         updatePreference(
             logMsg = "Resetting all preferences",
             action = {
                 val result = resetAllPreferencesUseCase()
-                widgetUpdateNotifier.notifyTransactionsChanged()
+                notifyWidgetsTransactionsChangedUseCase().getOrThrow()
                 result
             },
         )
+    }
 
     private fun sendFeedbackEmail(emailBody: String) {
         viewModelScope.launch {

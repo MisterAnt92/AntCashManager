@@ -4,8 +4,8 @@ import com.antcashmanager.domain.exception.ReceiptScanException
 import com.antcashmanager.domain.model.ReceiptData
 import com.antcashmanager.domain.service.ReceiptOcrService
 import com.antcashmanager.domain.usecase.base.UseCase
-import com.antcashmanager.domain.util.LanguageDetectionHelper
-import com.antcashmanager.domain.util.ReceiptTextParser
+import com.antcashmanager.domain.receipt.LanguageDetectionHelper
+import com.antcashmanager.domain.receipt.ReceiptTextParser
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 

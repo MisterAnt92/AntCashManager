@@ -4,14 +4,15 @@ import android.net.Uri
 import androidx.lifecycle.viewModelScope
 import com.antcashmanager.android.analytics.tracker.ProfileTracker
 import com.antcashmanager.android.ui.base.AndroidBaseViewModel
-import com.antcashmanager.android.util.ProfilePhotoStorage
-import com.antcashmanager.domain.manager.ProfileManager
+import com.antcashmanager.android.domain.usecase.profile.DeleteProfilePhotoUseCase
+import com.antcashmanager.android.domain.usecase.profile.SaveProfilePhotoUseCase
 import com.antcashmanager.domain.model.Profile
 import com.antcashmanager.domain.usecase.profile.CreateProfileParams
 import com.antcashmanager.domain.usecase.profile.CreateProfileUseCase
 import com.antcashmanager.domain.usecase.profile.DeleteProfileUseCase
 import com.antcashmanager.domain.usecase.profile.GetProfileByIdUseCase
 import com.antcashmanager.domain.usecase.profile.GetProfilesUseCase
+import com.antcashmanager.domain.usecase.profile.ObserveActiveProfileIdUseCase
 import com.antcashmanager.domain.usecase.profile.SwitchProfileUseCase
 import com.antcashmanager.domain.usecase.profile.UpdateProfileUseCase
 import kotlinx.coroutines.flow.combine
@@ -26,21 +27,22 @@ class ProfilesViewModel(
     private val deleteProfileUseCase: DeleteProfileUseCase,
     private val switchProfileUseCase: SwitchProfileUseCase,
     private val getProfileByIdUseCase: GetProfileByIdUseCase,
-    private val profileManager: ProfileManager,
-    private val profilePhotoStorage: ProfilePhotoStorage,
+    private val observeActiveProfileIdUseCase: ObserveActiveProfileIdUseCase,
+    private val saveProfilePhotoUseCase: SaveProfilePhotoUseCase,
+    private val deleteProfilePhotoUseCase: DeleteProfilePhotoUseCase,
     private val profileTracker: ProfileTracker,
 ) : AndroidBaseViewModel<ProfilesEvent, ProfilesState>(ProfilesState()) {
 
     init {
         combine(
             getProfilesUseCase(),
-            profileManager.activeProfileId,
-        ) { profilesResult, activeId ->
+            observeActiveProfileIdUseCase(),
+        ) { profilesResult, activeIdResult ->
             profilesResult.getOrNull()?.let { profiles ->
                 _state.update { current ->
                     current.copy(
                         profiles = profiles,
-                        activeProfileId = activeId,
+                        activeProfileId = activeIdResult.getOrNull() ?: current.activeProfileId,
                         isLoading = false,
                         showEditDialog = current.showEditDialog?.let { editing ->
                             profiles.find { it.id == editing.id } ?: editing
@@ -139,7 +141,7 @@ class ProfilesViewModel(
             }
             if (photoUri != null) {
                 val path = try {
-                    profilePhotoStorage.savePhoto(newId, photoUri)
+                    saveProfilePhotoUseCase(SaveProfilePhotoUseCase.Params(newId, photoUri)).getOrThrow()
                 } catch (e: Exception) {
                     logWarn("Failed to save profile photo: ${e.message}")
                     null
@@ -193,14 +195,14 @@ class ProfilesViewModel(
         viewModelScope.launch {
             val photoPath = when {
                 newPhotoUri != null -> try {
-                    profilePhotoStorage.savePhoto(profile.id, newPhotoUri)
+                    saveProfilePhotoUseCase(SaveProfilePhotoUseCase.Params(profile.id, newPhotoUri)).getOrThrow()
                 } catch (e: Exception) {
                     logWarn("Failed to save profile photo: ${e.message}")
                     profile.photoPath
                 }
                 // User switched to emoji: rimuovi la foto salvata
                 clearPhoto -> {
-                    if (profile.photoPath != null) profilePhotoStorage.deletePhoto(profile.id)
+                    if (profile.photoPath != null) deleteProfilePhotoUseCase(profile.id).getOrThrow()
                     null
                 }
                 else -> profile.photoPath

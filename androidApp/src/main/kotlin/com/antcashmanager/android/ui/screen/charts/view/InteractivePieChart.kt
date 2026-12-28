@@ -1,5 +1,6 @@
 package com.antcashmanager.android.ui.screen.charts.view
 
+import android.content.res.Configuration
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
@@ -7,6 +8,7 @@ import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
@@ -16,6 +18,9 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import com.antcashmanager.android.ui.theme.AntCashManagerTheme
 import com.antcashmanager.android.ui.theme.LocalReduceMotion
 import kotlin.math.atan2
 import kotlin.math.min
@@ -258,3 +263,39 @@ private val pieColors =
         Color(0xFFA1887F),
         Color(0xFF90A4AE),
     )
+
+@Preview(showBackground = true, name = "InteractivePieChart - Light")
+@Composable
+private fun InteractivePieChartLightPreview() {
+    AntCashManagerTheme(dynamicColor = false) {
+        InteractivePieChart(
+            data = mapOf("Spesa" to 420.0, "Casa" to 310.0, "Svago" to 120.0),
+            onCategorySelected = { _, _, _ -> },
+            modifier = Modifier.size(240.dp),
+        )
+    }
+}
+
+@Preview(showBackground = true, name = "InteractivePieChart - Dark", uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Composable
+private fun InteractivePieChartDarkPreview() {
+    AntCashManagerTheme(darkTheme = true, dynamicColor = false) {
+        InteractivePieChart(
+            data = mapOf("Spesa" to 420.0, "Casa" to 310.0, "Svago" to 120.0),
+            onCategorySelected = { _, _, _ -> },
+            modifier = Modifier.size(240.dp),
+        )
+    }
+}
+
+@Preview(showBackground = true, name = "InteractivePieChart - 2x", fontScale = 2.0f)
+@Composable
+private fun InteractivePieChartLargeTextPreview() {
+    AntCashManagerTheme(dynamicColor = false) {
+        InteractivePieChart(
+            data = mapOf("Spesa" to 420.0, "Casa" to 310.0, "Svago" to 120.0),
+            onCategorySelected = { _, _, _ -> },
+            modifier = Modifier.size(240.dp),
+        )
+    }
+}

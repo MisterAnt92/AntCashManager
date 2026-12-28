@@ -1,5 +1,6 @@
 package com.antcashmanager.android.ui.screen.transactions.addImport.view
 
+import android.content.res.Configuration
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.OutlinedTextField
@@ -11,13 +12,17 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.OffsetMapping
 import androidx.compose.ui.text.input.TransformedText
 import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.antcashmanager.android.R
 import com.antcashmanager.android.ui.components.text.AppText
 import com.antcashmanager.android.ui.screen.transactions.addImport.validator.TransactionValidator
+import com.antcashmanager.android.ui.theme.AntCashManagerTheme
 import com.antcashmanager.android.util.LocalAmountsMasked
 import com.antcashmanager.android.util.isProtectedSalaryCategory
 import com.antcashmanager.android.util.maskDigits
+import com.antcashmanager.domain.model.Category
+import com.antcashmanager.domain.model.PaymentType
 import com.antcashmanager.domain.model.TransactionType
 
 /**
@@ -63,7 +68,7 @@ internal fun DetailsAmountField(
                 stringResource(R.string.add_transaction_amount_required),
             )
         },
-        placeholder = { AppText("0.00") },
+        placeholder = { AppText(stringResource(R.string.transaction_amount_placeholder_zero)) },
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
         shape = RoundedCornerShape(16.dp),
         modifier = modifier,
@@ -86,4 +91,28 @@ internal fun DetailsAmountField(
 private object MaskDigitsVisualTransformation : VisualTransformation {
     override fun filter(text: AnnotatedString): TransformedText =
         TransformedText(AnnotatedString(maskDigits(text.text)), OffsetMapping.Identity)
+}
+
+@Preview(showBackground = true, name = "DetailsAmountField - Light")
+@Composable
+private fun DetailsAmountFieldLightPreview() {
+    AntCashManagerTheme(dynamicColor = false) {
+        DetailsAmountField(amount = "42,50", onAmountChanged = {}, isMealVouchersPayment = false, selectedCategoryName = "Spesa", selectedType = TransactionType.EXPENSE)
+    }
+}
+
+@Preview(showBackground = true, name = "DetailsAmountField - Dark", uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Composable
+private fun DetailsAmountFieldDarkPreview() {
+    AntCashManagerTheme(darkTheme = true, dynamicColor = false) {
+        DetailsAmountField(amount = "42,50", onAmountChanged = {}, isMealVouchersPayment = false, selectedCategoryName = "Spesa", selectedType = TransactionType.EXPENSE)
+    }
+}
+
+@Preview(showBackground = true, name = "DetailsAmountField - 2x", fontScale = 2.0f)
+@Composable
+private fun DetailsAmountFieldLargeTextPreview() {
+    AntCashManagerTheme(dynamicColor = false) {
+        DetailsAmountField(amount = "42,50", onAmountChanged = {}, isMealVouchersPayment = false, selectedCategoryName = "Spesa", selectedType = TransactionType.EXPENSE)
+    }
 }

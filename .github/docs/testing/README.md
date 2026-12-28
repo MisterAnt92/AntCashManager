@@ -48,18 +48,6 @@ Contenuto:
 - Devi sapere quali test scrivere per una feature
 - Vuoi capire il piano per le prossime settimane
 
-### TEST_COVERAGE_SUMMARY.md
-**Stato attuale del coverage**
-
-Snapshot dello stato di coverage per feature:
-- Quanti test per ogni feature
-- Qual è il coverage target
-- Cosa manca
-
-**Usa quando**:
-- Vuoi un quick reference dello stato di testing
-- Devi sapere quali feature hanno coverage insufficiente
-
 ## 🎯 Testing Stack (KMP)
 
 ```

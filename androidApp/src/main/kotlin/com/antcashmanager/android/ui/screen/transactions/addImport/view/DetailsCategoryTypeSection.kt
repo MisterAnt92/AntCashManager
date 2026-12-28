@@ -1,13 +1,16 @@
 package com.antcashmanager.android.ui.screen.transactions.addImport.view
 
+import android.content.res.Configuration
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.tooling.preview.Preview
 import com.antcashmanager.android.R
 import com.antcashmanager.android.ui.components.layout.SpacingSize
 import com.antcashmanager.android.ui.components.layout.VerticalSpacer
 import com.antcashmanager.android.ui.components.selection.AppSelectionItemCard
+import com.antcashmanager.android.ui.theme.AntCashManagerTheme
 import com.antcashmanager.domain.model.Category
 import com.antcashmanager.domain.model.PaymentType
 import com.antcashmanager.domain.model.TransactionType
@@ -108,4 +111,55 @@ internal fun DetailsCategoryTypeSection(
         onClick = onEditPaymentType,
     )
     VerticalSpacer(SpacingSize.SM)
+}
+
+@Preview(showBackground = true, name = "DetailsCategoryTypeSection - Light")
+@Composable
+private fun DetailsCategoryTypeSectionLightPreview() {
+    AntCashManagerTheme(dynamicColor = false) {
+        DetailsCategoryTypeSection(
+            selectedCategory = Category(id = 1L, name = "Spesa", icon = "🛒", color = 0xFF4CAF50L, type = "EXPENSE", isDefault = true, sortOrder = 1, isHidden = false),
+            selectedType = TransactionType.EXPENSE,
+            selectedPaymentType = PaymentType.ELECTRONIC,
+            timestamp = 1_700_000_000_000L,
+            onEditCategory = {},
+            onEditType = {},
+            onEditDate = {},
+            onEditPaymentType = {},
+        )
+    }
+}
+
+@Preview(showBackground = true, name = "DetailsCategoryTypeSection - Dark", uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Composable
+private fun DetailsCategoryTypeSectionDarkPreview() {
+    AntCashManagerTheme(darkTheme = true, dynamicColor = false) {
+        DetailsCategoryTypeSection(
+            selectedCategory = Category(id = 1L, name = "Spesa", icon = "🛒", color = 0xFF4CAF50L, type = "EXPENSE", isDefault = true, sortOrder = 1, isHidden = false),
+            selectedType = TransactionType.EXPENSE,
+            selectedPaymentType = PaymentType.ELECTRONIC,
+            timestamp = 1_700_000_000_000L,
+            onEditCategory = {},
+            onEditType = {},
+            onEditDate = {},
+            onEditPaymentType = {},
+        )
+    }
+}
+
+@Preview(showBackground = true, name = "DetailsCategoryTypeSection - 2x", fontScale = 2.0f)
+@Composable
+private fun DetailsCategoryTypeSectionLargeTextPreview() {
+    AntCashManagerTheme(dynamicColor = false) {
+        DetailsCategoryTypeSection(
+            selectedCategory = Category(id = 1L, name = "Spesa", icon = "🛒", color = 0xFF4CAF50L, type = "EXPENSE", isDefault = true, sortOrder = 1, isHidden = false),
+            selectedType = TransactionType.EXPENSE,
+            selectedPaymentType = PaymentType.ELECTRONIC,
+            timestamp = 1_700_000_000_000L,
+            onEditCategory = {},
+            onEditType = {},
+            onEditDate = {},
+            onEditPaymentType = {},
+        )
+    }
 }

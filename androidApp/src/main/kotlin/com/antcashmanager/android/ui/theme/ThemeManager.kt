@@ -30,10 +30,11 @@ fun AppThemeProvider(
 ) {
     val viewModel: ThemeViewModel = koinViewModel()
 
-    val appTheme by viewModel.appTheme.collectAsStateWithLifecycle(initialValue = currentTheme)
-    val highContrast by viewModel.highContrast.collectAsStateWithLifecycle(initialValue = false)
-    val largeText by viewModel.largeText.collectAsStateWithLifecycle(initialValue = false)
-    val reduceMotion by viewModel.reduceMotion.collectAsStateWithLifecycle(initialValue = false)
+    val themeState by viewModel.state.collectAsStateWithLifecycle()
+    val appTheme = themeState.appTheme
+    val highContrast = themeState.highContrast
+    val largeText = themeState.largeText
+    val reduceMotion = themeState.reduceMotion
 
     val useAnnaTheme = appTheme == AppTheme.ANNA
 

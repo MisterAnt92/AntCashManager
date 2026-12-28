@@ -68,46 +68,6 @@ fun ShimmerGradientBackground(
     }
 }
 
-@Composable
-fun PulsingElement(
-    modifier: Modifier = Modifier,
-    content: @Composable () -> Unit,
-) {
-    val infiniteTransition = rememberInfiniteTransition(label = "pulse")
-    val scale by infiniteTransition.animateFloat(
-        initialValue = 1f,
-        targetValue = 1.05f,
-        animationSpec =
-            infiniteRepeatable(
-                animation = tween(1000, easing = LinearEasing),
-                repeatMode = RepeatMode.Reverse,
-            ),
-        label = "pulse_scale",
-    )
-
-    Box(
-        modifier = modifier.scale(scale),
-    ) {
-        content()
-    }
-}
-
-@Composable
-fun BouncingElement(
-    modifier: Modifier = Modifier,
-    content: @Composable () -> Unit,
-) {
-    val infiniteTransition = rememberInfiniteTransition(label = "bounce")
-
-    Box(modifier = modifier) {
-        Box(
-            modifier = Modifier,
-        ) {
-            content()
-        }
-    }
-}
-
 @Preview(name = "EffectAnimations - Light", showBackground = true)
 @Composable
 private fun EffectAnimationsPreviewLight() {

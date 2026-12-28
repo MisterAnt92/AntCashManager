@@ -813,9 +813,6 @@
         <error line="419" column="100" source="standard:binary-expression-wrapping" />
         <error line="419" column="121" source="standard:max-line-length" />
     </file>
-    <file name="src/main/kotlin/com/antcashmanager/android/ui/screen/transactions/addImport/manager/TransactionLoadManager.kt">
-        <error line="100" column="37" source="standard:function-signature" />
-    </file>
     <file name="src/main/kotlin/com/antcashmanager/android/ui/screen/transactions/addImport/view/CategorySelectionStep.kt">
         <error line="37" column="14" source="standard:function-naming" />
     </file>

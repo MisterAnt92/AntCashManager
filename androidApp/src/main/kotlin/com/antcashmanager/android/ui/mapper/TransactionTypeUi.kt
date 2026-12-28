@@ -17,7 +17,3 @@ fun TransactionType.emoji(): String =
         TransactionType.INCOME -> "💰"
         TransactionType.EXPENSE -> "💸"
     }
-
-/** Parses the persisted category type string ("INCOME"/"EXPENSE", any case); unknown values map to EXPENSE. */
-fun transactionTypeOf(raw: String): TransactionType =
-    if (raw.equals(TransactionType.INCOME.name, ignoreCase = true)) TransactionType.INCOME else TransactionType.EXPENSE

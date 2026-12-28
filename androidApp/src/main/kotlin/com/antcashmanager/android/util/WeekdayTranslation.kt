@@ -31,18 +31,3 @@ fun translateWeekday(dayOfWeek: Int): String {
     val resId = weekdayResId(dayOfWeek)
     return if (resId != null) stringResource(resId) else dayOfWeek.toString()
 }
-
-/**
- * Non-Composable variant for contexts without a Compose runtime (e.g. Glance widgets).
- *
- * @param context Android context for accessing string resources
- * @param dayOfWeek Weekday number where 1=Monday, 7=Sunday (EU convention)
- * @return Localized weekday name or day number as string if invalid
- */
-fun translateWeekdayPlain(
-    context: Context,
-    dayOfWeek: Int,
-): String {
-    val resId = weekdayResId(dayOfWeek)
-    return if (resId != null) context.getString(resId) else dayOfWeek.toString()
-}

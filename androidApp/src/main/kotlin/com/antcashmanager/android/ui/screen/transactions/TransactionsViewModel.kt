@@ -4,22 +4,28 @@ package com.antcashmanager.android.ui.screen.transactions
 // STATE
 // ══════════════════════════════════════════════════════════════════════════════
 
+import android.os.Bundle
 import androidx.lifecycle.viewModelScope
+import com.antcashmanager.android.analytics.AnalyticsConstants.Events
+import com.antcashmanager.android.analytics.AnalyticsConstants.Params
+import com.antcashmanager.android.analytics.AnalyticsManager
 import com.antcashmanager.android.analytics.tracker.EngagementTracker
 import com.antcashmanager.android.ui.base.AndroidBaseViewModel
 import com.antcashmanager.android.ui.screen.transactions.event.TransactionsEvent
 import com.antcashmanager.android.util.withCorrectAmounts
+import com.antcashmanager.domain.model.Category
 import com.antcashmanager.domain.model.PaymentType
 import com.antcashmanager.domain.model.SavedDateFilter
 import com.antcashmanager.domain.model.Transaction
+import com.antcashmanager.domain.model.TransactionDisplayType
 import com.antcashmanager.domain.model.TransactionSuggestions
 import com.antcashmanager.domain.model.TransactionType
 import com.antcashmanager.domain.repository.CategoryRepository
 import com.antcashmanager.domain.repository.SettingsRepository
 import com.antcashmanager.domain.repository.TransactionRepository
 import com.antcashmanager.domain.usecase.category.GetCategoriesUseCase
-import com.antcashmanager.domain.usecase.settings.GetTransactionsDateFilterStateUseCase
-import com.antcashmanager.domain.usecase.settings.SetTransactionsDateFilterStateUseCase
+import com.antcashmanager.domain.usecase.settings.GetSettingUseCase
+import com.antcashmanager.domain.usecase.settings.SetSettingUseCase
 import com.antcashmanager.domain.usecase.transaction.DeleteTransactionUseCase
 import com.antcashmanager.domain.usecase.transaction.FilterTransactionsUseCase
 import com.antcashmanager.domain.usecase.transaction.GetTransactionSuggestionsUseCase
@@ -35,11 +41,13 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -57,20 +65,20 @@ class TransactionsViewModel(
     private val getCategoriesUseCase: GetCategoriesUseCase,
     private val filterTransactionsUseCase: FilterTransactionsUseCase,
     private val getTransactionSuggestionsUseCase: GetTransactionSuggestionsUseCase,
-    private val getTransactionsDateFilterStateUseCase: GetTransactionsDateFilterStateUseCase,
-    private val setTransactionsDateFilterStateUseCase: SetTransactionsDateFilterStateUseCase,
+    private val getDateFilterStateUseCase: GetSettingUseCase<SavedDateFilter>,
+    private val setDateFilterStateUseCase: SetSettingUseCase<SavedDateFilter>,
     private val settingsRepository: SettingsRepository,
     dispatcher: CoroutineDispatcher = Dispatchers.Default,
     private val engagementTracker: EngagementTracker,
-    private val analyticsManager: com.antcashmanager.android.analytics.AnalyticsManager,
-) : AndroidBaseViewModel<TransactionsEvent, TransactionsState>(TransactionsState(), dispatcher) {
+    private val analyticsManager: AnalyticsManager,
+) : AndroidBaseViewModel<TransactionsEvent, TransactionsState>(TransactionsState()) {
     constructor(
         transactionRepository: TransactionRepository,
         categoryRepository: CategoryRepository,
         settingsRepository: SettingsRepository,
         dispatcher: CoroutineDispatcher = Dispatchers.Default,
         engagementTracker: EngagementTracker,
-        analyticsManager: com.antcashmanager.android.analytics.AnalyticsManager,
+        analyticsManager: AnalyticsManager,
     ) : this(
         getTransactionsUseCase =
             GetTransactionsUseCase(
@@ -107,14 +115,14 @@ class TransactionsViewModel(
                 settingsRepository = settingsRepository,
                 dispatcher = dispatcher,
             ),
-        getTransactionsDateFilterStateUseCase =
-            GetTransactionsDateFilterStateUseCase(
-                settingsRepository = settingsRepository,
+        getDateFilterStateUseCase =
+            GetSettingUseCase<SavedDateFilter>(
+                getter = settingsRepository::getDateFilterState,
                 dispatcher = dispatcher,
             ),
-        setTransactionsDateFilterStateUseCase =
-            SetTransactionsDateFilterStateUseCase(
-                settingsRepository = settingsRepository,
+        setDateFilterStateUseCase =
+            SetSettingUseCase<SavedDateFilter>(
+                setter = settingsRepository::setDateFilterState,
                 dispatcher = dispatcher,
             ),
         settingsRepository = settingsRepository,
@@ -126,10 +134,22 @@ class TransactionsViewModel(
     // ── Internal filter state ──
     private val _filterState = MutableStateFlow(FilterState())
 
+    // ── Loading gate: flips true on the first real Room emission ──
+    private val _transactionsLoaded = MutableStateFlow(false)
+
+    // Pre-warmed Eagerly so the saved filter is ready before the first transactionsFlow emission,
+    // eliminating the default-filter → saved-filter double compute cycle on cold start.
+    private val savedDateFilterFlow: StateFlow<SavedDateFilter?> =
+        getDateFilterStateUseCase()
+            .map { it.getOrNull() }
+            .filterNotNull()
+            .stateIn(viewModelScope, SharingStarted.Eagerly, null)
+
     // ── Transactions & Categories flows ──
     private val transactionsFlow =
         getTransactionsUseCase()
             .map { it.getOrElse { emptyList() }.withCorrectAmounts() }
+            .onEach { _transactionsLoaded.value = true }
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     private val categoriesFlow =
@@ -142,44 +162,33 @@ class TransactionsViewModel(
             .map { it.searchQuery }
             .distinctUntilChanged()
 
-    // ── Filtered Transactions Flow (updates immediately on search and filter changes) ──
+    private val activeFilterKeyFlow = _filterState
+        .map { s ->
+            FilterKey(
+                searchQuery = s.searchQuery,
+                selectedCategory = s.selectedCategory,
+                selectedTransactionType = s.selectedTransactionType,
+                selectedPaymentType = s.selectedPaymentType,
+                dateRangeFrom = s.dateRangeFrom,
+                dateRangeTo = s.dateRangeTo,
+                selectedPresetIndex = s.selectedPresetIndex,
+            )
+        }
+        .distinctUntilChanged()
+
+    // ── Filtered Transactions Flow ──
     // Per i preset relativi (non-custom), "from" e "to" vengono ricalcolati dinamicamente
     // ogni volta che il combine viene rieseguito (es. quando Room emette dopo un insert).
-    // Questo garantisce che le transazioni appena inserite siano immediatamente visibili
-    // senza bisogno di aggiornare manualmente il filtro.
     private val filteredTransactionsFlow =
-        combine(
-            transactionsFlow,
-            searchQueryFlow,
-            _filterState.map { it.selectedCategory }.distinctUntilChanged(),
-            _filterState.map { it.selectedTransactionType }.distinctUntilChanged(),
-            _filterState.map { it.selectedPaymentType }.distinctUntilChanged(),
-            _filterState.map { it.dateRangeFrom }.distinctUntilChanged(),
-            _filterState.map { it.dateRangeTo }.distinctUntilChanged(),
-            _filterState.map { it.selectedPresetIndex }.distinctUntilChanged(),
-        ) { args: Array<Any?> ->
-            @Suppress("UNCHECKED_CAST")
-            val transactions = (args[0] as? List<Transaction>) ?: emptyList()
-            val query = (args[1] as? String) ?: ""
-            val category = args[2] as? String
-            val type = args[3] as? TransactionType
-            val payment = args[4] as? PaymentType
-            val storedFrom = (args[5] as? Long) ?: (System.currentTimeMillis() - TransactionsConstant.ONE_WEEK_MS)
-            val storedTo = (args[6] as? Long) ?: System.currentTimeMillis()
-            val presetIndex = (args[7] as? Int) ?: TransactionsConstant.DEFAULT_PRESET_INDEX
-
-            // Per i preset relativi, ricalcola i bound dinamicamente al momento dell'esecuzione.
-            // Il combine si riesegue ogni volta che transactionsFlow emette (Room insert/update),
-            // garantendo che il range sia sempre corretto per i preset relativi.
+        combine(transactionsFlow, activeFilterKeyFlow) { transactions, key ->
             val from =
-                if (presetIndex != SavedDateFilter.CUSTOM_PRESET_INDEX) {
-                    TransactionsState.getDateFromForPreset(presetIndex)
+                if (key.selectedPresetIndex != SavedDateFilter.CUSTOM_PRESET_INDEX) {
+                    TransactionsState.getDateFromForPreset(key.selectedPresetIndex)
                 } else {
-                    storedFrom
+                    key.dateRangeFrom
                 }
             val to =
-                if (presetIndex != SavedDateFilter.CUSTOM_PRESET_INDEX) {
-                    // End of current day (23:59:59.999)
+                if (key.selectedPresetIndex != SavedDateFilter.CUSTOM_PRESET_INDEX) {
                     val calendar = java.util.Calendar.getInstance()
                     calendar.timeInMillis = System.currentTimeMillis()
                     calendar.set(java.util.Calendar.HOUR_OF_DAY, 23)
@@ -188,15 +197,14 @@ class TransactionsViewModel(
                     calendar.set(java.util.Calendar.MILLISECOND, 999)
                     calendar.timeInMillis
                 } else {
-                    storedTo
+                    key.dateRangeTo
                 }
-
             val filterParams =
                 TransactionFilterParams(
-                    searchQuery = query,
-                    categoryName = category,
-                    transactionType = type,
-                    paymentType = payment,
+                    searchQuery = key.searchQuery,
+                    categoryName = key.selectedCategory,
+                    transactionType = key.selectedTransactionType,
+                    paymentType = key.selectedPaymentType,
                     dateFrom = from,
                     dateTo = to,
                 )
@@ -210,6 +218,7 @@ class TransactionsViewModel(
         _filterState
             .map { it.searchQuery }
             .distinctUntilChanged()
+            .debounce(300L)
             .flatMapLatest { query ->
                 if (query.isBlank()) {
                     flowOf(emptyList<String>())
@@ -245,50 +254,72 @@ class TransactionsViewModel(
                 }
             }
 
+    private val enrichedFilteredFlow: StateFlow<List<Transaction>> =
+        combine(filteredTransactionsFlow, categoriesFlow) { filtered, categories ->
+            val cache = categories.associateBy { it.name }
+            filtered.map { transaction ->
+                val category = cache[transaction.category]
+                if (category != null &&
+                    (transaction.categoryIcon.isEmpty() || transaction.categoryColor == 0xFF90A4AE)
+                ) {
+                    transaction.copy(
+                        categoryIcon = category.icon,
+                        categoryColor = category.color,
+                    )
+                } else {
+                    transaction
+                }
+            }
+        }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    // ── DataStore preference flows — pre-warmed so the main combine does not
+    // block on disk I/O before emitting its first value. ──
+    private val transactionDisplayTypeFlow =
+        settingsRepository.getTransactionDisplayType()
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), TransactionDisplayType.TREND)
+
+    private val dateFilterExpandedFlow =
+        settingsRepository.getDateFilterExpanded()
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), true)
+
     // ── Combined UI State (2-layer combine to avoid type inference issues) ──
-    // Layer 1: Combine data flows (transactions, categories, filtered)
+    // Layer 1: Combine data flows
     private val dataLayer =
         combine(
             transactionsFlow,
             categoriesFlow,
-            filteredTransactionsFlow,
-        ) { transactions, categories, filtered ->
-            Triple(transactions, categories, filtered)
+            enrichedFilteredFlow,
+        ) { transactions, categories, enriched ->
+            Triple(transactions, categories, enriched)
         }
 
-    // Layer 2: Combine Layer1 + filter + suggestions + displayType + dateFilterExpanded
+    // Layer 2: Combine Layer1 + filter + suggestions + displayType + dateFilterExpanded + loadedFlag
     override val state: StateFlow<TransactionsState> =
         combine(
             dataLayer,
             searchSuggestionsFlow,
             _filterState,
-            settingsRepository.getTransactionDisplayType(),
-            settingsRepository.getDateFilterExpanded(),
-        ) { (transactions, categories, filtered), suggestions, filterState, displayType, dateFilterExpanded ->
-            val categoryCache = categories.associateBy { it.name }
-
-            // Enrich transactions with category icon and color from cache
-            val enrichedFiltered =
-                filtered.map { transaction ->
-                    val category = categoryCache[transaction.category]
-                    if (category != null &&
-                        (transaction.categoryIcon.isEmpty() || transaction.categoryColor == 0xFF90A4AE)
-                    ) {
-                        // Update transaction with category data
-                        transaction.copy(
-                            categoryIcon = category.icon,
-                            categoryColor = category.color,
-                        )
-                    } else {
-                        transaction
-                    }
-                }
+            transactionDisplayTypeFlow,
+            dateFilterExpandedFlow,
+            _transactionsLoaded,
+        ) { args: Array<Any?> ->
+            @Suppress("UNCHECKED_CAST")
+            val triple = args[0] as Triple<List<Transaction>, List<Category>, List<Transaction>>
+            val transactions = triple.first
+            val categories = triple.second
+            val enrichedFiltered = triple.third
+            @Suppress("UNCHECKED_CAST")
+            val suggestions = (args[1] as? List<String>) ?: emptyList()
+            val filterState = (args[2] as? FilterState) ?: FilterState()
+            val displayType = (args[3] as? TransactionDisplayType) ?: TransactionDisplayType.TREND
+            val dateFilterExpanded = (args[4] as? Boolean) ?: true
+            val transactionsLoaded = (args[5] as? Boolean) ?: false
 
             TransactionsState(
                 transactions = transactions,
                 filteredTransactions = enrichedFiltered,
                 categories = categories,
-                isLoading = false,
+                isLoading = !transactionsLoaded,
                 selectedPresetIndex = filterState.selectedPresetIndex,
                 dateRangeFrom = filterState.dateRangeFrom,
                 dateRangeTo = filterState.dateRangeTo,
@@ -368,19 +399,18 @@ class TransactionsViewModel(
             is TransactionsEvent.HelpOpenedEvent -> { /* Navigation handled by Screen */
             }
 
-            is TransactionsEvent.ReceiptScanOpenedEvent -> { /* Navigation handled by Screen */
-            }
+            is TransactionsEvent.ReceiptScanOpenedEvent -> analyticsManager.logEvent(Events.RECEIPT_SCAN_OPENED)
 
-            is TransactionsEvent.AddTransactionOpenedEvent -> { /* Navigation handled by Screen */
-            }
+            is TransactionsEvent.AddTransactionOpenedEvent -> analyticsManager.logEvent(Events.TRANSACTION_ADD_OPENED)
+
+            is TransactionsEvent.LogItemClickedEvent -> logTransactionItemClicked(event.transaction, event.index)
         }
     }
 
     // ── Private Methods - Date Range ──
     private fun observeSavedDateFilter() {
         viewModelScope.launch {
-            getTransactionsDateFilterStateUseCase()
-                .map { result: Result<SavedDateFilter> -> result.getOrNull() }
+            savedDateFilterFlow
                 .filterNotNull()
                 .collect { savedFilter: SavedDateFilter ->
                     // Per i preset relativi (non-custom) ricalcola sempre i bound in modo
@@ -448,7 +478,7 @@ class TransactionsViewModel(
 
     private fun persistDateFilter(filter: SavedDateFilter) {
         viewModelScope.launch {
-            val result = setTransactionsDateFilterStateUseCase(filter)
+            val result = setDateFilterStateUseCase(filter)
             result.onFailure { error ->
                 if (error is kotlinx.coroutines.CancellationException) throw error
                 logError(
@@ -497,10 +527,48 @@ class TransactionsViewModel(
     }
 
     private fun toggleFiltersExpanded() {
+        if (!_filterState.value.isFiltersExpanded) {
+            analyticsManager.logEvent(Events.TRANSACTIONS_FILTER_OPENED)
+        }
         _filterState.update { it.copy(isFiltersExpanded = !it.isFiltersExpanded) }
     }
 
+    private fun logTransactionItemClicked(transaction: com.antcashmanager.domain.model.Transaction, index: Int) {
+        analyticsManager.logEvent(
+            Events.TRANSACTIONS_LIST_ITEM_CLICKED,
+            Bundle().apply {
+                putInt(Params.INDEX, index)
+                putString(Params.TRANSACTION_TYPE, transaction.type.name)
+                putString(Params.DATE, java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.getDefault()).format(java.util.Date(transaction.timestamp)))
+            },
+        )
+    }
+
     private fun applyFilters() {
+        val pending = _filterState.value
+        val filterParams = Bundle().apply {
+            putString(Params.HAS_SEARCH_QUERY, if (pending.pendingSearchQuery.isNotBlank()) "yes" else "no")
+            putString(Params.HAS_CATEGORY_FILTER, if (pending.pendingCategory != null) "yes" else "no")
+            putString(Params.TRANSACTION_TYPE, pending.pendingTransactionType?.name ?: "all")
+            putString(Params.PAYMENT_TYPE, pending.pendingPaymentType?.name ?: "all")
+        }
+        analyticsManager.logEvent(Events.TRANSACTIONS_FILTER_APPLIED, filterParams)
+        val filterTypes =
+            TransactionsFilterAnalytics.activeFilterTypes(
+                hasSearch = pending.pendingSearchQuery.isNotBlank(),
+                hasCategory = pending.pendingCategory != null,
+                hasType = pending.pendingTransactionType != null,
+                hasPaymentType = pending.pendingPaymentType != null,
+            )
+        if (filterTypes.isNotEmpty()) {
+            analyticsManager.logEvent(
+                Events.FILTER_COMBINATION_APPLIED,
+                Bundle().apply {
+                    putInt(Params.FILTER_COUNT, filterTypes.size)
+                    putString(Params.TYPES, filterTypes.joinToString("|"))
+                },
+            )
+        }
         _filterState.update {
             it.copy(
                 searchQuery = it.pendingSearchQuery,
@@ -523,6 +591,7 @@ class TransactionsViewModel(
     }
 
     private fun clearAllFilters() {
+        analyticsManager.logEvent(Events.TRANSACTIONS_FILTER_CLEARED)
         _filterState.update {
             it.copy(
                 searchQuery = "",
@@ -635,4 +704,14 @@ private data class FilterState(
     // UI state
     val isSearchExpanded: Boolean = false,
     val isFiltersExpanded: Boolean = false,
+)
+
+private data class FilterKey(
+    val searchQuery: String,
+    val selectedCategory: String?,
+    val selectedTransactionType: TransactionType?,
+    val selectedPaymentType: PaymentType?,
+    val dateRangeFrom: Long,
+    val dateRangeTo: Long,
+    val selectedPresetIndex: Int,
 )

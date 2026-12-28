@@ -1,5 +1,6 @@
 package com.antcashmanager.android.data.backup
 
+import kotlinx.coroutines.CancellationException
 import co.touchlab.kermit.Logger
 import com.antcashmanager.domain.model.AppLanguage
 import com.antcashmanager.domain.model.AppTheme
@@ -67,6 +68,8 @@ class BackupService(
                     tag = "BackupService",
                 ) { "Backup created: ${transactions.size} transactions, ${categories.size} categories" }
                 Result.success(jsonString)
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
                 Logger.e(tag = "BackupService") { "Error creating backup: ${e.message}" }
                 Result.failure(e)
@@ -96,12 +99,16 @@ class BackupService(
             val backupData =
                 try {
                     json.decodeFromString<BackupData>(jsonString)
+                } catch (e: CancellationException) {
+                    throw e
                 } catch (e: Exception) {
                     Logger.w(tag = "BackupService") {
                         "Strict backup parsing failed, falling back to lenient per-field parsing: ${e.message}"
                     }
                     try {
                         parseBackupDataLeniently(jsonString)
+                    } catch (e: CancellationException) {
+                        throw e
                     } catch (fallbackError: Exception) {
                         Logger.e(tag = "BackupService") { "Lenient parsing also failed: ${fallbackError.message}" }
                         return@withContext Result.failure(e)
@@ -147,6 +154,8 @@ class BackupService(
                         categoryRepository.insertCategory(categoryBackup.toCategory())
                         existingCategoryKeys.add(categoryKey)
                         categoriesRestored++
+                    } catch (e: CancellationException) {
+                        throw e
                     } catch (e: Exception) {
                         Logger.w(tag = "BackupService") { "Failed to restore category: ${categoryBackup.name}" }
                     }
@@ -164,6 +173,8 @@ class BackupService(
                     try {
                         transactionRepository.insertTransaction(transactionBackup.toTransaction())
                         transactionsRestored++
+                    } catch (e: CancellationException) {
+                        throw e
                     } catch (e: Exception) {
                         Logger.w(tag = "BackupService") { "Failed to restore transaction: ${transactionBackup.title}" }
                     }
@@ -183,6 +194,8 @@ class BackupService(
                         categoriesRestored = categoriesRestored,
                     ),
                 )
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
                 Logger.e(tag = "BackupService") { "Error restoring backup, attempting rollback: ${e.message}" }
                 runCatching {
@@ -385,6 +398,7 @@ class BackupService(
             paymentType = paymentType.name,
             mealVoucherCount = mealVoucherCount,
             mealVoucherDifference = mealVoucherDifference,
+            mealVoucherDifferencePaymentType = mealVoucherDifferencePaymentType?.name,
             categoryIcon = categoryIcon,
             categoryColor = categoryColor,
         )
@@ -398,6 +412,8 @@ class BackupService(
             type =
                 try {
                     TransactionType.valueOf(type)
+                } catch (e: CancellationException) {
+                    throw e
                 } catch (e: Exception) {
                     TransactionType.EXPENSE
                 },
@@ -411,11 +427,17 @@ class BackupService(
             paymentType =
                 try {
                     PaymentType.valueOf(paymentType)
+                } catch (e: CancellationException) {
+                    throw e
                 } catch (e: Exception) {
                     PaymentType.ELECTRONIC
                 },
             mealVoucherCount = mealVoucherCount,
             mealVoucherDifference = mealVoucherDifference,
+            mealVoucherDifferencePaymentType =
+                mealVoucherDifferencePaymentType?.let {
+                    runCatching { PaymentType.valueOf(it) }.getOrNull()
+                }?.takeIf { it == PaymentType.ELECTRONIC || it == PaymentType.CASH },
             categoryIcon = categoryIcon,
             categoryColor = categoryColor,
         )

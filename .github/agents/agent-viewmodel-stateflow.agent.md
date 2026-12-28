@@ -36,10 +36,13 @@ sealed class CategoryEvent : UIEvent() {
 ## State (from `categories/CategoriesState.kt`)
 
 ```kotlin
+import com.antcashmanager.architecture.ErrorState
+import com.antcashmanager.architecture.UIState
+
 data class CategoriesState(
     val categories: List<Category> = emptyList(),
     val isLoading: Boolean = false,
-    val errorState: ErrorState = ErrorState(),   // com.antcashmanager.architecture.ErrorState
+    val errorState: ErrorState = ErrorState(),
 ) : UIState()   // ← required: extends UIState marker from architectureModule
 ```
 
@@ -141,7 +144,7 @@ class CategoriesViewModelTest : BaseUnitTest() {
 - [ ] Business data via UseCases; `SettingsRepository` only for preferences
 - [ ] `handleError { }` for `Result`, re-throw `CancellationException` in flow collectors
 - [ ] `logDebug/logError` from base — no `TAG`, `Log`, `println`
-- [ ] No `Context`; ≤ 300 lines; State ≤ 100 lines in its own file
+- [ ] No `Context`; State ≤ 100 lines in its own file
 - [ ] Registered in `AppModule.presentationModule`
 - [ ] Test extends `BaseUnitTest`, drives via `emitEvent`, name `method_shouldX_whenY`
 - [ ] Imports clean, package matches directory

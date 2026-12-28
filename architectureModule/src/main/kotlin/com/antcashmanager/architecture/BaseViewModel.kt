@@ -8,7 +8,9 @@ import kotlinx.coroutines.flow.StateFlow
  *
  * Definisce:
  * - [state]: stato UI osservabile, aggiornato via [StateFlow]
- * - [emitEvent]: punto di ingresso unico per gli eventi UI
+ * - [emitEvent]: punto di ingresso unico per gli eventi UI. Il consumer sequenziale (FIFO) non
+ *   fa parte di questo contratto: è implementato dalle base della piattaforma
+ *   (es. `AndroidBaseViewModel` in androidApp)
  * - [tag]: identificatore usato nei log (implementazione default: nome della classe)
  * - logging centralizzato tramite Kermit ([logDebug], [logInfo], [logWarn], [logError])
  *
@@ -20,13 +22,11 @@ import kotlinx.coroutines.flow.StateFlow
  */
 public interface BaseViewModel<E : UIEvent, S : UIState> {
 
-    /** Stato UI corrente. Sempre non-null; aggiornato da [emitEvent] → handleEvent. */
+    /** Stato UI corrente. Sempre non-null; aggiornato in risposta a [emitEvent]. */
     public val state: StateFlow<S>
 
+    /** Punto di ingresso pubblico per gli eventi UI. Non-suspend, thread-safe. */
     public fun emitEvent(event: E)
-
-    /** Alias di comodo per [emitEvent]. */
-    public fun onEvent(event: E): Unit = emitEvent(event)
 
     /** Tag usato nei messaggi di log. Default: nome semplice della classe. */
     public val tag: String get() = this::class.simpleName ?: "ViewModel"

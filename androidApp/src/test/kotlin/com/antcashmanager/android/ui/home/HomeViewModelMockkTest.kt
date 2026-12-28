@@ -12,8 +12,8 @@ import com.antcashmanager.domain.model.TransactionSuggestions
 import com.antcashmanager.domain.model.TransactionType
 import com.antcashmanager.domain.repository.SettingsRepository
 import com.antcashmanager.domain.usecase.category.GetCategoriesUseCase
-import com.antcashmanager.domain.usecase.settings.GetHomeDateFilterStateUseCase
-import com.antcashmanager.domain.usecase.settings.SetHomeDateFilterStateUseCase
+import com.antcashmanager.domain.usecase.settings.GetSettingUseCase
+import com.antcashmanager.domain.usecase.settings.SetSettingUseCase
 import com.antcashmanager.domain.usecase.transaction.FilterTransactionsUseCase
 import com.antcashmanager.domain.usecase.transaction.GetTransactionSuggestionsUseCase
 import com.antcashmanager.domain.usecase.transaction.GetTransactionsUseCase
@@ -35,8 +35,8 @@ class HomeViewModelMockkTest : BaseUnitTest() {
     private lateinit var getTransactionsUseCase: GetTransactionsUseCase
     private lateinit var filterTransactionsUseCase: FilterTransactionsUseCase
     private lateinit var getTransactionSuggestionsUseCase: GetTransactionSuggestionsUseCase
-    private lateinit var getHomeDateFilterStateUseCase: GetHomeDateFilterStateUseCase
-    private lateinit var setHomeDateFilterStateUseCase: SetHomeDateFilterStateUseCase
+    private lateinit var getDateFilterStateUseCase: GetSettingUseCase<SavedDateFilter>
+    private lateinit var setDateFilterStateUseCase: SetSettingUseCase<SavedDateFilter>
     private lateinit var getCategoriesUseCase: GetCategoriesUseCase
     private lateinit var settingsRepository: SettingsRepository
     private lateinit var segmentationTracker: SegmentationTracker
@@ -46,8 +46,8 @@ class HomeViewModelMockkTest : BaseUnitTest() {
         getTransactionsUseCase = mockk()
         filterTransactionsUseCase = mockk()
         getTransactionSuggestionsUseCase = mockk()
-        getHomeDateFilterStateUseCase = mockk()
-        setHomeDateFilterStateUseCase = mockk()
+        getDateFilterStateUseCase = mockk()
+        setDateFilterStateUseCase = mockk()
         getCategoriesUseCase = mockk()
         settingsRepository = mockk(relaxed = true)
         segmentationTracker = mockk(relaxed = true)
@@ -71,7 +71,7 @@ class HomeViewModelMockkTest : BaseUnitTest() {
                     TransactionSuggestions(),
                 ),
             )
-        every { getHomeDateFilterStateUseCase() } returns
+        every { getDateFilterStateUseCase() } returns
             flowOf(
                 Result.success(
                     SavedDateFilter(
@@ -82,11 +82,11 @@ class HomeViewModelMockkTest : BaseUnitTest() {
                 ),
             )
         every { getCategoriesUseCase() } returns flowOf(Result.success(emptyList()))
-        coEvery { setHomeDateFilterStateUseCase(any()) } returns Result.success(Unit)
+        coEvery { setDateFilterStateUseCase(any()) } returns Result.success(Unit)
     }
 
     @Test
-    fun onEvent_shouldPersistCustomFilter_whenSetDateRangeEventIsReceived() =
+    fun emitEvent_shouldPersistCustomFilter_whenSetDateRangeEventIsReceived() =
         runViewModelTest {
             val viewModel = buildViewModel()
             val collectJob = launch { viewModel.state.collect {} }
@@ -94,11 +94,11 @@ class HomeViewModelMockkTest : BaseUnitTest() {
             val from = 1_710_000_000_000L
             val to = 1_710_100_000_000L
 
-            viewModel.onEvent(HomeEvent.SetDateRangeEvent(from = from, to = to))
+            viewModel.emitEvent(HomeEvent.SetDateRangeEvent(from = from, to = to))
             advanceUntilIdle()
 
             coVerify(atLeast = 1) {
-                setHomeDateFilterStateUseCase(
+                setDateFilterStateUseCase(
                     match {
                         it.presetIndex == SavedDateFilter.CUSTOM_PRESET_INDEX &&
                             it.from == from &&
@@ -110,7 +110,7 @@ class HomeViewModelMockkTest : BaseUnitTest() {
         }
 
     @Test
-    fun onEvent_shouldNormalizeRange_whenFromIsGreaterThanTo() =
+    fun emitEvent_shouldNormalizeRange_whenFromIsGreaterThanTo() =
         runViewModelTest {
             val viewModel = buildViewModel()
             val collectJob = launch { viewModel.state.collect {} }
@@ -118,11 +118,11 @@ class HomeViewModelMockkTest : BaseUnitTest() {
             val larger = 1_710_100_000_000L
             val smaller = 1_710_000_000_000L
 
-            viewModel.onEvent(HomeEvent.SetDateRangeEvent(from = larger, to = smaller))
+            viewModel.emitEvent(HomeEvent.SetDateRangeEvent(from = larger, to = smaller))
             advanceUntilIdle()
 
             coVerify(atLeast = 1) {
-                setHomeDateFilterStateUseCase(
+                setDateFilterStateUseCase(
                     match {
                         it.presetIndex == SavedDateFilter.CUSTOM_PRESET_INDEX &&
                             it.from == smaller &&
@@ -134,17 +134,17 @@ class HomeViewModelMockkTest : BaseUnitTest() {
         }
 
     @Test
-    fun onEvent_shouldPersistPresetFilter_whenSelectPresetEventIsReceived() =
+    fun emitEvent_shouldPersistPresetFilter_whenSelectPresetEventIsReceived() =
         runViewModelTest {
             val viewModel = buildViewModel()
             val collectJob = launch { viewModel.state.collect {} }
 
             val presetIndex = 2
-            viewModel.onEvent(HomeEvent.SelectPresetEvent(presetIndex))
+            viewModel.emitEvent(HomeEvent.SelectPresetEvent(presetIndex))
             advanceUntilIdle()
 
             coVerify(atLeast = 1) {
-                setHomeDateFilterStateUseCase(
+                setDateFilterStateUseCase(
                     match {
                         it.presetIndex == presetIndex &&
                             it.to >= it.from
@@ -155,9 +155,9 @@ class HomeViewModelMockkTest : BaseUnitTest() {
         }
 
     @Test
-    fun onEvent_shouldUpdateUiState_whenPersistDateFilterFails() =
+    fun emitEvent_shouldUpdateUiState_whenPersistDateFilterFails() =
         runViewModelTest {
-            coEvery { setHomeDateFilterStateUseCase(any()) } returns
+            coEvery { setDateFilterStateUseCase(any()) } returns
                 Result.failure(
                     IllegalStateException("persist-failed"),
                 )
@@ -166,11 +166,11 @@ class HomeViewModelMockkTest : BaseUnitTest() {
 
             val from = 1_712_000_000_000L
             val to = 1_712_100_000_000L
-            viewModel.onEvent(HomeEvent.SetDateRangeEvent(from = from, to = to))
+            viewModel.emitEvent(HomeEvent.SetDateRangeEvent(from = from, to = to))
             advanceUntilIdle()
 
             coVerify(atLeast = 1) {
-                setHomeDateFilterStateUseCase(
+                setDateFilterStateUseCase(
                     match {
                         it.presetIndex == SavedDateFilter.CUSTOM_PRESET_INDEX &&
                             it.from == minOf(from, to) &&
@@ -179,7 +179,7 @@ class HomeViewModelMockkTest : BaseUnitTest() {
                 )
             }
             assertTrue(viewModel.state.value.dateRangeFrom <= viewModel.state.value.dateRangeTo)
-            coVerify(atLeast = 1) { setHomeDateFilterStateUseCase(any()) }
+            coVerify(atLeast = 1) { setDateFilterStateUseCase(any()) }
 
             collectJob.cancel()
         }
@@ -233,7 +233,7 @@ class HomeViewModelMockkTest : BaseUnitTest() {
             val collectJob = launch { viewModel.state.collect {} }
             advanceUntilIdle()
 
-            viewModel.onEvent(HomeEvent.SetDateRangeEvent(0L, Long.MAX_VALUE))
+            viewModel.emitEvent(HomeEvent.SetDateRangeEvent(0L, Long.MAX_VALUE))
             advanceUntilIdle()
 
             val uiState = viewModel.state.value
@@ -277,7 +277,7 @@ class HomeViewModelMockkTest : BaseUnitTest() {
             val collectJob = launch { viewModel.state.collect {} }
             advanceUntilIdle()
 
-            viewModel.onEvent(HomeEvent.SetDateRangeEvent(0L, Long.MAX_VALUE))
+            viewModel.emitEvent(HomeEvent.SetDateRangeEvent(0L, Long.MAX_VALUE))
             advanceUntilIdle()
 
             val uiState = viewModel.state.value
@@ -293,8 +293,8 @@ class HomeViewModelMockkTest : BaseUnitTest() {
             getTransactionsUseCase = getTransactionsUseCase,
             filterTransactionsUseCase = filterTransactionsUseCase,
             getTransactionSuggestionsUseCase = getTransactionSuggestionsUseCase,
-            getHomeDateFilterStateUseCase = getHomeDateFilterStateUseCase,
-            setHomeDateFilterStateUseCase = setHomeDateFilterStateUseCase,
+            getDateFilterStateUseCase = getDateFilterStateUseCase,
+            setDateFilterStateUseCase = setDateFilterStateUseCase,
             getCategoriesUseCase = getCategoriesUseCase,
             settingsRepository = settingsRepository,
             searchDebounceMs = 0L,

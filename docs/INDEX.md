@@ -2,7 +2,7 @@
 
 Benvenuto nella documentazione tecnica di **AntCashManager**. Questa pagina è il **punto di partenza** per navigare tutta la documentazione del progetto.
 
-> 👋 **Primo accesso?** Leggi [GUIDA_LETTURA.md](GUIDA_LETTURA.md) - guida strutturata per il tuo profilo
+> 👋 **Primo accesso?** Inizia da [README.md](README.md) per la panoramica del progetto
 > ⚡ **Hai fretta?** Leggi [QUICK_START.md](QUICK_START.md) - 5 minuti per iniziare
 > 🗺️ **Preferisci una mappa visuale?** Leggi [NAVIGATION.md](NAVIGATION.md) per una guida di navigazione con griglie per ruolo e ricerca per argomento.
 

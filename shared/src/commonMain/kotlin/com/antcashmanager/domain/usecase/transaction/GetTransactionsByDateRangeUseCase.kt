@@ -12,6 +12,9 @@ public data class DateRange(
     val to: Long,
 )
 
+/**
+ * Osserva le transazioni comprese nell'intervallo di date indicato, aggiornandosi a ogni modifica.
+ */
 public class GetTransactionsByDateRangeUseCase(
     private val transactionRepository: TransactionRepository,
     dispatcher: CoroutineDispatcher = Dispatchers.Default,

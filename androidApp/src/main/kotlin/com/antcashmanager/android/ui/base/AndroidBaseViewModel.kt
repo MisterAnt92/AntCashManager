@@ -8,15 +8,14 @@ import com.antcashmanager.architecture.UIEvent
 import com.antcashmanager.architecture.UIState
 import java.io.IOException
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.receiveAsFlow
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 
 /**
@@ -39,11 +38,11 @@ import kotlinx.coroutines.launch
  * @param S il tipo dello state, deve estendere [UIState].
  * @param initialState stato iniziale; i ViewModel reactive-override passano lo stesso valore
  *   usato come default in `stateIn(...)`.
- * @param dispatcher il [CoroutineDispatcher] da usare in operazioni async. Default: [Dispatchers.Default].
+ *   Il dispatcher delle operazioni async è responsabilità dei UseCase (vedi architectureModule),
+ *   non della base.
  */
 abstract class AndroidBaseViewModel<E : UIEvent, S : UIState>(
     initialState: S,
-    protected val dispatcher: CoroutineDispatcher = Dispatchers.Default,
 ) : ViewModel(), BaseViewModel<E, S> {
 
     protected val _state: MutableStateFlow<S> = MutableStateFlow(initialState)
@@ -70,7 +69,10 @@ abstract class AndroidBaseViewModel<E : UIEvent, S : UIState>(
                 try {
                     handleEvent(event)
                 } catch (e: CancellationException) {
-                    throw e
+                    // Rilancia solo se lo scope è davvero cancellato; una cancellazione
+                    // interna all'handler non deve fermare il consumer degli eventi successivi.
+                    if (!isActive) throw e
+                    logWarn("Event[${event.id}] cancelled inside handler: ${e.message}")
                 } catch (e: Exception) {
                     logError("Event[${event.id}] handling failed: ${e.message}", e)
                     trackCrash(e)

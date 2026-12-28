@@ -1,9 +1,6 @@
 package com.antcashmanager.android.ui.screen.categories.view
 
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -43,7 +40,6 @@ import androidx.compose.material.icons.filled.Fastfood
 import androidx.compose.material.icons.filled.FitnessCenter
 import androidx.compose.material.icons.filled.Flight
 import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.Laptop
 import androidx.compose.material.icons.filled.Lightbulb
 import androidx.compose.material.icons.filled.LocalBar
@@ -91,7 +87,6 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -99,20 +94,18 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import android.content.res.Configuration
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.antcashmanager.android.R
-import com.antcashmanager.android.analytics.AnalyticsManager
 import com.antcashmanager.android.navigation.LocalScreenHeaderConfigCallback
 import com.antcashmanager.android.navigation.ScreenHeaderConfig
-import com.antcashmanager.android.ui.base.LocalMultiPaneCoordinator
 import com.antcashmanager.android.ui.components.layout.FoldableAwareLayout
 import com.antcashmanager.android.ui.components.layout.LocalDisplayFeatures
 import com.antcashmanager.android.ui.components.layout.SpacingSize
@@ -128,7 +121,6 @@ import com.antcashmanager.android.ui.theme.AntCashManagerTheme
 import com.antcashmanager.android.util.translateCategory
 import com.antcashmanager.domain.model.Category
 import org.koin.androidx.compose.koinViewModel
-import org.koin.compose.koinInject
 
 /** Map icon key names to Material Icons. */
 val categoryIconMap: Map<String, ImageVector> =
@@ -187,9 +179,7 @@ val categoryIconMap: Map<String, ImageVector> =
         "elderly_woman" to Icons.Default.ElderlyWoman,
     )
 
-/**
- * Returns a localized content description for a given icon key.
- */
+
 @Composable
 fun getIconContentDescription(iconKey: String): String {
     val resId =
@@ -271,10 +261,25 @@ val categoryColors =
         0xFFA1887FL, 0xFF90A4AEL,
     )
 
+/**
+ * Route: binds [CategoriesViewModel] from Koin and forwards state to [CategoriesScreen].
+ * Glue only, no UI of its own.
+ */
+
 @Composable
-fun CategoriesScreen() {
+fun CategoriesRoute() {
     val viewModel: CategoriesViewModel = koinViewModel()
     val state by viewModel.state.collectAsStateWithLifecycle()
+
+    CategoriesScreen(state = state, onEvent = viewModel::emitEvent)
+}
+
+/** Stateless categories screen: all data comes from [state], all actions go to [onEvent]. */
+@Composable
+internal fun CategoriesScreen(
+    state: CategoriesState,
+    onEvent: (CategoryEvent) -> Unit,
+) {
     val snackbarHostState = remember { SnackbarHostState() }
 
     // Show error snackbar when errorState changes
@@ -288,17 +293,21 @@ fun CategoriesScreen() {
         CategoriesContent(
             state = state,
             onAddCategory = { name, icon, color, type ->
-                viewModel.emitEvent(CategoryEvent.AddCategoryEvent(name, icon, color, type))
+                onEvent(CategoryEvent.AddCategoryEvent(name, icon, color, type))
+            },
+            onUpdateCategory = { category ->
+                onEvent(CategoryEvent.UpdateCategoryEvent(category))
             },
             onDeleteCategory = { category ->
-                viewModel.emitEvent(CategoryEvent.DeleteCategoryEvent(category))
+                onEvent(CategoryEvent.DeleteCategoryEvent(category))
             },
             onSetCategoryHidden = { category, hidden ->
-                viewModel.emitEvent(CategoryEvent.SetCategoryHiddenEvent(category, hidden))
+                onEvent(CategoryEvent.SetCategoryHiddenEvent(category, hidden))
             },
             onReorderCategories = { categories ->
-                viewModel.emitEvent(CategoryEvent.ReorderCategoriesEvent(categories))
+                onEvent(CategoryEvent.ReorderCategoriesEvent(categories))
             },
+            onEvent = onEvent,
         )
 
         SnackbarHost(
@@ -307,546 +316,6 @@ fun CategoriesScreen() {
                 Modifier
                     .align(Alignment.BottomCenter)
                     .padding(16.dp),
-        )
-    }
-}
-
-@Composable
-internal fun CategoriesContent(
-    state: CategoriesState,
-    onAddCategory: (String, String, Long, String) -> Unit = { _, _, _, _ -> },
-    onDeleteCategory: (Category) -> Unit = {},
-    onSetCategoryHidden: (Category, Boolean) -> Unit = { _, _ -> },
-    onReorderCategories: (List<Category>) -> Unit = {},
-    modifier: Modifier = Modifier,
-) {
-    val analyticsManager: AnalyticsManager = koinInject()
-    var selectedTab by remember { mutableIntStateOf(0) }
-    var showAddDialog by remember { mutableStateOf(false) }
-    var categoryToDelete by remember { mutableStateOf<Category?>(null) }
-    var showReorderDialog by remember { mutableStateOf(false) }
-    var hiddenSectionExpanded by remember { mutableStateOf(false) }
-
-    // Foldable device support
-    val displayFeatures = LocalDisplayFeatures.current
-    val adaptiveLayoutInfo = rememberAdaptiveLayoutInfo(displayFeatures = displayFeatures)
-    val multiPaneCoordinator = LocalMultiPaneCoordinator.current
-    val foldingFeature = adaptiveLayoutInfo.foldingFeature
-
-    val tabs =
-        listOf(
-            stringResource(R.string.categories_tab_expense),
-            stringResource(R.string.categories_tab_income),
-        )
-    val currentCategories =
-        if (selectedTab == 0) state.expenseCategories else state.incomeCategories
-    val currentHiddenCategories =
-        if (selectedTab == 0) state.hiddenExpenseCategories else state.hiddenIncomeCategories
-    val currentType = if (selectedTab == 0) "EXPENSE" else "INCOME"
-
-    // Configure screen header with actions
-    val headerConfigCallback = LocalScreenHeaderConfigCallback.current
-    val categoriesTitle = stringResource(R.string.common_categories)
-    LaunchedEffect(currentCategories.size, selectedTab) {
-        headerConfigCallback?.invoke(
-            ScreenHeaderConfig(
-                title = categoriesTitle,
-                hasOrderOption = currentCategories.size > 1,
-                onOrderClick = {
-                    if (currentCategories.size > 1) {
-                        analyticsManager.logEvent("categories_reorder_opened")
-                        showReorderDialog = true
-                    }
-                },
-            ),
-        )
-    }
-
-    // Error state overlay (FASE 5: Error Feedback UX)
-    if (state.errorState.isError) {
-        AntErrorState(
-            mascotRes = R.drawable.ic_piggy_bank,
-            title = state.errorState.message ?: "An error occurred",
-            subtitle = "Please try again",
-            modifier = modifier.fillMaxSize(),
-            retryLabel = null,
-            onRetry = null,
-        )
-        return
-    }
-
-    // FASE 1: Composable for list pane
-    @Composable
-    fun CategoryListPane() {
-        Scaffold(
-            contentWindowInsets = WindowInsets(0, 0, 0, 0),
-            floatingActionButton = {
-                FloatingActionButton(
-                    onClick = { showAddDialog = true },
-                    containerColor = MaterialTheme.colorScheme.primaryContainer,
-                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                ) {
-                    Icon(
-                        Icons.Default.Add,
-                        contentDescription = stringResource(R.string.categories_add_content_desc),
-                    )
-                }
-            },
-            modifier =
-                modifier
-                    .fillMaxSize()
-                    .padding(horizontal = 16.dp, vertical = 12.dp)
-                    .testTag("categories_screen"),
-        ) { innerPadding ->
-            Column(
-                modifier =
-                    Modifier
-                        .fillMaxSize()
-                        .padding(
-                            start = innerPadding.calculateStartPadding(LayoutDirection.Ltr),
-                            top = 0.dp,
-                            end = innerPadding.calculateEndPadding(LayoutDirection.Ltr),
-                            bottom = innerPadding.calculateBottomPadding(),
-                        ),
-            ) {
-                SecondaryTabRow(
-                    selectedTabIndex = selectedTab,
-                    indicator = {
-                        TabRowDefaults.SecondaryIndicator(
-                            modifier = Modifier.tabIndicatorOffset(selectedTab),
-                        )
-                    },
-                    divider = { HorizontalDivider() },
-                ) {
-                    tabs.forEachIndexed { index, title ->
-                        Tab(
-                            selected = selectedTab == index,
-                            onClick = { selectedTab = index },
-                            text = { AppText(title, fontWeight = FontWeight.SemiBold) },
-                        )
-                    }
-                }
-
-                VerticalSpacer(SpacingSize.SM)
-
-                val isGridLayout = adaptiveLayoutInfo.isExpanded && !adaptiveLayoutInfo.hasFold
-                if (currentCategories.isEmpty() && currentHiddenCategories.isEmpty()) {
-                    AntEmptyState(
-                        mascotRes = R.drawable.ic_ant_mascot,
-                        title = stringResource(R.string.categories_empty),
-                        subtitle = stringResource(R.string.categories_empty_subtitle),
-                        modifier = Modifier.fillMaxSize(),
-                    )
-                } else if (isGridLayout) {
-                    // FASE 2: Tablet 3-column grid for expanded screens without fold
-                    LazyVerticalGrid(
-                        columns = GridCells.Fixed(3),
-                        verticalArrangement = Arrangement.spacedBy(8.dp),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        contentPadding = PaddingValues(bottom = 80.dp),
-                    ) {
-                        items(currentCategories, key = { it.id }) { category ->
-                            CategoryItem(
-                                category = category,
-                                onClick = {
-                                    val params =
-                                        android.os.Bundle().apply {
-                                            putString("category_name", category.name)
-                                            putInt("index", currentCategories.indexOf(category))
-                                        }
-                                    analyticsManager.logEvent("categories_list_item_clicked", params)
-                                },
-                                onDelete = {
-                                    if (!category.isDefault) {
-                                        categoryToDelete = category
-                                    }
-                                },
-                                onToggleHidden = {
-                                    analyticsManager.logEvent("category_hidden")
-                                    onSetCategoryHidden(category, true)
-                                },
-                            )
-                        }
-                        if (currentHiddenCategories.isNotEmpty()) {
-                            item(key = "hidden_section_header", span = { GridItemSpan(maxLineSpan) }) {
-                                HiddenCategoriesSectionHeader(
-                                    count = currentHiddenCategories.size,
-                                    expanded = hiddenSectionExpanded,
-                                    onExpandedChange = { hiddenSectionExpanded = it },
-                                )
-                            }
-                            if (hiddenSectionExpanded) {
-                                items(currentHiddenCategories, key = { "hidden_${it.id}" }) { category ->
-                                    CategoryItem(
-                                        category = category,
-                                        onDelete = {
-                                            if (!category.isDefault) {
-                                                categoryToDelete = category
-                                            }
-                                        },
-                                        onToggleHidden = {
-                                            analyticsManager.logEvent("category_shown")
-                                            onSetCategoryHidden(category, false)
-                                        },
-                                    )
-                                }
-                            }
-                        }
-                        item(span = { GridItemSpan(maxLineSpan) }) { VerticalSpacer(SpacingSize.XXXL) }
-                    }
-                } else {
-                    LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        items(currentCategories, key = { it.id }) { category ->
-                            CategoryItem(
-                                category = category,
-                                onClick = {
-                                    val params =
-                                        android.os.Bundle().apply {
-                                            putString("category_name", category.name)
-                                            putInt("index", currentCategories.indexOf(category))
-                                        }
-                                    analyticsManager.logEvent("categories_list_item_clicked", params)
-                                },
-                                onDelete = {
-                                    if (!category.isDefault) {
-                                        categoryToDelete = category
-                                    }
-                                },
-                                onToggleHidden = {
-                                    analyticsManager.logEvent("category_hidden")
-                                    onSetCategoryHidden(category, true)
-                                },
-                            )
-                        }
-                        if (currentHiddenCategories.isNotEmpty()) {
-                            item(key = "hidden_section_header") {
-                                HiddenCategoriesSectionHeader(
-                                    count = currentHiddenCategories.size,
-                                    expanded = hiddenSectionExpanded,
-                                    onExpandedChange = { hiddenSectionExpanded = it },
-                                )
-                            }
-                            if (hiddenSectionExpanded) {
-                                items(
-                                    currentHiddenCategories,
-                                    key = { "hidden_${it.id}" },
-                                ) { category ->
-                                    CategoryItem(
-                                        category = category,
-                                        onDelete = {
-                                            if (!category.isDefault) {
-                                                categoryToDelete = category
-                                            }
-                                        },
-                                        onToggleHidden = {
-                                            analyticsManager.logEvent("category_shown")
-                                            onSetCategoryHidden(category, false)
-                                        },
-                                    )
-                                }
-                            }
-                        }
-                        item { VerticalSpacer(SpacingSize.XXXL) }
-                    }
-                }
-            }
-        }
-    }
-
-    // FASE 1: Composable for category details pane
-    @Composable
-    fun CategoryDetailsPane(category: Category) {
-        Column(
-            modifier =
-                Modifier
-                    .fillMaxSize()
-                    .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            AppText(
-                text = "Details",
-                style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.Bold,
-            )
-
-            AppText(
-                text = translateCategory(category.name),
-                style = MaterialTheme.typography.headlineSmall,
-                fontWeight = FontWeight.Bold,
-            )
-
-            AppText(
-                text = category.type,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-
-            Box(
-                modifier =
-                    Modifier
-                        .size(48.dp)
-                        .clip(CircleShape)
-                        .background(Color(category.color)),
-                contentAlignment = Alignment.Center,
-            ) {
-                categoryIconMap[category.icon]?.let { icon ->
-                    Icon(
-                        imageVector = icon,
-                        contentDescription = null,
-                        tint = Color.White,
-                        modifier = Modifier.size(24.dp),
-                    )
-                }
-            }
-        }
-    }
-
-    // FASE 1: Main layout logic - split-pane or single-pane
-    if (adaptiveLayoutInfo.hasFold && foldingFeature != null) {
-        FoldableAwareLayout(
-            foldingFeature = foldingFeature,
-            modifier = Modifier.fillMaxSize(),
-            topContent = { _, _ ->
-                CategoryListPane()
-            },
-            bottomContent = { _, _ ->
-                Box(
-                    modifier =
-                        Modifier
-                            .fillMaxSize()
-                            .padding(16.dp),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    AppText(
-                        text = "Select a category to view details",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-            },
-        )
-    } else {
-        CategoryListPane()
-    }
-
-    if (showAddDialog) {
-        AddCategoryDialog(
-            currentType = currentType,
-            onConfirm = { name, icon, color ->
-                analyticsManager.logEvent("category_created")
-                onAddCategory(name, icon, color, currentType)
-                showAddDialog = false
-            },
-            onDismiss = { showAddDialog = false },
-        )
-    }
-
-    if (showReorderDialog) {
-        CategoriesReorderDialog(
-            categories = currentCategories,
-            onDismiss = { showReorderDialog = false },
-            onConfirm = { reordered ->
-                analyticsManager.logEvent("categories_reordered")
-                onReorderCategories(reordered)
-                showReorderDialog = false
-            },
-        )
-    }
-
-    categoryToDelete?.let { category ->
-        AlertDialog(
-            onDismissRequest = { categoryToDelete = null },
-            title = { AppText(stringResource(R.string.categories_delete_title)) },
-            text = {
-                AppText(
-                    stringResource(
-                        R.string.categories_delete_message,
-                        translateCategory(category.name),
-                    ),
-                )
-            },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        analyticsManager.logEvent("category_deleted")
-                        onDeleteCategory(category)
-                        categoryToDelete = null
-                    },
-                ) {
-                    AppText(
-                        stringResource(R.string.dialog_delete),
-                        color = MaterialTheme.colorScheme.error,
-                    )
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { categoryToDelete = null }) {
-                    AppText(stringResource(R.string.common_cancel))
-                }
-            },
-        )
-    }
-}
-
-@Composable
-private fun HiddenCategoriesSectionHeader(
-    count: Int,
-    expanded: Boolean,
-    onExpandedChange: (Boolean) -> Unit,
-) {
-    val rotationAngle by animateFloatAsState(
-        targetValue = if (expanded) 180f else 0f,
-        animationSpec = tween(300),
-        label = "hidden_categories_chevron_rotation",
-    )
-    val expandCollapseLabel =
-        if (expanded) {
-            stringResource(R.string.common_collapse)
-        } else {
-            stringResource(R.string.common_expand)
-        }
-    Row(
-        modifier =
-            Modifier
-                .fillMaxWidth()
-                .clickable(onClickLabel = expandCollapseLabel) { onExpandedChange(!expanded) }
-                .padding(vertical = 12.dp),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        AppText(
-            text = stringResource(R.string.categories_hidden_section_title, count),
-            style = MaterialTheme.typography.titleSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        Icon(
-            imageVector = Icons.Default.KeyboardArrowDown,
-            contentDescription = expandCollapseLabel,
-            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier =
-                Modifier
-                    .graphicsLayer(rotationZ = rotationAngle)
-                    .size(24.dp),
-        )
-    }
-}
-
-@Preview(showBackground = true, name = "CategoriesScreen - 10 inch", widthDp = 840, heightDp = 1280)
-@Composable
-private fun CategoriesContentPreview() {
-    AntCashManagerTheme(dynamicColor = false) {
-        CategoriesContent(
-            state =
-                CategoriesState(
-                    expenseCategories =
-                        listOf(
-                            Category(
-                                id = 1,
-                                name = "Casa",
-                                icon = "home",
-                                color = 0xFF4FC3F7,
-                                type = "EXPENSE",
-                                isDefault = true,
-                            ),
-                            Category(
-                                id = 2,
-                                name = "Cibo",
-                                icon = "restaurant",
-                                color = 0xFFE57373,
-                                type = "EXPENSE",
-                                isDefault = true,
-                            ),
-                            Category(
-                                id = 3,
-                                name = "Shopping",
-                                icon = "shopping_bag",
-                                color = 0xFFDCE775,
-                                type = "EXPENSE",
-                            ),
-                        ),
-                    incomeCategories =
-                        listOf(
-                            Category(
-                                id = 10,
-                                name = "Stipendio",
-                                icon = "payments",
-                                color = 0xFF81C784,
-                                type = "INCOME",
-                                isDefault = true,
-                            ),
-                            Category(
-                                id = 11,
-                                name = "Freelance",
-                                icon = "work",
-                                color = 0xFFA1887F,
-                                type = "INCOME",
-                                isDefault = true,
-                            ),
-                        ),
-                ),
-            modifier = Modifier,
-        )
-    }
-}
-
-@Preview(showBackground = true, name = "CategoriesScreen - Empty")
-@Composable
-private fun CategoriesContentEmptyPreview() {
-    AntCashManagerTheme(dynamicColor = false) {
-        CategoriesContent(
-            state =
-                CategoriesState(
-                    expenseCategories = emptyList(),
-                    incomeCategories = emptyList(),
-                ),
-            modifier = Modifier,
-        )
-    }
-}
-
-@Preview(showBackground = true, name = "CategoriesScreen - Dark")
-@Composable
-private fun CategoriesContentDarkPreview() {
-    AntCashManagerTheme(darkTheme = true, dynamicColor = false) {
-        CategoriesContent(
-            state =
-                CategoriesState(
-                    expenseCategories =
-                        listOf(
-                            Category(
-                                id = 1,
-                                name = "Trasporti",
-                                icon = "directions_car",
-                                color = 0xFF64B5F6,
-                                type = "EXPENSE",
-                                isDefault = true,
-                            ),
-                        ),
-                    incomeCategories =
-                        listOf(
-                            Category(
-                                id = 10,
-                                name = "Stipendio",
-                                icon = "payments",
-                                color = 0xFF81C784,
-                                type = "INCOME",
-                                isDefault = true,
-                            ),
-                        ),
-                ),
-            modifier = Modifier,
-        )
-    }
-}
-
-@Preview(showBackground = true, name = "AddCategoryDialog")
-@Composable
-private fun AddCategoryDialogPreview() {
-    AntCashManagerTheme(dynamicColor = false) {
-        AddCategoryDialog(
-            currentType = "EXPENSE",
-            onConfirm = { _, _, _ -> },
-            onDismiss = {},
         )
     }
 }

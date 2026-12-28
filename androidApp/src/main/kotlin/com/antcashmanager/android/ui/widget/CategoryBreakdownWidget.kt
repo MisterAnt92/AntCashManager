@@ -41,6 +41,7 @@ import com.antcashmanager.domain.model.AppLanguage
 import com.antcashmanager.domain.model.CurrencyFormat
 import com.antcashmanager.domain.model.Transaction
 import com.antcashmanager.domain.model.TransactionType
+import com.antcashmanager.domain.usecase.transaction.DateRange
 import kotlinx.coroutines.flow.first
 import java.util.Calendar
 import java.util.Locale
@@ -68,8 +69,8 @@ class CategoryBreakdownWidget : GlanceAppWidget() {
         id: GlanceId,
     ) {
         try {
-            val transactionRepository = WidgetDependencies.transactionRepository
-            val settingsRepository = WidgetDependencies.settingsRepository
+            val getTransactionsByDateRange = WidgetDependencies.getTransactionsByDateRangeUseCase
+            val loadWidgetSettings = WidgetDependencies.loadWidgetSettingsUseCase
 
             val calendar =
                 Calendar.getInstance().apply {
@@ -82,10 +83,11 @@ class CategoryBreakdownWidget : GlanceAppWidget() {
             val from = calendar.timeInMillis
             val to = System.currentTimeMillis()
 
-            val transactions = transactionRepository.getTransactionsByDateRange(from, to).first()
-            val currencyFormat = loadCurrencyFormat(settingsRepository)
-            val palette = loadWidgetPalette(settingsRepository)
-            val language = loadLanguage(settingsRepository)
+            val transactions = getTransactionsByDateRange(DateRange(from, to)).first().getOrThrow()
+            val settings = loadWidgetSettings().getOrThrow()
+            val currencyFormat = settings.currencyFormat
+            val palette = settings.toWidgetPalette()
+            val language = settings.language
 
             val localizedContext =
                 if (language != AppLanguage.SYSTEM) {
@@ -171,7 +173,7 @@ private fun CategoryBreakdownContent(
                 TextStyle(
                     fontSize = 14.sp,
                     fontWeight = FontWeight.Bold,
-                    color = ColorProvider(palette.primaryText),
+                    color = palette.primaryText.toColorProvider(),
                 ),
         )
         Spacer(modifier = GlanceModifier.height(8.dp))
@@ -179,7 +181,7 @@ private fun CategoryBreakdownContent(
         if (income.isEmpty() && expenses.isEmpty()) {
             Text(
                 text = context.getString(R.string.empty_state_no_transactions),
-                style = TextStyle(fontSize = 12.sp, color = ColorProvider(palette.secondaryText)),
+                style = TextStyle(fontSize = 12.sp, color = palette.secondaryText.toColorProvider()),
             )
         } else {
             if (expenses.isNotEmpty()) {
@@ -220,7 +222,7 @@ private fun CategorySection(
                 TextStyle(
                     fontSize = 12.sp,
                     fontWeight = FontWeight.Medium,
-                    color = ColorProvider(palette.secondaryText),
+                    color = palette.secondaryText.toColorProvider(),
                 ),
         )
         categories.forEach { categoryTotal ->
@@ -252,7 +254,7 @@ private fun CategoryBar(
                 text = name,
                 maxLines = 1,
                 modifier = GlanceModifier.defaultWeight(),
-                style = TextStyle(fontSize = 12.sp, color = ColorProvider(palette.primaryText)),
+                style = TextStyle(fontSize = 12.sp, color = palette.primaryText.toColorProvider()),
             )
             Text(
                 text = amountLabel,
@@ -261,7 +263,7 @@ private fun CategoryBar(
                     TextStyle(
                         fontSize = 12.sp,
                         fontWeight = FontWeight.Medium,
-                        color = ColorProvider(palette.primaryText),
+                        color = palette.primaryText.toColorProvider(),
                     ),
             )
         }

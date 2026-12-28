@@ -8,6 +8,7 @@ Card containers following Material Design 3 with semantic content grouping.
 
 - **AppCard.kt** - Generic card wrapper for any content
 - **AppCategoryCard.kt** - Category-specific card with icon and label
+- **EqualHeightRow.kt** - Row di card affiancate con altezza uguale e gutter `SpacingSize.MD` (16dp). Le celle usano `equalHeightCell()`
 
 ## Usage
 
@@ -47,6 +48,7 @@ Cards automatically use:
 
 - ✅ Use AppCard for grouping related content
 - ✅ Use AppCategoryCard for category selection
+- ✅ Use EqualHeightRow for two cards side by side (equal height, 16dp gutter); never a plain `Row` with `weight(1f)` for cards
 - ✅ Keep card content concise
 - ❌ Don't nest cards too deeply
 - ❌ Don't use cards for simple text

@@ -9,7 +9,9 @@ import com.antcashmanager.domain.model.PaymentType
 import com.antcashmanager.domain.model.Transaction
 import com.antcashmanager.domain.model.TransactionDisplayType
 import com.antcashmanager.domain.model.TransactionType
+import com.antcashmanager.android.ui.screen.charts.TrendDirection
 import kotlin.math.abs
+import com.antcashmanager.android.ui.screen.common.DateRangePreset
 
 /**
  * UI State for Home screen. Derived values are computed once per emission so the screen
@@ -23,7 +25,7 @@ data class HomeState(
     val totalExpense: Double = 0.0,
     val balance: Double = 0.0,
     val balanceByPaymentType: Map<PaymentType, Double> = emptyMap(),
-    val isLoading: Boolean = false,
+    override val isLoading: Boolean = false,
     val selectedPresetIndex: Int = HomeConstant.DEFAULT_PRESET_INDEX,
     val dateRangeFrom: Long = System.currentTimeMillis() - HomeConstant.ONE_WEEK_MS,
     val dateRangeTo: Long = System.currentTimeMillis(),
@@ -39,10 +41,12 @@ data class HomeState(
     val showQuickInsightsCard: Boolean = true,
     val reduceMotion: Boolean = false,
     val transactionDisplayType: TransactionDisplayType = TransactionDisplayType.TREND,
-    val isTutorialCompleted: Boolean = false,
     val mealVoucherSummary: MealVoucherSummary? = null,
     // Error handling (FASE 5: Error Feedback UX)
     val errorState: ErrorState = ErrorState(),
+    val previousPeriodIncome: Double = 0.0,
+    val previousPeriodExpense: Double = 0.0,
+    val savingsGoalRate: Float = 20f,
 ) : UIState() {
     /** Top cards actually rendered: Quick Insights is dropped when its setting is off, Meal Vouchers when no data. */
     val visibleTopCards: List<HomeTopCardType> =
@@ -57,17 +61,28 @@ data class HomeState(
     val transactionCount: Int = filteredTransactions.size
 
     /** Average absolute amount per transaction in the current filter. */
-    val averageAmount: Double =
-        if (transactionCount > 0) (abs(totalIncome) + abs(totalExpense)) / transactionCount else 0.0
+    val averageAmount: Double = averageAmountOf(totalIncome, totalExpense, transactionCount)
 
-    val dailyAverageExpense: Double =
-        run {
-            val days = (dateRangeTo - dateRangeFrom).toDouble() / HomeConstant.ONE_DAY_MS
-            if (days > 0) abs(totalExpense) / days else 0.0
-        }
+    val dailyAverageExpense: Double = dailyAverageExpenseOf(totalExpense, dateRangeFrom, dateRangeTo)
 
     val biggestExpense: Transaction? =
         filteredTransactions.filter { it.type == TransactionType.EXPENSE }.maxByOrNull { abs(it.amount) }
+
+    val incomeDeltaPercent: Double? = deltaPercentOf(totalIncome, previousPeriodIncome)
+
+    val expenseDeltaPercent: Double? = deltaPercentOf(totalExpense, previousPeriodExpense)
+
+    val incomeAbsoluteDelta: Double? = absoluteDeltaOf(totalIncome, previousPeriodIncome)
+
+    val expenseAbsoluteDelta: Double? = absoluteDeltaOf(totalExpense, previousPeriodExpense)
+
+    val savingsAmount: Double = totalIncome - abs(totalExpense)
+
+    val savingsRate: Double? = if (totalIncome == 0.0) null else savingsAmount / totalIncome * 100.0
+
+    val incomeTrend: TrendDirection = trendOf(incomeDeltaPercent)
+
+    val expenseTrend: TrendDirection = trendOf(expenseDeltaPercent)
 
     /** Payment-type balances in enum order, zero entries already removed. */
     val balanceByPaymentTypeOrdered: List<Pair<PaymentType, Double>> =
@@ -77,6 +92,6 @@ data class HomeState(
         val PRESETS = HomeConstant.PRESETS
 
         fun getDateFromForPreset(index: Int): Long =
-            com.antcashmanager.android.ui.screen.common.DateRangePreset.dateFromForPreset(index)
+            DateRangePreset.dateFromForPreset(index)
     }
 }

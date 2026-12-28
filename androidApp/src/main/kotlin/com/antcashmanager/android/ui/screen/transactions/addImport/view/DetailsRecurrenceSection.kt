@@ -1,5 +1,6 @@
 package com.antcashmanager.android.ui.screen.transactions.addImport.view
 
+import android.content.res.Configuration
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -16,11 +17,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.antcashmanager.android.R
 import com.antcashmanager.android.ui.components.layout.SpacingSize
 import com.antcashmanager.android.ui.components.layout.VerticalSpacer
 import com.antcashmanager.android.ui.components.text.AppText
+import com.antcashmanager.android.ui.theme.AntCashManagerTheme
 
 /**
  * Composable per la sezione "Ricorrenza" nella form di aggiunta/modifica transazione.
@@ -90,6 +93,45 @@ internal fun DetailsRecurrenceSection(
         RecurrenceIntervalDropdown(
             selectedInterval = recurrenceInterval,
             onIntervalChange = onIntervalChanged,
+        )
+    }
+}
+
+@Preview(showBackground = true, name = "DetailsRecurrenceSection - Light")
+@Composable
+private fun DetailsRecurrenceSectionLightPreview() {
+    AntCashManagerTheme(dynamicColor = false) {
+        DetailsRecurrenceSection(
+            isRecurring = true,
+            recurrenceInterval = "Mensile",
+            onRecurringChanged = {},
+            onIntervalChanged = {},
+        )
+    }
+}
+
+@Preview(showBackground = true, name = "DetailsRecurrenceSection - Dark", uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Composable
+private fun DetailsRecurrenceSectionDarkPreview() {
+    AntCashManagerTheme(darkTheme = true, dynamicColor = false) {
+        DetailsRecurrenceSection(
+            isRecurring = true,
+            recurrenceInterval = "Mensile",
+            onRecurringChanged = {},
+            onIntervalChanged = {},
+        )
+    }
+}
+
+@Preview(showBackground = true, name = "DetailsRecurrenceSection - 2x", fontScale = 2.0f)
+@Composable
+private fun DetailsRecurrenceSectionLargeTextPreview() {
+    AntCashManagerTheme(dynamicColor = false) {
+        DetailsRecurrenceSection(
+            isRecurring = true,
+            recurrenceInterval = "Mensile",
+            onRecurringChanged = {},
+            onIntervalChanged = {},
         )
     }
 }

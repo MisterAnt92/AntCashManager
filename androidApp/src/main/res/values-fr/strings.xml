@@ -60,9 +60,16 @@
     <string name="categories_tab_expense">D\u00e9penses</string>
     <string name="categories_tab_income">Revenus</string>
     <string name="categories_default_badge">Par d\u00e9faut</string>
+    <string name="categories_default_section">Pr\u00e9d\u00e9finies</string>
+    <string name="categories_custom_section">Personnalis\u00e9es</string>
     <string name="categories_icon_label">Ic\u00f4ne</string>
     <string name="categories_hide">Masquer la cat\u00e9gorie</string>
     <string name="categories_show">Afficher la cat\u00e9gorie</string>
+    <string name="categories_budget_set">Définir un budget</string>
+    <string name="categories_budget_indicator">Budget : %1$s/mois</string>
+    <string name="categories_budget_monthly">Limite mensuelle</string>
+    <string name="categories_budget_exceeded">Budget dépassé</string>
+    <string name="categories_budget_progress">%1$s sur %2$s</string>
     <string name="categories_hidden_section_title">Cat\u00e9gories masqu\u00e9es (%d)</string>
     <string name="categories_reorder">R\u00e9organiser les cat\u00e9gories</string>
 
@@ -265,7 +272,6 @@
     <string name="settings_backup_frequency_biweekly">Toutes les deux semaines</string>
     <string name="settings_backup_frequency_monthly">Mensuel</string>
     <string name="settings_auto_backup_destination_local">Stockage local</string>
-    <string name="settings_auto_backup_google_drive_coming_soon">\u00c0 venir bient\u00f4t</string>
     <string name="auto_backup_notification_channel_name">Erreurs de sauvegarde automatique</string>
     <string name="auto_backup_notification_channel_description">Notifications en cas d\'\u00e9chec de la sauvegarde automatique</string>
     <string name="auto_backup_notification_failure_title">\u00c9chec de la sauvegarde automatique</string>
@@ -324,7 +330,6 @@
     <string name="settings_auto_backup_google_drive_sign_in_message">Connectez-vous avec votre compte Google pour activer les sauvegardes automatiques sur Google Drive. Vos donn\u00e9es seront chiffr\u00e9es et stock\u00e9es en toute s\u00e9curit\u00e9.</string>
     <string name="settings_auto_backup_google_drive_sign_in">Se connecter avec Google</string>
     <string name="settings_auto_backup_google_drive_signing_in">Connexion \u00e0 Google en cours\u2026</string>
-    <string name="settings_auto_backup_google_drive_sign_out">Se d\u00e9connecter de Google</string>
     <string name="settings_auto_backup_path_button">Chemin de Sauvegarde</string>
     <string name="settings_auto_backup_path_not_selected">Aucun dossier sélectionné</string>
     <string name="settings_auto_backup_path_subtitle">Choisissez où enregistrer les sauvegardes automatiques</string>
@@ -336,7 +341,6 @@
     <string name="privacy_policy_content">AntCashManager s\'engage \u00e0 prot\u00e9ger votre vie priv\u00e9e. Cette application ne collecte ni ne partage de donn\u00e9es personnelles avec des tiers. Toutes les donn\u00e9es financi\u00e8res sont stock\u00e9es localement sur votre appareil et ne sont jamais transmises \u00e0 des serveurs externes.\n\nVos donn\u00e9es restent enti\u00e8rement sur votre appareil et sous votre contr\u00f4le. Nous n\'utilisons pas de services d\'analyse, de suivi ou de publicit\u00e9.\n\nPour toute question concernant la confidentialit\u00e9, contactez-nous via la page du store.</string>
     <string name="language_system">Par d\u00e9faut du syst\u00e8me</string>
 
-    <string name="debug_import_started">Importation de débogage lancée</string>
     <string name="back">Retour</string>
     <string name="add_transaction">Ajouter une Transaction</string>
     <string name="transaction_type">Type de Transaction</string>
@@ -389,6 +393,7 @@
     <string name="payment_type_cash">Espèces</string>
     <string name="payment_type_meal_vouchers">Tickets Repas</string>
     <string name="payment_type_meal_vouchers_with_cash">Titres-Restaurant + Espèces/Carte</string>
+    <string name="payment_type_meal_vouchers_with_electronic">Titres-Restaurant + Électronique/Carte</string>
     <string name="transaction_details_meal_vouchers_covered">Couvert par Titres</string>
     <string name="add_transaction_payment_type">Type de Paiement</string>
     <string name="add_transaction_select_payment_type">Sélectionner Type de Paiement</string>
@@ -402,6 +407,7 @@
     <string name="add_transaction_meal_voucher_count">Nombre de titres</string>
     <string name="add_transaction_meal_voucher_subtotal">Sous-total titres\u00a0: %s€</string>
     <string name="add_transaction_meal_voucher_difference_paid">Différence payée</string>
+    <string name="add_transaction_difference_payment_type">Différence payée par</string>
     <string name="add_transaction_meal_voucher_difference">Différence payée (espèces/cartes/autre)</string>
 
     <string name="empty_state_no_transactions">Aucune transaction présente</string>
@@ -441,6 +447,9 @@
     <string name="settings_mask_amounts_subtitle_enabled">Les chiffres sont masqués par des astérisques</string>
     <string name="settings_mask_amounts_subtitle_disabled">Les chiffres sont affichés normalement</string>
     <string name="settings_mask_amounts_preview">Aperçu : %s</string>
+    <string name="settings_use_dynamic_color">Couleurs dynamiques</string>
+    <string name="settings_use_dynamic_color_subtitle_enabled">Utilisation de la palette système (Material You)</string>
+    <string name="settings_use_dynamic_color_subtitle_disabled">Utilisation de la palette de l\'application</string>
     <string name="settings_transaction_icon_display_trend">Flèches de Tendance</string>
     <string name="settings_transaction_icon_display_category">Catégorie</string>
     <string name="settings_transaction_icon_display_none">Aucun</string>
@@ -523,22 +532,16 @@
     <string name="settings_tutorial">Didacticiel</string>
     <string name="settings_show_tutorial">Afficher le didacticiel</string>
     <string name="settings_show_tutorial_subtitle">Regarder à nouveau le didacticiel initial de l\'application</string>
-    <string name="tutorial_welcome_title">Bienvenue sur AntCashManager! 🐜</string>
-    <string name="tutorial_welcome_desc">Faisons une visite rapide pour voir comment notre petite fourmi vous aide à gérer votre argent.</string>
-    <string name="tutorial_welcome_point_track">Suivez vos revenus et dépenses en quelques secondes.</string>
-    <string name="tutorial_welcome_point_insights">Visualisez soldes et tendances en un coup d\'oeil.</string>
-    <string name="tutorial_welcome_point_categories">Organisez vos dépenses avec des catégories intelligentes.</string>
-    <string name="tutorial_welcome_point_customize">Personnalisez langue, thème et formats.</string>
-    <string name="tutorial_dashboard_title">Tableau de bord</string>
-    <string name="tutorial_dashboard_desc">Ici, vous pouvez voir votre solde total, vos revenus et dépenses mensuels en un coup d\'oeil.</string>
-    <string name="tutorial_transactions_title">Transactions</string>
-    <string name="tutorial_transactions_desc">Gérez tous vos mouvements ici. Vous pouvez rechercher, filtrer et ajouter de nouvelles entrées facilement.</string>
+    <string name="tutorial_transactions_title">Accueil</string>
+    <string name="tutorial_transactions_desc">Ici, vous pouvez voir toutes vos transactions et partager votre résumé financier.</string>
     <string name="tutorial_charts_title">Graphiques et Analyses</string>
     <string name="tutorial_charts_desc">Visualisez vos habitudes de dépense avec des graphiques interactifs. Voyez où va votre argent!</string>
+    <string name="tutorial_add_transaction_title">Ajouter des transactions</string>
+    <string name="tutorial_add_transaction_desc">Appuyez ici pour enregistrer rapidement un nouveau revenu ou une dépense.</string>
     <string name="tutorial_categories_title">Catégories</string>
     <string name="tutorial_categories_desc">Organisez vos transactions avec des catégories personnalisées, des icônes et des couleurs.</string>
-    <string name="tutorial_settings_title">Personnalisation</string>
-    <string name="tutorial_settings_desc">Adaptez l\'application à vos besoins : devise, formats de date, accessibilité et thèmes.</string>
+    <string name="tutorial_sidebar_title">Menu &amp; Catégories</string>
+    <string name="tutorial_sidebar_desc">Appuyez sur l\'icône du menu pour accéder aux Catégories, aux Paramètres et plus encore depuis la barre latérale.</string>
     <string name="tutorial_finish_title">Vous êtes prêt!</string>
     <string name="tutorial_finish_desc">Commencez votre parcours financier avec AntCashManager dès aujourd\'hui. Bon épargne!</string>
     <string name="tutorial_next">Suivant</string>
@@ -546,6 +549,8 @@
     <string name="tutorial_finish">Compris!</string>
     <string name="tutorial_progress_cd">Étape du tutoriel %1$d sur %2$d</string>
     <string name="home_balance_negative">📉 Négatif</string>
+    <string name="home_balance_stats_transactions">%d transactions</string>
+    <string name="home_balance_stats_daily_avg">Moy. %s/j</string>
     <string name="transactions_title">Transactions</string>
     <string name="common_close">Fermer</string>
     <string name="common_click_here">Cliquez ici</string>
@@ -577,6 +582,11 @@
     <!-- Chart Cards - New Visualizations -->
     <string name="chart_spending_forecast_title">Prévision de Dépenses</string>
     <string name="chart_avg_monthly">Moyenne Mensuelle</string>
+    <string name="chart_projected_month_end">Fin de mois prévisionnelle</string>
+    <string name="home_vs_previous_period">vs. previous period</string>
+    <string name="home_savings_rate">Taux d\'épargne</string>
+    <string name="home_savings_goal">Objectif</string>
+    <string name="home_savings_amount">Épargné cette période</string>
     <string name="chart_period">Période</string>
     <string name="chart_last_3_months">3 derniers mois</string>
     <string name="chart_quick_stats_title">Statistiques Rapides</string>
@@ -607,8 +617,13 @@
     <string name="chart_details_percentage">%d%% du total</string>
     <string name="chart_details_amount">Montant</string>
     <string name="chart_details_transactions">Transactions</string>
-    <string name="chart_details_info_title">Information Catégorie</string>
-    <string name="chart_details_info_description">Appuyez sur une partie du graphique pour voir plus de détails sur cette catégorie</string>
+    <string name="chart_details_average">Moyenne par transaction</string>
+    <string name="chart_details_largest">Plus grande transaction</string>
+    <string name="chart_details_trend">Tendance</string>
+    <string name="chart_details_trend_no_previous">Aucune donnée pour la période précédente</string>
+    <string name="chart_details_trend_vs_previous">par rapport à la période précédente</string>
+    <string name="chart_details_recent_title">Transactions récentes</string>
+    <string name="chart_details_no_transactions">Aucune transaction sur cette période</string>
     <string name="chart_trend_increasing">Tendance dépenses: En augmentation</string>
     <string name="chart_trend_decreasing">Tendance dépenses: En diminution</string>
     <string name="chart_trend_stable">Tendance dépenses: Stable</string>
@@ -658,4 +673,41 @@
     <string name="month_short_10">Oct</string>
     <string name="month_short_11">Nov</string>
     <string name="month_short_12">Déc</string>
+    <string name="error_generic_subtitle">Réessayer</string>
+    <string name="meal_voucher_error_invalid">Valeur invalide</string>
+    <string name="meal_voucher_error_positive">La valeur doit être supérieure à 0</string>
+    <string name="chart_days_tracked_cd">Jours suivis : %d</string>
+    <string name="chart_max_daily_cd">Maximum journalier : %s</string>
+    <string name="chart_avg_daily_cd">Moyenne journalière : %s</string>
+    <string name="chart_weekday_bar_cd">%1$s : %2$s</string>
+    <string name="app_icon_description">Icône application</string>
+    <string name="transaction_add_tag_description">Ajouter étiquette</string>
+    <string name="transaction_remove_tag_description">Supprimer</string>
+    <string name="categories_restore_defaults">Restaurer les catégories par défaut</string>
+    <string name="trend_badge_increased">%1$s%2$.0f%% augmenté</string>
+    <string name="trend_badge_decreased">%1$s%2$.0f%% diminué</string>
+    <string name="trend_badge_stable">%1$s%2$.0f%% stable</string>
+    <string name="empty_state_add_transaction_cta">Ajouter une transaction</string>
+    <string name="empty_state_clear_filters_cta">Effacer les filtres</string>
+    <string name="add_transaction_discard_dialog_title">Abandonner les modifications?</string>
+    <string name="add_transaction_discard_dialog_message">Vous avez des modifications non enregistrées. Voulez-vous les abandonner?</string>
+    <string name="add_transaction_discard_dialog_confirm">Abandonner</string>
+    <string name="add_transaction_discard_dialog_cancel">Continuer à modifier</string>
+    <!-- Hidden animations section (7 taps on the drawer version) -->
+    <string name="secret_animations_title">Animations secrètes</string>
+    <string name="secret_animations_hat_sample">Père Noël</string>
+    <string name="secret_animations_button_hat">Chapeau</string>
+    <string name="secret_animations_button_snow">Neige</string>
+    <string name="secret_animations_button_ice">Cristaux de glace</string>
+    <string name="secret_animations_button_gift">Cadeau</string>
+    <string name="secret_animations_button_santa">Père Noël avec sac</string>
+    <string name="secret_animations_button_easter_egg">Easter egg fourmi</string>
+    <string name="secret_animations_button_splash">Splash</string>
+    <string name="secret_animations_button_skeleton">Chargement</string>
+    <string name="nav_icon_search_desc">Rechercher</string>
+    <string name="nav_icon_filter_desc">Filtres</string>
+    <string name="nav_icon_sort_desc">Trier</string>
+    <string name="nav_icon_toggle_navigation_desc">Afficher ou masquer la navigation</string>
+    <string name="categories_color_option_desc">Option de couleur %1$d</string>
+    <string name="date_range_start_desc">Modifier la date de début : %1$s</string>
 </resources>

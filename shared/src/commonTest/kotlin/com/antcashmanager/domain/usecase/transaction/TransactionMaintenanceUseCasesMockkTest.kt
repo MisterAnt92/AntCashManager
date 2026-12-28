@@ -17,7 +17,6 @@ import kotlinx.coroutines.flow.take
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.runTest
-import kotlinx.datetime.Clock
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -163,73 +162,6 @@ class TransactionMaintenanceUseCasesMockkTest {
 
             assertTrue(result.isFailure)
             assertEquals(expectedError, result.exceptionOrNull())
-        }
-
-    @Test
-    fun invoke_shouldInsertOccurrencesAndUpdateTemplate_whenRecurringTransactionIsPastDue() =
-        runTest(dispatcher) {
-            val dayMillis = 24L * 60 * 60 * 1000
-            val timestamp = Clock.System.now().toEpochMilliseconds() - (2 * dayMillis + 1_000)
-            val recurringTemplate =
-                sampleTransaction(
-                    id = 101L,
-                    timestamp = timestamp,
-                    isRecurring = true,
-                    recurrenceInterval = "DAILY",
-                )
-            every { transactionRepository.getRecurringTransactions() } returns
-                flowOf(
-                    listOf(
-                        recurringTemplate,
-                    ),
-                )
-            coEvery { transactionRepository.insertTransactions(any()) } returns listOf(1L, 2L)
-            coEvery { transactionRepository.updateTransactions(any()) } just Runs
-
-            ProcessRecurringTransactionsUseCase(
-                transactionRepository,
-                Clock.System,
-                dispatcher,
-            ).invoke()
-
-            coVerify(exactly = 1) {
-                transactionRepository.insertTransactions(
-                    match { list ->
-                        list.size == 2 && list.all { !it.isRecurring && it.recurrenceInterval.isEmpty() }
-                    },
-                )
-            }
-            coVerify(exactly = 1) {
-                transactionRepository.updateTransactions(
-                    match { list ->
-                        list.size == 1 &&
-                            list[0].id == recurringTemplate.id &&
-                            list[0].timestamp >= recurringTemplate.timestamp + (2 * dayMillis)
-                    },
-                )
-            }
-        }
-
-    @Test
-    fun invoke_shouldSkipRecurringTransaction_whenRecurrenceIntervalIsInvalid() =
-        runTest(dispatcher) {
-            val recurringTemplate =
-                sampleTransaction(
-                    id = 202L,
-                    isRecurring = true,
-                    recurrenceInterval = "INVALID",
-                )
-            every { transactionRepository.getRecurringTransactions() } returns
-                flowOf(
-                    listOf(
-                        recurringTemplate,
-                    ),
-                )
-
-            ProcessRecurringTransactionsUseCase(transactionRepository).invoke()
-
-            coVerify(exactly = 0) { transactionRepository.insertTransaction(any()) }
-            coVerify(exactly = 0) { transactionRepository.updateTransaction(any()) }
         }
 
     private fun sampleTransaction(

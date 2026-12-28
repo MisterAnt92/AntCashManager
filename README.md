@@ -10,7 +10,7 @@ e mantenere il controllo dei dati in locale, con un approccio privacy-first e se
 | Campo | Valore |
 |---|---|
 | App name | `AntCashManager` |
-| Versione | `1.9.0` (versionCode: 33) |
+| Versione | `1.9.5` (versionCode: 38) |
 | Application ID | `com.sformica.ant_cashmanager` |
 | Android namespace | `com.antcashmanager.android` |
 | Min SDK | `26` |
@@ -90,7 +90,7 @@ Diagrammi: [`docs/diagrams/`](docs/diagrams/)
 | Widgets | Glance API |
 | Navigation | Navigation Compose |
 | Storage | Room + DataStore |
-| Security | EncryptedSharedPreferences |
+| Security | Token cifrati AES-256-GCM con Android Keystore |
 | Async | Coroutines + Flow |
 | DI | Koin |
 | Logging | Kermit |
@@ -153,7 +153,6 @@ Documentazione locale (repository):
 - **Guida AI Agents**: [`AGENTS.md`](AGENTS.md) – guida tecnica per AI coding agents
 - Indice documentazione: [`docs/README.md`](docs/README.md)
 - Indice centrale: [`docs/INDEX.md`](docs/INDEX.md)
-- Guida lettura: [`docs/GUIDA_LETTURA.md`](docs/GUIDA_LETTURA.md)
 - Quick start: [`docs/QUICK_START.md`](docs/QUICK_START.md)
 - Linee architetturali: [`docs/ARCHITECTURE_GUIDELINES.md`](docs/ARCHITECTURE_GUIDELINES.md)
 - **Diagrammi architettura**: [`docs/diagrams/`](docs/diagrams/) – entità DB, navigation flow, moduli, pattern UDF/DI

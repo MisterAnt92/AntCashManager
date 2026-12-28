@@ -56,6 +56,8 @@ class ReceiptScanViewModel(
     override fun handleEvent(event: ReceiptScanEvent) {
         logDebug("Event: $event")
         when (event) {
+            ReceiptScanEvent.SaveTransactionEvent -> saveTransaction()
+            ReceiptScanEvent.ClearErrorEvent -> clearError()
             is ReceiptScanEvent.ScanReceiptEvent -> scanReceipt(event.imageBytes)
             is ReceiptScanEvent.UpdateTitleEvent -> updateTitle(event.title)
             is ReceiptScanEvent.UpdatePayeeEvent -> updatePayee(event.payee)
@@ -78,6 +80,7 @@ class ReceiptScanViewModel(
      * Transita allo step [ReceiptScanStep.PROCESSING], poi [ReceiptScanStep.REVIEW] se ok.
      */
     private fun scanReceipt(imageBytes: ByteArray) {
+        analyticsManager.logEvent("receipt_scan_captured")
         activeJob?.cancel()
         activeJob =
             viewModelScope.launch {
@@ -182,6 +185,7 @@ class ReceiptScanViewModel(
 
     /** Aggiorna l'importo totale durante la fase REVIEW. */
     private fun updateAmount(amount: Double) {
+        analyticsManager.logEvent("receipt_scan_amount_edited")
         _state.update { it.copy(editedAmount = amount) }
     }
 
@@ -218,6 +222,7 @@ class ReceiptScanViewModel(
 
     /** Torna allo step di cattura per ripetere la scansione. */
     private fun retryCapture() {
+        analyticsManager.logEvent("receipt_scan_retry")
         activeJob?.cancel()
         _state.update { ReceiptScanState(categories = _state.value.categories) }
     }
@@ -226,7 +231,7 @@ class ReceiptScanViewModel(
      * Salva la transazione con i dati revisionati dall'utente.
      * Richiede che una categoria sia selezionata e l'importo > 0.
      */
-    fun saveTransaction() {
+    private fun saveTransaction() {
         val current = _state.value
         val receipt =
             current.receiptData ?: run {
@@ -274,7 +279,8 @@ class ReceiptScanViewModel(
                 createTransactionUseCase(params)
                     .onSuccess { id ->
                         logInfo("Transaction saved, id=$id")
-                        _state.update { it.copy(isTransactionSaved = true, isLoading = false) }
+                        analyticsManager.logEvent("receipt_scan_saved")
+            _state.update { it.copy(isTransactionSaved = true, isLoading = false) }
                     }.onFailure { error ->
                         if (error is CancellationException) throw error
                         logError("Failed to save transaction", error)
@@ -289,7 +295,7 @@ class ReceiptScanViewModel(
     }
 
     /** Azzera l'errore corrente. */
-    fun clearError() = _state.update { it.copy(error = null) }
+    private fun clearError() = _state.update { it.copy(error = null) }
 
     // ── Private ───────────────────────────────────────────────────────────────
 

@@ -2,10 +2,11 @@ package com.antcashmanager.android.ui.theme
 
 import androidx.lifecycle.viewModelScope
 import com.antcashmanager.android.ui.base.AndroidBaseViewModel
-import com.antcashmanager.android.ui.theme.ThemeState
 import com.antcashmanager.domain.model.AppTheme
 import com.antcashmanager.domain.repository.SettingsRepository
 import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
@@ -17,41 +18,24 @@ import kotlinx.coroutines.launch
 class ThemeViewModel(
     private val settingsRepository: SettingsRepository,
 ) : AndroidBaseViewModel<ThemeEvent, ThemeState>(ThemeState()) {
-    val appTheme =
-        settingsRepository
-            .getTheme()
-            .stateIn(
-                viewModelScope,
-                SharingStarted.WhileSubscribed(ThemeConstants.SHARING_TIMEOUT),
-                ThemeConstants.DEFAULT_THEME,
+    override val state: StateFlow<ThemeState> =
+        combine(
+            settingsRepository.getTheme(),
+            settingsRepository.getHighContrast(),
+            settingsRepository.getLargeText(),
+            settingsRepository.getReduceMotion(),
+        ) { theme, highContrast, largeText, reduceMotion ->
+            ThemeState(
+                appTheme = theme,
+                highContrast = highContrast,
+                largeText = largeText,
+                reduceMotion = reduceMotion,
             )
-
-    val highContrast =
-        settingsRepository
-            .getHighContrast()
-            .stateIn(
-                viewModelScope,
-                SharingStarted.WhileSubscribed(ThemeConstants.SHARING_TIMEOUT),
-                ThemeConstants.DEFAULT_HIGH_CONTRAST,
-            )
-
-    val largeText =
-        settingsRepository
-            .getLargeText()
-            .stateIn(
-                viewModelScope,
-                SharingStarted.WhileSubscribed(ThemeConstants.SHARING_TIMEOUT),
-                ThemeConstants.DEFAULT_LARGE_TEXT,
-            )
-
-    val reduceMotion =
-        settingsRepository
-            .getReduceMotion()
-            .stateIn(
-                viewModelScope,
-                SharingStarted.WhileSubscribed(ThemeConstants.SHARING_TIMEOUT),
-                ThemeConstants.DEFAULT_REDUCE_MOTION,
-            )
+        }.stateIn(
+            viewModelScope,
+            SharingStarted.WhileSubscribed(ThemeConstants.SHARING_TIMEOUT),
+            ThemeState(),
+        )
 
     override fun handleEvent(event: ThemeEvent) {
         logDebug("Event: $event")

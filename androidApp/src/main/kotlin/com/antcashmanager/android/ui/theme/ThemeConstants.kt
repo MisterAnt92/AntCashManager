@@ -6,7 +6,6 @@ import com.antcashmanager.domain.model.AppTheme
  * Shared constants for theme feature.
  */
 object ThemeConstants {
-    const val TAG = "ThemeViewModel"
     const val SHARING_TIMEOUT = 5_000L
     val DEFAULT_THEME: AppTheme = AppTheme.SYSTEM
     const val DEFAULT_HIGH_CONTRAST = false

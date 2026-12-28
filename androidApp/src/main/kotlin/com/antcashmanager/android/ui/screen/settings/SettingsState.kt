@@ -19,7 +19,7 @@ import com.antcashmanager.domain.model.TransactionDisplayType
  * UDF Pattern:
  * - state: SettingsState (this)
  * - events: SettingEvent (sealed class)
- * - viewModel: SettingsViewModel (onEvent handler)
+ * - viewModel: SettingsViewModel (emitEvent entry point)
  */
 data class SettingsState(
     // Theme & Language
@@ -42,7 +42,9 @@ data class SettingsState(
     val activeProfileName: String = "",
     // Analytics / Privacy
     val analyticsConsent: Boolean? = null,
+    // Language change in progress
+    val isLanguageChanging: Boolean = false,
     // Error handling & loading
     val errorState: ErrorState = ErrorState(),
-    val isLoading: Boolean = false,
+    override val isLoading: Boolean = false,
 ) : UIState()
