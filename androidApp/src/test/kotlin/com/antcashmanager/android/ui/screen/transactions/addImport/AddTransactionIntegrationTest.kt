@@ -9,9 +9,6 @@ import com.antcashmanager.android.testutil.FakeCategoryRepository
 import com.antcashmanager.android.testutil.FakeSettingsRepository
 import com.antcashmanager.android.testutil.FakeTransactionRepository
 import com.antcashmanager.android.ui.screen.transactions.addImport.event.AddTransactionEvent
-import com.antcashmanager.android.ui.screen.transactions.addImport.manager.SuggestionsManager
-import com.antcashmanager.android.ui.screen.transactions.addImport.manager.TransactionLoadManager
-import com.antcashmanager.android.ui.screen.transactions.addImport.manager.TransactionSubmitManager
 import com.antcashmanager.domain.model.Category
 import com.antcashmanager.domain.model.Transaction
 import com.antcashmanager.domain.model.TransactionType
@@ -85,28 +82,12 @@ class AddTransactionIntegrationTest : BaseUnitTest() {
                 testDispatcher,
             )
 
-        val loadManager =
-            TransactionLoadManager(
-                getTransactionByIdUseCase = getTransactionByIdUC,
-                getCategoriesUseCase = getCategoriesUC,
-                getMealVoucherValueUseCase = getMealVoucherValueUC,
-            )
-
-        val submitManager =
-            TransactionSubmitManager(
-                insertTransactionUseCase = insertTransactionUC,
-                updateTransactionUseCase = updateTransactionUC,
-            )
-
-        val suggestionsManager =
-            SuggestionsManager(
-                getTransactionSuggestionsUseCase = getTransactionSuggestionsUC,
-            )
-
         return AddTransactionViewModel(
-            loadManager = loadManager,
-            submitManager = submitManager,
-            suggestionsManager = suggestionsManager,
+            getCategoriesUseCase = getCategoriesUC,
+            getMealVoucherValueUseCase = getMealVoucherValueUC,
+            getTransactionSuggestionsUseCase = getTransactionSuggestionsUC,
+            insertTransactionUseCase = insertTransactionUC,
+            updateTransactionUseCase = updateTransactionUC,
             deleteTransactionUseCase = deleteTransactionUC,
             getTransactionByIdUseCase = getTransactionByIdUC,
             analyticsManager = analyticsManager,

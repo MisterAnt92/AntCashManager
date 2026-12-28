@@ -1,5 +1,12 @@
 package com.antcashmanager.android.ui.screen.transactions.addImport
 
+import com.antcashmanager.domain.model.Transaction
+import com.antcashmanager.domain.usecase.category.GetCategoriesUseCase
+import com.antcashmanager.domain.usecase.settings.GetSettingUseCase
+import com.antcashmanager.domain.usecase.transaction.GetTransactionSuggestionsUseCase
+import com.antcashmanager.domain.usecase.transaction.InsertTransactionUseCase
+import com.antcashmanager.domain.usecase.transaction.UpdateTransactionUseCase
+import kotlinx.coroutines.flow.first
 import android.os.Bundle
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
@@ -9,9 +16,6 @@ import com.antcashmanager.android.analytics.tracker.PerformanceTracker
 import com.antcashmanager.android.ui.base.AndroidBaseViewModel
 import com.antcashmanager.android.ui.screen.settings.displaySettings.DisplayConstant
 import com.antcashmanager.android.ui.screen.transactions.addImport.event.AddTransactionEvent
-import com.antcashmanager.android.ui.screen.transactions.addImport.manager.SuggestionsManager
-import com.antcashmanager.android.ui.screen.transactions.addImport.manager.TransactionLoadManager
-import com.antcashmanager.android.ui.screen.transactions.addImport.manager.TransactionSubmitManager
 import com.antcashmanager.domain.model.Category
 import com.antcashmanager.domain.model.PaymentType
 import com.antcashmanager.domain.model.TransactionType
@@ -28,9 +32,11 @@ import java.util.Locale
 // ══════════════════════════════════════════════════════════════════════════════
 
 class AddTransactionViewModel(
-    private val loadManager: TransactionLoadManager,
-    private val submitManager: TransactionSubmitManager,
-    private val suggestionsManager: SuggestionsManager,
+    private val getCategoriesUseCase: GetCategoriesUseCase,
+    private val getMealVoucherValueUseCase: GetSettingUseCase<Double>,
+    private val getTransactionSuggestionsUseCase: GetTransactionSuggestionsUseCase,
+    private val insertTransactionUseCase: InsertTransactionUseCase,
+    private val updateTransactionUseCase: UpdateTransactionUseCase,
     private val deleteTransactionUseCase: DeleteTransactionUseCase,
     private val getTransactionByIdUseCase: GetTransactionByIdUseCase,
     private val analyticsManager: AnalyticsManager,
@@ -71,9 +77,9 @@ class AddTransactionViewModel(
 
     private fun loadMealVoucherValue() {
         viewModelScope.launch {
-            loadManager
-                .loadMealVoucherValue()
-                .onSuccess { mealVoucherValue ->
+            runCatching {
+                getMealVoucherValueUseCase().first().getOrDefault(DisplayConstant.DEFAULT_MEAL_VOUCHER_VALUE)
+            }.onSuccess { mealVoucherValue ->
                     settingsMealVoucherValue = mealVoucherValue
                     // Non aggiornare lo state se stiamo editando una tx MEAL_VOUCHERS
                     // (il valore derivato da prepareEditState ha la priorità)
@@ -125,9 +131,9 @@ class AddTransactionViewModel(
 
     private fun loadCategories() {
         viewModelScope.launch {
-            loadManager
-                .loadCategories()
-                .onSuccess { categories ->
+            runCatching {
+                AddTransactionFormLogic.pickerCategories(getCategoriesUseCase().first().getOrThrow())
+            }.onSuccess { categories ->
                     _state.update { it.copy(categories = categories) }
                 }.onFailure { error ->
                     if (error is CancellationException) throw error
@@ -140,7 +146,7 @@ class AddTransactionViewModel(
     private fun loadTransactionSuggestions() {
         logDebug("Loading transaction suggestions")
         viewModelScope.launch {
-            suggestionsManager.getSuggestions().collect { result ->
+            getTransactionSuggestionsUseCase().collect { result ->
                 result
                     .onSuccess { suggestions ->
                         logDebug(
@@ -167,17 +173,36 @@ class AddTransactionViewModel(
         }
     }
 
+    /** Legge transazione e categorie tramite use case, poi costruisce lo stato di modifica. */
+    private suspend fun loadEditState(transactionId: Long): Result<AddTransactionState> =
+        runCatching {
+            val transaction =
+                getTransactionByIdUseCase(transactionId).getOrThrow()
+                    ?: throw IllegalArgumentException("Transaction with id $transactionId not found")
+            val categoryList = getCategoriesUseCase().first().getOrThrow()
+            AddTransactionFormLogic.buildEditState(transactionId, transaction, categoryList, _state.value)
+        }
+
+    /** Inserisce o aggiorna la transazione tramite use case. */
+    private suspend fun saveTransaction(
+        transaction: Transaction,
+        isModifying: Boolean,
+    ): Result<Unit> =
+        runCatching {
+            if (isModifying) {
+                updateTransactionUseCase(transaction).getOrThrow()
+            } else {
+                insertTransactionUseCase(transaction).getOrThrow()
+            }
+        }
+
     private fun loadTransactionForEdit(id: Long) {
         viewModelScope.launch {
             try {
                 _state.update { it.copy(isLoading = true) }
                 logDebug("Loading transaction with id: $id")
 
-                loadManager
-                    .prepareEditState(
-                        transactionId = id,
-                        currentStateProvider = { _state.value },
-                    )
+                loadEditState(id)
                     .onSuccess { newState ->
                         _state.update {
                             newState.copy(
@@ -490,8 +515,8 @@ class AddTransactionViewModel(
         val currentState = _state.value
         val submitStartTime = System.currentTimeMillis()
 
-        // Valida lo stato usando il manager
-        val validationError = submitManager.validateTransactionState(currentState)
+        // Valida lo stato
+        val validationError = AddTransactionFormLogic.validate(currentState)
         if (validationError != null) {
             _state.update { it.copy(error = validationError) }
             val errorType =
@@ -527,12 +552,11 @@ class AddTransactionViewModel(
             try {
                 _state.update { it.copy(isLoading = true) }
 
-                // Costruisce il Transaction usando il manager
-                val transaction = submitManager.buildTransaction(currentState, transactionId)
+                // Costruisce il Transaction
+                val transaction = AddTransactionFormLogic.buildTransaction(currentState, transactionId)
 
-                // Salva il Transaction usando il manager
-                submitManager
-                    .saveTransaction(transaction, currentState.isModifying)
+                // Salva il Transaction
+                saveTransaction(transaction, currentState.isModifying)
                     .onSuccess {
                         logDebug("Transaction ${if (currentState.isModifying) "updated" else "inserted"} successfully")
                         val duration = System.currentTimeMillis() - submitStartTime

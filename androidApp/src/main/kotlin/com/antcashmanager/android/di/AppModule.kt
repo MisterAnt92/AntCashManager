@@ -25,9 +25,6 @@ import com.antcashmanager.android.ui.screen.settings.displaySettings.DisplayView
 import com.antcashmanager.android.ui.screen.settings.profiles.ProfilesViewModel
 import com.antcashmanager.android.ui.screen.transactions.TransactionsViewModel
 import com.antcashmanager.android.ui.screen.transactions.addImport.AddTransactionViewModel
-import com.antcashmanager.android.ui.screen.transactions.addImport.manager.SuggestionsManager
-import com.antcashmanager.android.ui.screen.transactions.addImport.manager.TransactionLoadManager
-import com.antcashmanager.android.ui.screen.transactions.addImport.manager.TransactionSubmitManager
 import com.antcashmanager.android.ui.screen.tutorial.TutorialViewModel
 import com.antcashmanager.android.ui.theme.ThemeViewModel
 import com.antcashmanager.android.ui.widget.GlanceWidgetUpdateNotifier
@@ -213,33 +210,13 @@ val presentationModule =
             )
         }
 
-        // ── Manager per AddTransaction ──
-        factory {
-            TransactionLoadManager(
-                getTransactionByIdUseCase = get(),
-                getCategoriesUseCase = get(),
-                getMealVoucherValueUseCase = GetSettingUseCase<Double>(getter = get<SettingsRepository>()::getMealVoucherValue),
-            )
-        }
-
-        factory {
-            TransactionSubmitManager(
-                insertTransactionUseCase = get(),
-                updateTransactionUseCase = get(),
-            )
-        }
-
-        factory {
-            SuggestionsManager(
-                getTransactionSuggestionsUseCase = get(),
-            )
-        }
-
         viewModel { (transactionId: Long?) ->
             AddTransactionViewModel(
-                loadManager = get(),
-                submitManager = get(),
-                suggestionsManager = get(),
+                getCategoriesUseCase = get(),
+                getMealVoucherValueUseCase = GetSettingUseCase<Double>(getter = get<SettingsRepository>()::getMealVoucherValue),
+                getTransactionSuggestionsUseCase = get(),
+                insertTransactionUseCase = get(),
+                updateTransactionUseCase = get(),
                 deleteTransactionUseCase = get(),
                 getTransactionByIdUseCase = get(),
                 analyticsManager = get(),

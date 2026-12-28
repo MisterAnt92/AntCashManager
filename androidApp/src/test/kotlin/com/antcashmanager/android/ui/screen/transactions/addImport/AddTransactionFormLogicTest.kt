@@ -1,40 +1,21 @@
-package com.antcashmanager.android.ui.screen.transactions.addImport.manager
+package com.antcashmanager.android.ui.screen.transactions.addImport
 
-import com.antcashmanager.android.BaseUnitTest
-import com.antcashmanager.android.testutil.FakeTransactionRepository
 import com.antcashmanager.android.ui.screen.transactions.addImport.AddTransactionConstant
-import com.antcashmanager.android.ui.screen.transactions.addImport.AddTransactionState
 import com.antcashmanager.domain.model.Category
 import com.antcashmanager.domain.model.PaymentType
 import com.antcashmanager.domain.model.Transaction
 import com.antcashmanager.domain.model.TransactionType
-import com.antcashmanager.domain.usecase.transaction.InsertTransactionUseCase
-import com.antcashmanager.domain.usecase.transaction.UpdateTransactionUseCase
-import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.flow.first
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
-import org.junit.Before
 import org.junit.Test
 
 /**
- * Test unitari per [TransactionSubmitManager].
- *
- * Copre:
- * - Validazione dello stato della transazione
- * - Costruzione del Transaction object
- * - Salvataggio nel database (insert vs update)
- * - Gestione degli errori
+ * Test unitari per [AddTransactionFormLogic]: validazione, costruzione della transazione,
+ * categorie del picker e stato di modifica.
  */
-@OptIn(ExperimentalCoroutinesApi::class)
-class TransactionSubmitManagerTest : BaseUnitTest() {
-    private lateinit var transactionRepository: FakeTransactionRepository
-    private lateinit var insertUseCase: InsertTransactionUseCase
-    private lateinit var updateUseCase: UpdateTransactionUseCase
-    private lateinit var manager: TransactionSubmitManager
-
+class AddTransactionFormLogicTest {
     private val mockCategory =
         Category(
             id = 1,
@@ -63,58 +44,46 @@ class TransactionSubmitManagerTest : BaseUnitTest() {
             categories = listOf(mockCategory),
         )
 
-    @Before
-    fun setup() {
-        transactionRepository = FakeTransactionRepository(emptyList())
-        insertUseCase = InsertTransactionUseCase(transactionRepository)
-        updateUseCase = UpdateTransactionUseCase(transactionRepository)
-        manager =
-            TransactionSubmitManager(
-                insertTransactionUseCase = insertUseCase,
-                updateTransactionUseCase = updateUseCase,
-            )
-    }
-
     // ── Validation Tests ──
 
     @Test
     fun `validateTransactionState returns null for valid state`() {
-        val error = manager.validateTransactionState(validState)
+        val error = AddTransactionFormLogic.validate(validState)
         assertNull("Validation should pass for valid state", error)
     }
 
     @Test
     fun `validateTransactionState returns error when category is null`() {
         val state = validState.copy(selectedCategory = null)
-        val error = manager.validateTransactionState(state)
+        val error = AddTransactionFormLogic.validate(state)
         assertEquals(AddTransactionConstant.ERROR_REQUIRED_CATEGORY_TYPE, error)
     }
 
     @Test
     fun `validateTransactionState returns error when type is null`() {
         val state = validState.copy(selectedType = null)
-        val error = manager.validateTransactionState(state)
+        val error = AddTransactionFormLogic.validate(state)
         assertEquals(AddTransactionConstant.ERROR_REQUIRED_CATEGORY_TYPE, error)
     }
 
     @Test
     fun `validateTransactionState returns error when title is blank`() {
         val state = validState.copy(title = "")
-        val error = manager.validateTransactionState(state)
+        val error = AddTransactionFormLogic.validate(state)
         assertEquals(AddTransactionConstant.ERROR_REQUIRED_TITLE_AMOUNT, error)
     }
 
     @Test
     fun `validateTransactionState returns error when title is only whitespace`() {
         val state = validState.copy(title = "   ")
-        val error = manager.validateTransactionState(state)
+        val error = AddTransactionFormLogic.validate(state)
         assertEquals(AddTransactionConstant.ERROR_REQUIRED_TITLE_AMOUNT, error)
     }
 
     @Test
     fun `validateTransactionState returns error when category not in list`() {
         val state = validState.copy(categories = emptyList())
-        val error = manager.validateTransactionState(state)
+        val error = AddTransactionFormLogic.validate(state)
         assertEquals("Categoria non più disponibile", error)
     }
 
@@ -125,7 +94,7 @@ class TransactionSubmitManagerTest : BaseUnitTest() {
                 selectedPaymentType = PaymentType.MEAL_VOUCHERS,
                 mealVoucherCount = "0",
             )
-        val error = manager.validateTransactionState(state)
+        val error = AddTransactionFormLogic.validate(state)
         assertEquals("Numero buoni pasto non valido", error)
     }
 
@@ -136,7 +105,7 @@ class TransactionSubmitManagerTest : BaseUnitTest() {
                 selectedPaymentType = PaymentType.MEAL_VOUCHERS,
                 mealVoucherCount = "abc",
             )
-        val error = manager.validateTransactionState(state)
+        val error = AddTransactionFormLogic.validate(state)
         assertEquals("Numero buoni pasto non valido", error)
     }
 
@@ -147,7 +116,7 @@ class TransactionSubmitManagerTest : BaseUnitTest() {
                 selectedPaymentType = PaymentType.MEAL_VOUCHERS,
                 mealVoucherCount = "5",
             )
-        val error = manager.validateTransactionState(state)
+        val error = AddTransactionFormLogic.validate(state)
         assertNull("Validation should pass for valid MEAL_VOUCHERS state", error)
     }
 
@@ -158,28 +127,28 @@ class TransactionSubmitManagerTest : BaseUnitTest() {
                 selectedPaymentType = PaymentType.CASH,
                 amount = "",
             )
-        val error = manager.validateTransactionState(state)
+        val error = AddTransactionFormLogic.validate(state)
         assertEquals(AddTransactionConstant.ERROR_REQUIRED_TITLE_AMOUNT, error)
     }
 
     @Test
     fun `validateTransactionState returns error when amount is invalid`() {
         val state = validState.copy(amount = "abc")
-        val error = manager.validateTransactionState(state)
+        val error = AddTransactionFormLogic.validate(state)
         assertEquals(AddTransactionConstant.ERROR_INVALID_AMOUNT, error)
     }
 
     @Test
     fun `validateTransactionState returns error when amount is zero`() {
         val state = validState.copy(amount = "0")
-        val error = manager.validateTransactionState(state)
+        val error = AddTransactionFormLogic.validate(state)
         assertEquals(AddTransactionConstant.ERROR_INVALID_AMOUNT, error)
     }
 
     @Test
     fun `validateTransactionState returns error when amount is negative`() {
         val state = validState.copy(amount = "-10.50")
-        val error = manager.validateTransactionState(state)
+        val error = AddTransactionFormLogic.validate(state)
         assertEquals(AddTransactionConstant.ERROR_INVALID_AMOUNT, error)
     }
 
@@ -187,7 +156,7 @@ class TransactionSubmitManagerTest : BaseUnitTest() {
 
     @Test
     fun `buildTransaction creates correct Transaction for EXPENSE`() {
-        val transaction = manager.buildTransaction(validState, transactionId = null)
+        val transaction = AddTransactionFormLogic.buildTransaction(validState, transactionId = null)
 
         assertEquals("Lunch", transaction.title)
         assertEquals("Food", transaction.category)
@@ -210,7 +179,7 @@ class TransactionSubmitManagerTest : BaseUnitTest() {
                 selectedCategory = mockCategory.copy(type = "INCOME"),
                 amount = "1500.00",
             )
-        val transaction = manager.buildTransaction(incomeState, transactionId = null)
+        val transaction = AddTransactionFormLogic.buildTransaction(incomeState, transactionId = null)
 
         assertEquals("Lunch", transaction.title)
         assertEquals(TransactionType.INCOME, transaction.type)
@@ -225,7 +194,7 @@ class TransactionSubmitManagerTest : BaseUnitTest() {
                 mealVoucherCount = "5",
                 amount = "50.00",
             )
-        val transaction = manager.buildTransaction(mealVoucherState, transactionId = null)
+        val transaction = AddTransactionFormLogic.buildTransaction(mealVoucherState, transactionId = null)
 
         assertEquals(PaymentType.MEAL_VOUCHERS, transaction.paymentType)
         assertEquals(5, transaction.mealVoucherCount)
@@ -235,14 +204,14 @@ class TransactionSubmitManagerTest : BaseUnitTest() {
     @Test
     fun `buildTransaction uses transaction id when modifying`() {
         val modifyingState = validState.copy(isModifying = true)
-        val transaction = manager.buildTransaction(modifyingState, transactionId = 123L)
+        val transaction = AddTransactionFormLogic.buildTransaction(modifyingState, transactionId = 123L)
 
         assertEquals(123L, transaction.id)
     }
 
     @Test
     fun `buildTransaction uses zero id when creating new`() {
-        val transaction = manager.buildTransaction(validState, transactionId = null)
+        val transaction = AddTransactionFormLogic.buildTransaction(validState, transactionId = null)
 
         assertEquals(0L, transaction.id)
     }
@@ -252,7 +221,7 @@ class TransactionSubmitManagerTest : BaseUnitTest() {
         val state = validState.copy(selectedCategory = null)
 
         try {
-            manager.buildTransaction(state, transactionId = null)
+            AddTransactionFormLogic.buildTransaction(state, transactionId = null)
             assertTrue("Expected IllegalStateException", false)
         } catch (e: IllegalStateException) {
             assertEquals("selectedCategory must not be null", e.message)
@@ -264,102 +233,56 @@ class TransactionSubmitManagerTest : BaseUnitTest() {
         val state = validState.copy(selectedType = null)
 
         try {
-            manager.buildTransaction(state, transactionId = null)
+            AddTransactionFormLogic.buildTransaction(state, transactionId = null)
             assertTrue("Expected IllegalStateException", false)
         } catch (e: IllegalStateException) {
             assertEquals("selectedType must not be null", e.message)
         }
     }
 
-    // ── Save Transaction Tests ──
+    // ── Picker Categories Tests ──
 
     @Test
-    fun `saveTransaction inserts new transaction`() =
-        runUnitTest {
-            val transaction =
-                Transaction(
-                    id = 0,
-                    title = "Test",
-                    amount = 100.0,
-                    category = "Food",
-                    type = TransactionType.EXPENSE,
-                    timestamp = System.currentTimeMillis(),
-                )
-
-            val result = manager.saveTransaction(transaction, isModifying = false)
-
-            assertTrue("Save should succeed", result.isSuccess)
-            val allTransactions = transactionRepository.getAllTransactions().first()
-            assertEquals(1, allTransactions.size)
-        }
-
-    @Test
-    fun `saveTransaction updates existing transaction`() =
-        runUnitTest {
-            val originalTransaction =
-                Transaction(
-                    id = 1,
-                    title = "Original",
-                    amount = 100.0,
-                    category = "Food",
-                    type = TransactionType.EXPENSE,
-                    timestamp = System.currentTimeMillis(),
-                )
-            insertUseCase(originalTransaction).getOrNull() ?: 0L
-
-            val updatedTransaction =
-                originalTransaction.copy(
-                    title = "Updated",
-                    amount = 200.0,
-                )
-            val result = manager.saveTransaction(updatedTransaction, isModifying = true)
-
-            assertTrue("Update should succeed", result.isSuccess)
-            val saved = transactionRepository.getTransactionById(1L)
-            assertNotNull("Saved transaction should not be null", saved)
-            assertEquals("Updated", saved!!.title)
-            assertEquals(200.0, saved.amount, 0.01)
-        }
-
-    // ── Complete Submit Flow Tests ──
-
-    @Test
-    fun `submitTransaction validates and saves successfully`() =
-        runUnitTest {
-            val result = manager.submitTransaction(validState, transactionId = null)
-
-            assertTrue("Submit should succeed", result.isSuccess)
-            val allTransactions = transactionRepository.getAllTransactions().first()
-            assertEquals(1, allTransactions.size)
-        }
-
-    @Test
-    fun `submitTransaction fails validation when title is empty`() =
-        runUnitTest {
-            val invalidState = validState.copy(title = "")
-
-            val result = manager.submitTransaction(invalidState, transactionId = null)
-
-            assertTrue("Submit should fail", result.isFailure)
-            assertEquals(
-                AddTransactionConstant.ERROR_REQUIRED_TITLE_AMOUNT,
-                result.exceptionOrNull()?.message,
+    fun `pickerCategories excludes hidden categories and sorts by sortOrder`() {
+        val categories =
+            listOf(
+                Category(id = 1, name = "B", icon = "🅱", color = 0L, type = "EXPENSE", sortOrder = 2),
+                Category(id = 2, name = "Hidden", icon = "❌", color = 0L, type = "EXPENSE", sortOrder = 1, isHidden = true),
+                Category(id = 3, name = "A", icon = "🅰", color = 0L, type = "EXPENSE", sortOrder = 1),
             )
-        }
+
+        val picker = AddTransactionFormLogic.pickerCategories(categories)
+
+        assertEquals(listOf("A", "B"), picker.map { it.name })
+    }
+
+    // ── Edit State Tests ──
 
     @Test
-    fun `submitTransaction respects amount sign based on type`() =
-        runUnitTest {
-            val expenseState =
-                validState.copy(
-                    selectedType = TransactionType.EXPENSE,
-                    amount = "50.00",
-                )
+    fun `buildEditState keeps hidden selected category in picker`() {
+        val hidden = Category(id = 9, name = "Old", icon = "📦", color = 0L, type = "EXPENSE", isHidden = true)
+        val transaction =
+            Transaction(
+                id = 5L,
+                title = "Pen",
+                amount = -3.0,
+                category = "Old",
+                type = TransactionType.EXPENSE,
+                timestamp = 0L,
+            )
 
-            manager.submitTransaction(expenseState, transactionId = null).getOrNull()
+        val state =
+            AddTransactionFormLogic.buildEditState(
+                transactionId = 5L,
+                transaction = transaction,
+                categoryList = listOf(hidden, mockCategory),
+                currentState = AddTransactionState(),
+            )
 
-            val allTransactions = transactionRepository.getAllTransactions().first()
-            val saved = allTransactions.first()
-            assertEquals(-50.0, saved.amount, 0.01)
-        }
+        assertTrue(state.isModifying)
+        assertEquals(5L, state.transactionId)
+        assertEquals("3.0", state.amount)
+        assertEquals("Old", state.selectedCategory?.name)
+        assertTrue(state.categories.any { it.name == "Old" })
+    }
 }
