@@ -10,10 +10,10 @@ import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertTrue
-import org.junit.Before
-import org.junit.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
+import kotlin.test.BeforeTest
+import kotlin.test.Test
 
 /**
  * Test per [GetTransactionsUseCase] con dispatcher injection e cancellazione.
@@ -43,7 +43,7 @@ class GetTransactionsUseCaseTest {
             ),
         )
 
-    @Before
+    @BeforeTest
     fun setup() {
         val repository = FakeTransactionRepository(sampleTransactions)
         // UnconfinedTestDispatcher: emissione immediata senza advanceUntilIdle

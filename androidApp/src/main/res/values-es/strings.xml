@@ -391,6 +391,7 @@
     <string name="payment_type_cash">Efectivo</string>
     <string name="payment_type_meal_vouchers">Vales de Comida</string>
     <string name="payment_type_meal_vouchers_with_cash">Vales de Comida + Efectivo/Tarjeta</string>
+    <string name="payment_type_meal_vouchers_with_electronic">Vales de Comida + Electrónico/Tarjeta</string>
     <string name="transaction_details_meal_vouchers_covered">Cubierto con Vales</string>
     <string name="add_transaction_payment_type">Tipo de Pago</string>
     <string name="add_transaction_select_payment_type">Seleccionar Tipo de Pago</string>
@@ -404,6 +405,7 @@
     <string name="add_transaction_meal_voucher_count">Número de vales</string>
     <string name="add_transaction_meal_voucher_subtotal">Subtotal vales: %s€</string>
     <string name="add_transaction_meal_voucher_difference_paid">Diferencia pagada</string>
+    <string name="add_transaction_difference_payment_type">Diferencia pagada con</string>
     <string name="add_transaction_meal_voucher_difference">Diferencia pagada (efectivo/tarjetas/otro)</string>
 
     <string name="empty_state_no_transactions">No hay transacciones presentes</string>
@@ -614,8 +616,13 @@
     <string name="chart_details_percentage">%d%% del total</string>
     <string name="chart_details_amount">Cantidad</string>
     <string name="chart_details_transactions">Transacciones</string>
-    <string name="chart_details_info_title">Información de Categoría</string>
-    <string name="chart_details_info_description">Toca cualquier sección del gráfico para ver más detalles sobre esa categoría</string>
+    <string name="chart_details_average">Media por transacción</string>
+    <string name="chart_details_largest">Transacción más grande</string>
+    <string name="chart_details_trend">Tendencia</string>
+    <string name="chart_details_trend_no_previous">Sin datos del periodo anterior</string>
+    <string name="chart_details_trend_vs_previous">frente al periodo anterior</string>
+    <string name="chart_details_recent_title">Últimas transacciones</string>
+    <string name="chart_details_no_transactions">Ninguna transacción en este periodo</string>
     <string name="chart_trend_increasing">Tendencia de gastos: Aumentando</string>
     <string name="chart_trend_decreasing">Tendencia de gastos: Disminuyendo</string>
     <string name="chart_trend_stable">Tendencia de gastos: Estable</string>

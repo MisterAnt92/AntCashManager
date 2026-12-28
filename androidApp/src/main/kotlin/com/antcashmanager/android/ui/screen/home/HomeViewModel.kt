@@ -23,6 +23,7 @@ import com.antcashmanager.domain.model.Transaction
 import com.antcashmanager.domain.model.TransactionDisplayType
 import com.antcashmanager.domain.model.TransactionSuggestions
 import com.antcashmanager.domain.model.TransactionType
+import com.antcashmanager.domain.model.sumAmountsByPaymentMethod
 import com.antcashmanager.domain.repository.CategoryRepository
 import com.antcashmanager.domain.repository.SettingsRepository
 import com.antcashmanager.domain.repository.TransactionRepository
@@ -65,8 +66,8 @@ class HomeViewModel(
     private val getTransactionsUseCase: GetTransactionsUseCase,
     private val filterTransactionsUseCase: FilterTransactionsUseCase,
     private val getTransactionSuggestionsUseCase: GetTransactionSuggestionsUseCase,
-    private val getHomeDateFilterStateUseCase: GetSettingUseCase<SavedDateFilter>,
-    private val setHomeDateFilterStateUseCase: SetSettingUseCase<SavedDateFilter>,
+    private val getDateFilterStateUseCase: GetSettingUseCase<SavedDateFilter>,
+    private val setDateFilterStateUseCase: SetSettingUseCase<SavedDateFilter>,
     private val getCategoriesUseCase: GetCategoriesUseCase,
     private val settingsRepository: SettingsRepository,
     searchDebounceMs: Long = 300L,
@@ -99,14 +100,14 @@ class HomeViewModel(
                 settingsRepository = settingsRepository,
                 dispatcher = dispatcher,
             ),
-        getHomeDateFilterStateUseCase =
+        getDateFilterStateUseCase =
             GetSettingUseCase<SavedDateFilter>(
-                getter = settingsRepository::getHomeDateFilterState,
+                getter = settingsRepository::getDateFilterState,
                 dispatcher = dispatcher,
             ),
-        setHomeDateFilterStateUseCase =
+        setDateFilterStateUseCase =
             SetSettingUseCase<SavedDateFilter>(
-                setter = settingsRepository::setHomeDateFilterState,
+                setter = settingsRepository::setDateFilterState,
                 dispatcher = dispatcher,
             ),
         getCategoriesUseCase =
@@ -147,7 +148,7 @@ class HomeViewModel(
     // Pre-warmed Eagerly so the saved filter is ready before the first transactionsFlow emission,
     // eliminating the default-filter → saved-filter double compute cycle on cold start.
     private val savedDateFilterFlow: StateFlow<SavedDateFilter?> =
-        getHomeDateFilterStateUseCase()
+        getDateFilterStateUseCase()
             .map { it.getOrNull() }
             .filterNotNull()
             .stateIn(viewModelScope, SharingStarted.Eagerly, null)
@@ -372,10 +373,10 @@ class HomeViewModel(
             val balance = enrichedFiltered.calculateBalance() // Sum of all amounts
 
             // Calculate balance by payment type (optimized with Map, excluding zeros)
+            // La differenza dei buoni pasto è contata nel suo metodo (elettronico o contanti)
             val balanceByPaymentType =
                 enrichedFiltered
-                    .groupBy { it.paymentType }
-                    .mapValues { (_, txs) -> txs.sumOf { it.amount } }
+                    .sumAmountsByPaymentMethod()
                     .filterValues { it != 0.0 }
 
             // Calculate meal voucher summary from filtered transactions (respects date/search filters, like QuickInsightsCard)
@@ -644,7 +645,7 @@ class HomeViewModel(
 
     private fun persistDateFilter(filter: SavedDateFilter) {
         viewModelScope.launch {
-            val result = setHomeDateFilterStateUseCase(filter)
+            val result = setDateFilterStateUseCase(filter)
             result.onFailure { error ->
                 if (error is kotlinx.coroutines.CancellationException) throw error
                 logError("Failed to persist home date filter: ${error.message}", throwable = error)

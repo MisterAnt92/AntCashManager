@@ -3,7 +3,7 @@ package com.antcashmanager.android.ui.screen.home.transactionDetail
 import androidx.lifecycle.viewModelScope
 import com.antcashmanager.android.ui.base.AndroidBaseViewModel
 import com.antcashmanager.domain.model.Transaction
-import com.antcashmanager.domain.usecase.ShareTransactionUseCase
+import com.antcashmanager.domain.usecase.transaction.ShareTransactionUseCase
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch

@@ -68,7 +68,8 @@ Base classes in `architectureModule/src/main/kotlin/.../domain/usecase/base/`:
 - Domain exceptions: sealed classes in `domain/exception/` only.
 - Settings get/set: use generic `GetSettingUseCase<T>` / `SetSettingUseCase<T>` registered in DI with a lambda — do not create per-setting classes.
 - Max 250 lines, KDoc on the class.
-- Location: domain use cases live in `shared/src/commonMain/.../domain/usecase/`. Use cases that need Android-only dependencies (backup, Google Drive, profile photos) live in `androidApp/src/main/kotlin/.../android/domain/usecase/` and use the same base classes.
+- Location: domain use cases live in `shared/src/commonMain/.../domain/usecase/<feature>/` (one folder per feature: `transaction`, `category`, `profile`, `settings`, `receipt`, `feedback`). Never in the `usecase/` root. `*Params` classes sit next to their use case.
+- Every use case takes `dispatcher` as the last constructor parameter (default `Dispatchers.Default`), including those without I/O, so the constructor shape is uniform. Use cases that need Android-only dependencies (backup, Google Drive, profile photos) live in `androidApp/src/main/kotlin/.../android/domain/usecase/` and use the same base classes.
 
 ## 7. ViewModel — UDF (presentation)
 
@@ -97,6 +98,7 @@ fun FeatureScreen(navController: NavController, modifier: Modifier = Modifier) {
 - Navigation only via `navigation/NavigationExtensions.kt` (`navigateToHome()`, `navigateToAddTransaction()`, `safePopBackStack()`, …) and `AppRoute` — never string literals.
 - Root-only exception: `AntCashManagerNavHost` may inject `SettingsRepository` via Koin for global display prefs.
 - Colors/typography from `MaterialTheme`. Only allowed semantic colors outside it: `IncomeGreen`/`ExpenseRed` (`ui/theme/Color.kt`). Spacing 8/16/24 dp.
+- Card affiancate: sempre `EqualHeightRow` + `equalHeightCell()` (`ui/components/card/`), gutter `SpacingSize.MD`. Pulsanti affiancati: stessa altezza da `appButtonTouchTargetHeight()`.
 - Reuse `ui/components/` (inventory in `agent-compose-ui.agent.md`).
 - **MANDATORY — every new `@Composable` (including root `*Screen` composables, `ui/components/`, and `screen/<feature>/view/`) must include 3 `@Preview` variants immediately: Light, Dark (`uiMode = Configuration.UI_MODE_NIGHT_YES`, `darkTheme = true`), and 2× font scale (`fontScale = 2.0f`).** See `.github/agents/agent-compose-ui.agent.md` for the exact template.
 
@@ -110,6 +112,8 @@ ui/screen/<feature>/
 ```
 
 ## 10. DI (Koin) — `androidApp/.../di/AppModule.kt`
+
+- Il modulo `shared` registra da sé i propri binding: `sharedDataModule` (database, repository, manager, validator) e `sharedUseCaseModule` (use case di shared), in `shared/src/androidMain/.../di/SharedModules.kt`. `AppModule` registra solo le dipendenze di piattaforma e i use case che le richiedono, e include i moduli di shared in `appModules`.
 
 `dataModule` (Room, repositories, services) · `useCaseModule` (`factory { }`) · `presentationModule` (`viewModel { }` / `viewModelOf(::X)`; parameterized: `viewModel { (id: Long?) -> ... }`). Register every new UseCase and ViewModel.
 
@@ -129,6 +133,7 @@ ui/screen/<feature>/
 | ViewModel, Android host | `androidApp/src/test/kotlin` | `BaseUnitTest` → `runViewModelTest { }`, `testDispatcher`, `advanceUntilIdle()` |
 | Compose component | `androidApp/src/test/kotlin` | `BaseComposeUnitTest` → `composeTestRule` (`junit4.v2`), extends `BaseUnitTest` |
 | UseCase / domain | `shared/src/commonTest/kotlin` | `BaseUseCaseTest` → `runUnitTest { }`; `TestDataBuilder`; `Fake*Repository` in `testutil/` |
+| UseCase / domain (shared) | `shared/src/commonTest/kotlin` | `BaseUseCaseTest` → `runUnitTest { }`, `kotlin.test`, MockK |
 | Repository / data | `shared/src/androidHostTest/kotlin` | JUnit4 + MockK |
 | Instrumentation | `androidApp/src/androidTest/kotlin` | `AndroidJUnit4`, `createAndroidComposeRule`; Robolectric allowed here only |
 

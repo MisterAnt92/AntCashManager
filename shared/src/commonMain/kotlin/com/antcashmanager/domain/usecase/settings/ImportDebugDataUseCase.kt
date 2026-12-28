@@ -2,6 +2,7 @@ package com.antcashmanager.domain.usecase.settings
 
 import com.antcashmanager.domain.repository.DebugDataRepository
 import com.antcashmanager.domain.usecase.base.NoParamsUseCase
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 
 /**
@@ -13,7 +14,7 @@ import kotlinx.coroutines.Dispatchers
  */
 public class ImportDebugDataUseCase(
     private val debugDataRepository: DebugDataRepository,
-    dispatcher: kotlinx.coroutines.CoroutineDispatcher = Dispatchers.Default,
+    dispatcher: CoroutineDispatcher = Dispatchers.Default,
 ) : NoParamsUseCase<Boolean>(dispatcher) {
     /**
      * Importa i dati di debug dall'asset.

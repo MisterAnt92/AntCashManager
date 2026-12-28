@@ -1,4 +1,4 @@
-package com.antcashmanager.domain.util
+package com.antcashmanager.domain.receipt
 
 /**
  * Helper per rilevare la lingua del testo di uno scontrino basandosi su keyword dominanti.

@@ -164,6 +164,8 @@ class TransactionLoadManager(
                 selectedPaymentType = transaction.paymentType,
                 mealVoucherCount = transaction.mealVoucherCount.toString(),
                 mealVoucherDifference = transaction.mealVoucherDifference.toString(),
+                // Righe storiche senza metodo: contanti
+                mealVoucherDifferencePaymentType = transaction.mealVoucherDifferencePaymentType ?: PaymentType.CASH,
                 mealVoucherValue = derivedVoucherValue ?: currentState.mealVoucherValue,
                 isLoading = false,
                 categories = categoriesForPicker,

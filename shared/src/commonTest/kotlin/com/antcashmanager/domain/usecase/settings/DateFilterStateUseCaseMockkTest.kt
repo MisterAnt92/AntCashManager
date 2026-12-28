@@ -20,7 +20,7 @@ import kotlin.test.assertSame
 import kotlin.test.assertTrue
 
 @OptIn(ExperimentalCoroutinesApi::class)
-class TransactionsDateFilterStateUseCaseMockkTest {
+class DateFilterStateUseCaseMockkTest {
     private lateinit var settingsRepository: SettingsRepository
 
     private val expectedFilter =
@@ -38,8 +38,8 @@ class TransactionsDateFilterStateUseCaseMockkTest {
     @Test
     fun invoke_shouldReturnSuccessFilter_whenRepositoryEmitsDateFilterState() =
         runTest {
-            every { settingsRepository.getTransactionsDateFilterState() } returns flowOf(expectedFilter)
-            val useCase = GetSettingUseCase<SavedDateFilter>(getter = settingsRepository::getTransactionsDateFilterState)
+            every { settingsRepository.getDateFilterState() } returns flowOf(expectedFilter)
+            val useCase = GetSettingUseCase<SavedDateFilter>(getter = settingsRepository::getDateFilterState)
 
             val result = useCase().first()
 
@@ -51,11 +51,11 @@ class TransactionsDateFilterStateUseCaseMockkTest {
     fun invoke_shouldReturnFailure_whenRepositoryFlowThrowsException() =
         runTest {
             val expectedError = IllegalStateException("read-failed")
-            every { settingsRepository.getTransactionsDateFilterState() } returns
+            every { settingsRepository.getDateFilterState() } returns
                 flow {
                     throw expectedError
                 }
-            val useCase = GetSettingUseCase<SavedDateFilter>(getter = settingsRepository::getTransactionsDateFilterState)
+            val useCase = GetSettingUseCase<SavedDateFilter>(getter = settingsRepository::getDateFilterState)
 
             val result = useCase().first()
 
@@ -66,25 +66,25 @@ class TransactionsDateFilterStateUseCaseMockkTest {
     @Test
     fun invoke_shouldPersistFilter_whenRepositoryAcceptsDateFilterState() =
         runTest {
-            coEvery { settingsRepository.setTransactionsDateFilterState(expectedFilter) } returns Unit
+            coEvery { settingsRepository.setDateFilterState(expectedFilter) } returns Unit
             val useCase =
-                SetSettingUseCase<SavedDateFilter>(setter = settingsRepository::setTransactionsDateFilterState,
+                SetSettingUseCase<SavedDateFilter>(setter = settingsRepository::setDateFilterState,
                     dispatcher = StandardTestDispatcher(testScheduler),
                 )
 
             val result = useCase(expectedFilter)
 
             assertTrue(result.isSuccess)
-            coVerify(exactly = 1) { settingsRepository.setTransactionsDateFilterState(expectedFilter) }
+            coVerify(exactly = 1) { settingsRepository.setDateFilterState(expectedFilter) }
         }
 
     @Test
     fun invoke_shouldReturnFailure_whenRepositoryRejectsDateFilterState() =
         runTest {
             val expectedError = IllegalArgumentException("write-failed")
-            coEvery { settingsRepository.setTransactionsDateFilterState(expectedFilter) } throws expectedError
+            coEvery { settingsRepository.setDateFilterState(expectedFilter) } throws expectedError
             val useCase =
-                SetSettingUseCase<SavedDateFilter>(setter = settingsRepository::setTransactionsDateFilterState,
+                SetSettingUseCase<SavedDateFilter>(setter = settingsRepository::setDateFilterState,
                     dispatcher = StandardTestDispatcher(testScheduler),
                 )
 
@@ -93,6 +93,6 @@ class TransactionsDateFilterStateUseCaseMockkTest {
             assertTrue(result.isFailure)
             assertIs<IllegalArgumentException>(result.exceptionOrNull())
             assertSame(expectedError, result.exceptionOrNull())
-            coVerify(exactly = 1) { settingsRepository.setTransactionsDateFilterState(expectedFilter) }
+            coVerify(exactly = 1) { settingsRepository.setDateFilterState(expectedFilter) }
         }
 }

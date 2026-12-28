@@ -424,6 +424,7 @@
     <string name="payment_type_cash">नकद</string>
     <string name="payment_type_meal_vouchers">भोजन वाउचर</string>
     <string name="payment_type_meal_vouchers_with_cash">मील वाउचर + नकद/कार्ड</string>
+    <string name="payment_type_meal_vouchers_with_electronic">मील वाउचर + इलेक्ट्रॉनिक/कार्ड</string>
     <string name="transaction_details_meal_vouchers_covered">वाउचर द्वारा कवर किया गया</string>
 
     <!-- Add Transaction Payment Type -->
@@ -439,6 +440,7 @@
     <string name="add_transaction_meal_voucher_count">वाउचर की संख्या</string>
     <string name="add_transaction_meal_voucher_subtotal">वाउचर उप-योग: %s€</string>
     <string name="add_transaction_meal_voucher_difference_paid">भुगतान किया गया अंतर</string>
+    <string name="add_transaction_difference_payment_type">अंतर किससे चुकाया</string>
     <string name="add_transaction_meal_voucher_difference">भुगतान किया गया अंतर (नकद/कार्ड/अन्य)</string>
 
     <!-- Empty State -->
@@ -664,8 +666,13 @@
     <string name="chart_details_percentage">%d%% कुल का</string>
     <string name="chart_details_amount">राशि</string>
     <string name="chart_details_transactions">लेनदेन</string>
-    <string name="chart_details_info_title">श्रेणी की जानकारी</string>
-    <string name="chart_details_info_description">उस श्रेणी के बारे में अधिक विवरण देखने के लिए किसी भी चार्ट स्लाइस पर टैप करें</string>
+    <string name="chart_details_average">प्रति लेनदेन औसत</string>
+    <string name="chart_details_largest">सबसे बड़ा लेनदेन</string>
+    <string name="chart_details_trend">रुझान</string>
+    <string name="chart_details_trend_no_previous">पिछली अवधि का कोई डेटा नहीं</string>
+    <string name="chart_details_trend_vs_previous">पिछली अवधि की तुलना में</string>
+    <string name="chart_details_recent_title">हाल के लेनदेन</string>
+    <string name="chart_details_no_transactions">इस अवधि में कोई लेनदेन नहीं</string>
     <string name="chart_trend_increasing">खर्च का रुझान: बढ़ रहा है</string>
     <string name="chart_trend_decreasing">खर्च का रुझान: कम हो रहा है</string>
     <string name="chart_trend_stable">खर्च का रुझान: स्थिर</string>

@@ -1,4 +1,8 @@
-package com.antcashmanager.domain.usecase.settings
+package com.antcashmanager.domain.usecase.settings.provider
+
+import com.antcashmanager.domain.usecase.settings.GetSettingUseCase
+import com.antcashmanager.domain.usecase.settings.ResetAllPreferencesUseCase
+import com.antcashmanager.domain.usecase.settings.SetSettingUseCase
 
 /**
  * Provider for all settings-related use cases (Get/Set).

@@ -1,4 +1,4 @@
-package com.antcashmanager.domain.util
+package com.antcashmanager.domain.receipt
 
 import com.antcashmanager.domain.model.PaymentType
 import com.antcashmanager.domain.model.ReceiptData

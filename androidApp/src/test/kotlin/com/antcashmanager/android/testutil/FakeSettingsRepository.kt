@@ -22,7 +22,6 @@ import kotlinx.coroutines.flow.MutableStateFlow
 open class FakeSettingsRepository : SettingsRepository {
     companion object {
         private const val WEEK_IN_MILLIS = 7L * 24 * 60 * 60 * 1000
-        private const val MONTH_IN_MILLIS = 30L * 24 * 60 * 60 * 1000
 
         private fun defaultDateFilter(durationMs: Long): SavedDateFilter {
             val now = System.currentTimeMillis()
@@ -45,12 +44,7 @@ open class FakeSettingsRepository : SettingsRepository {
     val mealVoucherValue = MutableStateFlow(5.29)
     val dateFormat = MutableStateFlow("dd/MM/yyyy")
     val dateFilterExpanded = MutableStateFlow(true)
-    val homeDateFilterPreset = MutableStateFlow(1)
-    val homeDateFilterState = MutableStateFlow(defaultDateFilter(WEEK_IN_MILLIS))
-    val transactionsDateFilterPreset = MutableStateFlow(1)
-    val transactionsDateFilterState = MutableStateFlow(defaultDateFilter(WEEK_IN_MILLIS))
-    val chartsDateFilterPreset = MutableStateFlow(1)
-    val chartsDateFilterState = MutableStateFlow(defaultDateFilter(MONTH_IN_MILLIS))
+    val dateFilterState = MutableStateFlow(defaultDateFilter(WEEK_IN_MILLIS))
     val chartsZoomEnabled = MutableStateFlow(false)
     val showPaymentTypeBreakdown = MutableStateFlow(false)
     val showQuickInsightsCard = MutableStateFlow(true)
@@ -165,40 +159,10 @@ open class FakeSettingsRepository : SettingsRepository {
         dateFilterExpanded.value = expanded
     }
 
-    override fun getHomeDateFilterPreset(): Flow<Int> = homeDateFilterPreset
+    override fun getDateFilterState(): Flow<SavedDateFilter> = dateFilterState
 
-    override suspend fun setHomeDateFilterPreset(index: Int) {
-        homeDateFilterPreset.value = index
-    }
-
-    override fun getHomeDateFilterState(): Flow<SavedDateFilter> = homeDateFilterState
-
-    override suspend fun setHomeDateFilterState(filter: SavedDateFilter) {
-        homeDateFilterState.value = filter
-    }
-
-    override fun getTransactionsDateFilterPreset(): Flow<Int> = transactionsDateFilterPreset
-
-    override suspend fun setTransactionsDateFilterPreset(index: Int) {
-        transactionsDateFilterPreset.value = index
-    }
-
-    override fun getTransactionsDateFilterState(): Flow<SavedDateFilter> = transactionsDateFilterState
-
-    override suspend fun setTransactionsDateFilterState(filter: SavedDateFilter) {
-        transactionsDateFilterState.value = filter
-    }
-
-    override fun getChartsDateFilterPreset(): Flow<Int> = chartsDateFilterPreset
-
-    override suspend fun setChartsDateFilterPreset(index: Int) {
-        chartsDateFilterPreset.value = index
-    }
-
-    override fun getChartsDateFilterState(): Flow<SavedDateFilter> = chartsDateFilterState
-
-    override suspend fun setChartsDateFilterState(filter: SavedDateFilter) {
-        chartsDateFilterState.value = filter
+    override suspend fun setDateFilterState(filter: SavedDateFilter) {
+        dateFilterState.value = filter
     }
 
     override fun getChartsZoomEnabled(): Flow<Boolean> = chartsZoomEnabled

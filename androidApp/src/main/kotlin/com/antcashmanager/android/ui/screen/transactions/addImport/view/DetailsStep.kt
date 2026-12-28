@@ -271,6 +271,10 @@ internal fun DetailsStep(
                 totalAmount = String.format("%.2f", state.totalAmount),
                 onMealVoucherCountChanged = { onEvent(AddTransactionEvent.UpdateMealVoucherCountEvent(it)) },
                 onMealVoucherDifferenceChanged = { onEvent(AddTransactionEvent.UpdateMealVoucherDifferenceEvent(it)) },
+                mealVoucherDifferencePaymentType = state.mealVoucherDifferencePaymentType,
+                onMealVoucherDifferencePaymentTypeChanged = {
+                    onEvent(AddTransactionEvent.UpdateMealVoucherDifferencePaymentTypeEvent(it))
+                },
                 isMealVouchersPayment = isMealVouchersPayment,
                 isExpenseType = state.selectedType == TransactionType.EXPENSE,
             )

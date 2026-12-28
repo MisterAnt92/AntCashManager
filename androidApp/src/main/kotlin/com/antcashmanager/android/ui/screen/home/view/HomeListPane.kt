@@ -109,7 +109,7 @@ fun HomeListPane(
                     .padding(innerPadding)
                     .padding(horizontal = horizontalPadding, vertical = 0.dp)
                     .padding(top = 4.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+            verticalArrangement = Arrangement.spacedBy(SpacingSize.MD.dp),
         ) {
             if (!state.isSearchExpanded) {
                 item {

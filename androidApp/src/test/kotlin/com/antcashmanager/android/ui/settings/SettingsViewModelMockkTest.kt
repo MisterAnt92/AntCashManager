@@ -7,12 +7,12 @@ import com.antcashmanager.domain.model.AppLanguage
 import com.antcashmanager.domain.model.AppTheme
 import com.antcashmanager.domain.service.WidgetUpdateNotifier
 import com.antcashmanager.android.domain.usecase.widget.NotifyWidgetsTransactionsChangedUseCase
-import com.antcashmanager.domain.usecase.SendFeedbackEmailUseCase
+import com.antcashmanager.domain.usecase.feedback.SendFeedbackEmailUseCase
 import com.antcashmanager.domain.usecase.settings.GetSettingUseCase
 import com.antcashmanager.domain.usecase.settings.ImportDebugDataUseCase
 import com.antcashmanager.domain.usecase.settings.ResetAllPreferencesUseCase
 import com.antcashmanager.domain.usecase.settings.SetSettingUseCase
-import com.antcashmanager.domain.usecase.settings.SettingsUseCasesProvider
+import com.antcashmanager.domain.usecase.settings.provider.SettingsUseCasesProvider
 import com.antcashmanager.domain.usecase.transaction.DeleteAllTransactionsUseCase
 import com.antcashmanager.domain.usecase.transaction.InsertTransactionUseCase
 import io.mockk.coEvery

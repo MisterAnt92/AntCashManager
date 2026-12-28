@@ -72,6 +72,10 @@ sealed class AddTransactionEvent : UIEvent() {
         val difference: String,
     ) : AddTransactionEvent()
 
+    data class UpdateMealVoucherDifferencePaymentTypeEvent(
+        val paymentType: PaymentType,
+    ) : AddTransactionEvent()
+
     // ── Navigazione ──
     data object NextStepEvent : AddTransactionEvent()
 

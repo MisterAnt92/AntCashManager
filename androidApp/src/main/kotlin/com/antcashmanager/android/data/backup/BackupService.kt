@@ -385,6 +385,7 @@ class BackupService(
             paymentType = paymentType.name,
             mealVoucherCount = mealVoucherCount,
             mealVoucherDifference = mealVoucherDifference,
+            mealVoucherDifferencePaymentType = mealVoucherDifferencePaymentType?.name,
             categoryIcon = categoryIcon,
             categoryColor = categoryColor,
         )
@@ -416,6 +417,10 @@ class BackupService(
                 },
             mealVoucherCount = mealVoucherCount,
             mealVoucherDifference = mealVoucherDifference,
+            mealVoucherDifferencePaymentType =
+                mealVoucherDifferencePaymentType?.let {
+                    runCatching { PaymentType.valueOf(it) }.getOrNull()
+                }?.takeIf { it == PaymentType.ELECTRONIC || it == PaymentType.CASH },
             categoryIcon = categoryIcon,
             categoryColor = categoryColor,
         )

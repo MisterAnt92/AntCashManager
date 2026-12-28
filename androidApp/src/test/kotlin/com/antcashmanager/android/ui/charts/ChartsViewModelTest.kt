@@ -7,7 +7,6 @@ import com.antcashmanager.android.testutil.FakeSettingsRepository
 import com.antcashmanager.android.testutil.FakeTransactionRepository
 import com.antcashmanager.android.ui.screen.charts.ChartEvent
 import com.antcashmanager.android.ui.screen.charts.ChartsViewModel
-import com.antcashmanager.android.ui.screen.charts.RangePreset
 import com.antcashmanager.domain.model.Transaction
 import com.antcashmanager.domain.model.TransactionType
 import io.mockk.mockk
@@ -93,10 +92,10 @@ class ChartsViewModelTest : BaseUnitTest() {
         runViewModelTest {
             val multiYearPresets =
                 listOf(
-                    RangePreset.TWO_YEARS,
-                    RangePreset.THREE_YEARS,
-                    RangePreset.FIVE_YEARS,
-                    RangePreset.SIX_YEARS,
+                    6,
+                    7,
+                    8,
+                    9,
                 )
             var previousFrom = viewModel.state.value.dateRange.from
 

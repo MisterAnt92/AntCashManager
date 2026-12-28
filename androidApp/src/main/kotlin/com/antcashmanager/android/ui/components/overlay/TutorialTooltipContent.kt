@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -26,6 +27,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import com.antcashmanager.android.ui.components.button.AppButton
+import com.antcashmanager.android.ui.components.button.appButtonTouchTargetHeight
 import com.antcashmanager.android.ui.components.text.AppText
 import com.antcashmanager.android.ui.screen.tutorial.TUTORIAL_TOTAL_STEPS
 import com.antcashmanager.android.ui.screen.tutorial.TutorialEvent
@@ -110,10 +112,12 @@ fun TutorialTooltipContent(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
+                val buttonHeight = appButtonTouchTargetHeight()
                 if (!isFinishing && state.currentStep > 0) {
                     OutlinedButton(
                         onClick = { onEvent(TutorialEvent.SkipTutorial) },
-                        modifier = Modifier.weight(1f),
+                        modifier = Modifier.weight(1f).height(buttonHeight),
+                        contentPadding = PaddingValues(12.dp),
                     ) {
                         Text(stringResource(R.string.tutorial_skip))
                     }
@@ -128,7 +132,7 @@ fun TutorialTooltipContent(
                         if (isFinishing) onEvent(TutorialEvent.CompleteTutorial)
                         else onEvent(TutorialEvent.NextStep)
                     },
-                    modifier = Modifier.weight(1f),
+                    modifier = Modifier.weight(1f).height(buttonHeight),
                 )
             }
         }

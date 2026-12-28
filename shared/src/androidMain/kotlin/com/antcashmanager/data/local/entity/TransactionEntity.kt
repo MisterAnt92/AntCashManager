@@ -49,6 +49,8 @@ public data class TransactionEntity(
     val mealVoucherCount: Int = 0,
     @ColumnInfo(name = "meal_voucher_difference", defaultValue = "0.0")
     val mealVoucherDifference: Double = 0.0,
+    @ColumnInfo(name = "meal_voucher_difference_payment_type")
+    val mealVoucherDifferencePaymentType: String? = null,
     @ColumnInfo(name = "category_icon", defaultValue = "")
     val categoryIcon: String = "",
     @ColumnInfo(name = "category_color", defaultValue = "9474862")

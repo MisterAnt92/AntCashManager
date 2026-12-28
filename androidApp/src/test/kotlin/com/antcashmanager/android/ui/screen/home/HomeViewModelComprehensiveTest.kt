@@ -30,7 +30,7 @@ class HomeViewModelComprehensiveTest : BaseUnitTest() {
     private lateinit var viewModel: HomeViewModel
 
     private fun includeAllTransactions() {
-        fakeSettingsRepository.homeDateFilterState.value =
+        fakeSettingsRepository.dateFilterState.value =
             SavedDateFilter(
                 presetIndex = SavedDateFilter.CUSTOM_PRESET_INDEX,
                 from = 0L,

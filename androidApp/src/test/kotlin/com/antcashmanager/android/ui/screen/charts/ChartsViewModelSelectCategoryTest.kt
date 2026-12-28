@@ -61,7 +61,7 @@ class ChartsViewModelSelectCategoryTest : BaseUnitTest() {
     }
 
     private fun includeAllTransactions() {
-        fakeSettingsRepo.chartsDateFilterState.value =
+        fakeSettingsRepo.dateFilterState.value =
             SavedDateFilter(
                 presetIndex = SavedDateFilter.CUSTOM_PRESET_INDEX,
                 from = 0L,

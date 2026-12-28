@@ -11,10 +11,10 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertTrue
-import org.junit.Before
-import org.junit.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
+import kotlin.test.BeforeTest
+import kotlin.test.Test
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class InsertTransactionUseCaseMockkTest {
@@ -32,7 +32,7 @@ class InsertTransactionUseCaseMockkTest {
             timestamp = 1_712_200_000_000L,
         )
 
-    @Before
+    @BeforeTest
     fun setup() {
         transactionRepository = mockk()
         useCase =

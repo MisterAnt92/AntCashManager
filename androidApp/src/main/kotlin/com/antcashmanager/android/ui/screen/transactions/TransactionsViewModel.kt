@@ -65,8 +65,8 @@ class TransactionsViewModel(
     private val getCategoriesUseCase: GetCategoriesUseCase,
     private val filterTransactionsUseCase: FilterTransactionsUseCase,
     private val getTransactionSuggestionsUseCase: GetTransactionSuggestionsUseCase,
-    private val getTransactionsDateFilterStateUseCase: GetSettingUseCase<SavedDateFilter>,
-    private val setTransactionsDateFilterStateUseCase: SetSettingUseCase<SavedDateFilter>,
+    private val getDateFilterStateUseCase: GetSettingUseCase<SavedDateFilter>,
+    private val setDateFilterStateUseCase: SetSettingUseCase<SavedDateFilter>,
     private val settingsRepository: SettingsRepository,
     dispatcher: CoroutineDispatcher = Dispatchers.Default,
     private val engagementTracker: EngagementTracker,
@@ -115,14 +115,14 @@ class TransactionsViewModel(
                 settingsRepository = settingsRepository,
                 dispatcher = dispatcher,
             ),
-        getTransactionsDateFilterStateUseCase =
+        getDateFilterStateUseCase =
             GetSettingUseCase<SavedDateFilter>(
-                getter = settingsRepository::getTransactionsDateFilterState,
+                getter = settingsRepository::getDateFilterState,
                 dispatcher = dispatcher,
             ),
-        setTransactionsDateFilterStateUseCase =
+        setDateFilterStateUseCase =
             SetSettingUseCase<SavedDateFilter>(
-                setter = settingsRepository::setTransactionsDateFilterState,
+                setter = settingsRepository::setDateFilterState,
                 dispatcher = dispatcher,
             ),
         settingsRepository = settingsRepository,
@@ -140,7 +140,7 @@ class TransactionsViewModel(
     // Pre-warmed Eagerly so the saved filter is ready before the first transactionsFlow emission,
     // eliminating the default-filter → saved-filter double compute cycle on cold start.
     private val savedDateFilterFlow: StateFlow<SavedDateFilter?> =
-        getTransactionsDateFilterStateUseCase()
+        getDateFilterStateUseCase()
             .map { it.getOrNull() }
             .filterNotNull()
             .stateIn(viewModelScope, SharingStarted.Eagerly, null)
@@ -478,7 +478,7 @@ class TransactionsViewModel(
 
     private fun persistDateFilter(filter: SavedDateFilter) {
         viewModelScope.launch {
-            val result = setTransactionsDateFilterStateUseCase(filter)
+            val result = setDateFilterStateUseCase(filter)
             result.onFailure { error ->
                 if (error is kotlinx.coroutines.CancellationException) throw error
                 logError(

@@ -131,6 +131,12 @@ class TransactionSubmitManager(
             paymentType = state.selectedPaymentType,
             mealVoucherCount = state.mealVoucherCount.toIntOrNull() ?: 0,
             mealVoucherDifference = state.mealVoucherDifference.toDoubleOrNull() ?: 0.0,
+            // Metodo della differenza solo con buoni pasto e differenza > 0; altrimenti null
+            mealVoucherDifferencePaymentType =
+                state.mealVoucherDifferencePaymentType.takeIf {
+                    state.selectedPaymentType == PaymentType.MEAL_VOUCHERS &&
+                        (state.mealVoucherDifference.toDoubleOrNull() ?: 0.0) > 0.0
+                },
             categoryIcon = selectedCategory.icon,
             categoryColor = selectedCategory.color,
         )

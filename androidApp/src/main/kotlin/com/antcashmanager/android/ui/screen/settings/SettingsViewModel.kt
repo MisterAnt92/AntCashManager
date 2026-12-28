@@ -12,10 +12,10 @@ import com.antcashmanager.domain.model.AppLanguage
 import com.antcashmanager.domain.model.AppTheme
 import com.antcashmanager.domain.model.TransactionDisplayType
 import com.antcashmanager.domain.repository.SettingsRepository
-import com.antcashmanager.domain.usecase.SendFeedbackEmailUseCase
+import com.antcashmanager.domain.usecase.feedback.SendFeedbackEmailUseCase
 import com.antcashmanager.domain.usecase.profile.GetProfilesUseCase
 import com.antcashmanager.domain.usecase.settings.ImportDebugDataUseCase
-import com.antcashmanager.domain.usecase.settings.SettingsUseCasesProvider
+import com.antcashmanager.domain.usecase.settings.provider.SettingsUseCasesProvider
 import com.antcashmanager.domain.usecase.transaction.DeleteAllTransactionsUseCase
 import com.antcashmanager.domain.usecase.transaction.InsertTransactionUseCase
 import kotlinx.coroutines.CancellationException

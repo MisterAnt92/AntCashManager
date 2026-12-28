@@ -428,8 +428,8 @@ class TransactionsViewModelTest : BaseUnitTest() {
                 SavedDateFilter.CUSTOM_PRESET_INDEX,
                 viewModel.state.value.selectedPresetIndex,
             )
-            assertEquals(from, fakeSettingsRepository.transactionsDateFilterState.value.from)
-            assertEquals(to, fakeSettingsRepository.transactionsDateFilterState.value.to)
+            assertEquals(from, fakeSettingsRepository.dateFilterState.value.from)
+            assertEquals(to, fakeSettingsRepository.dateFilterState.value.to)
             collectJob.cancel()
         }
 
@@ -438,7 +438,7 @@ class TransactionsViewModelTest : BaseUnitTest() {
         runViewModelTest {
             val from = 1_711_000_000_000L
             val to = 1_711_900_000_000L
-            fakeSettingsRepository.transactionsDateFilterState.value =
+            fakeSettingsRepository.dateFilterState.value =
                 SavedDateFilter(
                     presetIndex = SavedDateFilter.CUSTOM_PRESET_INDEX,
                     from = from,
@@ -477,7 +477,7 @@ class TransactionsViewModelTest : BaseUnitTest() {
             // Simula un filtro salvato con preset non-custom e un "to" stantio (passato di 1 ora)
             val staleStoredTo = System.currentTimeMillis() - (60L * 60 * 1000)
             val staleStoredFrom = staleStoredTo - (7L * 24 * 60 * 60 * 1000)
-            fakeSettingsRepository.transactionsDateFilterState.value =
+            fakeSettingsRepository.dateFilterState.value =
                 SavedDateFilter(
                     presetIndex = 1, // "Last 7 days" preset, non-custom
                     from = staleStoredFrom,
@@ -519,7 +519,7 @@ class TransactionsViewModelTest : BaseUnitTest() {
             // Simula un "to" storato nel passato (1 ora fa)
             val staleStoredTo = System.currentTimeMillis() - (60L * 60 * 1000)
             val staleStoredFrom = staleStoredTo - (7L * 24 * 60 * 60 * 1000)
-            fakeSettingsRepository.transactionsDateFilterState.value =
+            fakeSettingsRepository.dateFilterState.value =
                 SavedDateFilter(
                     presetIndex = 1, // "Last 7 days", non-custom
                     from = staleStoredFrom,
@@ -712,7 +712,7 @@ class TransactionsViewModelTest : BaseUnitTest() {
             advanceUntilIdle()
 
             assertEquals(0, viewModel.state.value.selectedPresetIndex)
-            assertEquals(0, fakeSettingsRepository.transactionsDateFilterState.value.presetIndex)
+            assertEquals(0, fakeSettingsRepository.dateFilterState.value.presetIndex)
 
             collectJob.cancel()
         }

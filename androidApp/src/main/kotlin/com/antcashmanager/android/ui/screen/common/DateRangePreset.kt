@@ -1,10 +1,12 @@
 package com.antcashmanager.android.ui.screen.common
 
 import com.antcashmanager.android.R
+import com.antcashmanager.domain.model.DateFilterPreset
 import java.util.Calendar
 
 /**
- * Shared date range preset constants and utilities for Home and Transactions screens.
+ * Elenco unico dei periodi del filtro, condiviso da Home, Grafici e Transazioni.
+ * Gli indici coincidono con [DateFilterPreset]: cambiare l'ordine richiede di aggiornare entrambi.
  */
 object DateRangePreset {
     val PRESETS =
@@ -12,6 +14,8 @@ object DateRangePreset {
             R.string.range_label_today to "today",
             R.string.range_week to "week",
             R.string.range_month to "month",
+            R.string.range_three_months to "three_months",
+            R.string.range_six_months to "six_months",
             R.string.range_year to "year",
             R.string.range_two_years to "two_years",
             R.string.range_three_years to "three_years",
@@ -29,26 +33,28 @@ object DateRangePreset {
     const val FIVE_YEARS_MS = 5L * ONE_YEAR_MS
     const val SIX_YEARS_MS = 6L * ONE_YEAR_MS
     const val ALL_TIME_MS = 50L * ONE_YEAR_MS
-    const val DEFAULT_PRESET_INDEX = 1
+    const val DEFAULT_PRESET_INDEX = DateFilterPreset.DEFAULT_INDEX
 
     /**
-     * Compute the start of the date range for a given preset index using calendar-aware arithmetic.
-     * Month and year presets use Calendar.add() to handle varying month lengths and leap years.
+     * Calcola l'inizio del periodo per un indice dell'elenco, con aritmetica di calendario
+     * (mesi e anni di lunghezza variabile).
      */
     fun dateFromForPreset(index: Int, now: Long = System.currentTimeMillis()): Long {
         val fromCal = Calendar.getInstance()
         fromCal.timeInMillis = now
 
         when (index) {
-            0 -> fromCal.add(Calendar.DAY_OF_YEAR, -1) // today -> -1 day
-            1 -> fromCal.add(Calendar.DAY_OF_YEAR, -7) // week -> -7 days
-            2 -> fromCal.add(Calendar.MONTH, -1) // month -> -1 calendar month
-            3 -> fromCal.add(Calendar.YEAR, -1) // year -> -1 calendar year
-            4 -> fromCal.add(Calendar.YEAR, -2)
-            5 -> fromCal.add(Calendar.YEAR, -3)
-            6 -> fromCal.add(Calendar.YEAR, -5)
-            7 -> fromCal.add(Calendar.YEAR, -6)
-            8 -> fromCal.set(2000, 0, 1) // all time
+            0 -> fromCal.add(Calendar.DAY_OF_YEAR, -1) // oggi
+            1 -> fromCal.add(Calendar.DAY_OF_YEAR, -7) // settimana
+            2 -> fromCal.add(Calendar.MONTH, -1) // mese
+            3 -> fromCal.add(Calendar.MONTH, -3) // 3 mesi
+            4 -> fromCal.add(Calendar.MONTH, -6) // 6 mesi
+            5 -> fromCal.add(Calendar.YEAR, -1) // anno
+            6 -> fromCal.add(Calendar.YEAR, -2)
+            7 -> fromCal.add(Calendar.YEAR, -3)
+            8 -> fromCal.add(Calendar.YEAR, -5)
+            9 -> fromCal.add(Calendar.YEAR, -6)
+            10 -> fromCal.set(2000, 0, 1) // tutto
             else -> fromCal.add(Calendar.DAY_OF_YEAR, -7)
         }
 

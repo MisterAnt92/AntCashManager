@@ -4,10 +4,10 @@ import com.antcashmanager.domain.model.Category
 import com.antcashmanager.testutil.FakeCategoryRepository
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertTrue
-import org.junit.Before
-import org.junit.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
+import kotlin.test.BeforeTest
+import kotlin.test.Test
 
 class CategoryUseCaseTest {
     private lateinit var fakeRepo: FakeCategoryRepository
@@ -16,7 +16,7 @@ class CategoryUseCaseTest {
     private lateinit var deleteCategoryUseCase: DeleteCategoryUseCase
     private lateinit var updateCategoryUseCase: UpdateCategoryUseCase
 
-    @Before
+    @BeforeTest
     fun setup() {
         fakeRepo = FakeCategoryRepository()
         getCategoriesUseCase = GetCategoriesUseCase(fakeRepo)

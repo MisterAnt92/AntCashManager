@@ -427,6 +427,7 @@
     <string name="payment_type_cash">현금</string>
     <string name="payment_type_meal_vouchers">식권</string>
     <string name="payment_type_meal_vouchers_with_cash">식권 + 현금/카드</string>
+    <string name="payment_type_meal_vouchers_with_electronic">식권 + 전자결제/카드</string>
     <string name="transaction_details_meal_vouchers_covered">식권 커버 금액</string>
 
     <!-- Add Transaction Payment Type -->
@@ -442,6 +443,7 @@
     <string name="add_transaction_meal_voucher_count">식권 개수</string>
     <string name="add_transaction_meal_voucher_subtotal">식권 소계: %s€</string>
     <string name="add_transaction_meal_voucher_difference_paid">차액 결제액</string>
+    <string name="add_transaction_difference_payment_type">차액 결제 수단</string>
     <string name="add_transaction_meal_voucher_difference">차액 결제액(현금/카드/기타)</string>
 
     <!-- Empty State -->
@@ -667,8 +669,13 @@
     <string name="chart_details_percentage">전체의 %d%%</string>
     <string name="chart_details_amount">금액</string>
     <string name="chart_details_transactions">거래</string>
-    <string name="chart_details_info_title">카테고리 정보</string>
-    <string name="chart_details_info_description">차트 조각을 탭하여 해당 카테고리에 대한 상세 정보를 확인하세요</string>
+    <string name="chart_details_average">거래당 평균</string>
+    <string name="chart_details_largest">가장 큰 거래</string>
+    <string name="chart_details_trend">추세</string>
+    <string name="chart_details_trend_no_previous">이전 기간 데이터 없음</string>
+    <string name="chart_details_trend_vs_previous">이전 기간 대비</string>
+    <string name="chart_details_recent_title">최근 거래</string>
+    <string name="chart_details_no_transactions">이 기간에 거래가 없습니다</string>
     <string name="chart_trend_increasing">지출 추세: 증가 중</string>
     <string name="chart_trend_decreasing">지출 추세: 감소 중</string>
     <string name="chart_trend_stable">지출 추세: 안정적</string>

@@ -14,7 +14,7 @@ import com.antcashmanager.data.local.entity.TransactionEntity
 
 @Database(
     entities = [TransactionEntity::class, CategoryEntity::class, ProfileEntity::class, CategoryBudgetEntity::class],
-    version = 16,
+    version = 17,
     exportSchema = true,
     autoMigrations = [
         AutoMigration(from = 1, to = 2),

@@ -55,6 +55,7 @@ kotlin {
         getByName("androidMain") {
             dependencies {
                 implementation(libs.kotlinx.coroutines.android)
+                implementation(libs.koin.android)
                 implementation(libs.datastore.preferences)
                 api(libs.room.runtime)
                 implementation(libs.room.ktx)

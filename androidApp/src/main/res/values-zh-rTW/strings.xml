@@ -421,6 +421,7 @@
     <string name="payment_type_cash">現金</string>
     <string name="payment_type_meal_vouchers">餐券</string>
     <string name="payment_type_meal_vouchers_with_cash">餐券 + 現金/刷卡</string>
+    <string name="payment_type_meal_vouchers_with_electronic">餐券 + 電子支付/刷卡</string>
     <string name="transaction_details_meal_vouchers_covered">餐券抵扣金額</string>
 
     <!-- Add Transaction Payment Type -->
@@ -436,6 +437,7 @@
     <string name="add_transaction_meal_voucher_count">張數</string>
     <string name="add_transaction_meal_voucher_subtotal">餐券小計：%s€</string>
     <string name="add_transaction_meal_voucher_difference_paid">支付差額</string>
+    <string name="add_transaction_difference_payment_type">差額支付方式</string>
     <string name="add_transaction_meal_voucher_difference">支付差額（現金/卡/其他）</string>
 
     <!-- Empty State -->
@@ -664,8 +666,13 @@
     <string name="chart_details_percentage">佔總額的 %d%%</string>
     <string name="chart_details_amount">金額</string>
     <string name="chart_details_transactions">交易紀錄</string>
-    <string name="chart_details_info_title">分類資訊</string>
-    <string name="chart_details_info_description">點擊任何圖表切片以查看該分類的更多詳情</string>
+    <string name="chart_details_average">每筆平均</string>
+    <string name="chart_details_largest">最大交易</string>
+    <string name="chart_details_trend">趨勢</string>
+    <string name="chart_details_trend_no_previous">上一期無資料</string>
+    <string name="chart_details_trend_vs_previous">相較上一期</string>
+    <string name="chart_details_recent_title">最近交易</string>
+    <string name="chart_details_no_transactions">此期間無交易</string>
     <string name="chart_trend_increasing">支出趨勢：增加</string>
     <string name="chart_trend_decreasing">支出趨勢：減少</string>
     <string name="chart_trend_stable">支出趨勢：穩定</string>

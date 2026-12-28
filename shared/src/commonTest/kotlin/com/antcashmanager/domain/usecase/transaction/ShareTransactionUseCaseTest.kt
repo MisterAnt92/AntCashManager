@@ -1,4 +1,4 @@
-package com.antcashmanager.domain.usecase
+package com.antcashmanager.domain.usecase.transaction
 
 import com.antcashmanager.domain.model.Transaction
 import com.antcashmanager.domain.model.TransactionType

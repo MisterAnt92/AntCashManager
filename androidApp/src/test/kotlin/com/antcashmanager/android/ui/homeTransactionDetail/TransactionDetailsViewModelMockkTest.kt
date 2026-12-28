@@ -5,7 +5,7 @@ import com.antcashmanager.android.ui.screen.home.transactionDetail.TransactionDe
 import com.antcashmanager.android.ui.screen.home.transactionDetail.TransactionDetailsViewModel
 import com.antcashmanager.domain.model.Transaction
 import com.antcashmanager.domain.model.TransactionType
-import com.antcashmanager.domain.usecase.ShareTransactionUseCase
+import com.antcashmanager.domain.usecase.transaction.ShareTransactionUseCase
 import io.mockk.coEvery
 import io.mockk.mockk
 import kotlinx.coroutines.flow.toList

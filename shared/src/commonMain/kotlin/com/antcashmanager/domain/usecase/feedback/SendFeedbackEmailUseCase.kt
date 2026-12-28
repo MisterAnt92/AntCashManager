@@ -1,4 +1,4 @@
-package com.antcashmanager.domain.usecase
+package com.antcashmanager.domain.usecase.feedback
 
 import com.antcashmanager.domain.repository.FeedbackRepository
 import com.antcashmanager.domain.usecase.base.UseCase

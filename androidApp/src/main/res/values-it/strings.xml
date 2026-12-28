@@ -440,6 +440,7 @@
     <string name="payment_type_cash">Contante</string>
     <string name="payment_type_meal_vouchers">Buoni Pasto</string>
     <string name="payment_type_meal_vouchers_with_cash">Buoni Pasto + Contanti/Carta</string>
+    <string name="payment_type_meal_vouchers_with_electronic">Buoni Pasto + Elettronico/Carta</string>
     <string name="transaction_details_meal_vouchers_covered">Coperto da Buoni</string>
     <string name="add_transaction_payment_type">Tipo di Pagamento</string>
     <string name="add_transaction_select_payment_type">Seleziona Tipo di Pagamento</string>
@@ -453,6 +454,7 @@
     <string name="add_transaction_meal_voucher_count">Numero di buoni</string>
     <string name="add_transaction_meal_voucher_subtotal">Subtotale buoni: %s€</string>
     <string name="add_transaction_meal_voucher_difference_paid">Differenza pagata</string>
+    <string name="add_transaction_difference_payment_type">Differenza pagata con</string>
     <string name="add_transaction_meal_voucher_difference">Differenza pagata (cash/carte/altro)</string>
 
     <string name="empty_state_no_transactions">Nessuna transazione presente</string>
@@ -619,8 +621,13 @@
     <string name="chart_details_percentage">%d%% del totale</string>
     <string name="chart_details_amount">Importo</string>
     <string name="chart_details_transactions">Transazioni</string>
-    <string name="chart_details_info_title">Informazioni Categoria</string>
-    <string name="chart_details_info_description">Tocca qualsiasi sezione del grafico per visualizzare più dettagli su quella categoria</string>
+    <string name="chart_details_average">Media per transazione</string>
+    <string name="chart_details_largest">Transazione più grande</string>
+    <string name="chart_details_trend">Trend</string>
+    <string name="chart_details_trend_no_previous">Nessun dato nel periodo precedente</string>
+    <string name="chart_details_trend_vs_previous">rispetto al periodo precedente</string>
+    <string name="chart_details_recent_title">Ultime transazioni</string>
+    <string name="chart_details_no_transactions">Nessuna transazione in questo periodo</string>
     <string name="chart_trend_increasing">Trend spesa: In aumento</string>
     <string name="chart_trend_decreasing">Trend spesa: In diminuzione</string>
     <string name="chart_trend_stable">Trend spesa: Stabile</string>

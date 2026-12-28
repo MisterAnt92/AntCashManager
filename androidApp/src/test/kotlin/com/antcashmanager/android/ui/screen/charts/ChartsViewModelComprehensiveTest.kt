@@ -45,7 +45,7 @@ class ChartsViewModelComprehensiveTest : BaseUnitTest() {
     private lateinit var viewModel: ChartsViewModel
 
     private fun includeAllTransactions() {
-        fakeSettingsRepository.chartsDateFilterState.value =
+        fakeSettingsRepository.dateFilterState.value =
             SavedDateFilter(
                 presetIndex = SavedDateFilter.CUSTOM_PRESET_INDEX,
                 from = 0L,
@@ -283,10 +283,10 @@ class ChartsViewModelComprehensiveTest : BaseUnitTest() {
                     viewModel.state.collect {}
                 }
 
-            viewModel.emitEvent(ChartEvent.SetPresetRangeEvent(RangePreset.WEEK))
+            viewModel.emitEvent(ChartEvent.SetPresetRangeEvent(1))
             advanceUntilIdle()
 
-            assertEquals(RangePreset.WEEK.ordinal, viewModel.state.value.selectedPresetIndex)
+            assertEquals(1, viewModel.state.value.selectedPresetIndex)
             collectJob.cancel()
         }
 
@@ -298,10 +298,10 @@ class ChartsViewModelComprehensiveTest : BaseUnitTest() {
                     viewModel.state.collect {}
                 }
 
-            viewModel.emitEvent(ChartEvent.SetPresetRangeEvent(RangePreset.MONTH))
+            viewModel.emitEvent(ChartEvent.SetPresetRangeEvent(2))
             advanceUntilIdle()
 
-            assertEquals(RangePreset.MONTH.ordinal, viewModel.state.value.selectedPresetIndex)
+            assertEquals(2, viewModel.state.value.selectedPresetIndex)
             collectJob.cancel()
         }
 
@@ -313,10 +313,10 @@ class ChartsViewModelComprehensiveTest : BaseUnitTest() {
                     viewModel.state.collect {}
                 }
 
-            viewModel.emitEvent(ChartEvent.SetPresetRangeEvent(RangePreset.YEAR))
+            viewModel.emitEvent(ChartEvent.SetPresetRangeEvent(5))
             advanceUntilIdle()
 
-            assertEquals(RangePreset.YEAR.ordinal, viewModel.state.value.selectedPresetIndex)
+            assertEquals(5, viewModel.state.value.selectedPresetIndex)
             collectJob.cancel()
         }
 

@@ -10,16 +10,16 @@ import io.mockk.mockk
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.test.runTest
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertTrue
-import org.junit.Before
-import org.junit.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
+import kotlin.test.BeforeTest
+import kotlin.test.Test
 
 class GetThemeUseCaseTest {
     private lateinit var fakeRepo: FakeSettingsRepository
     private lateinit var useCase: GetSettingUseCase<AppTheme>
 
-    @Before
+    @BeforeTest
     fun setup() {
         fakeRepo = FakeSettingsRepository()
         useCase = GetSettingUseCase<AppTheme>(getter = fakeRepo::getTheme)
@@ -56,7 +56,7 @@ class SetThemeUseCaseTest {
     private lateinit var setThemeUseCase: SetSettingUseCase<AppTheme>
     private lateinit var getThemeUseCase: GetSettingUseCase<AppTheme>
 
-    @Before
+    @BeforeTest
     fun setup() {
         fakeRepo = FakeSettingsRepository()
         setThemeUseCase = SetSettingUseCase<AppTheme>(setter = fakeRepo::setTheme)
@@ -96,7 +96,7 @@ class GetLanguageUseCaseTest {
     private lateinit var fakeRepo: FakeSettingsRepository
     private lateinit var useCase: GetSettingUseCase<AppLanguage>
 
-    @Before
+    @BeforeTest
     fun setup() {
         fakeRepo = FakeSettingsRepository()
         useCase = GetSettingUseCase<AppLanguage>(getter = fakeRepo::getLanguage)
@@ -135,7 +135,7 @@ class SetLanguageUseCaseTest {
     private lateinit var setLanguageUseCase: SetSettingUseCase<AppLanguage>
     private lateinit var getLanguageUseCase: GetSettingUseCase<AppLanguage>
 
-    @Before
+    @BeforeTest
     fun setup() {
         fakeRepo = FakeSettingsRepository()
         setLanguageUseCase = SetSettingUseCase<AppLanguage>(setter = fakeRepo::setLanguage)

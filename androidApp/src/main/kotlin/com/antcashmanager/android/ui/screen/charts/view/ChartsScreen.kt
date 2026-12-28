@@ -76,12 +76,11 @@ import com.antcashmanager.android.ui.components.state.AntEmptyState
 import com.antcashmanager.android.ui.components.state.AntErrorState
 import com.antcashmanager.android.ui.components.text.AppText
 import com.antcashmanager.android.ui.screen.charts.ChartData
+import com.antcashmanager.android.ui.screen.charts.ChartDetailsData
 import com.antcashmanager.android.ui.screen.charts.ChartEvent
 import com.antcashmanager.android.ui.screen.charts.ChartsConstant
-import com.antcashmanager.android.ui.screen.charts.TrendDirection
 import com.antcashmanager.android.ui.screen.charts.ChartsViewModel
 import com.antcashmanager.android.ui.screen.charts.MonthlyAmount
-import com.antcashmanager.android.ui.screen.charts.RangePreset
 import com.antcashmanager.android.ui.screen.charts.YearlyAmount
 import com.antcashmanager.android.ui.theme.ThemeConstants
 import com.antcashmanager.android.util.LocalAmountsMasked
@@ -101,7 +100,10 @@ import java.util.Date
 import java.util.Locale
 import kotlin.math.abs
 import com.antcashmanager.android.ui.components.layout.AdaptiveLayoutInfo
+import com.antcashmanager.android.ui.components.card.EqualHeightRow
+import com.antcashmanager.android.ui.components.card.equalHeightCell
 import com.antcashmanager.android.ui.screen.charts.model.ChartCardType
+import com.antcashmanager.android.ui.screen.common.DateRangePreset
 
 @Composable
 fun ChartsScreen() {
@@ -122,7 +124,8 @@ fun ChartsScreen() {
         errorState = state.errorState,
         isLoading = state.isLoading,
         onDateRangeChanged = { from, to -> viewModel.emitEvent(ChartEvent.SetDateRangeEvent(from, to)) },
-        onPresetSelected = { preset -> viewModel.emitEvent(ChartEvent.SetPresetRangeEvent(preset)) },
+        onPresetSelected = { presetIndex -> viewModel.emitEvent(ChartEvent.SetPresetRangeEvent(presetIndex)) },
+        selectedChartDetails = state.selectedChartDetails,
         onEvent = viewModel::emitEvent,
     )
 }
@@ -137,8 +140,9 @@ internal fun ChartsContent(
     chartsCardOrderRaw: String,
     errorState: ErrorState = ErrorState(),
     isLoading: Boolean = false,
+    selectedChartDetails: ChartDetailsData? = null,
     onDateRangeChanged: (Long, Long) -> Unit = { _, _ -> },
-    onPresetSelected: (RangePreset) -> Unit = {},
+    onPresetSelected: (Int) -> Unit = {},
     onEvent: (ChartEvent) -> Unit = {},
 ) {
     // Computed before the early return so the skeleton matches the real grid layout
@@ -177,7 +181,6 @@ internal fun ChartsContent(
     var showFromPicker by remember { mutableStateOf(false) }
     var showToPicker by remember { mutableStateOf(false) }
     var isVisualizationsSectionExpanded by remember { mutableStateOf(true) }
-    var selectedChartDetails by remember { mutableStateOf<ChartDetailsData?>(null) }
 
     // Charts card ordering state - persists across session and restores from settings
     var localChartsCardOrderRaw by remember(chartsCardOrderRaw) {
@@ -194,7 +197,7 @@ internal fun ChartsContent(
 
     // Handle back press when details sheet is open
     BackHandler(enabled = selectedChartDetails != null) {
-        selectedChartDetails = null
+        onEvent(ChartEvent.ClearChartSelectionEvent)
     }
 
     // Sync selectedPreset when initialPresetIndex changes
@@ -278,6 +281,18 @@ internal fun ChartsContent(
             }
         }
 
+    // Etichetta tradotta → metodo di pagamento, per risalire al gruppo nel ViewModel.
+    val paymentTypeByLabel =
+        remember(electronicLabel, cashLabel, mealVouchersLabel) {
+            PaymentType.entries.associateBy { type ->
+                when (type) {
+                    PaymentType.ELECTRONIC -> electronicLabel
+                    PaymentType.CASH -> cashLabel
+                    PaymentType.MEAL_VOUCHERS -> mealVouchersLabel
+                }
+            }
+        }
+
     // Categorie principali per importo assoluto, calcolate qui (nessun dato nuovo dal ViewModel).
     val topIncomeCategories =
         remember(chartData.incomeByCategory) {
@@ -318,31 +333,33 @@ internal fun ChartsContent(
     fun RenderChartCard(
         cardType: ChartCardType,
         showSpacer: Boolean = true,
+        modifier: Modifier = Modifier,
     ) {
         when (cardType) {
             ChartCardType.SPENDING_FORECAST_CARD -> {
-                SpendingForecastCard(chartData = chartData)
+                SpendingForecastCard(chartData = chartData, modifier = modifier)
                 if (showSpacer) VerticalSpacer(SpacingSize.MD)
             }
 
             ChartCardType.QUICK_STATS_CARD -> {
-                QuickStatsCard(chartData = chartData)
+                QuickStatsCard(chartData = chartData, modifier = modifier)
                 if (showSpacer) VerticalSpacer(SpacingSize.MD)
             }
 
             ChartCardType.DAILY_EXPENSE_CHART_CARD -> {
-                DailyExpenseLineChartCard(chartData = chartData)
+                DailyExpenseLineChartCard(chartData = chartData, modifier = modifier)
                 if (showSpacer) VerticalSpacer(SpacingSize.MD)
             }
 
             ChartCardType.WEEKDAY_DISTRIBUTION_CARD -> {
-                WeekdayExpenseCard(chartData = chartData)
+                WeekdayExpenseCard(chartData = chartData, modifier = modifier)
                 if (showSpacer) VerticalSpacer(SpacingSize.MD)
             }
 
             ChartCardType.INCOME_CATEGORY_PIE_CHART -> {
                 if (chartData.incomeByCategory.isNotEmpty()) {
                     CategoryPieChartCard(
+                        modifier = modifier,
                         title = stringResource(R.string.charts_income_by_category),
                         data = chartData.incomeByCategory,
                         maskMode = AmountMaskMode.PROTECT_SALARY,
@@ -357,20 +374,14 @@ internal fun ChartsContent(
                         onShared = { onEvent(ChartEvent.LogChartSharedEvent) },
                         onCategorySelected = { category, amount, color ->
                             onEvent(ChartEvent.LogChartItemClickedEvent("pie_income", category))
-                            selectedChartDetails =
-                                ChartDetailsData(
+                            onEvent(
+                                ChartEvent.SelectChartCategoryEvent(
                                     categoryName = category,
                                     amount = amount,
-                                    percentage =
-                                        if (chartData.totalIncome != 0.0) {
-                                            ((abs(amount) / chartData.totalIncome) * 100).toInt().coerceIn(0, 100)
-                                        } else {
-                                            0
-                                        },
                                     colorHex = color,
-                                    transactionCount = 0,
-                                    trend = TrendDirection.NEUTRAL,
-                                )
+                                    isExpense = false,
+                                ),
+                            )
                         },
                     )
                     if (showSpacer) VerticalSpacer(SpacingSize.MD)
@@ -380,6 +391,7 @@ internal fun ChartsContent(
             ChartCardType.EXPENSE_CATEGORY_PIE_CHART -> {
                 if (chartData.expenseByCategory.isNotEmpty()) {
                     CategoryPieChartCard(
+                        modifier = modifier,
                         title = stringResource(R.string.charts_expense_by_category),
                         data = chartData.expenseByCategory,
                         maskMode = AmountMaskMode.NONE,
@@ -394,20 +406,14 @@ internal fun ChartsContent(
                         onShared = { onEvent(ChartEvent.LogChartSharedEvent) },
                         onCategorySelected = { category, amount, color ->
                             onEvent(ChartEvent.LogChartItemClickedEvent("pie_expense", category))
-                            selectedChartDetails =
-                                ChartDetailsData(
+                            onEvent(
+                                ChartEvent.SelectChartCategoryEvent(
                                     categoryName = category,
                                     amount = amount,
-                                    percentage =
-                                        if (chartData.totalExpense != 0.0) {
-                                            ((abs(amount) / chartData.totalExpense) * 100).toInt().coerceIn(0, 100)
-                                        } else {
-                                            0
-                                        },
                                     colorHex = color,
-                                    transactionCount = 0,
-                                    trend = TrendDirection.NEUTRAL,
-                                )
+                                    isExpense = true,
+                                ),
+                            )
                         },
                     )
                     if (showSpacer) VerticalSpacer(SpacingSize.MD)
@@ -417,6 +423,7 @@ internal fun ChartsContent(
             ChartCardType.TOP_INCOME_CATEGORIES -> {
                 if (topIncomeCategories.isNotEmpty()) {
                     TopCategoriesCard(
+                        modifier = modifier,
                         title = stringResource(R.string.charts_top_income_categories),
                         entries = topIncomeCategories,
                         maskMode = AmountMaskMode.PROTECT_SALARY,
@@ -430,6 +437,7 @@ internal fun ChartsContent(
             ChartCardType.TOP_EXPENSE_CATEGORIES -> {
                 if (topExpenseCategories.isNotEmpty()) {
                     TopCategoriesCard(
+                        modifier = modifier,
                         title = stringResource(R.string.charts_top_expense_categories),
                         entries = topExpenseCategories,
                         maskMode = AmountMaskMode.NONE,
@@ -443,6 +451,7 @@ internal fun ChartsContent(
             ChartCardType.PAYMENT_TYPE_BREAKDOWN -> {
                 if (paymentBreakdownByLabel.isNotEmpty()) {
                     CategoryPieChartCard(
+                        modifier = modifier,
                         title = stringResource(R.string.charts_payment_breakdown_title),
                         data = paymentBreakdownByLabel,
                         maskMode = AmountMaskMode.NONE,
@@ -457,15 +466,15 @@ internal fun ChartsContent(
                         onShared = { onEvent(ChartEvent.LogChartSharedEvent) },
                         onCategorySelected = { paymentLabel, amount, color ->
                             onEvent(ChartEvent.LogChartItemClickedEvent("payment_breakdown", paymentLabel))
-                            selectedChartDetails =
-                                ChartDetailsData(
+                            onEvent(
+                                ChartEvent.SelectChartCategoryEvent(
                                     categoryName = paymentLabel,
                                     amount = amount,
-                                    percentage = 0,
                                     colorHex = color,
-                                    transactionCount = 0,
-                                    trend = TrendDirection.NEUTRAL,
-                                )
+                                    isExpense = true,
+                                    paymentType = paymentTypeByLabel[paymentLabel],
+                                ),
+                            )
                         },
                     )
                     if (showSpacer) VerticalSpacer(SpacingSize.MD)
@@ -475,6 +484,7 @@ internal fun ChartsContent(
             ChartCardType.MONTHLY_BAR_CHART -> {
                 if (chartData.monthlyData.isNotEmpty()) {
                     MonthlyBarChartCard(
+                        modifier = modifier,
                         data = chartData.monthlyData,
                         chartHeight = monthlyBarChartHeight,
                         zoomEnabled = zoomEnabled,
@@ -491,6 +501,7 @@ internal fun ChartsContent(
             ChartCardType.YEARLY_BAR_CHART -> {
                 if (chartData.yearlyData.isNotEmpty()) {
                     YearlyBarChartCard(
+                        modifier = modifier,
                         data = chartData.yearlyData,
                         chartHeight = yearlyBarChartHeight,
                         zoomEnabled = zoomEnabled,
@@ -529,10 +540,10 @@ internal fun ChartsContent(
                 selectedPreset = selectedPreset,
                 dateRange = dateRange,
                 dateFormat = dateFormat,
-                onPresetSelected = { index, preset ->
+                onPresetSelected = { index ->
                     selectedPreset = index
                     onEvent(ChartEvent.LogPresetFilterAppliedEvent)
-                    onPresetSelected(preset)
+                    onPresetSelected(index)
                 },
                 onShowFromPicker = { showFromPicker = true },
                 onShowToPicker = { showToPicker = true },
@@ -546,14 +557,13 @@ internal fun ChartsContent(
             // FASE 2: 2-column layout for expanded screens without fold
             if (isGridLayout) {
                 chartsCardOrder.chunked(2).forEach { pair ->
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(12.dp),
-                    ) {
+                    EqualHeightRow {
                         pair.forEach { cardType ->
-                            Box(modifier = Modifier.weight(1f)) {
-                                RenderChartCard(cardType, showSpacer = false)
-                            }
+                            RenderChartCard(
+                                cardType = cardType,
+                                showSpacer = false,
+                                modifier = equalHeightCell(),
+                            )
                         }
                         if (pair.size == 1) Spacer(modifier = Modifier.weight(1f))
                     }
@@ -583,7 +593,7 @@ internal fun ChartsContent(
     // Chart details bottom sheet for tap-to-details interaction
     ChartsDetailsBottomSheet(
         chartDetails = selectedChartDetails,
-        onDismiss = { selectedChartDetails = null },
+        onDismiss = { onEvent(ChartEvent.ClearChartSelectionEvent) },
     )
 
     // Date pickers
@@ -650,7 +660,7 @@ private fun PeriodFilterCard(
     selectedPreset: Int,
     dateRange: DateRange,
     dateFormat: SimpleDateFormat,
-    onPresetSelected: (Int, RangePreset) -> Unit,
+    onPresetSelected: (Int) -> Unit,
     onShowFromPicker: () -> Unit,
     onShowToPicker: () -> Unit,
 ) {
@@ -676,13 +686,13 @@ private fun PeriodFilterCard(
                         .horizontalScroll(rememberScrollState()),
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
             ) {
-                RangePreset.entries.forEachIndexed { index, preset ->
+                DateRangePreset.PRESETS.forEachIndexed { index, (labelRes, _) ->
                     FilterChip(
                         selected = selectedPreset == index,
-                        onClick = { onPresetSelected(index, preset) },
+                        onClick = { onPresetSelected(index) },
                         label = {
                             AppText(
-                                text = stringResource(preset.labelResId),
+                                text = stringResource(labelRes),
                                 style = MaterialTheme.typography.labelSmall,
                                 maxLines = 1,
                             )
@@ -812,6 +822,7 @@ private fun ChartsSummaryRow(
  */
 @Composable
 private fun CategoryPieChartCard(
+    modifier: Modifier = Modifier,
     title: String,
     data: Map<String, Double>,
     translateKeys: Boolean,
@@ -850,7 +861,7 @@ private fun CategoryPieChartCard(
         )
 
     Card(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = modifier.fillMaxWidth(),
         colors =
             CardDefaults.cardColors(
                 containerColor = chartCardContainerColor,
@@ -937,6 +948,7 @@ private fun CategoryPieChartCard(
  */
 @Composable
 private fun TopCategoriesCard(
+    modifier: Modifier = Modifier,
     title: String,
     entries: List<Pair<String, Double>>,
     fmt: CurrencyFormat,
@@ -946,7 +958,7 @@ private fun TopCategoriesCard(
     val total = entries.sumOf { abs(it.second) }
     val maskEnabled = LocalAmountsMasked.current
     Card(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = modifier.fillMaxWidth(),
         colors =
             CardDefaults.cardColors(
                 containerColor = chartCardContainerColor,
@@ -1031,6 +1043,7 @@ private fun TopCategoriesCard(
 
 @Composable
 private fun MonthlyBarChartCard(
+    modifier: Modifier = Modifier,
     data: List<MonthlyAmount>,
     chartHeight: Dp,
     zoomEnabled: Boolean,
@@ -1055,7 +1068,7 @@ private fun MonthlyBarChartCard(
         )
 
     Card(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = modifier.fillMaxWidth(),
         colors =
             CardDefaults.cardColors(
                 containerColor = chartCardContainerColor,
@@ -1133,6 +1146,7 @@ private fun MonthlyBarChartCard(
 
 @Composable
 private fun YearlyBarChartCard(
+    modifier: Modifier = Modifier,
     data: List<YearlyAmount>,
     chartHeight: Dp,
     zoomEnabled: Boolean,
@@ -1157,7 +1171,7 @@ private fun YearlyBarChartCard(
         )
 
     Card(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = modifier.fillMaxWidth(),
         colors =
             CardDefaults.cardColors(
                 containerColor = chartCardContainerColor,

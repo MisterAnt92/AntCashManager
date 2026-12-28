@@ -1,8 +1,10 @@
-package com.antcashmanager.domain.usecase
+package com.antcashmanager.domain.usecase.transaction
 
 import com.antcashmanager.domain.model.Transaction
 import com.antcashmanager.domain.model.TransactionType
 import com.antcashmanager.domain.usecase.base.UseCase
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.Dispatchers
 import kotlinx.datetime.Instant
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
@@ -11,7 +13,9 @@ import kotlinx.datetime.toLocalDateTime
  * Use case per la formattazione dei dati di una transazione per la condivisione.
  * Implementa la business logic di preparazione dei dati estendendo [UseCase].
  */
-public class ShareTransactionUseCase : UseCase<ShareTransactionUseCase.Params, String>() {
+public class ShareTransactionUseCase(
+    dispatcher: CoroutineDispatcher = Dispatchers.Default,
+) : UseCase<ShareTransactionUseCase.Params, String>(dispatcher) {
     public data class Params(
         val transaction: Transaction,
     )

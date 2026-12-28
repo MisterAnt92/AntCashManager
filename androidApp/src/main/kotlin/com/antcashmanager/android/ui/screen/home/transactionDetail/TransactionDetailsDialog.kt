@@ -163,7 +163,10 @@ private fun TransactionDetailsDialogContent(
 
                 // Payment Type
                 val isMealVouchers = transaction.paymentType == PaymentType.MEAL_VOUCHERS
-                val hasCashDifference = isMealVouchers && transaction.mealVoucherDifference > 0.001
+                val hasDifference = isMealVouchers && transaction.mealVoucherDifference > 0.001
+                // Righe storiche senza metodo salvato: contanti
+                val differenceIsElectronic =
+                    transaction.mealVoucherDifferencePaymentType == PaymentType.ELECTRONIC
 
                 TransactionDetailRow(
                     label = stringResource(R.string.transaction_details_payment_type),
@@ -172,10 +175,11 @@ private fun TransactionDetailsDialogContent(
                             PaymentType.ELECTRONIC -> stringResource(R.string.payment_type_electronic)
                             PaymentType.CASH -> stringResource(R.string.payment_type_cash)
                             PaymentType.MEAL_VOUCHERS -> {
-                                if (hasCashDifference) {
-                                    stringResource(R.string.payment_type_meal_vouchers_with_cash)
-                                } else {
-                                    stringResource(R.string.payment_type_meal_vouchers)
+                                when {
+                                    hasDifference && differenceIsElectronic ->
+                                        stringResource(R.string.payment_type_meal_vouchers_with_electronic)
+                                    hasDifference -> stringResource(R.string.payment_type_meal_vouchers_with_cash)
+                                    else -> stringResource(R.string.payment_type_meal_vouchers)
                                 }
                             }
                         },
@@ -195,7 +199,7 @@ private fun TransactionDetailsDialogContent(
                             value = "${String.format(Locale.US, "%.2f", voucherCoverage)}€",
                         )
                     }
-                    if (hasCashDifference) {
+                    if (hasDifference) {
                         TransactionDetailRow(
                             label = stringResource(R.string.add_transaction_meal_voucher_difference_paid),
                             value = "${String.format(Locale.US, "%.2f", transaction.mealVoucherDifference)}€",

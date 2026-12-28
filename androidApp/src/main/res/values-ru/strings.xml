@@ -425,6 +425,7 @@
     <string name="payment_type_cash">Наличные</string>
     <string name="payment_type_meal_vouchers">Чеки на еду</string>
     <string name="payment_type_meal_vouchers_with_cash">Талоны на питание + Наличные/Карта</string>
+    <string name="payment_type_meal_vouchers_with_electronic">Талоны на питание + Безналичные/Карта</string>
     <string name="transaction_details_meal_vouchers_covered">Покрыто талонами</string>
 
     <!-- Add Transaction Payment Type -->
@@ -440,6 +441,7 @@
     <string name="add_transaction_meal_voucher_count">Количество чеков</string>
     <string name="add_transaction_meal_voucher_subtotal">Сумма по чекам: %s€</string>
     <string name="add_transaction_meal_voucher_difference_paid">Доплата</string>
+    <string name="add_transaction_difference_payment_type">Способ доплаты</string>
     <string name="add_transaction_meal_voucher_difference">Доплата (наличные/карты/прочее)</string>
 
     <!-- Empty State -->
@@ -668,8 +670,13 @@
     <string name="chart_details_percentage">%d%% от всего</string>
     <string name="chart_details_amount">Сумма</string>
     <string name="chart_details_transactions">Транзакции</string>
-    <string name="chart_details_info_title">Информация о категории</string>
-    <string name="chart_details_info_description">Нажмите на любой сектор, чтобы увидеть больше деталей</string>
+    <string name="chart_details_average">Средняя за операцию</string>
+    <string name="chart_details_largest">Самая крупная операция</string>
+    <string name="chart_details_trend">Тренд</string>
+    <string name="chart_details_trend_no_previous">Нет данных за предыдущий период</string>
+    <string name="chart_details_trend_vs_previous">по сравнению с предыдущим периодом</string>
+    <string name="chart_details_recent_title">Последние операции</string>
+    <string name="chart_details_no_transactions">Нет операций за этот период</string>
     <string name="chart_trend_increasing">Тренд расходов: Растущий</string>
     <string name="chart_trend_decreasing">Тренд расходов: Снижающийся</string>
     <string name="chart_trend_stable">Тренд расходов: Стабильный</string>

@@ -281,6 +281,9 @@ class AddTransactionViewModel(
                 }
             }
 
+            is AddTransactionEvent.UpdateMealVoucherDifferencePaymentTypeEvent ->
+                _state.update { it.copy(mealVoucherDifferencePaymentType = event.paymentType) }
+
             is AddTransactionEvent.UpdateTimestampEvent -> _state.update { it.copy(timestamp = event.timestamp) }
             is AddTransactionEvent.SetRecurringEvent -> _state.update { it.copy(isRecurring = event.isRecurring) }
             is AddTransactionEvent.UpdateRecurrenceIntervalEvent -> {
@@ -432,6 +435,8 @@ class AddTransactionViewModel(
                 showPaymentTypeDialog = false,
                 mealVoucherCount = if (isSwitchingMealVoucherMode) "0" else currentState.mealVoucherCount,
                 mealVoucherDifference = if (isSwitchingMealVoucherMode) "0" else currentState.mealVoucherDifference,
+                mealVoucherDifferencePaymentType =
+                    if (isSwitchingMealVoucherMode) PaymentType.CASH else currentState.mealVoucherDifferencePaymentType,
                 amount = if (isSwitchingMealVoucherMode) "" else currentState.amount,
                 mealVoucherValue = newMealVoucherValue,
             )

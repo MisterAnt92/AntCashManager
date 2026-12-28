@@ -8,10 +8,10 @@ import io.mockk.mockk
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.runTest
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertTrue
-import org.junit.Before
-import org.junit.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
+import kotlin.test.BeforeTest
+import kotlin.test.Test
 import kotlin.test.assertIs
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -22,7 +22,7 @@ class ScanReceiptUseCaseMockkTest {
 
     private val sampleImageBytes = ByteArray(64) { it.toByte() }
 
-    @Before
+    @BeforeTest
     fun setup() {
         ocrService = mockk()
         useCase = ScanReceiptUseCase(ocrService = ocrService, dispatcher = testDispatcher)

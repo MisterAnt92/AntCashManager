@@ -1,9 +1,9 @@
-package com.antcashmanager.domain.util
+package com.antcashmanager.domain.receipt
 
 import com.antcashmanager.domain.model.PaymentType
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertTrue
-import org.junit.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
+import kotlin.test.Test
 
 /**
  * Test per [ReceiptTextParser] — parsing del testo grezzo degli scontrini.

@@ -9,11 +9,11 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
-import org.junit.Assert.assertTrue
-import org.junit.Before
-import org.junit.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
+import kotlin.test.BeforeTest
+import kotlin.test.Test
 
 /**
  * Test per [DeleteAllTransactionsUseCase] con dispatcher injection e cancellazione.
@@ -33,7 +33,7 @@ class DeleteAllTransactionsUseCaseTest {
             type = TransactionType.EXPENSE,
         )
 
-    @Before
+    @BeforeTest
     fun setup() {
         fakeRepo = FakeTransactionRepository()
         useCase = DeleteAllTransactionsUseCase(fakeRepo, testDispatcher)

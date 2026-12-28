@@ -16,6 +16,8 @@ public data class Transaction(
     public val paymentType: PaymentType = PaymentType.ELECTRONIC,
     public val mealVoucherCount: Int = 0,
     public val mealVoucherDifference: Double = 0.0,
+    /** Metodo con cui è stata pagata la differenza dei buoni: solo ELECTRONIC o CASH, `null` se assente o non applicabile. */
+    public val mealVoucherDifferencePaymentType: PaymentType? = null,
     public val categoryIcon: String = "",
     public val categoryColor: Long = 0xFF90A4AE,
 )
