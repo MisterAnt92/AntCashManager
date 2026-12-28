@@ -7,13 +7,13 @@ import com.antcashmanager.android.analytics.AnalyticsConstants.Params
 import com.antcashmanager.android.analytics.AnalyticsManager
 import com.antcashmanager.android.domain.usecase.widget.NotifyWidgetsTransactionsChangedUseCase
 import com.antcashmanager.android.ui.base.AndroidBaseViewModel
-import com.antcashmanager.domain.manager.ProfileManager
 import com.antcashmanager.domain.model.AppLanguage
 import com.antcashmanager.domain.model.AppTheme
 import com.antcashmanager.domain.model.TransactionDisplayType
 import com.antcashmanager.domain.repository.SettingsRepository
 import com.antcashmanager.domain.usecase.feedback.SendFeedbackEmailUseCase
 import com.antcashmanager.domain.usecase.profile.GetProfilesUseCase
+import com.antcashmanager.domain.usecase.profile.ObserveActiveProfileIdUseCase
 import com.antcashmanager.domain.usecase.settings.ImportDebugDataUseCase
 import com.antcashmanager.domain.usecase.settings.provider.SettingsUseCasesProvider
 import com.antcashmanager.domain.usecase.transaction.DeleteAllTransactionsUseCase
@@ -40,7 +40,7 @@ class SettingsViewModel(
     private val sendFeedbackEmailUseCase: SendFeedbackEmailUseCase,
     private val importDebugDataUseCase: ImportDebugDataUseCase,
     private val getProfilesUseCase: GetProfilesUseCase,
-    profileManager: ProfileManager,
+    private val observeActiveProfileIdUseCase: ObserveActiveProfileIdUseCase,
     private val analyticsManager: AnalyticsManager,
 ) : AndroidBaseViewModel<SettingEvent, SettingsState>(SettingsState()) {
     // Convenience properties for readability (delegate to provider)
@@ -298,8 +298,9 @@ class SettingsViewModel(
     init {
         combine(
             getProfilesUseCase(),
-            profileManager.activeProfileId,
-        ) { profilesResult, activeId ->
+            observeActiveProfileIdUseCase(),
+        ) { profilesResult, activeIdResult ->
+            val activeId = activeIdResult.getOrNull()
             profilesResult.getOrNull()?.firstOrNull { it.id == activeId }?.name ?: ""
         }.onEach { name ->
             _activeProfileName.value = name

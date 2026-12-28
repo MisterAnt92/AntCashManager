@@ -258,7 +258,7 @@ val presentationModule =
                 sendFeedbackEmailUseCase = get(),
                 importDebugDataUseCase = get(),
                 getProfilesUseCase = get(),
-                profileManager = get(),
+                observeActiveProfileIdUseCase = get(),
                 analyticsManager = get(),
             )
         }

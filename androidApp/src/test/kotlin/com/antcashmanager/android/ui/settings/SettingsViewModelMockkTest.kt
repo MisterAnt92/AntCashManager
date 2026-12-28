@@ -8,6 +8,7 @@ import com.antcashmanager.domain.model.AppTheme
 import com.antcashmanager.domain.service.WidgetUpdateNotifier
 import com.antcashmanager.android.domain.usecase.widget.NotifyWidgetsTransactionsChangedUseCase
 import com.antcashmanager.domain.usecase.feedback.SendFeedbackEmailUseCase
+import com.antcashmanager.domain.usecase.profile.ObserveActiveProfileIdUseCase
 import com.antcashmanager.domain.usecase.settings.GetSettingUseCase
 import com.antcashmanager.domain.usecase.settings.ImportDebugDataUseCase
 import com.antcashmanager.domain.usecase.settings.ResetAllPreferencesUseCase
@@ -246,7 +247,7 @@ class SettingsViewModelMockkTest : BaseUnitTest() {
 
         return SettingsViewModel(
             getProfilesUseCase = mockk(relaxed = true),
-            profileManager = mockk(relaxed = true),
+            observeActiveProfileIdUseCase = ObserveActiveProfileIdUseCase(profileManager = mockk(relaxed = true)),
             settingsUseCases = settingsUseCasesProvider,
             settingsRepository =
                 mockk(relaxed = true) {
