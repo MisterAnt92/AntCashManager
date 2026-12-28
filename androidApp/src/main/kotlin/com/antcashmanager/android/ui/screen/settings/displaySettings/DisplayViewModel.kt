@@ -242,6 +242,7 @@ class DisplayViewModel(
             is DisplayEvent.SetWidgetBackgroundColorEvent -> setWidgetBackgroundColor(event.color)
             is DisplayEvent.SetWidgetOpacityEvent -> setWidgetOpacity(event.opacity)
             is DisplayEvent.SetUseDynamicColorEvent -> setUseDynamicColor(event.value)
+            DisplayEvent.ResetAllPreferencesEvent -> resetAllPreferences()
             is DisplayEvent.RetryLastOperationEvent -> logInfo("Retry requested")
         }
     }
@@ -442,7 +443,7 @@ class DisplayViewModel(
     /**
      * Ripristina tutte le preferenze ai valori di default.
      */
-    fun resetAllPreferences() =
+    private fun resetAllPreferences() =
         updatePreference(
             logMsg = "Resetting all preferences",
             action = { settingsRepository.resetAllPreferences() },

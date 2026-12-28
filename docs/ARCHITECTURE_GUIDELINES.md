@@ -148,72 +148,36 @@ class SendFeedbackEmailUseCase {
 ```kotlin
 package com.antcashmanager.android.ui.screen.yourfeature
 
-import androidx.lifecycle.ViewModel
-import androidx.lifecycle.viewModelScope
-import co.touchlab.kermit.Logger
-import kotlinx.coroutines.flow.*
-import kotlinx.coroutines.launch
+import com.antcashmanager.android.ui.base.AndroidBaseViewModel
+import kotlinx.coroutines.flow.update
 
+/**
+ * Template ViewModel conforme ad AGENTS.md §7.
+ * - Estende [AndroidBaseViewModel] (in `androidApp/ui/base`), che fornisce `_state` (protected),
+ *   il canale eventi, il logging Kermit e `handleError`.
+ * - Espone solo `state` e l'ingresso `emitEvent`; la logica vive in metodi privati.
+ */
 class YourFeatureViewModel(
     private val yourUseCase: YourFeatureUseCase,
-    private val repository: YourRepository,
-) : ViewModel() {
+) : AndroidBaseViewModel<YourFeatureEvent, YourFeatureState>(YourFeatureState()) {
 
-    companion object {
-        private const val TAG = "YourFeatureViewModel"
-        private const val SHARING_TIMEOUT = 5_000L
-        private const val DEFAULT_VALUE = ""
-    }
-
-    // State management con StateFlow
-    private val _state = MutableStateFlow(YourFeatureState())
-    val state: StateFlow<YourFeatureState> = _state.asStateFlow()
-
-    // Alternative: Combine multiple flows
-    val combinedState: StateFlow<YourFeatureState> = combine(
-        repository.getData1(),
-        repository.getData2(),
-    ) { data1, data2 ->
-        YourFeatureState(
-            data1 = data1,
-            data2 = data2,
-        )
-    }.stateIn(
-        viewModelScope,
-        SharingStarted.WhileSubscribed(SHARING_TIMEOUT),
-        YourFeatureState()
-    )
-
-    // Public methods for UI actions
-    fun performAction(param: String) {
-        Logger.d(TAG) { "Performing action with param: $param" }
-        viewModelScope.launch {
-            try {
-                _state.update { it.copy(isLoading = true) }
-                yourUseCase(param).collect { result ->
-                    _state.update {
-                        it.copy(
-                            isLoading = false,
-                            data = result,
-                            error = null,
-                        )
-                    }
-                }
-            } catch (e: Exception) {
-                Logger.e(TAG, e) { "Error performing action" }
-                _state.update {
-                    it.copy(
-                        isLoading = false,
-                        error = e.message,
-                    )
-                }
-            }
+    override fun handleEvent(event: YourFeatureEvent) {
+        when (event) {
+            is YourFeatureEvent.PerformAction -> performAction(event.param)
         }
     }
 
-    private fun updatePreference(logMsg: String, action: suspend () -> Unit) {
-        Logger.d(TAG) { logMsg }
-        viewModelScope.launch { action() }
+    private fun performAction(param: String) {
+        launchCancelling {
+            _state.update { it.copy(isLoading = true) }
+            val result =
+                yourUseCase(param).handleError { error ->
+                    _state.update { it.copy(isLoading = false, errorState = error) }
+                }
+            if (result != null) {
+                _state.update { it.copy(isLoading = false, data = result, errorState = null) }
+            }
+        }
     }
 }
 ```

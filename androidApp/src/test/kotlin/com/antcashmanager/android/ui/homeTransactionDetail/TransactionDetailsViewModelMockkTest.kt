@@ -1,14 +1,18 @@
 package com.antcashmanager.android.ui.homeTransactionDetail
 
 import com.antcashmanager.android.BaseUnitTest
+import com.antcashmanager.android.ui.screen.home.transactionDetail.TransactionDetailsEvent
 import com.antcashmanager.android.ui.screen.home.transactionDetail.TransactionDetailsViewModel
 import com.antcashmanager.domain.model.Transaction
 import com.antcashmanager.domain.model.TransactionType
 import com.antcashmanager.domain.usecase.ShareTransactionUseCase
 import io.mockk.coEvery
 import io.mockk.mockk
-import io.mockk.verify
+import kotlinx.coroutines.flow.toList
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.advanceUntilIdle
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 
@@ -35,44 +39,50 @@ class TransactionDetailsViewModelMockkTest : BaseUnitTest() {
     }
 
     @Test
-    fun shareTransaction_shouldDeliverFormattedText_whenTransactionIsExpense() =
+    fun shareTransactionEvent_shouldEmitFormattedText_whenTransactionIsExpense() =
         runViewModelTest {
             coEvery {
                 shareTransactionUseCase(ShareTransactionUseCase.Params(expenseTransaction))
             } returns Result.success("formatted expense")
-            val onShareText = mockk<(String) -> Unit>(relaxed = true)
+            val shared = mutableListOf<String>()
+            val collector = launch { viewModel.shareText.toList(shared) }
 
-            viewModel.shareTransaction(expenseTransaction, onShareText)
+            viewModel.emitEvent(TransactionDetailsEvent.ShareTransactionEvent(expenseTransaction))
             advanceUntilIdle()
 
-            verify(exactly = 1) { onShareText("formatted expense") }
+            assertEquals(listOf("formatted expense"), shared)
+            collector.cancel()
         }
 
     @Test
-    fun shareTransaction_shouldDeliverFormattedText_whenTransactionIsIncome() =
+    fun shareTransactionEvent_shouldEmitFormattedText_whenTransactionIsIncome() =
         runViewModelTest {
             coEvery {
                 shareTransactionUseCase(ShareTransactionUseCase.Params(incomeTransaction))
             } returns Result.success("formatted income")
-            val onShareText = mockk<(String) -> Unit>(relaxed = true)
+            val shared = mutableListOf<String>()
+            val collector = launch { viewModel.shareText.toList(shared) }
 
-            viewModel.shareTransaction(incomeTransaction, onShareText)
+            viewModel.emitEvent(TransactionDetailsEvent.ShareTransactionEvent(incomeTransaction))
             advanceUntilIdle()
 
-            verify(exactly = 1) { onShareText("formatted income") }
+            assertEquals(listOf("formatted income"), shared)
+            collector.cancel()
         }
 
     @Test
-    fun shareTransaction_shouldNotDeliverText_whenFormattingFails() =
+    fun shareTransactionEvent_shouldEmitNothing_whenFormattingFails() =
         runViewModelTest {
             coEvery {
                 shareTransactionUseCase(ShareTransactionUseCase.Params(expenseTransaction))
             } returns Result.failure(IllegalStateException("format error"))
-            val onShareText = mockk<(String) -> Unit>(relaxed = true)
+            val shared = mutableListOf<String>()
+            val collector = launch { viewModel.shareText.toList(shared) }
 
-            viewModel.shareTransaction(expenseTransaction, onShareText)
+            viewModel.emitEvent(TransactionDetailsEvent.ShareTransactionEvent(expenseTransaction))
             advanceUntilIdle()
 
-            verify(exactly = 0) { onShareText(any()) }
+            assertTrue(shared.isEmpty())
+            collector.cancel()
         }
 }

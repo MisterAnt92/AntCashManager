@@ -198,7 +198,7 @@ I preset sono indici interi definiti in `DateRangePreset`:
 al momento del filtraggio (non memorizzati come timestamp fissi). `HomeViewModel.filteredTransactionsFlow`
 lo fa correttamente: rileggi quel pattern prima di clonarlo.
 
-`setDateRange(from, to)` normalizza sempre: `normalizedFrom = min(from, to)`, `normalizedTo = max(from, to)`.
+`ChartEvent.SetDateRangeEvent(from, to)` normalizza sempre (il metodo `setDateRange` è privato): `normalizedFrom = min(from, to)`, `normalizedTo = max(from, to)`.
 
 ---
 

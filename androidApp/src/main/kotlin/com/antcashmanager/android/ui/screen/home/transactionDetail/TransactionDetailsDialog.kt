@@ -20,6 +20,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -56,12 +57,17 @@ fun TransactionDetailsDialog(
     onDismiss: () -> Unit,
 ) {
     val viewModel: TransactionDetailsViewModel = koinViewModel()
+    val context = LocalContext.current
+
+    LaunchedEffect(viewModel) {
+        viewModel.shareText.collect { shareText -> startShareChooser(context, shareText) }
+    }
 
     TransactionDetailsDialogContent(
         transaction = transaction,
         onDismiss = onDismiss,
-        onShareTransaction = { tx, context ->
-            viewModel.shareTransaction(tx) { shareText -> startShareChooser(context, shareText) }
+        onShareTransaction = { tx, _ ->
+            viewModel.emitEvent(TransactionDetailsEvent.ShareTransactionEvent(tx))
         },
     )
 }

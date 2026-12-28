@@ -1321,7 +1321,8 @@ class AddTransactionViewModelTest : BaseUnitTest() {
             viewModel.emitEvent(AddTransactionEvent.UpdateAmountEvent("10"))
             testDispatcher.scheduler.advanceUntilIdle()
 
-            viewModel.reset()
+            viewModel.emitEvent(AddTransactionEvent.CancelEvent)
+            testDispatcher.scheduler.advanceUntilIdle()
 
             val state = viewModel.state.value
             assertEquals("Title should be empty", "", state.title)

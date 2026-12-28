@@ -7,8 +7,8 @@ import kotlinx.coroutines.Dispatchers
  * Variante di [UseCase] per logica senza parametri di input.
  *
  * Aggiunge un membro `invoke()` senza argomenti, delegato a `invoke(Unit)` della superclasse.
- * Questa è una classe concreta (non astratta) perché il membro `invoke()` è sufficiente per i
- * test: MockK può stubbarlo con `coEvery { useCase() }` (non è possibile con un'extension function).
+ * È una classe astratta come [UseCase]: il membro `invoke()` senza argomenti è sufficiente per
+ * i test, perché MockK può stubbarlo con `coEvery { useCase() }`.
  *
  * @param R Tipo del valore di successo racchiuso nel [Result] restituito da [invoke]
  * @param dispatcher Dispatcher su cui viene eseguita la logica. Default [Dispatchers.Default].

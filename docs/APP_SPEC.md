@@ -1,6 +1,6 @@
 # AntCashManager — App Spec
 
-## Versione corrente: v1.9.7  
+## Versione corrente: v1.9.5  
 _Aggiornato: 2026-12-10_
 
 ---

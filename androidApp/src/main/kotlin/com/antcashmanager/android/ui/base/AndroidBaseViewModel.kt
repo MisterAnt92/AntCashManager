@@ -17,6 +17,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.receiveAsFlow
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 
 /**
@@ -70,7 +71,10 @@ abstract class AndroidBaseViewModel<E : UIEvent, S : UIState>(
                 try {
                     handleEvent(event)
                 } catch (e: CancellationException) {
-                    throw e
+                    // Rilancia solo se lo scope è davvero cancellato; una cancellazione
+                    // interna all'handler non deve fermare il consumer degli eventi successivi.
+                    if (!isActive) throw e
+                    logWarn("Event[${event.id}] cancelled inside handler: ${e.message}")
                 } catch (e: Exception) {
                     logError("Event[${event.id}] handling failed: ${e.message}", e)
                     trackCrash(e)

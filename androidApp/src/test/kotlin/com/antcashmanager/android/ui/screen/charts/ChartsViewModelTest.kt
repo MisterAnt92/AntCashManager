@@ -1,5 +1,6 @@
 package com.antcashmanager.android.ui.screen.charts
 
+import com.antcashmanager.android.ui.screen.charts.ChartEvent
 import com.antcashmanager.android.BaseUnitTest
 import com.antcashmanager.android.analytics.tracker.PerformanceTracker
 import com.antcashmanager.android.analytics.tracker.SegmentationTracker
@@ -129,7 +130,7 @@ class ChartsViewModelTest : BaseUnitTest() {
                     viewModel.chartData.collect { }
                 }
 
-            viewModel.setDateRange(jan1 - 86_400_000L, jan3 + 86_400_000L)
+            viewModel.emitEvent(ChartEvent.SetDateRangeEvent(jan1 - 86_400_000L, jan3 + 86_400_000L))
             advanceUntilIdle()
 
             val chartData = viewModel.chartData.value
@@ -183,7 +184,7 @@ class ChartsViewModelTest : BaseUnitTest() {
             cal.set(2024, 0, 10, 23, 59, 59)
             val endDate = cal.timeInMillis
 
-            viewModel.setDateRange(startDate, endDate)
+            viewModel.emitEvent(ChartEvent.SetDateRangeEvent(startDate, endDate))
             advanceUntilIdle()
 
             val chartData = viewModel.chartData.value
@@ -239,7 +240,7 @@ class ChartsViewModelTest : BaseUnitTest() {
             cal.set(2024, 0, 10, 23, 59, 59)
             val endDate = cal.timeInMillis
 
-            viewModel.setDateRange(startDate, endDate)
+            viewModel.emitEvent(ChartEvent.SetDateRangeEvent(startDate, endDate))
             advanceUntilIdle()
 
             val chartData = viewModel.chartData.value
@@ -280,7 +281,7 @@ class ChartsViewModelTest : BaseUnitTest() {
                     viewModel.chartData.collect { }
                 }
 
-            viewModel.setDateRange(date1 - 86_400_000L, date1 + 86_400_000L)
+            viewModel.emitEvent(ChartEvent.SetDateRangeEvent(date1 - 86_400_000L, date1 + 86_400_000L))
             advanceUntilIdle()
 
             val chartData = viewModel.chartData.value
@@ -319,7 +320,7 @@ class ChartsViewModelTest : BaseUnitTest() {
 
             // 7-day window: prev period = [now-14d, now-7d], curr = [now-7d, now]
             val from = now - 86_400_000L * 7
-            viewModel.setDateRange(from, now)
+            viewModel.emitEvent(ChartEvent.SetDateRangeEvent(from, now))
             advanceUntilIdle()
 
             val data = viewModel.chartData.value

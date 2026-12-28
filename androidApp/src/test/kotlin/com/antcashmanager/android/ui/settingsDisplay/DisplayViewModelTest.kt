@@ -193,7 +193,7 @@ class DisplayViewModelTest : BaseUnitTest() {
             viewModel.emitEvent(DisplayEvent.SetThousandsSeparatorEvent(","))
             advanceUntilIdle()
 
-            viewModel.resetAllPreferences()
+            viewModel.emitEvent(DisplayEvent.ResetAllPreferencesEvent)
             advanceUntilIdle()
 
             assertEquals("€", viewModel.currencySymbol.value)

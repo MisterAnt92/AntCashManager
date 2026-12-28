@@ -15,7 +15,7 @@ package com.antcashmanager.domain.usecase.settings
  * ```kotlin
  * class SettingsViewModel(
  *     private val settingsUseCases: SettingsUseCasesProvider,
- * ) : BaseViewModel<None>() {
+ * ) : AndroidBaseViewModel<SettingEvent, SettingsState>(SettingsState()) {
  *     // Use: settingsUseCases.getTheme, settingsUseCases.setTheme, etc.
  * }
  * ```

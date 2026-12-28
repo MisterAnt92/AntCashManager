@@ -105,7 +105,7 @@ Ottimizza l'efficienza, la qualità e la manutenibilità del codice seguendo Cle
 
 ## 7. Performance & Sicurezza
 - Minimizza allocazioni in hot path.
-- Proteggi dati sensibili (EncryptedSharedPreferences).
+- Proteggi dati sensibili (token cifrati AES-256-GCM con Android Keystore).
 - Evita memory leak: ViewModel non deve mantenere riferimenti a Context.
 
 ---

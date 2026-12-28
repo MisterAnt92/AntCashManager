@@ -6,6 +6,8 @@ import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.emitAll
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 
@@ -45,7 +47,7 @@ public abstract class ObservableUseCase<in P, R>(
      * `final`: le subclass implementano SOLO [execute], mai [invoke].
      */
     public operator fun invoke(params: P): Flow<Result<R>> =
-        execute(params)
+        flow { emitAll(execute(params)) }
             .map { Result.success(it) }
             .catch { throwable ->
                 if (throwable is CancellationException) throw throwable

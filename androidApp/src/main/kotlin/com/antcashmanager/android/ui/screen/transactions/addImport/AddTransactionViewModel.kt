@@ -175,10 +175,11 @@ class AddTransactionViewModel(
                         currentStateProvider = { _state.value },
                     )
                     .onSuccess { newState ->
-                        _state.value =
+                        _state.update {
                             newState.copy(
                                 currentStep = AddTransactionStep.DETAILS,
                             )
+                        }
                         logDebug("Transaction loaded: ${newState.title}, category: ${newState.selectedCategory?.name}")
                     }.onFailure { error ->
                         if (error is CancellationException) throw error
@@ -329,7 +330,7 @@ class AddTransactionViewModel(
 
             is AddTransactionEvent.DismissDatePickerEvent -> _state.update { it.copy(showDatePicker = false) }
             is AddTransactionEvent.SubmitEvent -> submitTransaction()
-            is AddTransactionEvent.CancelEvent -> _state.value = AddTransactionState()
+            is AddTransactionEvent.CancelEvent -> _state.update { AddTransactionState() }
             is AddTransactionEvent.ShowDeleteConfirmDialogEvent ->
                 _state.update {
                     it.copy(
@@ -590,10 +591,5 @@ class AddTransactionViewModel(
                 }
             }
         }
-    }
-
-    fun reset() {
-        logDebug("Resetting state")
-        _state.value = AddTransactionState()
     }
 }

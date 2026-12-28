@@ -238,7 +238,7 @@ class ReceiptScanViewModelTest : BaseUnitTest() {
         runViewModelTest {
             advanceUntilIdle()
             // receiptData è null nello stato iniziale
-            viewModel.saveTransaction()
+            viewModel.emitEvent(ReceiptScanEvent.SaveTransactionEvent)
             advanceUntilIdle()
 
             assertNotNull(viewModel.state.value.error)
@@ -249,11 +249,12 @@ class ReceiptScanViewModelTest : BaseUnitTest() {
     @Test
     fun clearError_shouldSetErrorToNull() =
         runViewModelTest {
-            viewModel.saveTransaction() // produce un errore (no receiptData)
+            viewModel.emitEvent(ReceiptScanEvent.SaveTransactionEvent) // produce un errore (no receiptData)
             advanceUntilIdle()
             assertNotNull(viewModel.state.value.error)
 
-            viewModel.clearError()
+            viewModel.emitEvent(ReceiptScanEvent.ClearErrorEvent)
+            advanceUntilIdle()
             assertNull(viewModel.state.value.error)
         }
 }

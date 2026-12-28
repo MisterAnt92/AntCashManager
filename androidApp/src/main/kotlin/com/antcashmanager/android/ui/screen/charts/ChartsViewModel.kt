@@ -234,7 +234,7 @@ class ChartsViewModel(
         }
     }
 
-    fun setDateRange(
+    private fun setDateRange(
         from: Long,
         to: Long,
     ) {

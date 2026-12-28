@@ -56,6 +56,8 @@ class ReceiptScanViewModel(
     override fun handleEvent(event: ReceiptScanEvent) {
         logDebug("Event: $event")
         when (event) {
+            ReceiptScanEvent.SaveTransactionEvent -> saveTransaction()
+            ReceiptScanEvent.ClearErrorEvent -> clearError()
             is ReceiptScanEvent.ScanReceiptEvent -> scanReceipt(event.imageBytes)
             is ReceiptScanEvent.UpdateTitleEvent -> updateTitle(event.title)
             is ReceiptScanEvent.UpdatePayeeEvent -> updatePayee(event.payee)
@@ -226,7 +228,7 @@ class ReceiptScanViewModel(
      * Salva la transazione con i dati revisionati dall'utente.
      * Richiede che una categoria sia selezionata e l'importo > 0.
      */
-    fun saveTransaction() {
+    private fun saveTransaction() {
         val current = _state.value
         val receipt =
             current.receiptData ?: run {
@@ -289,7 +291,7 @@ class ReceiptScanViewModel(
     }
 
     /** Azzera l'errore corrente. */
-    fun clearError() = _state.update { it.copy(error = null) }
+    private fun clearError() = _state.update { it.copy(error = null) }
 
     // ── Private ───────────────────────────────────────────────────────────────
 

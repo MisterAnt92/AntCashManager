@@ -53,7 +53,7 @@ Flavors: `full` / `lite` (dimension `variant`). Use `Full` in task names.
 
 ## 6. UseCase (domain)
 
-Base classes in `shared/commonMain/.../domain/usecase/base/`:
+Base classes in `architectureModule/src/main/kotlin/.../domain/usecase/base/`:
 
 | Params | Flow | Base class | Implement |
 |---|---|---|---|
@@ -70,11 +70,11 @@ Base classes in `shared/commonMain/.../domain/usecase/base/`:
 
 ## 7. ViewModel — UDF (presentation)
 
-All ViewModels extend `AndroidBaseViewModel<E, S>` from `:architectureModule` (`E` = `<Feature>Event : UIEvent`, `S` = `<Feature>State : UIState`).
+All ViewModels extend `AndroidBaseViewModel<E, S>` from `androidApp/src/main/kotlin/.../android/ui/base/` (`E` = `<Feature>Event : UIEvent`, `S` = `<Feature>State : UIState`). `UIEvent`/`UIState` come from `:architectureModule`.
 
 - **Public entry point: `emitEvent(event: E)`** (final, non-suspend, thread-safe). Enqueues into `Channel<E>`.
 - **Internal routing: `override fun handleEvent(event: E)`** — implement with a `when` that delegates to **private** methods. No other public mutators.
-- State: one `private val _state = MutableStateFlow(<Feature>State())`, exposed as `val state: StateFlow<...>`; update with `_state.update { it.copy(...) }`. Reactive sources: `combine(...)` + `stateIn(viewModelScope, WhileSubscribed(5_000), default)`.
+- State: `_state` is a `protected MutableStateFlow` declared in the base class; the ViewModel exposes `val state: StateFlow<...>` and updates it with `_state.update { it.copy(...) }` only (never `_state.value = ...`). Reactive sources: `combine(...)` + `stateIn(viewModelScope, WhileSubscribed(5_000), default)`. A ViewModel that overrides `state` this way (e.g. `DisplayViewModel`, `SettingsViewModel`, `TransactionsViewModel`, `NavSettingsViewModel`) does **not** write to `_state`: its `_state` stays unused.
 - Results: `useCase(p).handleError { err -> _state.update { it.copy(errorState = err) } }` (returns value or `null`). For `Flow<Result<R>>`: `.onSuccess { } .onFailure { if (it is CancellationException) throw it; logError(...) }`.
 - Logging: `logDebug/logInfo/logWarn/logError` from the base (tag is automatic). Never `Log`, `println`, or a manual `TAG`.
 - Dependencies: business data through **UseCases**. **Documented exception:** `SettingsRepository` may be injected directly **only** to read preference flows / write preferences in `viewModelScope.launch`. No other repository in a ViewModel. No `Context`.

@@ -166,7 +166,7 @@ fun DisplayScreen(navController: NavController) {
         onWidgetOpacityChanged = { viewModel.emitEvent(DisplayEvent.SetWidgetOpacityEvent(it)) },
         useDynamicColor = useDynamicColor,
         onUseDynamicColorChanged = { viewModel.emitEvent(DisplayEvent.SetUseDynamicColorEvent(it)) },
-        onResetAllPreferences = { viewModel.resetAllPreferences() },
+        onResetAllPreferences = { viewModel.emitEvent(DisplayEvent.ResetAllPreferencesEvent) },
         onNavigateBack = { navController.popBackStack() },
     )
 }

@@ -113,8 +113,8 @@ fun ReceiptScanScreen(
         onShowPaymentTypeDialog = { viewModel.emitEvent(ReceiptScanEvent.ShowPaymentTypeDialogEvent) },
         onDismissPaymentTypeDialog = { viewModel.emitEvent(ReceiptScanEvent.DismissPaymentTypeDialogEvent) },
         onRetry = { viewModel.emitEvent(ReceiptScanEvent.RetryCaptureEvent) },
-        onSave = viewModel::saveTransaction,
-        onClearError = viewModel::clearError,
+        onSave = { viewModel.emitEvent(ReceiptScanEvent.SaveTransactionEvent) },
+        onClearError = { viewModel.emitEvent(ReceiptScanEvent.ClearErrorEvent) },
         onNavigateBack = { navController?.popBackStack() },
         modifier = modifier,
     )
