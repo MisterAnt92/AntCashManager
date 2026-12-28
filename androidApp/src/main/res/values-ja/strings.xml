@@ -195,6 +195,10 @@
     <string name="settings_theme_light">ライト</string>
     <string name="settings_theme_dark">ダーク</string>
     <string name="settings_theme_system">システム設定</string>
+    <string name="settings_theme_light_desc">明るい背景、オレンジのパレット</string>
+    <string name="settings_theme_dark_desc">暗い背景、オレンジのパレット</string>
+    <string name="settings_theme_system_desc">端末のライト／ダークモードに従う</string>
+    <string name="settings_theme_anna_desc">収入は緑、支出は赤</string>
     <string name="settings_language">言語</string>
     <string name="settings_display">表示</string>
     <string name="settings_display_subtitle">通貨、書式、支払いタイプ、表示設定をカスタマイズ</string>

@@ -1,7 +1,15 @@
 package com.antcashmanager.android.ui.screen.settings.view
 
 import android.content.res.Configuration
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -18,6 +26,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -28,7 +39,10 @@ import com.antcashmanager.android.R
 import com.antcashmanager.android.ui.components.dialog.AppHelpDialog
 import com.antcashmanager.android.ui.components.dialog.HelpDialogFeatureSpec
 import com.antcashmanager.android.ui.components.text.AppText
+import com.antcashmanager.android.ui.mapper.descriptionRes
+import com.antcashmanager.android.ui.mapper.labelRes
 import com.antcashmanager.android.ui.theme.AntCashManagerTheme
+import com.antcashmanager.android.ui.theme.swatchColors
 import com.antcashmanager.domain.model.AppLanguage
 import com.antcashmanager.domain.model.AppTheme
 
@@ -38,6 +52,7 @@ fun ThemeSelectionDialog(
     onThemeSelected: (AppTheme) -> Unit,
     onDismiss: () -> Unit,
 ) {
+    val systemDark = isSystemInDarkTheme()
     AlertDialog(
         onDismissRequest = onDismiss,
         icon = { Icon(imageVector = Icons.Default.Palette, contentDescription = null) },
@@ -45,35 +60,15 @@ fun ThemeSelectionDialog(
         text = {
             Column(
                 modifier = Modifier.padding(top = 12.dp),
-                verticalArrangement =
-                    androidx.compose.foundation.layout.Arrangement
-                        .spacedBy(12.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 AppTheme.entries.forEach { theme ->
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        modifier =
-                            Modifier
-                                .fillMaxWidth()
-                                .clickable { onThemeSelected(theme) },
-                    ) {
-                        RadioButton(
-                            selected = currentTheme == theme,
-                            onClick = { onThemeSelected(theme) },
-                        )
-                        AppText(
-                            text =
-                                stringResource(
-                                    when (theme) {
-                                        AppTheme.LIGHT -> R.string.settings_theme_light
-                                        AppTheme.DARK -> R.string.settings_theme_dark
-                                        AppTheme.SYSTEM -> R.string.settings_theme_system
-                                        AppTheme.ANNA -> R.string.settings_theme_anna
-                                    },
-                                ),
-                            modifier = Modifier.padding(start = 8.dp),
-                        )
-                    }
+                    ThemeOptionRow(
+                        theme = theme,
+                        selected = currentTheme == theme,
+                        swatches = theme.swatchColors(darkTheme = systemDark),
+                        onClick = { onThemeSelected(theme) },
+                    )
                 }
             }
         },
@@ -83,6 +78,64 @@ fun ThemeSelectionDialog(
             }
         },
     )
+}
+
+/**
+ * Riga di scelta del tema: radio, nome e descrizione, e tre pallini con la palette del tema.
+ * L'intera riga è selezionabile (ruolo RadioButton per l'accessibilità).
+ */
+@Composable
+private fun ThemeOptionRow(
+    theme: AppTheme,
+    selected: Boolean,
+    swatches: List<Color>,
+    onClick: () -> Unit,
+) {
+    val container = if (selected) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent
+    Row(
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(12.dp))
+                .background(container)
+                .selectable(selected = selected, role = Role.RadioButton, onClick = onClick)
+                .padding(horizontal = 12.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        RadioButton(selected = selected, onClick = null)
+        Column(modifier = Modifier.weight(1f).padding(start = 8.dp)) {
+            AppText(
+                text = stringResource(theme.labelRes()),
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.SemiBold,
+                color =
+                    if (selected) {
+                        MaterialTheme.colorScheme.onSecondaryContainer
+                    } else {
+                        MaterialTheme.colorScheme.onSurface
+                    },
+            )
+            AppText(
+                text = stringResource(theme.descriptionRes()),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        Row(
+            modifier = Modifier.padding(start = 8.dp),
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            swatches.forEach { color ->
+                Box(
+                    modifier =
+                        Modifier
+                            .size(16.dp)
+                            .clip(CircleShape)
+                            .background(color),
+                )
+            }
+        }
+    }
 }
 
 @Composable
@@ -371,5 +424,44 @@ private fun HelpDialogDarkPreview() {
 private fun HelpDialogLargeTextPreview() {
     AntCashManagerTheme(dynamicColor = false) {
         HelpDialog(onDismiss = {})
+    }
+}
+
+@Preview(showBackground = true, name = "ThemeOptionRow - Light")
+@Composable
+private fun ThemeOptionRowPreviewLight() {
+    AntCashManagerTheme(dynamicColor = false) {
+        ThemeOptionRow(
+            theme = AppTheme.ANNA,
+            selected = true,
+            swatches = AppTheme.ANNA.swatchColors(darkTheme = false),
+            onClick = {},
+        )
+    }
+}
+
+@Preview(showBackground = true, name = "ThemeOptionRow - Dark", uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Composable
+private fun ThemeOptionRowPreviewDark() {
+    AntCashManagerTheme(darkTheme = true, dynamicColor = false) {
+        ThemeOptionRow(
+            theme = AppTheme.LIGHT,
+            selected = false,
+            swatches = AppTheme.LIGHT.swatchColors(darkTheme = true),
+            onClick = {},
+        )
+    }
+}
+
+@Preview(showBackground = true, name = "ThemeOptionRow - 2x font", fontScale = 2.0f)
+@Composable
+private fun ThemeOptionRowPreviewLargeFont() {
+    AntCashManagerTheme(dynamicColor = false) {
+        ThemeOptionRow(
+            theme = AppTheme.SYSTEM,
+            selected = true,
+            swatches = AppTheme.SYSTEM.swatchColors(darkTheme = false),
+            onClick = {},
+        )
     }
 }

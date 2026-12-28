@@ -488,7 +488,7 @@ public class SettingsRepositoryImpl(
     }
 
     override fun getUseDynamicColor(): Flow<Boolean> =
-        activeProfileStore.flatMapLatest { it.data.map { p -> p[useDynamicColorKey] ?: true } }
+        activeProfileStore.flatMapLatest { it.data.map { p -> p[useDynamicColorKey] ?: false } }
 
     override suspend fun setUseDynamicColor(value: Boolean) {
         profileStore(pid).edit { it[useDynamicColorKey] = value }

@@ -21,6 +21,7 @@ import android.app.Activity
 import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Shapes
 import androidx.compose.material3.darkColorScheme
@@ -36,161 +37,109 @@ import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.dp
 import androidx.core.view.WindowCompat
 
-private val LightColorScheme =
-    lightColorScheme(
-        primary = PrimaryLight,
-        onPrimary = OnPrimaryLight,
-        primaryContainer = PrimaryContainerLight,
-        onPrimaryContainer = OnPrimaryContainerLight,
-        secondary = SecondaryLight,
-        onSecondary = OnSecondaryLight,
-        secondaryContainer = SecondaryContainerLight,
-        onSecondaryContainer = OnSecondaryContainerLight,
-        tertiary = TertiaryLight,
-        onTertiary = OnTertiaryLight,
-        tertiaryContainer = TertiaryContainerLight,
-        onTertiaryContainer = OnTertiaryContainerLight,
-        error = ErrorLight,
-        onError = OnErrorLight,
-        errorContainer = ErrorContainerLight,
-        onErrorContainer = OnErrorContainerLight,
-        background = BackgroundLight,
-        onBackground = OnBackgroundLight,
-        surface = SurfaceLight,
-        onSurface = OnSurfaceLight,
-        surfaceVariant = SurfaceVariantLight,
-        onSurfaceVariant = OnSurfaceVariantLight,
-        outline = OutlineLight,
-        outlineVariant = OutlineVariantLight,
-        scrim = ScrimLight,
-        inverseSurface = InverseSurfaceLight,
-        inverseOnSurface = InverseOnSurfaceLight,
-        inversePrimary = InversePrimaryLight,
-        surfaceDim = SurfaceDimLight,
-        surfaceBright = SurfaceBrightLight,
-        surfaceContainerLowest = SurfaceContainerLowestLight,
-        surfaceContainerLow = SurfaceContainerLowLight,
-        surfaceContainer = SurfaceContainerLight,
-        surfaceContainerHigh = SurfaceContainerHighLight,
-        surfaceContainerHighest = SurfaceContainerHighestLight,
+/** Palette d'accento di un tema: tre scale tonali (primario, secondario, terziario). */
+internal class AccentScales(
+    val primary: TonalScale,
+    val secondary: TonalScale,
+    val tertiary: TonalScale,
+)
+
+/** Toni M3 dei ruoli d'accento per light e dark, letti dalle scale. */
+private class AccentTones(
+    val main: Int,
+    val on: Int,
+    val container: Int,
+    val onContainer: Int,
+    val inversePrimary: Int,
+)
+
+private val LightAccentTones = AccentTones(main = 40, on = 100, container = 90, onContainer = 10, inversePrimary = 80)
+private val DarkAccentTones = AccentTones(main = 80, on = 20, container = 30, onContainer = 90, inversePrimary = 40)
+
+internal val DefaultAccentScales =
+    AccentScales(
+        primary = ColorScales.DefaultPrimary,
+        secondary = ColorScales.DefaultSecondary,
+        tertiary = ColorScales.DefaultTertiary,
     )
 
-private val DarkColorScheme =
-    darkColorScheme(
-        primary = PrimaryDark,
-        onPrimary = OnPrimaryDark,
-        primaryContainer = PrimaryContainerDark,
-        onPrimaryContainer = OnPrimaryContainerDark,
-        secondary = SecondaryDark,
-        onSecondary = OnSecondaryDark,
-        secondaryContainer = SecondaryContainerDark,
-        onSecondaryContainer = OnSecondaryContainerDark,
-        tertiary = TertiaryDark,
-        onTertiary = OnTertiaryDark,
-        tertiaryContainer = TertiaryContainerDark,
-        onTertiaryContainer = OnTertiaryContainerDark,
-        error = ErrorDark,
-        onError = OnErrorDark,
-        errorContainer = ErrorContainerDark,
-        onErrorContainer = OnErrorContainerDark,
-        background = BackgroundDark,
-        onBackground = OnBackgroundDark,
-        surface = SurfaceDark,
-        onSurface = OnSurfaceDark,
-        surfaceVariant = SurfaceVariantDark,
-        onSurfaceVariant = OnSurfaceVariantDark,
-        outline = OutlineDark,
-        outlineVariant = OutlineVariantDark,
-        scrim = ScrimDark,
-        inverseSurface = InverseSurfaceDark,
-        inverseOnSurface = InverseOnSurfaceDark,
-        inversePrimary = InversePrimaryDark,
-        surfaceDim = SurfaceDimDark,
-        surfaceBright = SurfaceBrightDark,
-        surfaceContainerLowest = SurfaceContainerLowestDark,
-        surfaceContainerLow = SurfaceContainerLowDark,
-        surfaceContainer = SurfaceContainerDark,
-        surfaceContainerHigh = SurfaceContainerHighDark,
-        surfaceContainerHighest = SurfaceContainerHighestDark,
+internal val AnnaAccentScales =
+    AccentScales(
+        primary = ColorScales.AnnaPrimary,
+        secondary = ColorScales.AnnaSecondary,
+        tertiary = ColorScales.AnnaTertiary,
     )
 
-private val AnnaLightColorScheme =
-    lightColorScheme(
-        primary = AnnaPrimaryLight,
-        onPrimary = AnnaOnPrimaryLight,
-        primaryContainer = AnnaPrimaryContainerLight,
-        onPrimaryContainer = AnnaOnPrimaryContainerLight,
-        secondary = AnnaSecondaryLight,
-        onSecondary = AnnaOnSecondaryLight,
-        secondaryContainer = AnnaSecondaryContainerLight,
-        onSecondaryContainer = AnnaOnSecondaryContainerLight,
-        tertiary = AnnaTertiaryLight,
-        onTertiary = AnnaOnTertiaryLight,
-        tertiaryContainer = AnnaTertiaryContainerLight,
-        onTertiaryContainer = AnnaOnTertiaryContainerLight,
-        error = ErrorLight,
-        onError = OnErrorLight,
-        errorContainer = ErrorContainerLight,
-        onErrorContainer = OnErrorContainerLight,
-        background = BackgroundLight,
-        onBackground = OnBackgroundLight,
-        surface = SurfaceLight,
-        onSurface = OnSurfaceLight,
-        surfaceVariant = SurfaceVariantLight,
-        onSurfaceVariant = OnSurfaceVariantLight,
-        outline = OutlineLight,
-        outlineVariant = OutlineVariantLight,
-        scrim = ScrimLight,
-        inverseSurface = InverseSurfaceLight,
-        inverseOnSurface = InverseOnSurfaceLight,
-        inversePrimary = AnnaInversePrimaryLight,
-        surfaceDim = SurfaceDimLight,
-        surfaceBright = SurfaceBrightLight,
-        surfaceContainerLowest = SurfaceContainerLowestLight,
-        surfaceContainerLow = SurfaceContainerLowLight,
-        surfaceContainer = SurfaceContainerLight,
-        surfaceContainerHigh = SurfaceContainerHighLight,
-        surfaceContainerHighest = SurfaceContainerHighestLight,
-    )
+/** Costruisce lo schema di un tema: accenti dalle scale, neutri ed errori invariati. */
+private fun buildColorScheme(
+    dark: Boolean,
+    scales: AccentScales,
+): ColorScheme {
+    val t = if (dark) DarkAccentTones else LightAccentTones
+    val primary = scales.primary[t.main]
+    val onPrimary = scales.primary[t.on]
+    val primaryContainer = scales.primary[t.container]
+    val onPrimaryContainer = scales.primary[t.onContainer]
+    val secondary = scales.secondary[t.main]
+    val onSecondary = scales.secondary[t.on]
+    val secondaryContainer = scales.secondary[t.container]
+    val onSecondaryContainer = scales.secondary[t.onContainer]
+    val tertiary = scales.tertiary[t.main]
+    val onTertiary = scales.tertiary[t.on]
+    val tertiaryContainer = scales.tertiary[t.container]
+    val onTertiaryContainer = scales.tertiary[t.onContainer]
+    val inversePrimary = scales.primary[t.inversePrimary]
+    return if (dark) {
+        darkColorScheme(
+            primary = primary, onPrimary = onPrimary,
+            primaryContainer = primaryContainer, onPrimaryContainer = onPrimaryContainer,
+            secondary = secondary, onSecondary = onSecondary,
+            secondaryContainer = secondaryContainer, onSecondaryContainer = onSecondaryContainer,
+            tertiary = tertiary, onTertiary = onTertiary,
+            tertiaryContainer = tertiaryContainer, onTertiaryContainer = onTertiaryContainer,
+            inversePrimary = inversePrimary,
+            error = ErrorDark, onError = OnErrorDark,
+            errorContainer = ErrorContainerDark, onErrorContainer = OnErrorContainerDark,
+            background = BackgroundDark, onBackground = OnBackgroundDark,
+            surface = SurfaceDark, onSurface = OnSurfaceDark,
+            surfaceVariant = SurfaceVariantDark, onSurfaceVariant = OnSurfaceVariantDark,
+            outline = OutlineDark, outlineVariant = OutlineVariantDark,
+            scrim = ScrimDark,
+            inverseSurface = InverseSurfaceDark, inverseOnSurface = InverseOnSurfaceDark,
+            surfaceDim = SurfaceDimDark, surfaceBright = SurfaceBrightDark,
+            surfaceContainerLowest = SurfaceContainerLowestDark, surfaceContainerLow = SurfaceContainerLowDark,
+            surfaceContainer = SurfaceContainerDark, surfaceContainerHigh = SurfaceContainerHighDark,
+            surfaceContainerHighest = SurfaceContainerHighestDark,
+        )
+    } else {
+        lightColorScheme(
+            primary = primary, onPrimary = onPrimary,
+            primaryContainer = primaryContainer, onPrimaryContainer = onPrimaryContainer,
+            secondary = secondary, onSecondary = onSecondary,
+            secondaryContainer = secondaryContainer, onSecondaryContainer = onSecondaryContainer,
+            tertiary = tertiary, onTertiary = onTertiary,
+            tertiaryContainer = tertiaryContainer, onTertiaryContainer = onTertiaryContainer,
+            inversePrimary = inversePrimary,
+            error = ErrorLight, onError = OnErrorLight,
+            errorContainer = ErrorContainerLight, onErrorContainer = OnErrorContainerLight,
+            background = BackgroundLight, onBackground = OnBackgroundLight,
+            surface = SurfaceLight, onSurface = OnSurfaceLight,
+            surfaceVariant = SurfaceVariantLight, onSurfaceVariant = OnSurfaceVariantLight,
+            outline = OutlineLight, outlineVariant = OutlineVariantLight,
+            scrim = ScrimLight,
+            inverseSurface = InverseSurfaceLight, inverseOnSurface = InverseOnSurfaceLight,
+            surfaceDim = SurfaceDimLight, surfaceBright = SurfaceBrightLight,
+            surfaceContainerLowest = SurfaceContainerLowestLight, surfaceContainerLow = SurfaceContainerLowLight,
+            surfaceContainer = SurfaceContainerLight, surfaceContainerHigh = SurfaceContainerHighLight,
+            surfaceContainerHighest = SurfaceContainerHighestLight,
+        )
+    }
+}
 
-private val AnnaDarkColorScheme =
-    darkColorScheme(
-        primary = AnnaPrimaryDark,
-        onPrimary = AnnaOnPrimaryDark,
-        primaryContainer = AnnaPrimaryContainerDark,
-        onPrimaryContainer = AnnaOnPrimaryContainerDark,
-        secondary = AnnaSecondaryDark,
-        onSecondary = AnnaOnSecondaryDark,
-        secondaryContainer = AnnaSecondaryContainerDark,
-        onSecondaryContainer = AnnaOnSecondaryContainerDark,
-        tertiary = AnnaTertiaryDark,
-        onTertiary = AnnaOnTertiaryDark,
-        tertiaryContainer = AnnaTertiaryContainerDark,
-        onTertiaryContainer = AnnaOnTertiaryContainerDark,
-        error = ErrorDark,
-        onError = OnErrorDark,
-        errorContainer = ErrorContainerDark,
-        onErrorContainer = OnErrorContainerDark,
-        background = BackgroundDark,
-        onBackground = OnBackgroundDark,
-        surface = SurfaceDark,
-        onSurface = OnSurfaceDark,
-        surfaceVariant = SurfaceVariantDark,
-        onSurfaceVariant = OnSurfaceVariantDark,
-        outline = OutlineDark,
-        outlineVariant = OutlineVariantDark,
-        scrim = ScrimDark,
-        inverseSurface = InverseSurfaceDark,
-        inverseOnSurface = InverseOnSurfaceDark,
-        inversePrimary = AnnaInversePrimaryDark,
-        surfaceDim = SurfaceDimDark,
-        surfaceBright = SurfaceBrightDark,
-        surfaceContainerLowest = SurfaceContainerLowestDark,
-        surfaceContainerLow = SurfaceContainerLowDark,
-        surfaceContainer = SurfaceContainerDark,
-        surfaceContainerHigh = SurfaceContainerHighDark,
-        surfaceContainerHighest = SurfaceContainerHighestDark,
-    )
+private val LightColorScheme = buildColorScheme(dark = false, scales = DefaultAccentScales)
+private val DarkColorScheme = buildColorScheme(dark = true, scales = DefaultAccentScales)
+private val AnnaLightColorScheme = buildColorScheme(dark = false, scales = AnnaAccentScales)
+private val AnnaDarkColorScheme = buildColorScheme(dark = true, scales = AnnaAccentScales)
 
 private val AppShapes =
     Shapes(

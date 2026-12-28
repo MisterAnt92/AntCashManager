@@ -195,6 +195,10 @@
     <string name="settings_theme_light">Светлая</string>
     <string name="settings_theme_dark">Темная</string>
     <string name="settings_theme_system">Системная по умолчанию</string>
+    <string name="settings_theme_light_desc">Светлый фон, оранжевая палитра</string>
+    <string name="settings_theme_dark_desc">Тёмный фон, оранжевая палитра</string>
+    <string name="settings_theme_system_desc">Следует светлому или тёмному режиму устройства</string>
+    <string name="settings_theme_anna_desc">Зелёный для доходов, красный для расходов</string>
     <string name="settings_language">Язык</string>
     <string name="settings_display">Отображение</string>
     <string name="settings_display_subtitle">Настройка валюты, форматирования, типов платежей и настроек отображения</string>

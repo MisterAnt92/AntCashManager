@@ -7,53 +7,27 @@ The theme system centralizes all design decisions (colors, typography, shapes) i
 ## Files
 
 ### `Color.kt`
-Defines all color palettes. Supports 3 themes:
+Neutrali, errori, semantici e override high-contrast. Gli accenti NON sono qui: vengono dalle scale.
 
-1. **Default (System)**
-   - Light mode: `PrimaryLight`, `OnPrimaryLight`, etc.
-   - Dark mode: `PrimaryDark`, `OnPrimaryDark`, etc.
+**Semantic colors (fissi, uguali in tutti i temi):**
+- `IncomeGreen = Color(0xFF00B341)` / `IncomeGreenDark = Color(0xFF66BB6A)` - entrate
+- `ExpenseRed = Color(0xFFFF3B30)` / `ExpenseRedDark = Color(0xFFFF8A80)` - uscite
 
-2. **Dark Theme Variant**
-   - Used when device is in dark mode or user selects dark theme
+### `ColorScales.kt`
+Scale tonali HCT (tono 0–100) generate offline dai seed del brand, con `materialyoucolor`.
+Ogni scala mantiene tinta e croma del seed e varia solo il tono. **Non modificare a mano**: rigenerare lo script.
 
-3. **Anna Theme (User Preference)**
-   - Alternative color scheme with warmer tones
-   - `AnnaPrimaryLight`, `AnnaPrimaryDark`, etc.
+| Scala | Seed | Tema |
+|-------|------|------|
+| `DefaultPrimary` | `#E65100` (arancio) | Light, Dark, System |
+| `DefaultSecondary` | `#C1006E` (magenta) | Light, Dark, System |
+| `DefaultTertiary` | `#0073A1` (blu) | Light, Dark, System |
+| `AnnaPrimary` | `#1B8A3C` (verde) | Anna |
+| `AnnaSecondary` | `#C62828` (rosso) | Anna |
+| `AnnaTertiary` | `#A05C00` (ambra) | Anna |
 
-**Semantic colors:**
-- `IncomeGreen = Color(0xFF2E7D32)` - Used for income transactions
-- `ExpenseRed = Color(0xFFC62828)` - Used for expense transactions
-
-### `Type.kt`
-Typography system with **Google Fonts (Poppins)**.
-
-**Font weights:**
-- Light (300)
-- Normal (400)
-- Medium (500)
-- SemiBold (600)
-- Bold (700)
-
-**Material 3 Styles:**
-```
-headlineLarge  → 32sp, bold
-headlineMedium → 28sp, bold
-headlineSmall  → 20sp, semibold
-titleLarge     → 22sp, semibold
-titleMedium    → 16sp, medium
-titleSmall     → 14sp, medium
-bodyLarge      → 16sp, normal
-bodyMedium     → 14sp, normal
-bodySmall      → 12sp, normal
-labelLarge     → 14sp, medium
-labelMedium    → 12sp, medium
-labelSmall     → 11sp, medium
-```
-
-**Accessibility:**
-```kotlin
-val scaledTypo = scaledTypography(factor = 1.5f)  // 1.5× font scale
-```
+### `ThemeSwatches.kt`
+`AppTheme.swatchColors(darkTheme)`: tre colori di anteprima (primario, secondario, terziario) per il selettore del tema.
 
 ### `Theme.kt`
 Root Material 3 theme composable.
@@ -220,20 +194,23 @@ fun testScreenInLightTheme() {
 
 ## Color Reference
 
-### Light Theme
-| Token | Color | Usage |
-|-------|-------|-------|
-| Primary | Material Blue | Primary buttons, links |
-| Secondary | Material Green | Secondary actions |
-| Tertiary | Material Purple | Tertiary actions |
-| Error | Material Red | Errors, destructive actions |
-| Background | White | Screen background |
-| Surface | Light gray | Card backgrounds |
-| IncomeGreen | #2E7D32 | Income transactions |
-| ExpenseRed | #C62828 | Expense transactions |
+### Toni dei ruoli d'accento (Material 3)
+| Ruolo | Light | Dark |
+|-------|-------|------|
+| primary | tono 40 | tono 80 |
+| onPrimary | tono 100 | tono 20 |
+| primaryContainer | tono 90 | tono 30 |
+| onPrimaryContainer | tono 10 | tono 90 |
+| inversePrimary | tono 80 | tono 40 |
 
-### Dark Theme
-(Inverted luminosity, same semantic meanings)
+Secondary e tertiary usano gli stessi toni, sulla propria scala.
+
+### Contrasto
+Tutte le coppie `on*`/container e `primary`/sfondo sono sopra 4.5:1 (WCAG AA), in tutti i temi e modalità.
+Minimo misurato: 6.16:1 (`primary` su sfondo chiaro).
+
+### Neutrali (invariati)
+Sfondi, superfici, contorni ed errori restano in `Color.kt` (`SurfaceLight`, `OutlineDark`, `ErrorLight`, ecc.).
 
 ## Accessibility
 

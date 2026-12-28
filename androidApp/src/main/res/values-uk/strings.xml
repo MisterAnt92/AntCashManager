@@ -197,6 +197,10 @@
     <string name="settings_theme_light">Світла</string>
     <string name="settings_theme_dark">Темна</string>
     <string name="settings_theme_system">Системна за замовчуванням</string>
+    <string name="settings_theme_light_desc">Світлий фон, помаранчева палітра</string>
+    <string name="settings_theme_dark_desc">Темний фон, помаранчева палітра</string>
+    <string name="settings_theme_system_desc">Відповідає світлому або темному режиму пристрою</string>
+    <string name="settings_theme_anna_desc">Зелений для доходів, червоний для витрат</string>
     <string name="settings_language">Мова</string>
     <string name="settings_display">Дисплей</string>
     <string name="settings_display_subtitle">Налаштуйте валюту, форматування, типи платежів та параметри відображення</string>

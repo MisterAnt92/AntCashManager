@@ -181,6 +181,10 @@
     <string name="settings_theme_light">Clair</string>
     <string name="settings_theme_dark">Sombre</string>
     <string name="settings_theme_system">Par d\u00e9faut du syst\u00e8me</string>
+    <string name="settings_theme_light_desc">Fond clair, palette orange</string>
+    <string name="settings_theme_dark_desc">Fond sombre, palette orange</string>
+    <string name="settings_theme_system_desc">Suit le mode clair ou sombre de l\'appareil</string>
+    <string name="settings_theme_anna_desc">Vert pour les revenus, rouge pour les dépenses</string>
     <string name="settings_language">Langue</string>
     <string name="settings_display">Affichage</string>
     <string name="settings_display_subtitle">Personnalisez la devise, la mise en forme, les types de paiement et les préférences d\'affichage</string>

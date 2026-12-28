@@ -169,7 +169,7 @@ class MainActivity : ComponentActivity() {
 data class SettingsSnapshot(
     val language: AppLanguage,
     val theme: AppTheme,
-    val useDynamicColor: Boolean = true,
+    val useDynamicColor: Boolean = false,
 )
 
 @Composable

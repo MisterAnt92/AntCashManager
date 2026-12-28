@@ -230,6 +230,10 @@
     <string name="settings_theme_light">Chiaro</string>
     <string name="settings_theme_dark">Scuro</string>
     <string name="settings_theme_system">Predefinito di sistema</string>
+    <string name="settings_theme_light_desc">Sfondo chiaro con palette arancio</string>
+    <string name="settings_theme_dark_desc">Sfondo scuro con palette arancio</string>
+    <string name="settings_theme_system_desc">Segue la modalità chiara o scura del dispositivo</string>
+    <string name="settings_theme_anna_desc">Verde per le entrate, rosso per le uscite</string>
 
     <string name="settings_language">Lingua</string>
     <string name="settings_display">Visualizzazione</string>

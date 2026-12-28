@@ -16,37 +16,13 @@ import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.graphics.Color
 
 // Primary palette — Vibrant Orange/Coral tones
-val PrimaryLight = Color(0xFFE65100)
-val OnPrimaryLight = Color(0xFFFFFFFF)
-val PrimaryContainerLight = Color(0xFFFFD4BA)
-val OnPrimaryContainerLight = Color(0xFF3E1400)
 
-val PrimaryDark = Color(0xFFFFB88A)
-val OnPrimaryDark = Color(0xFF5C2900)
-val PrimaryContainerDark = Color(0xFF7D4000)
-val OnPrimaryContainerDark = Color(0xFFFFD4BA)
 
 // Secondary palette — Vibrant Pink/Magenta
-val SecondaryLight = Color(0xFFC1006E)
-val OnSecondaryLight = Color(0xFFFFFFFF)
-val SecondaryContainerLight = Color(0xFFFFD6EE)
-val OnSecondaryContainerLight = Color(0xFF3D001C)
 
-val SecondaryDark = Color(0xFFFF7DB8)
-val OnSecondaryDark = Color(0xFF5F003E)
-val SecondaryContainerDark = Color(0xFF870054)
-val OnSecondaryContainerDark = Color(0xFFFFD6EE)
 
 // Tertiary palette — Vibrant Teal / Cyan accent
-val TertiaryLight = Color(0xFF0073A1)
-val OnTertiaryLight = Color(0xFFFFFFFF)
-val TertiaryContainerLight = Color(0xFFC8E6FF)
-val OnTertiaryContainerLight = Color(0xFF001F3A)
 
-val TertiaryDark = Color(0xFF5DD4FF)
-val OnTertiaryDark = Color(0xFF003350)
-val TertiaryContainerDark = Color(0xFF004B73)
-val OnTertiaryContainerDark = Color(0xFFC8E6FF)
 
 // Error palette
 val ErrorLight = Color(0xFFD32F2F)
@@ -71,7 +47,6 @@ val OutlineVariantLight = Color(0xFFCAC7D0)
 val ScrimLight = Color(0xFF000000)
 val InverseSurfaceLight = Color(0xFF313033)
 val InverseOnSurfaceLight = Color(0xFFF5EFF7)
-val InversePrimaryLight = Color(0xFFFFB88A)
 val SurfaceDimLight = Color(0xFFDDD7E0)
 val SurfaceBrightLight = Color(0xFFFAFAFA)
 val SurfaceContainerLowestLight = Color(0xFFFFFFFF)
@@ -92,7 +67,6 @@ val OutlineVariantDark = Color(0xFF49454F)
 val ScrimDark = Color(0xFF000000)
 val InverseSurfaceDark = Color(0xFFE7E1E6)
 val InverseOnSurfaceDark = Color(0xFF313033)
-val InversePrimaryDark = Color(0xFFE65100)
 val SurfaceDimDark = Color(0xFF1C1B1F)
 val SurfaceBrightDark = Color(0xFF423E43)
 val SurfaceContainerLowestDark = Color(0xFF0F0E13)
@@ -115,37 +89,11 @@ fun incomeColor(): Color = if (isSystemInDarkTheme()) IncomeGreenDark else Incom
 @ReadOnlyComposable
 fun expenseColor(): Color = if (isSystemInDarkTheme()) ExpenseRedDark else ExpenseRed
 
-// ── Anna theme — Green primary (income), Red secondary (expense) ──
+// Anna accents are read from ColorScales.kt (AnnaPrimary, AnnaSecondary, AnnaTertiary)
 
 // Anna Light
-val AnnaPrimaryLight = Color(0xFF1B8A3C)
-val AnnaOnPrimaryLight = Color(0xFFFFFFFF)
-val AnnaPrimaryContainerLight = Color(0xFFB7F5C8)
-val AnnaOnPrimaryContainerLight = Color(0xFF002110)
-val AnnaSecondaryLight = Color(0xFFC62828)
-val AnnaOnSecondaryLight = Color(0xFFFFFFFF)
-val AnnaSecondaryContainerLight = Color(0xFFFFDAD6)
-val AnnaOnSecondaryContainerLight = Color(0xFF410002)
-val AnnaTertiaryLight = Color(0xFFA05C00)
-val AnnaOnTertiaryLight = Color(0xFFFFFFFF)
-val AnnaTertiaryContainerLight = Color(0xFFFFDDB3)
-val AnnaOnTertiaryContainerLight = Color(0xFF341A00)
-val AnnaInversePrimaryLight = Color(0xFF6EE891)
 
 // Anna Dark
-val AnnaPrimaryDark = Color(0xFF6EE891)
-val AnnaOnPrimaryDark = Color(0xFF00391B)
-val AnnaPrimaryContainerDark = Color(0xFF005227)
-val AnnaOnPrimaryContainerDark = Color(0xFFB7F5C8)
-val AnnaSecondaryDark = Color(0xFFFF8C7F)
-val AnnaOnSecondaryDark = Color(0xFF690005)
-val AnnaSecondaryContainerDark = Color(0xFF93000A)
-val AnnaOnSecondaryContainerDark = Color(0xFFFFDAD6)
-val AnnaTertiaryDark = Color(0xFFFFB869)
-val AnnaOnTertiaryDark = Color(0xFF562D00)
-val AnnaTertiaryContainerDark = Color(0xFF7A4300)
-val AnnaOnTertiaryContainerDark = Color(0xFFFFDDB3)
-val AnnaInversePrimaryDark = Color(0xFF1B8A3C)
 
 // ── High-contrast overrides ──
 

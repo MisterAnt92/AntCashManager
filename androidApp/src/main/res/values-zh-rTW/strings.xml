@@ -195,6 +195,10 @@
     <string name="settings_theme_light">淺色</string>
     <string name="settings_theme_dark">深色</string>
     <string name="settings_theme_system">系統預設</string>
+    <string name="settings_theme_light_desc">淺色背景，橘色配色</string>
+    <string name="settings_theme_dark_desc">深色背景，橘色配色</string>
+    <string name="settings_theme_system_desc">跟隨裝置的淺色或深色模式</string>
+    <string name="settings_theme_anna_desc">綠色表示收入，紅色表示支出</string>
     <string name="settings_language">語言</string>
     <string name="settings_display">顯示</string>
     <string name="settings_display_subtitle">自訂貨幣、格式、付款類型和顯示偏好設定</string>

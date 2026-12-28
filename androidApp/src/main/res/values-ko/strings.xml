@@ -195,6 +195,10 @@
     <string name="settings_theme_light">라이트 모드</string>
     <string name="settings_theme_dark">다크 모드</string>
     <string name="settings_theme_system">시스템 설정값</string>
+    <string name="settings_theme_light_desc">밝은 배경, 주황색 팔레트</string>
+    <string name="settings_theme_dark_desc">어두운 배경, 주황색 팔레트</string>
+    <string name="settings_theme_system_desc">기기의 밝은/어두운 모드를 따릅니다</string>
+    <string name="settings_theme_anna_desc">수입은 초록, 지출은 빨강</string>
     <string name="settings_language">언어</string>
     <string name="settings_display">표시 설정</string>
     <string name="settings_display_subtitle">통화, 서식, 결제 유형 및 표시 기본 설정을 맞춤설정</string>

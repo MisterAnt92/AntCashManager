@@ -106,7 +106,7 @@ internal fun DisplayContent(
     onWidgetBackgroundColorSelected: (Long) -> Unit,
     widgetOpacity: Int,
     onWidgetOpacityChanged: (Int) -> Unit,
-    useDynamicColor: Boolean = true,
+    useDynamicColor: Boolean = false,
     onUseDynamicColorChanged: (Boolean) -> Unit = {},
     onResetAllPreferences: () -> Unit,
     onNavigateBack: () -> Unit,

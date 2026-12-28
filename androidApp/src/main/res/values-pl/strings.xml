@@ -195,6 +195,10 @@
     <string name="settings_theme_light">Jasny</string>
     <string name="settings_theme_dark">Ciemny</string>
     <string name="settings_theme_system">Domyślny systemowy</string>
+    <string name="settings_theme_light_desc">Jasne tło, pomarańczowa paleta</string>
+    <string name="settings_theme_dark_desc">Ciemne tło, pomarańczowa paleta</string>
+    <string name="settings_theme_system_desc">Zgodny z trybem jasnym lub ciemnym urządzenia</string>
+    <string name="settings_theme_anna_desc">Zielony dla przychodów, czerwony dla wydatków</string>
     <string name="settings_language">Język</string>
     <string name="settings_display">Wyświetlanie</string>
     <string name="settings_display_subtitle">Dostosuj walutę, formatowanie, typy płatności i preferencje wyświetlania</string>
