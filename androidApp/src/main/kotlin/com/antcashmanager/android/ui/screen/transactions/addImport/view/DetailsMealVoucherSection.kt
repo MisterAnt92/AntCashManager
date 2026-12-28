@@ -1,16 +1,16 @@
 package com.antcashmanager.android.ui.screen.transactions.addImport.view
 
 import android.content.res.Configuration
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.FilterChip
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.runtime.Composable
@@ -18,6 +18,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -235,17 +236,26 @@ internal fun MealVoucherDifferencePaymentSelector(
             color = MaterialTheme.colorScheme.onSecondaryContainer,
         )
         VerticalSpacer(SpacingSize.XXXS)
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            FilterChip(
-                selected = selected == PaymentType.ELECTRONIC,
-                onClick = { onSelected(PaymentType.ELECTRONIC) },
-                label = { AppText(stringResource(R.string.payment_type_electronic)) },
+        val options =
+            listOf(
+                PaymentType.ELECTRONIC to stringResource(R.string.payment_type_electronic),
+                PaymentType.CASH to stringResource(R.string.payment_type_cash),
             )
-            FilterChip(
-                selected = selected == PaymentType.CASH,
-                onClick = { onSelected(PaymentType.CASH) },
-                label = { AppText(stringResource(R.string.payment_type_cash)) },
-            )
+        SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
+            options.forEachIndexed { index, (type, label) ->
+                SegmentedButton(
+                    selected = selected == type,
+                    onClick = { onSelected(type) },
+                    shape = SegmentedButtonDefaults.itemShape(index = index, count = options.size),
+                    label = {
+                        AppText(
+                            text = label,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    },
+                )
+            }
         }
     }
 }
