@@ -69,6 +69,7 @@ Base classes in `architectureModule/src/main/kotlin/.../domain/usecase/base/`:
 - Constructor: `dispatcher: CoroutineDispatcher = Dispatchers.Default` (no `Dispatchers.IO` in `commonMain`).
 - Domain exceptions: sealed classes in `domain/exception/` only.
 - Settings get/set: use generic `GetSettingUseCase<T>` / `SetSettingUseCase<T>` registered in DI with a lambda — do not create per-setting classes.
+- Aggregatore ammesso: `SettingsUseCasesProvider` (`shared/.../domain/usecase/settings/provider/`) raggruppa gli use case delle impostazioni per `SettingsViewModel`. Non aggiungere altri aggregatori di use case senza un motivo analogo.
 - Max 250 lines, KDoc on the class.
 - Location: domain use cases live in `shared/src/commonMain/.../domain/usecase/<feature>/` (one folder per feature: `transaction`, `category`, `profile`, `settings`, `receipt`, `feedback`). Never in the `usecase/` root. `*Params` classes sit next to their use case.
 - Every use case takes `dispatcher` as the last constructor parameter (default `Dispatchers.Default`), including those without I/O, so the constructor shape is uniform. Use cases that need Android-only dependencies (backup, Google Drive, profile photos) live in `androidApp/src/main/kotlin/.../android/domain/usecase/` and use the same base classes.
