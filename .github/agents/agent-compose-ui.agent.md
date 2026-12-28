@@ -8,6 +8,8 @@ Rules live in [AGENTS.md §8, §9, §11](../../AGENTS.md). This file gives the r
 
 ## Screen wiring (from `home/HomeScreen.kt`)
 
+Pattern: `XRoute` (binding Koin, senza UI e senza preview) → `XScreen(state, onEvent, navController, modifier)` stateless, con i 3 `@Preview` → `XContent` in `view/`. Esempio sotto: la parte di `HomeRoute`/`HomeScreen`.
+
 ```kotlin
 @Composable
 fun HomeScreen(navController: NavController, modifier: Modifier = Modifier) {
@@ -134,6 +136,6 @@ private fun ComponentNameLargeTextPreview() {
 - [ ] Reused inventory components; new component only if none fits, placed in `ui/components/<kind>/`
 - [ ] Strings via `stringResource`, present in all 13 locales
 - [ ] Colors/typography from `MaterialTheme`; spacing 8/16/24
-- [ ] Previews Light+Dark+2x for **every** composable (components, `view/`, and root `*Screen`)
+- [ ] Previews Light+Dark+2x for **every** composable (components, `view/`, and stateless `*Screen`; `*Route` binders are exempt)
 - [ ] Screen ≤ 400 lines; sub-composables in `view/`
 - [ ] Imports clean, package matches directory

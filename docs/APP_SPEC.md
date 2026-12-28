@@ -1,6 +1,6 @@
 # AntCashManager — App Spec
 
-## Versione corrente: v1.9.6  
+## Versione corrente: v1.9.7  
 _Aggiornato: 2026-12-28_
 
 ---
@@ -78,6 +78,7 @@ Seguire questo ciclo per ogni nuova feature:
 
 ---
 
+- `[DONE]` Eccezioni architetturali chiuse: root `*Screen` come `XRoute` + `XScreen` stateless con preview; manager di `addImport` sostituiti da use case e da `AddTransactionFormLogic`; `*Screen.kt` in `view/` sotto 400 righe; `MainActivity` con preview. Restano esclusioni tecniche (NavGraph, Glance, tema).
 - `[DONE]` Allineamento architettura: scope di processo iniettato (Koin `appScope`), `SharingStarted.WhileSubscribed` nei flussi di preferenza, rilancio di `CancellationException` nei catch, job tracciati per backup e ripristino, `safePopBackStack` ovunque, Screen oltre 400 righe spezzate in `view/`, preview Light/Dark/2x sui composable UI (eccezione: Screen root che usano Koin, vedi AGENTS §8).
 
 ## Navigation & UX flows
