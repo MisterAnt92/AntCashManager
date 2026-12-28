@@ -472,7 +472,6 @@
     <string name="dialog_choose_transaction_display">选择图标类型</string>
 
     <!-- Feedback Email Bodies -->
-    <string name="feedback_email_body_chinese_simplified">AntCashManager 团队您好，\n\n我想分享一些关于该应用的反馈：\n\n[请在此描述您的反馈]\n\n谢谢！</string>
 
     <!-- Feedback Error Messages -->
     <string name="no_email_app_installed">未安装电子邮件应用</string>

@@ -476,7 +476,6 @@
     <string name="dialog_choose_transaction_display">Wybierz typ ikony</string>
 
     <!-- Feedback Email Bodies -->
-    <string name="feedback_email_body_polish">Cześć zespole AntCashManager,\n\nChciałbym podzielić się opinią na temat aplikacji:\n\n[Proszę opisz swoją opinię tutaj]\n\nDziękuję!</string>
 
     <!-- Feedback Error Messages -->
     <string name="no_email_app_installed">Brak zainstalowanej aplikacji e-mail</string>

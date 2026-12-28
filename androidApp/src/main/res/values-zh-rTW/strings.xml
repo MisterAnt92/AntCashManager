@@ -472,7 +472,6 @@
     <string name="dialog_choose_transaction_display">選擇圖示類型</string>
 
     <!-- Feedback Email Bodies -->
-    <string name="feedback_email_body_chinese_traditional">AntCashManager 團隊您好，\n\n我想分享一些關於該應用的回饋：\n\n[請在此描述您的回饋]\n\n謝謝！</string>
 
     <!-- Feedback Error Messages -->
     <string name="no_email_app_installed">未安裝電子郵件應用程式</string>
@@ -754,4 +753,13 @@
     <string name="secret_animations_button_easter_egg">螞蟻彩蛋</string>
     <string name="secret_animations_button_splash">啟動畫面</string>
     <string name="secret_animations_button_skeleton">載入</string>
+    <string name="auto_backup_notification_channel_description">自動備份失敗的通知</string>
+    <string name="auto_backup_notification_channel_name">自動備份錯誤</string>
+    <string name="auto_backup_notification_failure_message">無法完成自動備份。請檢查您的儲存權限。</string>
+    <string name="auto_backup_notification_failure_title">自動備份失敗</string>
+    <string name="dialog_payment_type_title">選擇預設支付方式</string>
+    <string name="settings_auto_backup_path_selected">已選取路徑：%s</string>
+    <string name="settings_default_payment_type">預設支付方式</string>
+    <string name="settings_default_payment_type_desc">為新交易選擇預設支付方式</string>
+    <string name="settings_payment_type_section">支付方式</string>
 </resources>

@@ -476,7 +476,6 @@
     <string name="dialog_choose_transaction_display">Выберите тип значка</string>
 
     <!-- Feedback Email Bodies -->
-    <string name="feedback_email_body_russian">Привет команде AntCashManager,\n\nЯ хотел бы поделиться отзывом о приложении:\n\n[Пожалуйста, опишите ваш отзыв здесь]\n\nСпасибо!</string>
 
     <!-- Feedback Error Messages -->
     <string name="no_email_app_installed">Почтовое приложение не установлено</string>
