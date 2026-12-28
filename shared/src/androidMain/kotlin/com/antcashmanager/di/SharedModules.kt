@@ -35,6 +35,7 @@ import com.antcashmanager.domain.usecase.profile.DeleteProfileUseCase
 import com.antcashmanager.domain.usecase.profile.GetActiveProfileUseCase
 import com.antcashmanager.domain.usecase.profile.GetProfileByIdUseCase
 import com.antcashmanager.domain.usecase.profile.GetProfilesUseCase
+import com.antcashmanager.domain.usecase.profile.ObserveActiveProfileIdUseCase
 import com.antcashmanager.domain.usecase.profile.SwitchProfileUseCase
 import com.antcashmanager.domain.usecase.profile.UpdateProfileUseCase
 import com.antcashmanager.domain.usecase.receipt.CreateTransactionFromReceiptUseCase
@@ -130,6 +131,7 @@ public val sharedUseCaseModule: Module =
             // Profile use cases
             factory { GetProfilesUseCase(profileRepository = get()) }
             factory { GetActiveProfileUseCase(profileRepository = get()) }
+            factory { ObserveActiveProfileIdUseCase(profileManager = get()) }
             factory { GetProfileByIdUseCase(profileRepository = get()) }
             factory {
                 CreateProfileUseCase(

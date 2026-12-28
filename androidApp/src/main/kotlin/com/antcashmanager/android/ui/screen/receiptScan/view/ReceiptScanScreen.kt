@@ -51,7 +51,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import co.touchlab.kermit.Logger
 import com.antcashmanager.android.R
-import com.antcashmanager.android.analytics.AnalyticsManager
 import com.antcashmanager.android.ui.components.button.AppButton
 import com.antcashmanager.android.ui.components.layout.SpacingSize
 import com.antcashmanager.android.ui.components.layout.VerticalSpacer
@@ -69,7 +68,6 @@ import com.antcashmanager.domain.model.Category
 import com.antcashmanager.domain.model.PaymentType
 import kotlinx.coroutines.launch
 import org.koin.androidx.compose.koinViewModel
-import org.koin.compose.koinInject
 import java.io.File
 import com.antcashmanager.domain.model.ReceiptData
 
@@ -88,13 +86,11 @@ fun ReceiptScanScreen(
     modifier: Modifier = Modifier,
 ) {
     val viewModel: ReceiptScanViewModel = koinViewModel()
-    val analyticsManager: AnalyticsManager = koinInject()
 
     val state by viewModel.state.collectAsStateWithLifecycle()
 
     LaunchedEffect(state.isTransactionSaved) {
         if (state.isTransactionSaved) {
-            analyticsManager.logEvent("receipt_scan_saved")
             navController?.popBackStack()
         }
     }
@@ -237,7 +233,6 @@ private fun CaptureStep(
 ) {
     val context = LocalContext.current
     val isPreview = LocalInspectionMode.current
-    val analyticsManager: AnalyticsManager = koinInject()
 
     // Launcher per foto dalla fotocamera (salva in file temp)
     val tempFile = remember { File.createTempFile("receipt_", ".jpg", context.cacheDir) }
@@ -260,7 +255,6 @@ private fun CaptureStep(
                 if (success && tempFile.exists()) {
                     val bytes = tempFile.readBytes()
                     if (bytes.isNotEmpty()) {
-                        analyticsManager.logEvent("receipt_scan_captured")
 
                         // ▼ AGGIUNTO: Comprimi immagine prima di passare a OCR
                         try {
@@ -304,7 +298,6 @@ private fun CaptureStep(
                             stream.readBytes()
                         }
                     if (bytes != null && bytes.isNotEmpty()) {
-                        analyticsManager.logEvent("receipt_scan_captured")
 
                         // ▼ AGGIUNTO: Comprimi immagine prima di passare a OCR
                         try {
@@ -410,7 +403,6 @@ private fun ReviewStep(
     onSave: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val analyticsManager: AnalyticsManager = koinInject()
     Column(
         modifier =
             modifier
@@ -423,7 +415,6 @@ private fun ReviewStep(
             amount = state.receiptData?.totalAmount ?: 0.0,
             editedAmount = state.editedAmount,
             onAmountChange = { newAmount ->
-                analyticsManager.logEvent("receipt_scan_amount_edited")
                 onUpdateAmount(newAmount)
             },
             vatNote = state.vatNote,
@@ -511,7 +502,6 @@ private fun ReviewStep(
         AppButton(
             text = stringResource(R.string.receipt_scan_retry),
             onClick = {
-                analyticsManager.logEvent("receipt_scan_retry")
                 onRetry()
             },
             modifier = Modifier.fillMaxWidth(),

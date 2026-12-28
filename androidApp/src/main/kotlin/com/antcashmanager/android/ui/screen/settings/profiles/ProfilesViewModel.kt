@@ -6,13 +6,13 @@ import com.antcashmanager.android.analytics.tracker.ProfileTracker
 import com.antcashmanager.android.ui.base.AndroidBaseViewModel
 import com.antcashmanager.android.domain.usecase.profile.DeleteProfilePhotoUseCase
 import com.antcashmanager.android.domain.usecase.profile.SaveProfilePhotoUseCase
-import com.antcashmanager.domain.manager.ProfileManager
 import com.antcashmanager.domain.model.Profile
 import com.antcashmanager.domain.usecase.profile.CreateProfileParams
 import com.antcashmanager.domain.usecase.profile.CreateProfileUseCase
 import com.antcashmanager.domain.usecase.profile.DeleteProfileUseCase
 import com.antcashmanager.domain.usecase.profile.GetProfileByIdUseCase
 import com.antcashmanager.domain.usecase.profile.GetProfilesUseCase
+import com.antcashmanager.domain.usecase.profile.ObserveActiveProfileIdUseCase
 import com.antcashmanager.domain.usecase.profile.SwitchProfileUseCase
 import com.antcashmanager.domain.usecase.profile.UpdateProfileUseCase
 import kotlinx.coroutines.flow.combine
@@ -27,7 +27,7 @@ class ProfilesViewModel(
     private val deleteProfileUseCase: DeleteProfileUseCase,
     private val switchProfileUseCase: SwitchProfileUseCase,
     private val getProfileByIdUseCase: GetProfileByIdUseCase,
-    private val profileManager: ProfileManager,
+    private val observeActiveProfileIdUseCase: ObserveActiveProfileIdUseCase,
     private val saveProfilePhotoUseCase: SaveProfilePhotoUseCase,
     private val deleteProfilePhotoUseCase: DeleteProfilePhotoUseCase,
     private val profileTracker: ProfileTracker,
@@ -36,13 +36,13 @@ class ProfilesViewModel(
     init {
         combine(
             getProfilesUseCase(),
-            profileManager.activeProfileId,
-        ) { profilesResult, activeId ->
+            observeActiveProfileIdUseCase(),
+        ) { profilesResult, activeIdResult ->
             profilesResult.getOrNull()?.let { profiles ->
                 _state.update { current ->
                     current.copy(
                         profiles = profiles,
-                        activeProfileId = activeId,
+                        activeProfileId = activeIdResult.getOrNull() ?: current.activeProfileId,
                         isLoading = false,
                         showEditDialog = current.showEditDialog?.let { editing ->
                             profiles.find { it.id == editing.id } ?: editing

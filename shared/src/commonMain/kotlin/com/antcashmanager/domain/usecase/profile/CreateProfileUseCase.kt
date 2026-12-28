@@ -6,6 +6,8 @@ import com.antcashmanager.domain.repository.ProfileRepository
 import com.antcashmanager.domain.usecase.base.UseCase
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
+import kotlin.uuid.ExperimentalUuidApi
+import kotlin.uuid.Uuid
 
 /**
  * Creates a new profile and seeds it with all default categories.
@@ -18,8 +20,9 @@ public class CreateProfileUseCase(
     dispatcher: CoroutineDispatcher = Dispatchers.Default,
 ) : UseCase<CreateProfileParams, Long>(dispatcher) {
 
+    @OptIn(ExperimentalUuidApi::class)
     override suspend fun execute(params: CreateProfileParams): Long {
-        val uuid = java.util.UUID.randomUUID().toString()
+        val uuid = Uuid.random().toString()
         val newId = profileRepository.insertProfile(
             Profile(
                 name = params.name,

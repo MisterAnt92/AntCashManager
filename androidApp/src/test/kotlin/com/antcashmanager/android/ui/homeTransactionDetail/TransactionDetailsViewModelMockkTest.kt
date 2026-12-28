@@ -6,6 +6,7 @@ import com.antcashmanager.android.ui.screen.home.transactionDetail.TransactionDe
 import com.antcashmanager.domain.model.Transaction
 import com.antcashmanager.domain.model.TransactionType
 import com.antcashmanager.domain.usecase.transaction.ShareTransactionUseCase
+import com.antcashmanager.android.analytics.AnalyticsManager
 import io.mockk.coEvery
 import io.mockk.mockk
 import kotlinx.coroutines.flow.toList
@@ -18,6 +19,7 @@ import org.junit.Test
 
 class TransactionDetailsViewModelMockkTest : BaseUnitTest() {
     private lateinit var shareTransactionUseCase: ShareTransactionUseCase
+    private lateinit var analyticsManager: AnalyticsManager
     private lateinit var viewModel: TransactionDetailsViewModel
 
     private val expenseTransaction =
@@ -35,7 +37,8 @@ class TransactionDetailsViewModelMockkTest : BaseUnitTest() {
     @Before
     fun setup() {
         shareTransactionUseCase = mockk()
-        viewModel = TransactionDetailsViewModel(shareTransactionUseCase)
+        analyticsManager = mockk(relaxed = true)
+        viewModel = TransactionDetailsViewModel(shareTransactionUseCase, analyticsManager)
     }
 
     @Test

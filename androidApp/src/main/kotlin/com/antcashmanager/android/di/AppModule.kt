@@ -57,6 +57,7 @@ import com.antcashmanager.android.domain.usecase.backup.CancelAutoBackupUseCase
 import com.antcashmanager.android.domain.usecase.backup.ScheduleAutoBackupUseCase
 import com.antcashmanager.android.domain.usecase.profile.SaveProfilePhotoUseCase
 import com.antcashmanager.android.domain.usecase.widget.LoadWidgetSettingsUseCase
+import com.antcashmanager.android.domain.usecase.widget.TrackWidgetTapUseCase
 import com.antcashmanager.android.domain.usecase.widget.NotifyWidgetsTransactionsChangedUseCase
 import com.antcashmanager.domain.usecase.transaction.DeleteTransactionUseCase
 import com.antcashmanager.domain.usecase.transaction.FilterTransactionsUseCase
@@ -126,6 +127,7 @@ val dataModule =
 val useCaseModule =
     module {
         factory { LoadWidgetSettingsUseCase(settingsRepository = get()) }
+        factory { TrackWidgetTapUseCase(analyticsManager = get()) }
         factory { NotifyWidgetsTransactionsChangedUseCase(widgetUpdateNotifier = get()) }
         factory { ScheduleAutoBackupUseCase(autoBackupScheduler = get()) }
         factory { CancelAutoBackupUseCase(autoBackupScheduler = get()) }
@@ -318,7 +320,7 @@ val presentationModule =
                 deleteProfileUseCase = get(),
                 switchProfileUseCase = get(),
                 getProfileByIdUseCase = get(),
-                profileManager = get(),
+                observeActiveProfileIdUseCase = get(),
                 saveProfilePhotoUseCase = get(),
                 deleteProfilePhotoUseCase = get(),
                 profileTracker = get(),

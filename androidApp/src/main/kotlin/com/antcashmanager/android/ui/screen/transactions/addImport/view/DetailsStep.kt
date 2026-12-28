@@ -33,7 +33,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.antcashmanager.android.R
-import com.antcashmanager.android.analytics.AnalyticsManager
 import com.antcashmanager.android.ui.components.button.AppButton
 import com.antcashmanager.android.ui.components.input.AutocompleteTextField
 import com.antcashmanager.android.ui.components.layout.SpacingSize
@@ -42,7 +41,6 @@ import com.antcashmanager.android.ui.components.text.AppText
 import com.antcashmanager.android.ui.screen.transactions.addImport.AddTransactionState
 import com.antcashmanager.android.ui.screen.transactions.addImport.event.AddTransactionEvent
 import com.antcashmanager.domain.model.TransactionType
-import org.koin.compose.koinInject
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
@@ -51,9 +49,7 @@ internal fun DetailsStep(
     onEvent: (AddTransactionEvent) -> Unit,
     onNavigateBack: () -> Unit,
 ) {
-    val analyticsManager: AnalyticsManager = koinInject()
     val setRecurring: (Boolean) -> Unit = { recurring ->
-        analyticsManager.logEvent("transaction_recurring_toggled")
         onEvent(AddTransactionEvent.SetRecurringEvent(recurring))
     }
     val isMealVouchersPayment = state.isMealVouchersPayment
@@ -133,7 +129,6 @@ internal fun DetailsStep(
             confirmButton = {
                 TextButton(
                     onClick = {
-                        analyticsManager.logEvent("transaction_deleted")
                         onEvent(AddTransactionEvent.ConfirmDeleteEvent)
                     },
                 ) {
@@ -216,7 +211,6 @@ internal fun DetailsStep(
             )
 
             // ── Titolo ──
-            val analyticsManager: AnalyticsManager = koinInject()
             AutocompleteTextField(
                 value = state.title,
                 onValueChange = { onEvent(AddTransactionEvent.UpdateTitleEvent(it)) },
@@ -224,14 +218,7 @@ internal fun DetailsStep(
                 label = stringResource(R.string.add_transaction_title_required),
                 modifier = Modifier.fillMaxWidth(),
                 onSuggestionSelected = { suggestion ->
-                    // Track transaction duplicate suggestion accepted
-                    analyticsManager.logEvent(
-                        "transaction_duplicate_suggestion_accepted",
-                        android.os.Bundle().apply {
-                            putString("suggestion_type", "title")
-                            putInt("suggestion_length", suggestion.length)
-                        },
-                    )
+                    onEvent(AddTransactionEvent.TitleSuggestionAcceptedEvent(suggestion.length))
                 },
             )
             VerticalSpacer(SpacingSize.SM)

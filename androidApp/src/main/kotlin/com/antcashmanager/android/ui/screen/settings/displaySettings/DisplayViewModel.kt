@@ -107,6 +107,7 @@ class DisplayViewModel(
 
     override fun handleEvent(event: DisplayEvent) {
         logDebug("Event: $event")
+        analyticsNameOf(event)?.let { analyticsManager.logEvent(it) }
         when (event) {
             is DisplayEvent.SetCurrencySymbolEvent -> setCurrencySymbol(event.symbol)
             is DisplayEvent.SetDecimalDigitsEvent -> setDecimalDigits(event.digits)
@@ -138,6 +139,28 @@ class DisplayViewModel(
     /**
      * Aggiorna il simbolo valuta.
      */
+    /** Nome analytics del cambio impostazione, o null per gli eventi non tracciati. */
+    private fun analyticsNameOf(event: DisplayEvent): String? = when (event) {
+        is DisplayEvent.SetDecimalDigitsEvent -> "decimal_digits_changed"
+        is DisplayEvent.SetDecimalSeparatorEvent -> "decimal_separator_changed"
+        is DisplayEvent.SetThousandsSeparatorEvent -> "thousands_separator_changed"
+        is DisplayEvent.SetMealVoucherValueEvent -> "meal_voucher_value_changed"
+        is DisplayEvent.SetShowChartsSectionEvent -> "show_charts_section_toggled"
+        is DisplayEvent.SetChartsZoomEnabledEvent -> "charts_zoom_toggled"
+        is DisplayEvent.SetDateFormatEvent -> "date_format_changed"
+        is DisplayEvent.SetShowTransactionNotesEvent -> "show_transaction_notes_toggled"
+        is DisplayEvent.SetMaskAmountsEvent -> "mask_amounts_toggled"
+        is DisplayEvent.SetShowPaymentTypeBreakdownEvent -> "show_payment_breakdown_toggled"
+        is DisplayEvent.SetShowQuickInsightsCardEvent -> "home_quick_insights_toggled"
+        is DisplayEvent.SetDefaultPaymentTypeEvent -> "default_payment_type_changed"
+        is DisplayEvent.SetTransactionDisplayTypeEvent,
+        is DisplayEvent.SetTransactionsTransactionDisplayTypeEvent,
+        -> "transaction_display_type_changed"
+        is DisplayEvent.SetWidgetBackgroundColorEvent -> "widget_background_color_changed"
+        is DisplayEvent.SetWidgetOpacityEvent -> "widget_opacity_changed"
+        else -> null
+    }
+
     private fun setCurrencySymbol(symbol: String) =
         updatePreference(
             logMsg = "Setting currency symbol: $symbol",

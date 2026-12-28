@@ -54,6 +54,10 @@ class AddTransactionViewModel(
     private var settingsMealVoucherValue = DisplayConstant.DEFAULT_MEAL_VOUCHER_VALUE
 
     init {
+        analyticsManager.logEvent(
+            "transaction_form_opened",
+            Bundle().apply { putString("mode", if (transactionId != null) "update" else "create") },
+        )
         loadCategories()
         loadTransactionSuggestions()
         loadMealVoucherValue()
@@ -285,7 +289,10 @@ class AddTransactionViewModel(
                 _state.update { it.copy(mealVoucherDifferencePaymentType = event.paymentType) }
 
             is AddTransactionEvent.UpdateTimestampEvent -> _state.update { it.copy(timestamp = event.timestamp) }
-            is AddTransactionEvent.SetRecurringEvent -> _state.update { it.copy(isRecurring = event.isRecurring) }
+            is AddTransactionEvent.SetRecurringEvent -> {
+                analyticsManager.logEvent("transaction_recurring_toggled")
+                _state.update { it.copy(isRecurring = event.isRecurring) }
+            }
             is AddTransactionEvent.UpdateRecurrenceIntervalEvent -> {
                 // Track recurring interval selection
                 analyticsManager.logEvent(
@@ -334,6 +341,14 @@ class AddTransactionViewModel(
             is AddTransactionEvent.DismissDatePickerEvent -> _state.update { it.copy(showDatePicker = false) }
             is AddTransactionEvent.SubmitEvent -> submitTransaction()
             is AddTransactionEvent.CancelEvent -> _state.update { AddTransactionState() }
+            is AddTransactionEvent.FormCancelledEvent -> analyticsManager.logEvent("transaction_form_cancelled")
+            is AddTransactionEvent.TitleSuggestionAcceptedEvent -> analyticsManager.logEvent(
+                "transaction_duplicate_suggestion_accepted",
+                Bundle().apply {
+                    putString("suggestion_type", "title")
+                    putInt("suggestion_length", event.suggestionLength)
+                },
+            )
             is AddTransactionEvent.ShowDeleteConfirmDialogEvent ->
                 _state.update {
                     it.copy(
@@ -348,7 +363,10 @@ class AddTransactionViewModel(
                     )
                 }
 
-            is AddTransactionEvent.ConfirmDeleteEvent -> deleteTransaction()
+            is AddTransactionEvent.ConfirmDeleteEvent -> {
+                analyticsManager.logEvent("transaction_deleted")
+                deleteTransaction()
+            }
 
             is AddTransactionEvent.ShowDiscardConfirmDialogEvent ->
                 _state.update { it.copy(showDiscardConfirmDialog = true) }
@@ -519,6 +537,7 @@ class AddTransactionViewModel(
                         logDebug("Transaction ${if (currentState.isModifying) "updated" else "inserted"} successfully")
                         val duration = System.currentTimeMillis() - submitStartTime
                         performanceTracker.trackTransactionFormSubmitLatency(duration, hasReceipt = false)
+                        trackSubmitSuccess()
                         _state.update { it.copy(isTransactionSaved = true, isLoading = false) }
                     }.onFailure { error ->
                         if (error is CancellationException) throw error
@@ -544,6 +563,18 @@ class AddTransactionViewModel(
         }
     }
 
+    /** Traccia il salvataggio riuscito con la modalità e il tipo correnti dello stato. */
+    private fun trackSubmitSuccess() {
+        val current = _state.value
+        analyticsManager.logEvent(
+            "transaction_submit_success",
+            Bundle().apply {
+                putString("mode", if (current.isModifying) "update" else "create")
+                putString("transaction_type", current.selectedType?.name ?: "unknown")
+            },
+        )
+    }
+
     private fun deleteTransaction() {
         launchCancelling {
             try {
@@ -556,6 +587,7 @@ class AddTransactionViewModel(
                     result
                         .onSuccess {
                             logDebug("Transaction deleted successfully")
+                            trackSubmitSuccess()
                             _state.update {
                                 it.copy(
                                     isTransactionSaved = true,

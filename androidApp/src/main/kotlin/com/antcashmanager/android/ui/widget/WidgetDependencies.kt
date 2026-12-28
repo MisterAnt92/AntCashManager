@@ -2,8 +2,8 @@ package com.antcashmanager.android.ui.widget
 
 import androidx.compose.ui.graphics.Color
 import androidx.glance.unit.ColorProvider
-import com.antcashmanager.android.analytics.AnalyticsManager
 import com.antcashmanager.android.domain.usecase.widget.LoadWidgetSettingsUseCase
+import com.antcashmanager.android.domain.usecase.widget.TrackWidgetTapUseCase
 import com.antcashmanager.android.domain.usecase.widget.WidgetSettings
 import com.antcashmanager.domain.usecase.transaction.GetTransactionsByDateRangeUseCase
 import com.antcashmanager.domain.usecase.transaction.GetTransactionsUseCase
@@ -23,7 +23,7 @@ internal object WidgetDependencies {
     val loadWidgetSettingsUseCase: LoadWidgetSettingsUseCase
         get() = safeGet()
 
-    val analyticsManager: AnalyticsManager
+    val trackWidgetTapUseCase: TrackWidgetTapUseCase
         get() = safeGet()
 
     private inline fun <reified T : Any> safeGet(): T =

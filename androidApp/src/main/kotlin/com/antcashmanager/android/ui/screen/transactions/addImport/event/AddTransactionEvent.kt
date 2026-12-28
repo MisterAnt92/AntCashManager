@@ -119,4 +119,10 @@ sealed class AddTransactionEvent : UIEvent() {
     data object ShowDiscardConfirmDialogEvent : AddTransactionEvent()
 
     data object DismissDiscardConfirmDialogEvent : AddTransactionEvent()
+
+    data object FormCancelledEvent : AddTransactionEvent()
+
+    data class TitleSuggestionAcceptedEvent(
+        val suggestionLength: Int,
+    ) : AddTransactionEvent()
 }

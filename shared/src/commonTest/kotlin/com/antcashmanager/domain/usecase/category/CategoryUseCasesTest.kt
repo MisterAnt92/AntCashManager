@@ -1,15 +1,15 @@
 package com.antcashmanager.domain.usecase.category
 
+import com.antcashmanager.domain.model.ALL_DEFAULT_CATEGORIES
 import com.antcashmanager.domain.model.Category
+import com.antcashmanager.domain.model.DEFAULT_EXPENSE_CATEGORIES
 import com.antcashmanager.domain.repository.CategoryRepository
 import com.antcashmanager.testutil.BaseUseCaseTest
 import io.mockk.Runs
 import io.mockk.coEvery
 import io.mockk.coVerify
-import io.mockk.every
 import io.mockk.just
 import io.mockk.mockk
-import kotlinx.coroutines.flow.flowOf
 import kotlin.test.Test
 
 class CategoryUseCasesTest : BaseUseCaseTest() {
@@ -17,7 +17,7 @@ class CategoryUseCasesTest : BaseUseCaseTest() {
 
     @Test
     fun ensureDefaultCategories_shouldInsertExpenseAndIncomeDefaults_whenNoneExist() = runUnitTest {
-        every { categoryRepository.getAllCategories() } returns flowOf(emptyList())
+        coEvery { categoryRepository.getStoredCategories() } returns emptyList()
         coEvery { categoryRepository.insertCategory(any()) } returns 1L
 
         EnsureDefaultCategoriesUseCase(categoryRepository, testDispatcher).invoke().getOrThrow()
@@ -27,20 +27,40 @@ class CategoryUseCasesTest : BaseUseCaseTest() {
     }
 
     @Test
-    fun ensureDefaultCategories_shouldInsertOnlyIncomeDefaults_whenExpenseDefaultsExist() = runUnitTest {
-        val expenseDefault = Category(id = 1L, name = "Food", type = "EXPENSE", isDefault = true)
-        every { categoryRepository.getAllCategories() } returns flowOf(listOf(expenseDefault))
+    fun ensureDefaultCategories_shouldInsertOnlyMissingDefault_whenOthersExist() = runUnitTest {
+        val others = ALL_DEFAULT_CATEGORIES.filterNot { it.name == "Cibo" }
+        coEvery { categoryRepository.getStoredCategories() } returns others
         coEvery { categoryRepository.insertCategory(any()) } returns 1L
 
         EnsureDefaultCategoriesUseCase(categoryRepository, testDispatcher).invoke().getOrThrow()
 
-        coVerify(exactly = 0) { categoryRepository.insertCategory(match { it.type == "EXPENSE" }) }
-        coVerify(atLeast = 1) { categoryRepository.insertCategory(match { it.type == "INCOME" }) }
+        coVerify(exactly = 1) { categoryRepository.insertCategory(match { it.name == "Cibo" && it.isDefault }) }
+    }
+
+    @Test
+    fun ensureDefaultCategories_shouldNotInsert_whenDefaultIsHidden() = runUnitTest {
+        val stored = ALL_DEFAULT_CATEGORIES.map { if (it.name == "Cibo") it.copy(isHidden = true) else it }
+        coEvery { categoryRepository.getStoredCategories() } returns stored
+
+        EnsureDefaultCategoriesUseCase(categoryRepository, testDispatcher).invoke().getOrThrow()
+
+        coVerify(exactly = 0) { categoryRepository.insertCategory(any()) }
+    }
+
+    @Test
+    fun ensureDefaultCategories_shouldNotDuplicate_whenDefaultWasRenamed() = runUnitTest {
+        val cibo = DEFAULT_EXPENSE_CATEGORIES.first { it.name == "Cibo" }
+        val stored = ALL_DEFAULT_CATEGORIES.filterNot { it.name == "Cibo" } + cibo.copy(name = "Food")
+        coEvery { categoryRepository.getStoredCategories() } returns stored
+
+        EnsureDefaultCategoriesUseCase(categoryRepository, testDispatcher).invoke().getOrThrow()
+
+        coVerify(exactly = 0) { categoryRepository.insertCategory(any()) }
     }
 
     @Test
     fun restoreDefaultCategories_shouldInsertDefaults_whenNoDefaultsExist() = runUnitTest {
-        every { categoryRepository.getAllCategories() } returns flowOf(emptyList())
+        coEvery { categoryRepository.getStoredCategories() } returns emptyList()
         coEvery { categoryRepository.insertCategory(any()) } returns 1L
 
         RestoreDefaultCategoriesUseCase(categoryRepository, testDispatcher).invoke().getOrThrow()

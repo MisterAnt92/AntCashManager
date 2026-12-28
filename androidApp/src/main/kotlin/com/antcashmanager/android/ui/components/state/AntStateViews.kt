@@ -1,7 +1,6 @@
 package com.antcashmanager.android.ui.components.state
 
 import android.content.res.Configuration
-import android.os.Bundle
 import androidx.annotation.DrawableRes
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
@@ -38,8 +37,6 @@ import com.antcashmanager.android.ui.components.layout.VerticalSpacer
 import com.antcashmanager.android.ui.components.text.AppText
 import com.antcashmanager.android.ui.theme.AntCashManagerTheme
 import com.antcashmanager.android.ui.theme.LocalReduceMotion
-import org.koin.compose.koinInject
-import com.antcashmanager.android.analytics.AnalyticsManager
 
 /**
  * Reusable empty-state composable with ant mascot image,
@@ -55,14 +52,12 @@ fun AntEmptyState(
     mascotSize: Dp = 96.dp,
     actionLabel: String? = null,
     onAction: (() -> Unit)? = null,
-    actionAnalyticsLabel: String? = null,
 ) {
     val reduceMotion = LocalReduceMotion.current
     var visible by remember { mutableStateOf(reduceMotion) }
     LaunchedEffect(Unit) { visible = true }
 
     val enterDuration = if (reduceMotion) 0 else 500
-    val analyticsManager: AnalyticsManager = koinInject()
 
     AnimatedVisibility(
         visible = visible,
@@ -106,14 +101,6 @@ fun AntEmptyState(
                 VerticalSpacer(SpacingSize.MD)
                 OutlinedButton(
                     onClick = {
-                        // Track empty state action
-                        if (actionAnalyticsLabel != null) {
-                            val params =
-                                Bundle().apply {
-                                    putString("action", actionAnalyticsLabel)
-                                }
-                            analyticsManager.logEvent("empty_state_action_taken", params)
-                        }
                         onAction()
                     },
                 ) {

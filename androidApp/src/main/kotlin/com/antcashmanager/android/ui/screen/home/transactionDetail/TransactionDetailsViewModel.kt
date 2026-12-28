@@ -1,6 +1,7 @@
 package com.antcashmanager.android.ui.screen.home.transactionDetail
 
 import androidx.lifecycle.viewModelScope
+import com.antcashmanager.android.analytics.AnalyticsManager
 import com.antcashmanager.android.ui.base.AndroidBaseViewModel
 import com.antcashmanager.domain.model.Transaction
 import com.antcashmanager.domain.usecase.transaction.ShareTransactionUseCase
@@ -16,11 +17,15 @@ import kotlinx.coroutines.launch
  */
 class TransactionDetailsViewModel(
     private val shareTransactionUseCase: ShareTransactionUseCase,
+    private val analyticsManager: AnalyticsManager,
 ) : AndroidBaseViewModel<TransactionDetailsEvent, TransactionDetailsState>(TransactionDetailsState()) {
     override fun handleEvent(event: TransactionDetailsEvent) {
         logDebug("Event: $event")
         when (event) {
-            is TransactionDetailsEvent.ShareTransactionEvent -> shareTransaction(event.transaction)
+            is TransactionDetailsEvent.ShareTransactionEvent -> {
+                analyticsManager.logEvent("transaction_shared")
+                shareTransaction(event.transaction)
+            }
             TransactionDetailsEvent.RetryLastOperationEvent -> logInfo("Retry requested")
             TransactionDetailsEvent.ShareTextConsumedEvent -> _state.update { it.copy(pendingShareText = null) }
         }
