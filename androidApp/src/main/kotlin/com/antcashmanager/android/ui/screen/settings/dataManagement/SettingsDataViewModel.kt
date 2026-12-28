@@ -19,6 +19,7 @@ import com.antcashmanager.domain.model.BackupFrequency
 import com.antcashmanager.domain.repository.SettingsRepository
 import com.antcashmanager.domain.usecase.transaction.DeleteAllTransactionsUseCase
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
@@ -183,6 +184,8 @@ class SettingsDataViewModel(
                 // Rollback the flag on error
                 try {
                     settingsRepositoryRef.setDataEncryptionEnabled(!enabled)
+                } catch (e: CancellationException) {
+                    throw e
                 } catch (rollbackError: Exception) {
                     logError("CRITICAL: Failed to rollback encryption flag: ${rollbackError.message}")
                     errorTracker.trackDatabaseError(
@@ -210,6 +213,8 @@ class SettingsDataViewModel(
                     // Re-write each transaction: cipher will apply new encryption state
                     updateTransactionUseCase(transaction).getOrThrow()
                     reencrypted++
+                } catch (e: CancellationException) {
+                    throw e
                 } catch (e: Exception) {
                     logError("Failed to re-encrypt transaction ${transaction.id}: ${e.message}")
                     throw e // Fail fast: abort re-encryption on first error
@@ -459,10 +464,15 @@ class SettingsDataViewModel(
         return result
     }
 
+    /** Job corrente di backup e ripristino: un nuovo evento sostituisce quello in corso. */
+    private var backupJob: Job? = null
+    private var restoreJob: Job? = null
+
     private fun createBackup() {
         logDebug("Creating backup")
+        backupJob?.cancel()
         _state.update { it.copy(backupResult = BackupResult.Loading) }
-        viewModelScope.launch {
+        backupJob = viewModelScope.launch {
             val backupStartTime = System.currentTimeMillis()
             withMinimumLoadingDuration { createBackupUseCase() }
                 .onSuccess { jsonString ->
@@ -521,11 +531,19 @@ class SettingsDataViewModel(
                         )
                     }
                 }
+        }.also { job ->
+            job.invokeOnCompletion { cause ->
+                // Solo il job ancora corrente ripristina lo stato: un job sostituito non deve toccare il nuovo.
+                if (cause is CancellationException && backupJob === job) {
+                    _state.update { it.copy(backupResult = BackupResult.Idle) }
+                }
+            }
         }
     }
 
     private fun restoreBackup(jsonString: String) {
         logDebug("Restoring backup")
+        restoreJob?.cancel()
         _state.update { it.copy(restoreResult = RestoreOperationResult.Loading) }
         val restoreStartTime = System.currentTimeMillis()
 
@@ -589,7 +607,7 @@ class SettingsDataViewModel(
                 jsonString
             }
 
-        viewModelScope.launch {
+        restoreJob = viewModelScope.launch {
             withMinimumLoadingDuration { restoreBackupUseCase(payloadToRestore) }
                 .onSuccess { result ->
                     val duration = System.currentTimeMillis() - restoreStartTime
@@ -632,6 +650,12 @@ class SettingsDataViewModel(
                         )
                     }
                 }
+        }.also { job ->
+            job.invokeOnCompletion { cause ->
+                if (cause is CancellationException && restoreJob === job) {
+                    _state.update { it.copy(restoreResult = RestoreOperationResult.Idle) }
+                }
+            }
         }
     }
 
@@ -753,6 +777,8 @@ class SettingsDataViewModel(
             if (_state.value.autoBackupEnabled) {
                 scheduleAutoBackupUseCase(_state.value.autoBackupFrequency.intervalDays).getOrThrow()
             }
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             logError("Error handling Drive authorization: ${e.message}", e)
             handleGoogleSignInError(e)

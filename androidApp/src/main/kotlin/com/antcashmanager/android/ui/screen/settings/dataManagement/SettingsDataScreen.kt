@@ -1,5 +1,6 @@
 package com.antcashmanager.android.ui.screen.settings.dataManagement
 
+import kotlinx.coroutines.CancellationException
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.IntentSenderRequest
@@ -219,6 +220,8 @@ internal fun SettingsDataContent(
                     }
 
                     onBackupFileSaved()
+                } catch (e: CancellationException) {
+                    throw e
                 } catch (error: Exception) {
                     onBackupFileSaveError(error.message ?: SettingsDataConstant.UNKNOWN_ERROR)
                 }
@@ -245,18 +248,24 @@ internal fun SettingsDataContent(
             inputStream.bufferedReader(StandardCharsets.UTF_8).use { reader ->
                 reader.readText()
             }
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             // Attempt 2: ISO-8859-1 (fallback for legacy files)
             try {
                 inputStream.bufferedReader(StandardCharsets.ISO_8859_1).use { reader ->
                     reader.readText()
                 }
+            } catch (e: CancellationException) {
+                throw e
             } catch (iso8859e: Exception) {
                 // Attempt 3: System default charset (last resort)
                 try {
                     inputStream.bufferedReader().use { reader ->
                         reader.readText()
                     }
+                } catch (e: CancellationException) {
+                    throw e
                 } catch (fallbackError: Exception) {
                     onEvent(SettingsDataEvent.LogBackupFileReadCharsetErrorEvent)
                     onRestoreFileReadError(
@@ -292,6 +301,8 @@ internal fun SettingsDataContent(
                     }
 
                     onRestoreBackup(payload)
+                } catch (e: CancellationException) {
+                    throw e
                 } catch (error: Exception) {
                     onRestoreFileReadError(error.message ?: SettingsDataConstant.UNKNOWN_ERROR)
                 }
@@ -334,6 +345,8 @@ internal fun SettingsDataContent(
                         android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION or
                             android.content.Intent.FLAG_GRANT_WRITE_URI_PERMISSION,
                     )
+                } catch (e: CancellationException) {
+                    throw e
                 } catch (e: Exception) {
                     // Se takePersistableUriPermission fallisce, continua comunque
                     // (il permesso potrebbe non essere necessario su alcuni device)
@@ -1098,6 +1111,8 @@ private fun formatAutoBackupPath(
                     val path = uri.path ?: localFolderUri
                     path.substringAfterLast("/").takeIf { it.isNotEmpty() }
                         ?: localFolderUri.takeLast(40)
+                } catch (e: CancellationException) {
+                    throw e
                 } catch (e: Exception) {
                     localFolderUri.takeLast(40)
                 }

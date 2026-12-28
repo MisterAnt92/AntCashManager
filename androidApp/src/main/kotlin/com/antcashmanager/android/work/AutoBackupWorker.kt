@@ -1,5 +1,6 @@
 package com.antcashmanager.android.work
 
+import kotlinx.coroutines.CancellationException
 import android.content.Context
 import android.net.Uri
 import android.os.Bundle
@@ -88,6 +89,8 @@ class AutoBackupWorker(
                 if (dataEncryptionEnabled) {
                     try {
                         BackupPayloadCipher.encrypt(backupJson)
+                    } catch (e: CancellationException) {
+                        throw e
                     } catch (e: Exception) {
                         Logger.e(tag = "AutoBackupWorker") { "Encryption failed: ${e.message}" }
                         errorTracker.trackSyncError("backup_local", "encryption_error")
@@ -137,6 +140,8 @@ class AutoBackupWorker(
                     },
                 )
                 Result.success()
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
                 Logger.e(tag = "AutoBackupWorker") { "Error updating timestamp: ${e.message}" }
                 // Track backup failure
@@ -151,6 +156,8 @@ class AutoBackupWorker(
                 AutoBackupNotifier.notifyFailure(applicationContext)
                 Result.failure()
             }
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             Logger.e(tag = "AutoBackupWorker") { "Unexpected error in AutoBackupWorker: ${e.message}" }
             errorTracker.trackSyncError("backup_unknown", "unexpected_error")
@@ -213,6 +220,8 @@ class AutoBackupWorker(
             } catch (e: IOException) {
                 Logger.e(tag = "AutoBackupWorker") { "IOException writing backup: ${e.message}" }
                 // IO error → riprovare
+                throw e
+            } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
                 Logger.e(tag = "AutoBackupWorker") { "Error writing backup: ${e.message}" }
@@ -287,6 +296,8 @@ class AutoBackupWorker(
         } catch (e: IOException) {
             Logger.e(tag = "AutoBackupWorker") { "Network error uploading to Google Drive — will retry" }
             throw e // Re-throw per trigger Result.retry()
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             Logger.e(tag = "AutoBackupWorker") { "Error uploading to Google Drive: ${e.message}" }
             AutoBackupNotifier.notifyFailure(applicationContext)

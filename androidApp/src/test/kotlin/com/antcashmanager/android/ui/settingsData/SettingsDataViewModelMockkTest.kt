@@ -31,11 +31,13 @@ import io.mockk.every
 import io.mockk.mockk
 import io.mockk.mockkObject
 import io.mockk.unmockkObject
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.advanceUntilIdle
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -589,4 +591,25 @@ class SettingsDataViewModelMockkTest : BaseUnitTest() {
             analyticsManager = mockk(relaxed = true),
         )
     }
+
+    @Test
+    fun createBackup_shouldReplaceRunningJob_whenRequestedAgain() =
+        runViewModelTest {
+            val gate = CompletableDeferred<Result<String>>()
+            coEvery { backupService.createBackup() } coAnswers { gate.await() }
+            val viewModel = buildViewModel()
+
+            viewModel.emitEvent(SettingsDataEvent.CreateBackupEvent)
+            advanceUntilIdle()
+            assertEquals(BackupResult.Loading, viewModel.state.value.backupResult)
+
+            viewModel.emitEvent(SettingsDataEvent.CreateBackupEvent)
+            advanceUntilIdle()
+            gate.complete(Result.success("{}"))
+            advanceUntilIdle()
+
+            val state = viewModel.state.value
+            assertEquals(BackupResult.Success, state.backupResult)
+            assertNotNull(state.pendingBackupData)
+        }
 }
