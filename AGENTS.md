@@ -52,6 +52,8 @@ export JAVA_HOME=/usr/lib/jvm/java-17-openjdk-amd64      # required, build fails
 ```
 Flavors: `full` / `lite` (dimension `variant`). Use `Full` in task names.
 
+**ktlint (non è un gate):** `./gradlew :androidApp:ktlintCheck` fallisce con violazioni pre-esistenti. Non è eseguito in CI e `androidApp/config/ktlint/baseline.xml` non è collegato al build. Non introdurre nuove violazioni nei file toccati, ma non usarlo come criterio di merge finché non è portato a verde (lavoro separato).
+
 ## 6. UseCase (domain)
 
 Base classes in `architectureModule/src/main/kotlin/.../domain/usecase/base/`:
