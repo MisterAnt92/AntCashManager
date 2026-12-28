@@ -294,35 +294,35 @@ class HomeViewModel(
     // combine does not block on disk I/O before emitting its first value. ──
     private val homeTopCardsOrderFlow =
         settingsRepository.getHomeTopCardsOrder()
-            .stateIn(viewModelScope, SharingStarted.Eagerly, "")
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), "")
 
     private val dateFilterExpandedFlow =
         settingsRepository.getDateFilterExpanded()
-            .stateIn(viewModelScope, SharingStarted.Eagerly, true)
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), true)
 
     private val showPaymentTypeBreakdownFlow =
         settingsRepository.getShowPaymentTypeBreakdown()
-            .stateIn(viewModelScope, SharingStarted.Eagerly, false)
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
 
     private val showQuickInsightsCardFlow =
         settingsRepository.getShowQuickInsightsCard()
-            .stateIn(viewModelScope, SharingStarted.Eagerly, true)
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), true)
 
     private val reduceMotionFlow =
         settingsRepository.getReduceMotion()
-            .stateIn(viewModelScope, SharingStarted.Eagerly, false)
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
 
     private val transactionDisplayTypeFlow =
         settingsRepository.getTransactionDisplayType()
-            .stateIn(viewModelScope, SharingStarted.Eagerly, TransactionDisplayType.TREND)
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), TransactionDisplayType.TREND)
 
     private val mealVoucherValueFlow =
         settingsRepository.getMealVoucherValue()
-            .stateIn(viewModelScope, SharingStarted.Eagerly, DisplayConstant.DEFAULT_MEAL_VOUCHER_VALUE)
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), DisplayConstant.DEFAULT_MEAL_VOUCHER_VALUE)
 
     private val savingsGoalRateFlow =
         settingsRepository.getSavingsGoalRate()
-            .stateIn(viewModelScope, SharingStarted.Eagerly, 20f)
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), 20f)
 
     // ── Combined UI State ──
     override val state: StateFlow<HomeState> =

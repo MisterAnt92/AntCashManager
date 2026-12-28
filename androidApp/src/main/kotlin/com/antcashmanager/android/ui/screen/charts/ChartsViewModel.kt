@@ -126,7 +126,7 @@ class ChartsViewModel(
             .getChartsZoomEnabled()
             .stateIn(
                 scope = viewModelScope,
-                started = SharingStarted.Eagerly,
+                started = SharingStarted.WhileSubscribed(5_000),
                 initialValue = false,
             )
 
@@ -135,7 +135,7 @@ class ChartsViewModel(
             .getChartCardsOrder()
             .stateIn(
                 scope = viewModelScope,
-                started = SharingStarted.Eagerly,
+                started = SharingStarted.WhileSubscribed(5_000),
                 initialValue = ChartsConstant.DEFAULT_CHARTS_CARDS_ORDER,
             )
 

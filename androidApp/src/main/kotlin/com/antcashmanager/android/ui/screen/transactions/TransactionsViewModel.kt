@@ -276,11 +276,11 @@ class TransactionsViewModel(
     // block on disk I/O before emitting its first value. ──
     private val transactionDisplayTypeFlow =
         settingsRepository.getTransactionDisplayType()
-            .stateIn(viewModelScope, SharingStarted.Eagerly, TransactionDisplayType.TREND)
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), TransactionDisplayType.TREND)
 
     private val dateFilterExpandedFlow =
         settingsRepository.getDateFilterExpanded()
-            .stateIn(viewModelScope, SharingStarted.Eagerly, true)
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), true)
 
     // ── Combined UI State (2-layer combine to avoid type inference issues) ──
     // Layer 1: Combine data flows
