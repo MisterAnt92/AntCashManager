@@ -1,7 +1,10 @@
 package com.antcashmanager.android
 
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.size
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.material3.Text
 import com.antcashmanager.android.ui.theme.AntCashManagerTheme
 import android.content.pm.ActivityInfo
 import android.content.res.Configuration
@@ -251,7 +254,7 @@ fun WithMultiPaneCoordinator(
 @Composable
 private fun WithAppLocaleLightPreview() {
     WithAppLocale(language = AppLanguage.SYSTEM) {
-        AntCashManagerTheme(dynamicColor = false) { Text("Locale: system") }
+        AntCashManagerTheme(dynamicColor = false) { Spacer(Modifier.size(24.dp)) }
     }
 }
 
@@ -259,7 +262,7 @@ private fun WithAppLocaleLightPreview() {
 @Composable
 private fun WithAppLocaleDarkPreview() {
     WithAppLocale(language = AppLanguage.ITALIAN) {
-        AntCashManagerTheme(darkTheme = true, dynamicColor = false) { Text("Locale: italiano") }
+        AntCashManagerTheme(darkTheme = true, dynamicColor = false) { Spacer(Modifier.size(24.dp)) }
     }
 }
 
@@ -267,7 +270,7 @@ private fun WithAppLocaleDarkPreview() {
 @Composable
 private fun WithAppLocaleLargeTextPreview() {
     WithAppLocale(language = AppLanguage.ITALIAN) {
-        AntCashManagerTheme(dynamicColor = false) { Text("Locale: italiano") }
+        AntCashManagerTheme(dynamicColor = false) { Spacer(Modifier.size(24.dp)) }
     }
 }
 
@@ -275,7 +278,7 @@ private fun WithAppLocaleLargeTextPreview() {
 @Composable
 private fun WithDisplayFeaturesLightPreview() {
     WithDisplayFeatures(displayFeatures = emptyList()) {
-        AntCashManagerTheme(dynamicColor = false) { Text("No display features") }
+        AntCashManagerTheme(dynamicColor = false) { Spacer(Modifier.size(24.dp)) }
     }
 }
 
@@ -283,7 +286,7 @@ private fun WithDisplayFeaturesLightPreview() {
 @Composable
 private fun WithDisplayFeaturesDarkPreview() {
     WithDisplayFeatures(displayFeatures = emptyList()) {
-        AntCashManagerTheme(darkTheme = true, dynamicColor = false) { Text("No display features") }
+        AntCashManagerTheme(darkTheme = true, dynamicColor = false) { Spacer(Modifier.size(24.dp)) }
     }
 }
 
@@ -291,6 +294,6 @@ private fun WithDisplayFeaturesDarkPreview() {
 @Composable
 private fun WithDisplayFeaturesLargeTextPreview() {
     WithDisplayFeatures(displayFeatures = emptyList()) {
-        AntCashManagerTheme(dynamicColor = false) { Text("No display features") }
+        AntCashManagerTheme(dynamicColor = false) { Spacer(Modifier.size(24.dp)) }
     }
 }
