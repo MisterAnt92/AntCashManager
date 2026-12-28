@@ -67,6 +67,7 @@ Base classes in `architectureModule/src/main/kotlin/.../domain/usecase/base/`:
 - Domain exceptions: sealed classes in `domain/exception/` only.
 - Settings get/set: use generic `GetSettingUseCase<T>` / `SetSettingUseCase<T>` registered in DI with a lambda — do not create per-setting classes.
 - Max 250 lines, KDoc on the class.
+- Location: domain use cases live in `shared/src/commonMain/.../domain/usecase/`. Use cases that need Android-only dependencies (backup, Google Drive, profile photos) live in `androidApp/src/main/kotlin/.../android/domain/usecase/` and use the same base classes.
 
 ## 7. ViewModel — UDF (presentation)
 
@@ -77,8 +78,8 @@ All ViewModels extend `AndroidBaseViewModel<E, S>` from `androidApp/src/main/kot
 - State: `_state` is a `protected MutableStateFlow` declared in the base class; the ViewModel exposes `val state: StateFlow<...>` and updates it with `_state.update { it.copy(...) }` only (never `_state.value = ...`). Reactive sources: `combine(...)` + `stateIn(viewModelScope, WhileSubscribed(5_000), default)`. A ViewModel that overrides `state` this way (e.g. `DisplayViewModel`, `SettingsViewModel`, `TransactionsViewModel`, `NavSettingsViewModel`) does **not** write to `_state`: its `_state` stays unused.
 - Results: `useCase(p).handleError { err -> _state.update { it.copy(errorState = err) } }` (returns value or `null`). For `Flow<Result<R>>`: `.onSuccess { } .onFailure { if (it is CancellationException) throw it; logError(...) }`.
 - Logging: `logDebug/logInfo/logWarn/logError` from the base (tag is automatic). Never `Log`, `println`, or a manual `TAG`.
-- Dependencies: business data through **UseCases**. **Documented exception:** `SettingsRepository` may be injected directly **only** to read preference flows / write preferences in `viewModelScope.launch`. No other repository in a ViewModel. No `Context`.
-- `activeJob?.cancel()` for restartable operations. Max 300 lines. State class ≤ 100 lines, in `<Feature>State.kt`, no `typealias`.
+- Dependencies: business data through **UseCases**. **Documented exceptions:** (1) `SettingsRepository` may be injected directly **only** to read preference flows / write preferences in `viewModelScope.launch`; (2) cross-cutting `AnalyticsManager` and the trackers (`ErrorTracker`, `PerformanceTracker`, `EngagementTracker`, `SegmentationTracker`, `ProfileTracker`) may be injected directly. No other repository or service in a ViewModel. No `Context`.
+- `activeJob?.cancel()` for restartable operations. State class ≤ 100 lines, in `<Feature>State.kt`, no `typealias`.
 
 ## 8. Screen (Compose)
 
@@ -101,7 +102,7 @@ fun FeatureScreen(navController: NavController, modifier: Modifier = Modifier) {
 
 ```
 ui/screen/<feature>/
-  <Feature>Screen.kt   ≤ 400 lines     <Feature>ViewModel.kt  ≤ 300
+  <Feature>Screen.kt   ≤ 400 lines     <Feature>ViewModel.kt  (no line limit)
   <Feature>State.kt    ≤ 100           <Feature>Event.kt      (sealed)
   <Feature>Constant.kt (shared consts) model/  view/ (sub-composables)
 ```
@@ -143,7 +144,7 @@ ui/screen/<feature>/
 ## 14. Navigation
 
 - **Routes**: `AppRoute` sealed class — `BottomRoute` (Home, Charts, Transactions, Categories, Settings), `SettingsRoute` (Main, Display, DataManagement, Profiles), `TransactionRoute` (Add with optional `?transactionId={id}`, ReceiptScan). Never string literals in composables.
-- **Type-safe functions**: always in `NavigationExtensions.kt` — `navigateToHome()`, `navigateToCharts()`, `navigateToTransactions()`, `navigateToCategories()`, `navigateToSettingsMain()`, `navigateToDisplaySettings()`, `navigateToDataManagement()`, `navigateToProfiles()`, `navigateToReceiptScan()`, `navigateToAddTransaction()`, `navigateToEditTransaction(id: Long)`, `safePopBackStack()`.
+- **Type-safe functions**: always in `NavigationExtensions.kt` — `navigateToHome()`, `navigateToCharts()`, `navigateToTransactions()`, `navigateToCategories()`, `navigateToDisplaySettings()`, `navigateToDataManagement()`, `navigateToReceiptScan()`, `navigateToAddTransaction()`, `navigateToEditTransaction(id: Long)`, `safePopBackStack()`.
 - **Bottom tab navigation**: `navigateToBottomTab(route)` — popUpTo startDestination, saveState=true, restoreState=true, launchSingleTop=true.
 - **Sub-screen navigation** (Display, DataManagement, Profiles, AddTransaction, ReceiptScan): `navigateToSettings(route)` or `navigateToTransaction(route)` — launchSingleTop only, NO saveState/restoreState.
 - **`isSubScreen()`**: hides top/bottom bar for `add_transaction`, `receipt_scan`, `display`, `settings_data`, `profiles`. Add any new full-screen sub-screen here.

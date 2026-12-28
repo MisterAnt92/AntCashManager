@@ -117,26 +117,4 @@ class ErrorTracker(
         throwable?.let { analyticsManager.recordNonFatalException(it) }
     }
 
-    /**
-     * Traccia un errore nel processing del pagamento.
-     *
-     * Usare in PaymentProcessor o transaction submission quando il pagamento fallisce
-     *
-     * @param paymentType Tipo di pagamento (es: "ELECTRONIC", "CASH", "MEAL_VOUCHERS")
-     * @param errorCode Codice di errore (es: "invalid_amount", "method_not_available", "processing_failed")
-     */
-    fun trackPaymentMethodError(
-        paymentType: String,
-        errorCode: String,
-        throwable: Throwable? = null,
-    ) {
-        analyticsManager.logEvent(
-            "payment_method_error",
-            Bundle().apply {
-                putString("payment_type", paymentType)
-                putString("error_code", errorCode)
-            },
-        )
-        throwable?.let { analyticsManager.recordNonFatalException(it) }
-    }
 }

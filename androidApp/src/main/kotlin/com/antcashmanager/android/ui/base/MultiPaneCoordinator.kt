@@ -72,48 +72,6 @@ class MultiPaneCoordinator {
     }
 
     /**
-     * Navigate to a route (top-level screen or nested destination).
-     * Synchronizes navigation across panes when in split-view.
-     *
-     * @param route Navigation route (e.g., "home", "transactions", "charts")
-     */
-    fun navigateTo(route: String?) {
-        _selectedNavRoute.value = route
-    }
-
-    /**
-     * Update search query.
-     * Useful for synchronized search across panes.
-     *
-     * @param query Search query string
-     */
-    fun setSearchQuery(query: String) {
-        _searchQuery.value = query
-    }
-
-    /**
-     * Toggle filter panel expansion.
-     *
-     * @param expanded True to show filter panel, false to hide
-     */
-    fun setFilterExpanded(expanded: Boolean) {
-        _isFilterExpanded.value = expanded
-    }
-
-    /**
-     * Show or hide details pane (relevant for split-view layouts).
-     *
-     * @param show True to show details pane, false to hide
-     */
-    fun setShowDetailsPane(show: Boolean) {
-        _showDetailsPane.value = show
-        if (!show) {
-            // Clear selection when hiding details pane
-            _selectedTransaction.value = null
-        }
-    }
-
-    /**
      * Reset all state to defaults.
      * Useful when switching between split-view and single-pane layouts.
      */

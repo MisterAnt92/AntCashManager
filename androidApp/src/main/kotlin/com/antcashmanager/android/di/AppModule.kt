@@ -81,6 +81,16 @@ import com.antcashmanager.domain.usecase.settings.ResetAllPreferencesUseCase
 import com.antcashmanager.domain.usecase.settings.SetSettingUseCase
 import com.antcashmanager.domain.usecase.settings.SettingsUseCasesProvider
 import com.antcashmanager.domain.usecase.transaction.DeleteAllTransactionsUseCase
+import com.antcashmanager.domain.usecase.category.DeleteAllCategoriesUseCase
+import com.antcashmanager.android.domain.usecase.backup.CreateBackupUseCase
+import com.antcashmanager.android.domain.usecase.backup.RestoreBackupUseCase
+import com.antcashmanager.android.domain.usecase.drive.AuthorizeDriveUseCase
+import com.antcashmanager.android.domain.usecase.drive.CompleteDriveConsentUseCase
+import com.antcashmanager.android.domain.usecase.drive.DisconnectDriveUseCase
+import com.antcashmanager.android.domain.usecase.drive.IsDriveAvailableUseCase
+import com.antcashmanager.android.domain.usecase.drive.IsDriveConnectedUseCase
+import com.antcashmanager.android.domain.usecase.profile.DeleteProfilePhotoUseCase
+import com.antcashmanager.android.domain.usecase.profile.SaveProfilePhotoUseCase
 import com.antcashmanager.domain.usecase.transaction.DeleteTransactionUseCase
 import com.antcashmanager.domain.usecase.transaction.FilterTransactionsUseCase
 import com.antcashmanager.domain.usecase.transaction.GetTransactionByIdUseCase
@@ -189,6 +199,16 @@ val useCaseModule =
         factory { UpdateTransactionUseCase(transactionRepository = get(), dispatcher = Dispatchers.IO) }
         factory { DeleteTransactionUseCase(transactionRepository = get(), dispatcher = Dispatchers.IO) }
         factory { DeleteAllTransactionsUseCase(transactionRepository = get(), dispatcher = Dispatchers.IO) }
+        factory { DeleteAllCategoriesUseCase(categoryRepository = get()) }
+        factory { CreateBackupUseCase(backupService = get()) }
+        factory { RestoreBackupUseCase(backupService = get()) }
+        factory { IsDriveAvailableUseCase(driveBackupGateway = get()) }
+        factory { IsDriveConnectedUseCase(driveBackupGateway = get()) }
+        factory { AuthorizeDriveUseCase(driveBackupGateway = get()) }
+        factory { CompleteDriveConsentUseCase(driveBackupGateway = get()) }
+        factory { DisconnectDriveUseCase(driveBackupGateway = get()) }
+        factory { SaveProfilePhotoUseCase(profilePhotoStorage = get()) }
+        factory { DeleteProfilePhotoUseCase(profilePhotoStorage = get()) }
         factory { FilterTransactionsUseCase() }
         factory { SyncTransactionCategoriesUseCase(transactionRepository = get(), dispatcher = Dispatchers.IO) }
         factory { GetTransactionByIdUseCase(transactionRepository = get(), dispatcher = Dispatchers.IO) }
@@ -426,12 +446,18 @@ val presentationModule =
         viewModel {
             SettingsDataViewModel(
                 settingsRepository = get(),
-                categoryRepository = get(),
-                transactionRepository = get(),
                 deleteAllTransactionsUseCase = get(),
-                backupService = get(),
+                deleteAllCategoriesUseCase = get(),
+                getTransactionsUseCase = get<GetTransactionsUseCase>(),
+                updateTransactionUseCase = get<UpdateTransactionUseCase>(),
+                createBackupUseCase = get(),
+                restoreBackupUseCase = get(),
+                isDriveAvailableUseCase = get(),
+                isDriveConnectedUseCase = get(),
+                authorizeDriveUseCase = get(),
+                completeDriveConsentUseCase = get(),
+                disconnectDriveUseCase = get(),
                 autoBackupScheduler = get(),
-                driveBackupGateway = get(),
                 performanceTracker = get<PerformanceTracker>(),
                 errorTracker = get<ErrorTracker>(),
                 analyticsManager = get(),
@@ -467,7 +493,8 @@ val presentationModule =
                 switchProfileUseCase = get(),
                 getProfileByIdUseCase = get(),
                 profileManager = get(),
-                profilePhotoStorage = get(),
+                saveProfilePhotoUseCase = get(),
+                deleteProfilePhotoUseCase = get(),
                 profileTracker = get(),
             )
         }

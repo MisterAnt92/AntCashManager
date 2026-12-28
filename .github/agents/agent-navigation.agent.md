@@ -33,10 +33,8 @@ AppRoute.ReceiptRoute:     ReceiptScan ("receipt_scan")
 | `navigateToCharts()` | BottomRoute.Charts | navigateToBottomTab |
 | `navigateToTransactions()` | BottomRoute.Transactions | navigateToBottomTab |
 | `navigateToCategories()` | BottomRoute.Categories | navigateToBottomTab |
-| `navigateToSettingsMain()` | SettingsRoute.Main | navigateToSettings (launchSingleTop) |
 | `navigateToDisplaySettings()` | SettingsRoute.Display | navigateToSettings |
 | `navigateToDataManagement()` | SettingsRoute.DataManagement | navigateToSettings |
-| `navigateToProfiles()` | SettingsRoute.Profiles | navigateToSettings |
 | `navigateToReceiptScan()` | TransactionRoute.ReceiptScan | navigateToTransaction (launchSingleTop) |
 | `navigateToAddTransaction()` | TransactionRoute.Add | navigateToTransaction |
 | `navigateToEditTransaction(id)` | TransactionRoute.Edit.createRoute(id) | navigateToTransaction |

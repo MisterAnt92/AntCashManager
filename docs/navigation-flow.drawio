@@ -150,7 +150,7 @@
         </mxCell>
 
         <!-- Settings → Profiles -->
-        <mxCell id="e-settings-profiles" value="navigateToProfiles()" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;endFill=1;" edge="1" source="settings" target="profiles" parent="1">
+        <mxCell id="e-settings-profiles" value="navigateToSettings(SettingsRoute.Profiles)" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;endFill=1;" edge="1" source="settings" target="profiles" parent="1">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
 

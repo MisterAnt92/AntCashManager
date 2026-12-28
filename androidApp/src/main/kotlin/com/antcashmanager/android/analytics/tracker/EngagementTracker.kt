@@ -48,51 +48,6 @@ class EngagementTracker(
     }
 
     /**
-     * Traccia la profondità di interazione con i grafici.
-     *
-     * Usare in ChartsScreen dopo interazioni significative (zoom, tap, drag)
-     *
-     * @param chartType Tipo di grafico (es: "pie", "line", "bar")
-     * @param zoomEnabled Se l'utente ha usato zoom
-     * @param interactionCount Numero di interazioni durante la sessione
-     */
-    fun trackChartInteractionDepth(
-        chartType: String,
-        zoomEnabled: Boolean,
-        interactionCount: Int,
-    ) {
-        analyticsManager.logEvent(
-            "chart_interaction_depth",
-            Bundle().apply {
-                putString("chart_type", chartType)
-                putBoolean("zoom_enabled", zoomEnabled)
-                putInt("interaction_count", interactionCount)
-            },
-        )
-    }
-
-    /**
-     * Traccia l'inizio di una sessione di engagement con i widget.
-     *
-     * Usare quando l'utente visita la home screen o interagisce con i widget
-     *
-     * @param widgetType Tipo di widget (es: "recent_transactions", "category_breakdown")
-     * @param activeDurationSecs Durata della sessione in secondi
-     */
-    fun trackWidgetEngagementSession(
-        widgetType: String,
-        activeDurationSecs: Int,
-    ) {
-        analyticsManager.logEvent(
-            "widget_engagement_session",
-            Bundle().apply {
-                putString("widget_type", widgetType)
-                putInt("active_duration_secs", activeDurationSecs)
-            },
-        )
-    }
-
-    /**
      * Traccia il livello di customizzazione dell'app da parte dell'utente.
      *
      * Usare periodicamente (es: ogni sessione o giornalmente) per misurare l'adozione

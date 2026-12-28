@@ -10,16 +10,12 @@ import com.antcashmanager.android.analytics.AnalyticsManager
 import com.antcashmanager.android.analytics.tracker.ErrorTracker
 import com.antcashmanager.android.analytics.tracker.PerformanceTracker
 import com.antcashmanager.android.drive.DriveAuthOutcome
-import com.antcashmanager.android.drive.DriveBackupGateway
-import com.antcashmanager.android.data.backup.BackupService
 import com.antcashmanager.android.security.BackupPayloadCipher
 import com.antcashmanager.android.ui.base.AndroidBaseViewModel
 import com.antcashmanager.android.work.AutoBackupScheduler
 import com.antcashmanager.domain.model.BackupDestination
 import com.antcashmanager.domain.model.BackupFrequency
-import com.antcashmanager.domain.repository.CategoryRepository
 import com.antcashmanager.domain.repository.SettingsRepository
-import com.antcashmanager.domain.repository.TransactionRepository
 import com.antcashmanager.domain.usecase.transaction.DeleteAllTransactionsUseCase
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
@@ -29,6 +25,16 @@ import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import com.antcashmanager.android.domain.usecase.backup.CreateBackupUseCase
+import com.antcashmanager.android.domain.usecase.backup.RestoreBackupUseCase
+import com.antcashmanager.android.domain.usecase.drive.AuthorizeDriveUseCase
+import com.antcashmanager.android.domain.usecase.drive.CompleteDriveConsentUseCase
+import com.antcashmanager.android.domain.usecase.drive.DisconnectDriveUseCase
+import com.antcashmanager.android.domain.usecase.drive.IsDriveAvailableUseCase
+import com.antcashmanager.android.domain.usecase.drive.IsDriveConnectedUseCase
+import com.antcashmanager.domain.usecase.category.DeleteAllCategoriesUseCase
+import com.antcashmanager.domain.usecase.transaction.GetTransactionsUseCase
+import com.antcashmanager.domain.usecase.transaction.UpdateTransactionUseCase
 
 /**
  * ViewModel per la sotto-sezione Gestione Dati.
@@ -41,12 +47,18 @@ import java.util.Locale
  */
 class SettingsDataViewModel(
     settingsRepository: SettingsRepository,
-    private val categoryRepository: CategoryRepository,
-    private val transactionRepository: TransactionRepository,
     private val deleteAllTransactionsUseCase: DeleteAllTransactionsUseCase,
-    private val backupService: BackupService,
+    private val deleteAllCategoriesUseCase: DeleteAllCategoriesUseCase,
+    private val getTransactionsUseCase: GetTransactionsUseCase,
+    private val updateTransactionUseCase: UpdateTransactionUseCase,
+    private val createBackupUseCase: CreateBackupUseCase,
+    private val restoreBackupUseCase: RestoreBackupUseCase,
+    private val isDriveAvailableUseCase: IsDriveAvailableUseCase,
+    private val isDriveConnectedUseCase: IsDriveConnectedUseCase,
+    private val authorizeDriveUseCase: AuthorizeDriveUseCase,
+    private val completeDriveConsentUseCase: CompleteDriveConsentUseCase,
+    private val disconnectDriveUseCase: DisconnectDriveUseCase,
     private val autoBackupScheduler: AutoBackupScheduler,
-    private val driveBackupGateway: DriveBackupGateway,
     private val performanceTracker: PerformanceTracker,
     private val errorTracker: ErrorTracker,
     private val analyticsManager: AnalyticsManager,
@@ -142,7 +154,7 @@ class SettingsDataViewModel(
             }
         }
         viewModelScope.launch {
-            _state.update { it.copy(isGoogleDriveSignedIn = driveBackupGateway.isConnected()) }
+            _state.update { it.copy(isGoogleDriveSignedIn = isDriveConnectedUseCase().getOrThrow()) }
         }
         viewModelScope.launch {
             settingsRepositoryRef.getGoogleDriveFolderId().collect { folderId ->
@@ -183,7 +195,7 @@ class SettingsDataViewModel(
 
     private suspend fun performReEncryption() {
         try {
-            val allTransactions = transactionRepository.getAllTransactions().first()
+            val allTransactions = getTransactionsUseCase().first().getOrThrow()
             if (allTransactions.isEmpty()) {
                 logDebug("No transactions to re-encrypt")
                 return
@@ -194,7 +206,7 @@ class SettingsDataViewModel(
             for (transaction in allTransactions) {
                 try {
                     // Re-write each transaction: cipher will apply new encryption state
-                    transactionRepository.updateTransaction(transaction)
+                    updateTransactionUseCase(transaction).getOrThrow()
                     reencrypted++
                 } catch (e: Exception) {
                     logError("Failed to re-encrypt transaction ${transaction.id}: ${e.message}")
@@ -393,7 +405,7 @@ class SettingsDataViewModel(
             try {
                 deleteAllTransactionsUseCase()
                     .onSuccess {
-                        categoryRepository.deleteAllCategories()
+                        deleteAllCategoriesUseCase().getOrThrow()
                         _state.update {
                             it.copy(
                                 deleteResult = DeleteResult.Success,
@@ -450,7 +462,7 @@ class SettingsDataViewModel(
         _state.update { it.copy(backupResult = BackupResult.Loading) }
         viewModelScope.launch {
             val backupStartTime = System.currentTimeMillis()
-            withMinimumLoadingDuration { backupService.createBackup() }
+            withMinimumLoadingDuration { createBackupUseCase() }
                 .onSuccess { jsonString ->
                     val duration = System.currentTimeMillis() - backupStartTime
                     val fileSizeMb = jsonString.length.toDouble() / (1024 * 1024)
@@ -576,7 +588,7 @@ class SettingsDataViewModel(
             }
 
         viewModelScope.launch {
-            withMinimumLoadingDuration { backupService.restoreBackup(payloadToRestore) }
+            withMinimumLoadingDuration { restoreBackupUseCase(payloadToRestore) }
                 .onSuccess { result ->
                     val duration = System.currentTimeMillis() - restoreStartTime
                     val fileSizeMb = payloadToRestore.length.toDouble() / (1024 * 1024)
@@ -653,12 +665,12 @@ class SettingsDataViewModel(
                 }
 
                 BackupDestination.GOOGLE_DRIVE -> {
-                    if (!driveBackupGateway.isAvailable) {
+                    if (!isDriveAvailableUseCase().getOrThrow()) {
                         logDebug("Google Drive not available in this build — keeping LOCAL")
                         return@launch
                     }
                     // Seleziona GOOGLE_DRIVE: verifica se già autorizzato
-                    val isSignedIn = driveBackupGateway.isConnected()
+                    val isSignedIn = isDriveConnectedUseCase().getOrThrow()
                     if (!isSignedIn) {
                         // Non loggato: mostra dialog di sign-in
                         logDebug("User not signed in with Google — showing sign-in dialog")
@@ -684,7 +696,7 @@ class SettingsDataViewModel(
         _state.update { it.copy(googleDriveSignInLoading = true) }
         viewModelScope.launch {
             try {
-                handleAuthOutcome(driveBackupGateway.authorize())
+                handleAuthOutcome(authorizeDriveUseCase().getOrThrow())
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -698,7 +710,7 @@ class SettingsDataViewModel(
         _state.update { it.copy(pendingDriveConsent = null, googleDriveSignInLoading = true) }
         viewModelScope.launch {
             try {
-                handleAuthOutcome(driveBackupGateway.completeConsent(data))
+                handleAuthOutcome(completeDriveConsentUseCase(data).getOrThrow())
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -765,7 +777,7 @@ class SettingsDataViewModel(
         logDebug("Disconnecting Google Drive")
         viewModelScope.launch {
             try {
-                driveBackupGateway.disconnect()
+                disconnectDriveUseCase().getOrThrow()
                 settingsRepositoryRef.setAutoBackupDestination(BackupDestination.LOCAL)
                 _state.update {
                     it.copy(

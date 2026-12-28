@@ -6,18 +6,6 @@ import com.antcashmanager.domain.model.PaymentType
 import com.antcashmanager.domain.model.TransactionType
 
 /**
- * Flusso semplificato:
- * - Nuova transazione: Categoria -> Dettagli (salvataggio diretto)
- * - Modifica transazione: Dettagli (salvataggio diretto)
- *
- * Categoria, Tipo e Data sono sempre modificabili al tap tramite dialog.
- */
-enum class AddTransactionStep {
-    CATEGORY_SELECTION,
-    DETAILS,
-}
-
-/**
  * Data class che rappresenta lo stato della schermata di aggiunta/modifica transazione.
  */
 data class AddTransactionState(

@@ -24,9 +24,5 @@ public enum class DateFormatType(
                 DD_MMM_YYYY to "DD MMM YYYY",
             )
 
-        /**
-         * Restituisce il formato corrispondente al pattern specificato.
-         */
-        public fun fromPattern(pattern: String): DateFormatType = entries.find { it.pattern == pattern } ?: DD_MM_YYYY
     }
 }

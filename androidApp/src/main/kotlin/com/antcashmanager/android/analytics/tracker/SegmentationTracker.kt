@@ -25,29 +25,6 @@ import com.antcashmanager.android.analytics.AnalyticsManager
 class SegmentationTracker(
     private val analyticsManager: AnalyticsManager,
 ) {
-    /**
-     * Traccia l'assegnazione della cohort al primo lancio dell'app.
-     *
-     * Usare in MainActivity.onCreate() o Application.onCreate()
-     *
-     * @param cohortDate Data di acquisizione (YYYYMMDD)
-     * @param appVersion Versione dell'app al primo lancio
-     * @param deviceType Tipo di device (es: "phone", "tablet")
-     */
-    fun trackUserCohortIdentified(
-        cohortDate: String,
-        appVersion: String,
-        deviceType: String = "phone",
-    ) {
-        analyticsManager.logEvent(
-            "user_cohort_identified",
-            Bundle().apply {
-                putString("cohort_date", cohortDate)
-                putString("app_version", appVersion)
-                putString("device_type", deviceType)
-            },
-        )
-    }
 
     /**
      * Traccia un pattern di spesa rilevato nei dati storici.
@@ -147,24 +124,4 @@ class SegmentationTracker(
         )
     }
 
-    /**
-     * Traccia la preferenza di metodo di pagamento principale dell'utente.
-     *
-     * Usare periodicamente per monitorare la distribuzione dei metodi di pagamento
-     *
-     * @param preferredMethod Metodo di pagamento preferito (ELECTRONIC, CASH, MEAL_VOUCHERS)
-     * @param usagePercent Percentuale di utilizzo (0-100)
-     */
-    fun trackPaymentMethodPreference(
-        preferredMethod: String,
-        usagePercent: Int,
-    ) {
-        analyticsManager.logEvent(
-            "payment_method_preference",
-            Bundle().apply {
-                putString("preferred_method", preferredMethod)
-                putInt("usage_percent", usagePercent)
-            },
-        )
-    }
 }

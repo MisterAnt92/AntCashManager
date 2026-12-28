@@ -136,7 +136,7 @@ class FeatureViewModel(
 - Eccezione documentata: `SettingsRepository` si può iniettare direttamente solo per leggere preference Flow o scrivere in `viewModelScope.launch`. Nessun altro repository nel ViewModel.
 - Per `Flow<Result<R>>` reattivi: `.onSuccess { }.onFailure { if (it is CancellationException) throw it; logError(...) }`.
 - `activeJob?.cancel()` (via `launchCancelling { }`) per operazioni riavviabili.
-- Limiti: ViewModel ≤ 300 righe, State ≤ 100 righe.
+- Limiti: State ≤ 100 righe (nessun limite di righe per i ViewModel).
 
 ---
 
@@ -146,7 +146,7 @@ class FeatureViewModel(
 ui/screen/<feature>/
   <Feature>Screen.kt    ≤ 400 righe
   <Feature>State.kt     ≤ 100 righe   (data class : UIState(), in file proprio)
-  <Feature>ViewModel.kt ≤ 300 righe
+  <Feature>ViewModel.kt (nessun limite di righe)
   <Feature>Constant.kt (shared consts)
   event/
     <Feature>Event.kt   (sealed class : UIEvent())

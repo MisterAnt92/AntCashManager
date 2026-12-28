@@ -92,15 +92,6 @@ fun FoldableAwareLayout(
 }
 
 /**
- * Simpler version: Returns whether content should be rendered in single or split pane.
- * Useful when you want more fine-grained control over split-pane behavior.
- *
- * @param foldingFeature Fold information from androidx.window
- * @return True if layout should use split panes, False for single pane
- */
-fun shouldUseSplitPane(foldingFeature: FoldingFeature?): Boolean = foldingFeature != null && foldingFeature.isSeparating
-
-/**
  * Determine if fold is vertical (Z Fold) or horizontal (Z Flip).
  *
  * @param foldingFeature Fold information

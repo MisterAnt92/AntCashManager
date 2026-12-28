@@ -28,8 +28,8 @@ internal fun HomeContent(state: HomeState, onEvent: (HomeEvent) -> Unit, onAddTr
 - `Content` gets plain values + lambdas → previewable and testable. Sub-composables in `view/`.
 - Navigation: only `NavigationExtensions.kt` and `AppRoute`. No string literals. Full list:
   `navigateToHome()`, `navigateToCharts()`, `navigateToTransactions()`, `navigateToCategories()`,
-  `navigateToSettingsMain()`, `navigateToDisplaySettings()`, `navigateToDataManagement()`,
-  `navigateToProfiles()`, `navigateToReceiptScan()`, `navigateToAddTransaction()`,
+  `navigateToDisplaySettings()`, `navigateToDataManagement()`,
+  `navigateToReceiptScan()`, `navigateToAddTransaction()`,
   `navigateToEditTransaction(transactionId: Long)`,
   `navigateToBottomTab(route)`, `navigateToSettings(route)`, `navigateToTransaction(route)`,
   `safePopBackStack()`.

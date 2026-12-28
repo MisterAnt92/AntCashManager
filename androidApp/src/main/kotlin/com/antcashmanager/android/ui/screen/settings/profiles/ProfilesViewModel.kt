@@ -4,7 +4,8 @@ import android.net.Uri
 import androidx.lifecycle.viewModelScope
 import com.antcashmanager.android.analytics.tracker.ProfileTracker
 import com.antcashmanager.android.ui.base.AndroidBaseViewModel
-import com.antcashmanager.android.util.ProfilePhotoStorage
+import com.antcashmanager.android.domain.usecase.profile.DeleteProfilePhotoUseCase
+import com.antcashmanager.android.domain.usecase.profile.SaveProfilePhotoUseCase
 import com.antcashmanager.domain.manager.ProfileManager
 import com.antcashmanager.domain.model.Profile
 import com.antcashmanager.domain.usecase.profile.CreateProfileParams
@@ -27,7 +28,8 @@ class ProfilesViewModel(
     private val switchProfileUseCase: SwitchProfileUseCase,
     private val getProfileByIdUseCase: GetProfileByIdUseCase,
     private val profileManager: ProfileManager,
-    private val profilePhotoStorage: ProfilePhotoStorage,
+    private val saveProfilePhotoUseCase: SaveProfilePhotoUseCase,
+    private val deleteProfilePhotoUseCase: DeleteProfilePhotoUseCase,
     private val profileTracker: ProfileTracker,
 ) : AndroidBaseViewModel<ProfilesEvent, ProfilesState>(ProfilesState()) {
 
@@ -139,7 +141,7 @@ class ProfilesViewModel(
             }
             if (photoUri != null) {
                 val path = try {
-                    profilePhotoStorage.savePhoto(newId, photoUri)
+                    saveProfilePhotoUseCase(SaveProfilePhotoUseCase.Params(newId, photoUri)).getOrThrow()
                 } catch (e: Exception) {
                     logWarn("Failed to save profile photo: ${e.message}")
                     null
@@ -193,14 +195,14 @@ class ProfilesViewModel(
         viewModelScope.launch {
             val photoPath = when {
                 newPhotoUri != null -> try {
-                    profilePhotoStorage.savePhoto(profile.id, newPhotoUri)
+                    saveProfilePhotoUseCase(SaveProfilePhotoUseCase.Params(profile.id, newPhotoUri)).getOrThrow()
                 } catch (e: Exception) {
                     logWarn("Failed to save profile photo: ${e.message}")
                     profile.photoPath
                 }
                 // User switched to emoji: rimuovi la foto salvata
                 clearPhoto -> {
-                    if (profile.photoPath != null) profilePhotoStorage.deletePhoto(profile.id)
+                    if (profile.photoPath != null) deleteProfilePhotoUseCase(profile.id).getOrThrow()
                     null
                 }
                 else -> profile.photoPath

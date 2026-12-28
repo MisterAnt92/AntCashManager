@@ -188,7 +188,6 @@ class YourFeatureViewModel(
 - ✅ Logging con Timber/Kermit per debug
 - ✅ Try-catch per gestire errori
 - ✅ Costanti in `companion object`
-- ✅ Massimo 300 righe di codice
 - ❌ NON contenere logica di business (delegare ai UseCase)
 - ❌ NON accedere direttamente al Context (passarlo come parametro)
 

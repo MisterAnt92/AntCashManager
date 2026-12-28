@@ -45,18 +45,4 @@ class SuggestionsManager(
         if (query.isBlank()) return emptyList()
         return suggestions.filter { it.contains(query, ignoreCase = true) }
     }
-
-    /**
-     * Seleziona i top N suggerimenti filtrati.
-     *
-     * @param suggestions La lista di suggerimenti
-     * @param query Il termine di ricerca
-     * @param limit Il numero massimo di suggerimenti da ritornare (default: 5)
-     * @return Lista di suggerimenti limitata a [limit] elementi
-     */
-    fun getTopFilteredSuggestions(
-        suggestions: List<String>,
-        query: String,
-        limit: Int = 5,
-    ): List<String> = filterSuggestions(suggestions, query).take(limit)
 }

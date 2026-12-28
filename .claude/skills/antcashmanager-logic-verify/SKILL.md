@@ -238,7 +238,7 @@ grep -rn "Result\." shared/src/commonMain/kotlin/com/antcashmanager/domain/useca
 - [ ] Logging via `logDebug/logInfo/logWarn/logError` (mai `Log.d`, `println`, `TAG`).
 - [ ] `Flow<Result<R>>`: `.onSuccess { }.onFailure { if (it is CancellationException) throw it }`.
 - [ ] `activeJob?.cancel()` prima di riavviare operazioni long-running.
-- [ ] ≤ 300 righe; `FeatureState.kt` ≤ 100 righe in file separato.
+- [ ] `FeatureState.kt` ≤ 100 righe in file separato.
 
 ```bash
 # Verifica Context nei ViewModel
