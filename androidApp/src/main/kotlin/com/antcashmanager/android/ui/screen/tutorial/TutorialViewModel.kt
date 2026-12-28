@@ -6,6 +6,8 @@ import com.antcashmanager.android.analytics.AnalyticsManager
 import com.antcashmanager.android.ui.base.AndroidBaseViewModel
 import com.antcashmanager.domain.usecase.settings.SetSettingUseCase
 import com.antcashmanager.domain.usecase.transaction.GetTransactionsUseCase
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
@@ -22,6 +24,7 @@ class TutorialViewModel(
     private val setTutorialCompletedUseCase: SetSettingUseCase<Boolean>,
     private val getTransactionsUseCase: GetTransactionsUseCase,
     private val analyticsManager: AnalyticsManager,
+    private val dispatcher: CoroutineDispatcher = Dispatchers.Default,
 ) : AndroidBaseViewModel<TutorialEvent, TutorialState>(TutorialState()) {
 
     override fun handleEvent(event: TutorialEvent) {

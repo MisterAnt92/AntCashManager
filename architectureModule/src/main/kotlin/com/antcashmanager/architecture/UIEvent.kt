@@ -13,7 +13,7 @@ import kotlin.concurrent.atomics.ExperimentalAtomicApi
  */
 @OptIn(ExperimentalAtomicApi::class)
 public abstract class UIEvent {
-    public val id: String = "evt-${sequence.incrementAndGet()}"
+    public val id: String = "evt-${sequence.addAndFetch(1L)}"
 
     private companion object {
         private val sequence = AtomicLong(0)

@@ -97,6 +97,7 @@ import com.antcashmanager.android.domain.usecase.widget.LoadWidgetSettingsUseCas
 import com.antcashmanager.android.domain.usecase.widget.NotifyWidgetsTransactionsChangedUseCase
 import com.antcashmanager.domain.usecase.transaction.DeleteTransactionUseCase
 import com.antcashmanager.domain.usecase.transaction.FilterTransactionsUseCase
+import com.antcashmanager.domain.usecase.transaction.GetMealVoucherSummaryUseCase
 import com.antcashmanager.domain.usecase.transaction.GetTransactionByIdUseCase
 import com.antcashmanager.domain.usecase.transaction.GetTransactionSuggestionsUseCase
 import com.antcashmanager.domain.usecase.transaction.GetTransactionsByDateRangeUseCase
@@ -220,6 +221,7 @@ val useCaseModule =
         factory { FilterTransactionsUseCase() }
         factory { SyncTransactionCategoriesUseCase(transactionRepository = get(), dispatcher = Dispatchers.IO) }
         factory { GetTransactionByIdUseCase(transactionRepository = get(), dispatcher = Dispatchers.IO) }
+        factory { GetMealVoucherSummaryUseCase() }
 
         factory { GetCategoriesUseCase(categoryRepository = get()) }
         factory { InsertCategoryUseCase(categoryRepository = get(), dispatcher = Dispatchers.IO) }
@@ -346,6 +348,7 @@ val presentationModule =
                     SetSettingUseCase<SavedDateFilter>(setter = get<SettingsRepository>()::setHomeDateFilterState),
                 getCategoriesUseCase = get(),
                 settingsRepository = get(),
+                getMealVoucherSummaryUseCase = get(),
                 segmentationTracker = get<SegmentationTracker>(),
                 analyticsManager = get(),
             )

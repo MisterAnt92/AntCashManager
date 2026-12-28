@@ -8,9 +8,7 @@ import com.antcashmanager.architecture.UIEvent
 import com.antcashmanager.architecture.UIState
 import java.io.IOException
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -40,11 +38,11 @@ import kotlinx.coroutines.launch
  * @param S il tipo dello state, deve estendere [UIState].
  * @param initialState stato iniziale; i ViewModel reactive-override passano lo stesso valore
  *   usato come default in `stateIn(...)`.
- * @param dispatcher il [CoroutineDispatcher] da usare in operazioni async. Default: [Dispatchers.Default].
+ *   Il dispatcher delle operazioni async è responsabilità dei UseCase (vedi architectureModule),
+ *   non della base.
  */
 abstract class AndroidBaseViewModel<E : UIEvent, S : UIState>(
     initialState: S,
-    protected val dispatcher: CoroutineDispatcher = Dispatchers.Default,
 ) : ViewModel(), BaseViewModel<E, S> {
 
     protected val _state: MutableStateFlow<S> = MutableStateFlow(initialState)

@@ -50,7 +50,7 @@ class ChartsViewModel(
     private val settingsRepository: SettingsRepository,
     private val analyticsManager: AnalyticsManager,
     dispatcher: CoroutineDispatcher = Dispatchers.Default,
-) : AndroidBaseViewModel<ChartEvent, ChartsState>(ChartsState(), dispatcher) {
+) : AndroidBaseViewModel<ChartEvent, ChartsState>(ChartsState()) {
     constructor(
         transactionRepository: TransactionRepository,
         settingsRepository: SettingsRepository,

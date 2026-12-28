@@ -71,7 +71,7 @@ class TransactionsViewModel(
     dispatcher: CoroutineDispatcher = Dispatchers.Default,
     private val engagementTracker: EngagementTracker,
     private val analyticsManager: AnalyticsManager,
-) : AndroidBaseViewModel<TransactionsEvent, TransactionsState>(TransactionsState(), dispatcher) {
+) : AndroidBaseViewModel<TransactionsEvent, TransactionsState>(TransactionsState()) {
     constructor(
         transactionRepository: TransactionRepository,
         categoryRepository: CategoryRepository,

@@ -18,8 +18,6 @@ import com.antcashmanager.android.util.moved
 import com.antcashmanager.android.util.withCorrectAmounts
 import com.antcashmanager.architecture.ErrorState
 import com.antcashmanager.domain.model.Category
-import com.antcashmanager.domain.model.MealVoucherSummary
-import com.antcashmanager.domain.model.PaymentType
 import com.antcashmanager.domain.model.SavedDateFilter
 import com.antcashmanager.domain.model.Transaction
 import com.antcashmanager.domain.model.TransactionDisplayType
@@ -32,6 +30,7 @@ import com.antcashmanager.domain.usecase.category.GetCategoriesUseCase
 import com.antcashmanager.domain.usecase.settings.GetSettingUseCase
 import com.antcashmanager.domain.usecase.settings.SetSettingUseCase
 import com.antcashmanager.domain.usecase.transaction.FilterTransactionsUseCase
+import com.antcashmanager.domain.usecase.transaction.GetMealVoucherSummaryUseCase
 import com.antcashmanager.domain.usecase.transaction.GetTransactionSuggestionsUseCase
 import com.antcashmanager.domain.usecase.transaction.GetTransactionsUseCase
 import com.antcashmanager.domain.usecase.transaction.TransactionFilterParams
@@ -72,9 +71,10 @@ class HomeViewModel(
     private val settingsRepository: SettingsRepository,
     searchDebounceMs: Long = 300L,
     dispatcher: CoroutineDispatcher = Dispatchers.Default,
+    private val getMealVoucherSummaryUseCase: GetMealVoucherSummaryUseCase = GetMealVoucherSummaryUseCase(dispatcher),
     private val segmentationTracker: SegmentationTracker,
     private val analyticsManager: AnalyticsManager,
-) : AndroidBaseViewModel<HomeEvent, HomeState>(HomeState(), dispatcher) {
+) : AndroidBaseViewModel<HomeEvent, HomeState>(HomeState()) {
     constructor(
         transactionRepository: TransactionRepository,
         settingsRepository: SettingsRepository,
@@ -379,30 +379,13 @@ class HomeViewModel(
                     .filterValues { it != 0.0 }
 
             // Calculate meal voucher summary from filtered transactions (respects date/search filters, like QuickInsightsCard)
-            val mealVoucherTxs = enrichedFiltered.filter { it.paymentType == PaymentType.MEAL_VOUCHERS }
-            val mealVoucherSummary = if (mealVoucherTxs.isNotEmpty()) {
-                val received = mealVoucherTxs
-                    .filter { it.type == TransactionType.INCOME }
-                    .sumOf { it.mealVoucherCount }
-                val used = mealVoucherTxs
-                    .filter { it.type == TransactionType.EXPENSE }
-                    .sumOf { it.mealVoucherCount }
-                if (received == 0 && used == 0) {
-                    null
-                } else {
-                    val remaining = maxOf(0, received - used)
-                    MealVoucherSummary(
-                        received = received,
-                        used = used,
-                        remaining = remaining,
+            val mealVoucherSummary =
+                getMealVoucherSummaryUseCase(
+                    GetMealVoucherSummaryUseCase.Params(
+                        transactions = enrichedFiltered,
                         voucherValue = mealVoucherValue,
-                        remainingValue = remaining * mealVoucherValue,
-                        usedValue = used * mealVoucherValue,
-                    )
-                }
-            } else {
-                null
-            }
+                    ),
+                ).getOrNull()
 
             HomeState(
                 transactions = transactions,

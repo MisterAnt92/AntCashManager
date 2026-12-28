@@ -228,6 +228,7 @@ dependencies {
     testImplementation(libs.androidx.compose.ui.test.junit4)
     androidTestImplementation(libs.androidx.junit.ext)
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
+    androidTestImplementation(libs.koin.test)
 
     // Android Test Orchestrator for better test isolation and parallelism
     androidTestUtil(libs.androidx.test.orchestrator)

@@ -739,6 +739,7 @@ fun AntCashManagerNavHost() {
                                                             isSidebarOpen = !isSidebarOpen
                                                         },
                                                         modifier = Modifier.size(48.dp)
+                                                            .testTag("sidebar_toggle")
                                                             .revealable(TutorialKey.SIDEBAR_TOGGLE, state = revealState),
                                                     ) {
                                                         Icon(
