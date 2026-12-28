@@ -1,5 +1,8 @@
 package com.antcashmanager.android
 
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.material3.Text
+import com.antcashmanager.android.ui.theme.AntCashManagerTheme
 import android.content.pm.ActivityInfo
 import android.content.res.Configuration
 import android.os.Bundle
@@ -237,5 +240,57 @@ fun WithMultiPaneCoordinator(
 ) {
     CompositionLocalProvider(LocalMultiPaneCoordinator provides coordinator) {
         content()
+    }
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+// PREVIEWS — locale and display-feature wrappers
+// ══════════════════════════════════════════════════════════════════════════════
+
+@Preview(showBackground = true, name = "WithAppLocale - Light")
+@Composable
+private fun WithAppLocaleLightPreview() {
+    WithAppLocale(language = AppLanguage.SYSTEM) {
+        AntCashManagerTheme(dynamicColor = false) { Text("Locale: system") }
+    }
+}
+
+@Preview(showBackground = true, name = "WithAppLocale - Dark", uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Composable
+private fun WithAppLocaleDarkPreview() {
+    WithAppLocale(language = AppLanguage.ITALIAN) {
+        AntCashManagerTheme(darkTheme = true, dynamicColor = false) { Text("Locale: italiano") }
+    }
+}
+
+@Preview(showBackground = true, name = "WithAppLocale - 2x", fontScale = 2.0f)
+@Composable
+private fun WithAppLocaleLargeTextPreview() {
+    WithAppLocale(language = AppLanguage.ITALIAN) {
+        AntCashManagerTheme(dynamicColor = false) { Text("Locale: italiano") }
+    }
+}
+
+@Preview(showBackground = true, name = "WithDisplayFeatures - Light")
+@Composable
+private fun WithDisplayFeaturesLightPreview() {
+    WithDisplayFeatures(displayFeatures = emptyList()) {
+        AntCashManagerTheme(dynamicColor = false) { Text("No display features") }
+    }
+}
+
+@Preview(showBackground = true, name = "WithDisplayFeatures - Dark", uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Composable
+private fun WithDisplayFeaturesDarkPreview() {
+    WithDisplayFeatures(displayFeatures = emptyList()) {
+        AntCashManagerTheme(darkTheme = true, dynamicColor = false) { Text("No display features") }
+    }
+}
+
+@Preview(showBackground = true, name = "WithDisplayFeatures - 2x", fontScale = 2.0f)
+@Composable
+private fun WithDisplayFeaturesLargeTextPreview() {
+    WithDisplayFeatures(displayFeatures = emptyList()) {
+        AntCashManagerTheme(dynamicColor = false) { Text("No display features") }
     }
 }
