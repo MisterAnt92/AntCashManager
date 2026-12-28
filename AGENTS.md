@@ -150,6 +150,7 @@ ui/screen/<feature>/
 ## 13. Analytics & protected files
 
 - Log only events whitelisted in `analytics/`; never user content (notes, amounts, payees).
+- Domain exception messages (`domain/exception/`, `domain/validation/`) never carry user input or extracted text: keep only codes, ids or exception types. `UseCase.invoke` logs the throwable, so a message with user content would leak through logs.
 - Never modify: `build/`, `.gradle/`, `.idea/`, `*.jks`, `google-services.json`, `local.properties`, `secrets.properties`.
 
 ## 14. Navigation

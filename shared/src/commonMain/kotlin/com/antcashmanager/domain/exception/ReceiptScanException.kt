@@ -15,10 +15,13 @@ public sealed class ReceiptScanException(
     /** L'importo totale non è stato trovato nel testo dello scontrino. */
     public object AmountNotFound : ReceiptScanException("Total amount not found in receipt text")
 
-    /** Errore generico durante il processo OCR. */
+    /**
+     * Errore generico durante il processo OCR.
+     * Il messaggio riporta solo il tipo della causa: il suo testo può contenere dati dello scontrino.
+     */
     public data class OcrFailed(
         val rootCause: Throwable,
-    ) : ReceiptScanException("OCR processing failed: ${rootCause.message}")
+    ) : ReceiptScanException("OCR processing failed: ${rootCause::class.simpleName ?: "unknown"}")
 
     /** Nessuna categoria di spesa disponibile per creare la transazione. */
     public object NoCategoryAvailable :
