@@ -23,6 +23,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import android.content.res.Configuration
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -50,21 +51,41 @@ import kotlin.math.abs
 private val dateFormat = SimpleDateFormat("dd MMM yyyy", Locale.getDefault())
 private val timeFormat = SimpleDateFormat("HH:mm", Locale.getDefault())
 
-@OptIn(ExperimentalLayoutApi::class)
+/**
+ * Route: binds [TransactionDetailsViewModel] from Koin and forwards state to [TransactionDetailsDialog].
+ * Glue only, no UI of its own.
+ */
 @Composable
-fun TransactionDetailsDialog(
+fun TransactionDetailsRoute(
     transaction: Transaction,
     onDismiss: () -> Unit,
 ) {
     val viewModel: TransactionDetailsViewModel = koinViewModel()
-    val context = LocalContext.current
-
     val state by viewModel.state.collectAsStateWithLifecycle()
+
+    TransactionDetailsDialog(
+        transaction = transaction,
+        state = state,
+        onEvent = viewModel::emitEvent,
+        onDismiss = onDismiss,
+    )
+}
+
+/** Stateless details dialog: the share chooser is an Activity-level effect driven by [state]. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+internal fun TransactionDetailsDialog(
+    transaction: Transaction,
+    state: TransactionDetailsState,
+    onEvent: (TransactionDetailsEvent) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    val context = LocalContext.current
 
     LaunchedEffect(state.pendingShareText) {
         state.pendingShareText?.let { shareText ->
             startShareChooser(context, shareText)
-            viewModel.emitEvent(TransactionDetailsEvent.ShareTextConsumedEvent)
+            onEvent(TransactionDetailsEvent.ShareTextConsumedEvent)
         }
     }
 
@@ -72,10 +93,66 @@ fun TransactionDetailsDialog(
         transaction = transaction,
         onDismiss = onDismiss,
         onShareTransaction = { tx, _ ->
-            viewModel.emitEvent(TransactionDetailsEvent.ShareTransactionEvent(tx))
+            onEvent(TransactionDetailsEvent.ShareTransactionEvent(tx))
         },
     )
 }
+
+@Preview(showBackground = true, name = "TransactionDetailsDialog - Light")
+@Composable
+private fun TransactionDetailsDialogLightPreview() {
+    AntCashManagerTheme(dynamicColor = false) {
+        TransactionDetailsDialog(
+            transaction = previewTransaction(),
+            state = TransactionDetailsState(),
+            onEvent = {},
+            onDismiss = {},
+        )
+    }
+}
+
+@Preview(showBackground = true, name = "TransactionDetailsDialog - Dark", uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Composable
+private fun TransactionDetailsDialogDarkPreview() {
+    AntCashManagerTheme(darkTheme = true, dynamicColor = false) {
+        TransactionDetailsDialog(
+            transaction = previewTransaction(),
+            state = TransactionDetailsState(),
+            onEvent = {},
+            onDismiss = {},
+        )
+    }
+}
+
+@Preview(showBackground = true, name = "TransactionDetailsDialog - 2x", fontScale = 2.0f)
+@Composable
+private fun TransactionDetailsDialogLargeTextPreview() {
+    AntCashManagerTheme(dynamicColor = false) {
+        TransactionDetailsDialog(
+            transaction = previewTransaction(),
+            state = TransactionDetailsState(),
+            onEvent = {},
+            onDismiss = {},
+        )
+    }
+}
+
+private fun previewTransaction(): Transaction =
+    Transaction(
+        id = 1,
+        title = "Salary Payment",
+        amount = 2500.0,
+        category = "Work",
+        type = TransactionType.INCOME,
+        timestamp = System.currentTimeMillis(),
+        notes = "Monthly salary",
+        payee = "Acme Corp",
+        location = "Office",
+        isRecurring = true,
+        recurrenceInterval = "monthly",
+        tags = "salary, income, work",
+        paymentType = PaymentType.ELECTRONIC,
+    )
 
 private fun startShareChooser(
     context: Context,

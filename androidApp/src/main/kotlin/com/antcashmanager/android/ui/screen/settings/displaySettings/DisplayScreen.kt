@@ -5,6 +5,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.navigation.compose.rememberNavController
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
@@ -27,11 +28,26 @@ import org.koin.androidx.compose.koinViewModel
  * @param settingsRepository repository per le impostazioni (iniettato manualmente)
  * @param navController NavController per la navigazione
  */
-@OptIn(ExperimentalMaterial3Api::class)
+/**
+ * Route: binds [DisplayViewModel] from Koin and forwards state to [DisplayScreen].
+ * Glue only, no UI of its own.
+ */
 @Composable
-fun DisplayScreen(navController: NavController) {
+fun DisplayRoute(navController: NavController) {
     val viewModel: DisplayViewModel = koinViewModel()
     val state by viewModel.state.collectAsStateWithLifecycle()
+
+    DisplayScreen(state = state, onEvent = viewModel::emitEvent, navController = navController)
+}
+
+/** Stateless display settings screen: all data comes from [state], all actions go to [onEvent]. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+internal fun DisplayScreen(
+    state: DisplayState,
+    onEvent: (DisplayEvent) -> Unit,
+    navController: NavController,
+) {
     val currencySymbol = state.currencySymbol
     val decimalDigits = state.decimalDigits
     val decimalSeparator = state.decimalSeparator
@@ -52,44 +68,44 @@ fun DisplayScreen(navController: NavController) {
     val useDynamicColor = state.useDynamicColor
     DisplayContent(
         currencySymbol = currencySymbol,
-        onCurrencySymbolSelected = { viewModel.emitEvent(DisplayEvent.SetCurrencySymbolEvent(it)) },
+        onCurrencySymbolSelected = { onEvent(DisplayEvent.SetCurrencySymbolEvent(it)) },
         decimalDigits = decimalDigits,
-        onDecimalDigitsSelected = { viewModel.emitEvent(DisplayEvent.SetDecimalDigitsEvent(it)) },
+        onDecimalDigitsSelected = { onEvent(DisplayEvent.SetDecimalDigitsEvent(it)) },
         decimalSeparator = decimalSeparator,
-        onDecimalSeparatorSelected = { viewModel.emitEvent(DisplayEvent.SetDecimalSeparatorEvent(it)) },
+        onDecimalSeparatorSelected = { onEvent(DisplayEvent.SetDecimalSeparatorEvent(it)) },
         thousandsSeparator = thousandsSeparator,
-        onThousandsSeparatorSelected = { viewModel.emitEvent(DisplayEvent.SetThousandsSeparatorEvent(it)) },
+        onThousandsSeparatorSelected = { onEvent(DisplayEvent.SetThousandsSeparatorEvent(it)) },
         mealVoucherValue = mealVoucherValue,
-        onMealVoucherValueSelected = { viewModel.emitEvent(DisplayEvent.SetMealVoucherValueEvent(it)) },
+        onMealVoucherValueSelected = { onEvent(DisplayEvent.SetMealVoucherValueEvent(it)) },
         showTransactionNotes = showTransactionNotes,
-        onShowTransactionNotesChanged = { viewModel.emitEvent(DisplayEvent.SetShowTransactionNotesEvent(it)) },
+        onShowTransactionNotesChanged = { onEvent(DisplayEvent.SetShowTransactionNotesEvent(it)) },
         maskAmounts = maskAmounts,
-        onMaskAmountsChanged = { viewModel.emitEvent(DisplayEvent.SetMaskAmountsEvent(it)) },
+        onMaskAmountsChanged = { onEvent(DisplayEvent.SetMaskAmountsEvent(it)) },
         showChartsSection = showChartsSection,
-        onShowChartsSectionChanged = { viewModel.emitEvent(DisplayEvent.SetShowChartsSectionEvent(it)) },
+        onShowChartsSectionChanged = { onEvent(DisplayEvent.SetShowChartsSectionEvent(it)) },
         chartsZoomEnabled = chartsZoomEnabled,
-        onChartsZoomEnabledChanged = { viewModel.emitEvent(DisplayEvent.SetChartsZoomEnabledEvent(it)) },
+        onChartsZoomEnabledChanged = { onEvent(DisplayEvent.SetChartsZoomEnabledEvent(it)) },
         dateFormat = dateFormat,
-        onDateFormatSelected = { viewModel.emitEvent(DisplayEvent.SetDateFormatEvent(it)) },
+        onDateFormatSelected = { onEvent(DisplayEvent.SetDateFormatEvent(it)) },
         showPaymentTypeBreakdown = showPaymentTypeBreakdown,
-        onShowPaymentTypeBreakdownChanged = { viewModel.emitEvent(DisplayEvent.SetShowPaymentTypeBreakdownEvent(it)) },
+        onShowPaymentTypeBreakdownChanged = { onEvent(DisplayEvent.SetShowPaymentTypeBreakdownEvent(it)) },
         showQuickInsightsCard = showQuickInsightsCard,
-        onShowQuickInsightsCardChanged = { viewModel.emitEvent(DisplayEvent.SetShowQuickInsightsCardEvent(it)) },
+        onShowQuickInsightsCardChanged = { onEvent(DisplayEvent.SetShowQuickInsightsCardEvent(it)) },
         defaultPaymentType = defaultPaymentType,
-        onDefaultPaymentTypeSelected = { viewModel.emitEvent(DisplayEvent.SetDefaultPaymentTypeEvent(it)) },
+        onDefaultPaymentTypeSelected = { onEvent(DisplayEvent.SetDefaultPaymentTypeEvent(it)) },
         transactionDisplayType = transactionDisplayType,
-        onTransactionDisplayTypeSelected = { viewModel.emitEvent(DisplayEvent.SetTransactionDisplayTypeEvent(it)) },
+        onTransactionDisplayTypeSelected = { onEvent(DisplayEvent.SetTransactionDisplayTypeEvent(it)) },
         transactionsTransactionDisplayType = transactionsTransactionDisplayType,
         onTransactionsTransactionDisplayTypeSelected = {
-            viewModel.emitEvent(DisplayEvent.SetTransactionsTransactionDisplayTypeEvent(it))
+            onEvent(DisplayEvent.SetTransactionsTransactionDisplayTypeEvent(it))
         },
         widgetBackgroundColor = widgetBackgroundColor,
-        onWidgetBackgroundColorSelected = { viewModel.emitEvent(DisplayEvent.SetWidgetBackgroundColorEvent(it)) },
+        onWidgetBackgroundColorSelected = { onEvent(DisplayEvent.SetWidgetBackgroundColorEvent(it)) },
         widgetOpacity = widgetOpacity,
-        onWidgetOpacityChanged = { viewModel.emitEvent(DisplayEvent.SetWidgetOpacityEvent(it)) },
+        onWidgetOpacityChanged = { onEvent(DisplayEvent.SetWidgetOpacityEvent(it)) },
         useDynamicColor = useDynamicColor,
-        onUseDynamicColorChanged = { viewModel.emitEvent(DisplayEvent.SetUseDynamicColorEvent(it)) },
-        onResetAllPreferences = { viewModel.emitEvent(DisplayEvent.ResetAllPreferencesEvent) },
+        onUseDynamicColorChanged = { onEvent(DisplayEvent.SetUseDynamicColorEvent(it)) },
+        onResetAllPreferences = { onEvent(DisplayEvent.ResetAllPreferencesEvent) },
         onNavigateBack = { navController.safePopBackStack() },
     )
 }
@@ -144,5 +160,33 @@ private fun translateSeparatorOptionsDarkPreview() {
 private fun translateSeparatorOptionsLargeTextPreview() {
     AntCashManagerTheme(dynamicColor = false) {
         Text(translateSeparatorOptions(listOf("," to "Comma (,)", "." to "Period (.)")).joinToString { it.second })
+    }
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+// PREVIEWS — DisplayScreen (stateless)
+// ══════════════════════════════════════════════════════════════════════════════
+
+@Preview(showBackground = true, name = "DisplayScreen - Light")
+@Composable
+private fun DisplayScreenLightPreview() {
+    AntCashManagerTheme(dynamicColor = false) {
+        DisplayScreen(state = DisplayState(), onEvent = {}, navController = rememberNavController())
+    }
+}
+
+@Preview(showBackground = true, name = "DisplayScreen - Dark", uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Composable
+private fun DisplayScreenDarkPreview() {
+    AntCashManagerTheme(darkTheme = true, dynamicColor = false) {
+        DisplayScreen(state = DisplayState(), onEvent = {}, navController = rememberNavController())
+    }
+}
+
+@Preview(showBackground = true, name = "DisplayScreen - 2x", fontScale = 2.0f)
+@Composable
+private fun DisplayScreenLargeTextPreview() {
+    AntCashManagerTheme(dynamicColor = false) {
+        DisplayScreen(state = DisplayState(), onEvent = {}, navController = rememberNavController())
     }
 }

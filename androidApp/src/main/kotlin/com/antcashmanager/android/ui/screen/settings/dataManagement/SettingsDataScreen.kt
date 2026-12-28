@@ -1,5 +1,8 @@
 package com.antcashmanager.android.ui.screen.settings.dataManagement
 
+import androidx.compose.ui.tooling.preview.Preview
+import android.content.res.Configuration
+import com.antcashmanager.android.ui.theme.AntCashManagerTheme
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.IntentSenderRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -12,10 +15,15 @@ import androidx.navigation.NavController
 import com.antcashmanager.android.navigation.safePopBackStack
 import com.antcashmanager.android.ui.screen.settings.dataManagement.view.SettingsDataContent
 import org.koin.androidx.compose.koinViewModel
+import androidx.navigation.compose.rememberNavController
 
+/**
+ * Route: binds [SettingsDataViewModel] from Koin and owns the Google Drive consent launcher,
+ * which is an Activity concern. Forwards state and events to [SettingsDataScreen].
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun SettingsDataScreen(navController: NavController) {
+fun SettingsDataRoute(navController: NavController) {
     val viewModel: SettingsDataViewModel = koinViewModel()
 
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -33,6 +41,17 @@ fun SettingsDataScreen(navController: NavController) {
         }
     }
 
+    SettingsDataScreen(state = state, onEvent = onEvent, navController = navController)
+}
+
+/** Stateless data management screen: all data comes from [state], all actions go to [onEvent]. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+internal fun SettingsDataScreen(
+    state: SettingsDataState,
+    onEvent: (SettingsDataEvent) -> Unit,
+    navController: NavController,
+) {
     SettingsDataContent(
         state = state,
         onDeleteAllData = { onEvent(SettingsDataEvent.DeleteAllDataEvent) },
@@ -75,4 +94,32 @@ fun SettingsDataScreen(navController: NavController) {
         onNavigateBack = { navController.safePopBackStack() },
         onEvent = onEvent,
     )
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+// PREVIEWS — SettingsDataScreen (stateless)
+// ══════════════════════════════════════════════════════════════════════════════
+
+@Preview(showBackground = true, name = "SettingsDataScreen - Light")
+@Composable
+private fun SettingsDataScreenLightPreview() {
+    AntCashManagerTheme(dynamicColor = false) {
+        SettingsDataScreen(state = SettingsDataState(), onEvent = {}, navController = rememberNavController())
+    }
+}
+
+@Preview(showBackground = true, name = "SettingsDataScreen - Dark", uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Composable
+private fun SettingsDataScreenDarkPreview() {
+    AntCashManagerTheme(darkTheme = true, dynamicColor = false) {
+        SettingsDataScreen(state = SettingsDataState(), onEvent = {}, navController = rememberNavController())
+    }
+}
+
+@Preview(showBackground = true, name = "SettingsDataScreen - 2x", fontScale = 2.0f)
+@Composable
+private fun SettingsDataScreenLargeTextPreview() {
+    AntCashManagerTheme(dynamicColor = false) {
+        SettingsDataScreen(state = SettingsDataState(), onEvent = {}, navController = rememberNavController())
+    }
 }

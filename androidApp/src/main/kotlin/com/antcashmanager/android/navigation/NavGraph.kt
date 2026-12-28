@@ -76,17 +76,17 @@ import com.antcashmanager.android.ui.components.layout.LeftSidebar
 import com.antcashmanager.android.ui.components.layout.LocalDisplayFeatures
 import com.antcashmanager.android.ui.components.layout.rememberAdaptiveLayoutInfo
 import com.antcashmanager.android.ui.components.text.AppText
-import com.antcashmanager.android.ui.screen.categories.view.CategoriesScreen
-import com.antcashmanager.android.ui.screen.charts.view.ChartsScreen
-import com.antcashmanager.android.ui.screen.home.HomeScreen
-import com.antcashmanager.android.ui.screen.receiptScan.view.ReceiptScanScreen
+import com.antcashmanager.android.ui.screen.categories.view.CategoriesRoute
+import com.antcashmanager.android.ui.screen.charts.view.ChartsRoute
+import com.antcashmanager.android.ui.screen.home.HomeRoute
+import com.antcashmanager.android.ui.screen.receiptScan.view.ReceiptScanRoute
 import com.antcashmanager.android.ui.screen.secret.SecretAnimationsScreen
-import com.antcashmanager.android.ui.screen.settings.dataManagement.SettingsDataScreen
-import com.antcashmanager.android.ui.screen.settings.displaySettings.DisplayScreen
-import com.antcashmanager.android.ui.screen.settings.view.SettingsScreen
+import com.antcashmanager.android.ui.screen.settings.dataManagement.SettingsDataRoute
+import com.antcashmanager.android.ui.screen.settings.displaySettings.DisplayRoute
+import com.antcashmanager.android.ui.screen.settings.view.SettingsRoute
 import com.antcashmanager.android.ui.screen.splash.SplashScreen
 import com.antcashmanager.android.ui.screen.transactions.addImport.AddTransactionScreen
-import com.antcashmanager.android.ui.screen.transactions.view.TransactionsScreen
+import com.antcashmanager.android.ui.screen.transactions.view.TransactionsRoute
 import com.antcashmanager.android.ui.components.overlay.TutorialTooltipContent
 import com.antcashmanager.android.ui.screen.tutorial.TutorialEvent
 import com.antcashmanager.android.ui.screen.tutorial.TutorialKey
@@ -105,7 +105,7 @@ import com.antcashmanager.domain.usecase.profile.GetProfilesUseCase
 import org.koin.androidx.compose.koinViewModel
 import org.koin.compose.koinInject
 import com.antcashmanager.android.BuildConfig
-import com.antcashmanager.android.ui.screen.settings.profiles.ProfilesScreen
+import com.antcashmanager.android.ui.screen.settings.profiles.ProfilesRoute
 import com.antcashmanager.android.ui.components.festive.FestiveOverlay
 import com.antcashmanager.android.ui.festive.isFestiveSeason
 
@@ -427,10 +427,10 @@ fun AntCashManagerNavHost() {
                                             },
                                         ),
                                 ) {
-                                    HomeScreen(navController = navController)
+                                    HomeRoute(navController = navController)
                                 }
                                 composable(AppRoute.BottomRoute.Charts.route) {
-                                    ChartsScreen()
+                                    ChartsRoute()
                                 }
                                 composable(
                                     route = AppRoute.BottomRoute.Transactions.route,
@@ -444,7 +444,7 @@ fun AntCashManagerNavHost() {
                                             },
                                         ),
                                 ) {
-                                    TransactionsScreen(navController = navController)
+                                    TransactionsRoute(navController = navController)
                                 }
                                 composable(
                                     route = AppRoute.BottomRoute.Categories.route,
@@ -458,7 +458,7 @@ fun AntCashManagerNavHost() {
                                             },
                                         ),
                                 ) {
-                                    CategoriesScreen()
+                                    CategoriesRoute()
                                 }
                                 // Nested navigation graph per Settings e sub-screens
                                 navigation(
@@ -466,16 +466,16 @@ fun AntCashManagerNavHost() {
                                     route = "settings_graph",
                                 ) {
                                     composable(AppRoute.SettingsRoute.Main.route) {
-                                        SettingsScreen(navController = navController)
+                                        SettingsRoute(navController = navController)
                                     }
                                     composable(AppRoute.SettingsRoute.Display.route) {
-                                        DisplayScreen(navController = navController)
+                                        DisplayRoute(navController = navController)
                                     }
                                     composable(AppRoute.SettingsRoute.DataManagement.route) {
-                                        SettingsDataScreen(navController = navController)
+                                        SettingsDataRoute(navController = navController)
                                     }
                                     composable(AppRoute.SettingsRoute.Profiles.route) {
-                                        ProfilesScreen(
+                                        ProfilesRoute(
                                             navController = navController,
                                         )
                                     }
@@ -499,7 +499,7 @@ fun AntCashManagerNavHost() {
                                     )
                                 }
                                 composable(AppRoute.TransactionRoute.ReceiptScan.route) {
-                                    ReceiptScanScreen(
+                                    ReceiptScanRoute(
                                         navController = navController,
                                     )
                                 }
