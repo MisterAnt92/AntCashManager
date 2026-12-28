@@ -1,8 +1,8 @@
 package com.antcashmanager.android.ui.screen.settings.profiles.view
 
 import android.content.res.Configuration
-import android.graphics.BitmapFactory
 import android.net.Uri
+import com.antcashmanager.android.util.loadProfileBitmap
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia
@@ -68,7 +68,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
-import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
@@ -88,8 +87,6 @@ import com.antcashmanager.android.ui.screen.settings.profiles.ProfilesEvent
 import com.antcashmanager.android.ui.screen.settings.profiles.ProfilesState
 import com.antcashmanager.android.ui.theme.AntCashManagerTheme
 import com.antcashmanager.domain.model.Profile
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
 
 internal val PROFILE_COLORS = listOf(
     // Reds
@@ -486,17 +483,9 @@ internal fun ProfileFormDialog(
     val previewPhotoPath = initialProfile?.photoPath
     val previewBitmap by produceState<ImageBitmap?>(null, selectedPhotoUri, previewPhotoPath, selectedEmoji, photoCleared) {
         value = when {
-            selectedPhotoUri != null -> withContext(Dispatchers.IO) {
-                try {
-                    context.contentResolver.openInputStream(selectedPhotoUri!!)?.use {
-                        BitmapFactory.decodeStream(it)?.asImageBitmap()
-                    }
-                } catch (_: Exception) { null }
-            }
+            selectedPhotoUri != null -> loadProfileBitmap(context, selectedPhotoUri!!)
             // Carica la foto esistente SOLO se l'utente non ha scelto emoji né ha rimosso la foto
-            previewPhotoPath != null && selectedEmoji.isEmpty() && !photoCleared -> withContext(Dispatchers.IO) {
-                try { BitmapFactory.decodeFile(previewPhotoPath)?.asImageBitmap() } catch (_: Exception) { null }
-            }
+            previewPhotoPath != null && selectedEmoji.isEmpty() && !photoCleared -> loadProfileBitmap(previewPhotoPath)
             else -> null
         }
     }

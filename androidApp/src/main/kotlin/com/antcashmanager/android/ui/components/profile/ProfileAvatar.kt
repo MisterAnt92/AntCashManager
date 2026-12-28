@@ -1,7 +1,7 @@
 package com.antcashmanager.android.ui.components.profile
 
 import android.content.res.Configuration
-import android.graphics.BitmapFactory
+import com.antcashmanager.android.util.loadProfileBitmap
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -23,7 +23,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
-import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
@@ -32,8 +31,6 @@ import androidx.compose.ui.unit.sp
 import com.antcashmanager.android.ui.components.text.AppText
 import com.antcashmanager.android.ui.theme.AntCashManagerTheme
 import com.antcashmanager.domain.model.Profile
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
 
 @Composable
 fun ProfileAvatar(
@@ -54,11 +51,7 @@ fun ProfileAvatar(
     }
 
     val photoBitmap by produceState<ImageBitmap?>(null, profile.photoPath) {
-        value = profile.photoPath?.let { path ->
-            withContext(Dispatchers.IO) {
-                try { BitmapFactory.decodeFile(path)?.asImageBitmap() } catch (_: Exception) { null }
-            }
-        }
+        value = profile.photoPath?.let { loadProfileBitmap(it) }
     }
 
     Box(

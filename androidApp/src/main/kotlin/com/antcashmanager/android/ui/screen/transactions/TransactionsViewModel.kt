@@ -553,11 +553,13 @@ class TransactionsViewModel(
             putString(Params.PAYMENT_TYPE, pending.pendingPaymentType?.name ?: "all")
         }
         analyticsManager.logEvent(Events.TRANSACTIONS_FILTER_APPLIED, filterParams)
-        val filterTypes = mutableListOf<String>()
-        if (pending.pendingSearchQuery.isNotBlank()) filterTypes.add("search")
-        if (pending.pendingCategory != null) filterTypes.add("category")
-        if (pending.pendingTransactionType != null) filterTypes.add("type")
-        if (pending.pendingPaymentType != null) filterTypes.add("payment_type")
+        val filterTypes =
+            TransactionsFilterAnalytics.activeFilterTypes(
+                hasSearch = pending.pendingSearchQuery.isNotBlank(),
+                hasCategory = pending.pendingCategory != null,
+                hasType = pending.pendingTransactionType != null,
+                hasPaymentType = pending.pendingPaymentType != null,
+            )
         if (filterTypes.isNotEmpty()) {
             analyticsManager.logEvent(
                 Events.FILTER_COMBINATION_APPLIED,
