@@ -160,3 +160,6 @@ libs/
 !gradle/wrapper/gradle-wrapper.jar
 !gradle/wrapper/gradle-wrapper.properties
 /.artifacts/
+
+# Generato da updateDaemonJvm (non versionare)
+gradle/gradle-daemon-jvm.properties
