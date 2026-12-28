@@ -20,6 +20,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import co.touchlab.kermit.Logger
 import com.antcashmanager.android.R
+import com.antcashmanager.android.navigation.safePopBackStack
 import com.antcashmanager.android.ui.screen.transactions.addImport.event.AddTransactionEvent
 import com.antcashmanager.android.ui.screen.transactions.addImport.view.CategorySelectionStep
 import com.antcashmanager.android.ui.screen.transactions.addImport.view.DetailsStep
@@ -47,7 +48,7 @@ fun AddTransactionScreen(
     // Naviga indietro quando la transazione è stata salvata con successo
     LaunchedEffect(state.isTransactionSaved) {
         if (state.isTransactionSaved) {
-            navController?.popBackStack()
+            navController?.safePopBackStack()
         }
     }
 
@@ -83,7 +84,7 @@ internal fun AddTransactionContent(
                 TextButton(onClick = {
                     onEvent(AddTransactionEvent.DismissDiscardConfirmDialogEvent)
                     onEvent(AddTransactionEvent.FormCancelledEvent)
-                    navController?.popBackStack()
+                    navController?.safePopBackStack()
                 }) {
                     Text(stringResource(R.string.add_transaction_discard_dialog_confirm))
                 }
@@ -113,7 +114,7 @@ internal fun AddTransactionContent(
                 onSelectCategory = { onEvent(AddTransactionEvent.SelectCategoryEvent(it)) },
                 onCancel = {
                     onEvent(AddTransactionEvent.FormCancelledEvent)
-                    navController?.popBackStack()
+                    navController?.safePopBackStack()
                 },
             )
         }
@@ -127,7 +128,7 @@ internal fun AddTransactionContent(
                         onEvent(AddTransactionEvent.ShowDiscardConfirmDialogEvent)
                     } else {
                         onEvent(AddTransactionEvent.FormCancelledEvent)
-                        navController?.popBackStack()
+                        navController?.safePopBackStack()
                     }
                 },
             )

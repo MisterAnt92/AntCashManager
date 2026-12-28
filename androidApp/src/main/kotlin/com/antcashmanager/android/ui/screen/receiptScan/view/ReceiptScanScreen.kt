@@ -51,6 +51,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import co.touchlab.kermit.Logger
 import com.antcashmanager.android.R
+import com.antcashmanager.android.navigation.safePopBackStack
 import com.antcashmanager.android.ui.components.button.AppButton
 import com.antcashmanager.android.ui.components.layout.SpacingSize
 import com.antcashmanager.android.ui.components.layout.VerticalSpacer
@@ -91,7 +92,7 @@ fun ReceiptScanScreen(
 
     LaunchedEffect(state.isTransactionSaved) {
         if (state.isTransactionSaved) {
-            navController?.popBackStack()
+            navController?.safePopBackStack()
         }
     }
 
@@ -112,7 +113,7 @@ fun ReceiptScanScreen(
         onRetry = { viewModel.emitEvent(ReceiptScanEvent.RetryCaptureEvent) },
         onSave = { viewModel.emitEvent(ReceiptScanEvent.SaveTransactionEvent) },
         onClearError = { viewModel.emitEvent(ReceiptScanEvent.ClearErrorEvent) },
-        onNavigateBack = { navController?.popBackStack() },
+        onNavigateBack = { navController?.safePopBackStack() },
         modifier = modifier,
     )
 }

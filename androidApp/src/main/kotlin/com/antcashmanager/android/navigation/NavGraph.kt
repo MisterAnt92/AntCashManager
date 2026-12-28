@@ -246,7 +246,7 @@ fun AntCashManagerNavHost() {
                         exitDialogContext = context
                     }
 
-                    !navController.popBackStack() -> {
+                    !navController.safePopBackStack() -> {
                         showExitDialog = true
                         // FIX 1: Capture stable context BEFORE dialog shows
                         exitDialogContext = context
