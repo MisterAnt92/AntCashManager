@@ -312,8 +312,10 @@ val presentationModule =
                 getTransactionsUseCase = get(),
                 filterTransactionsUseCase = get(),
                 getTransactionSuggestionsUseCase = get(),
-                getHomeDateFilterStateUseCase = get(),
-                setHomeDateFilterStateUseCase = get(),
+                getHomeDateFilterStateUseCase =
+                    GetSettingUseCase<SavedDateFilter>(getter = get<SettingsRepository>()::getHomeDateFilterState),
+                setHomeDateFilterStateUseCase =
+                    SetSettingUseCase<SavedDateFilter>(setter = get<SettingsRepository>()::setHomeDateFilterState),
                 getCategoriesUseCase = get(),
                 settingsRepository = get(),
                 segmentationTracker = get<SegmentationTracker>(),
@@ -337,8 +339,10 @@ val presentationModule =
         viewModel {
             ChartsViewModel(
                 getTransactionsByDateRangeUseCase = get(),
-                getChartsDateFilterStateUseCase = get(),
-                setChartsDateFilterStateUseCase = get(),
+                getChartsDateFilterStateUseCase =
+                    GetSettingUseCase<SavedDateFilter>(getter = get<SettingsRepository>()::getChartsDateFilterState),
+                setChartsDateFilterStateUseCase =
+                    SetSettingUseCase<SavedDateFilter>(setter = get<SettingsRepository>()::setChartsDateFilterState),
                 performanceTracker = get<PerformanceTracker>(),
                 segmentationTracker = get<SegmentationTracker>(),
                 settingsRepository = get(),
