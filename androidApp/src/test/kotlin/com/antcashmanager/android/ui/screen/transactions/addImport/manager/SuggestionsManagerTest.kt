@@ -259,57 +259,57 @@ class SuggestionsManagerTest : BaseUnitTest() {
         assertEquals(3, result.size)
     }
 
-    // ── Get Top Filtered Suggestions Tests ──
+    // ── Filter and take suggestions tests ──
 
     @Test
-    fun `getTopFilteredSuggestions returns limited results`() {
+    fun `filterSuggestionsAndTake returns limited results`() {
         val suggestions = (1..10).map { "Suggestion $it" }
 
-        val result = manager.getTopFilteredSuggestions(suggestions, "Suggestion", limit = 5)
+        val result = manager.filterSuggestions(suggestions, "Suggestion").take(5)
 
         assertEquals(5, result.size)
     }
 
     @Test
-    fun `getTopFilteredSuggestions returns fewer results when available fewer than limit`() {
+    fun `filterSuggestionsAndTake returns fewer results when available fewer than limit`() {
         val suggestions = listOf("Apple", "Apricot", "Avocado")
 
-        val result = manager.getTopFilteredSuggestions(suggestions, "A", limit = 10)
+        val result = manager.filterSuggestions(suggestions, "A").take(10)
 
         assertEquals(3, result.size)
     }
 
     @Test
-    fun `getTopFilteredSuggestions default limit is 5`() {
+    fun `filterSuggestionsAndTake default limit is 5`() {
         val suggestions = (1..10).map { "Item $it" }
 
-        val result = manager.getTopFilteredSuggestions(suggestions, "Item")
+        val result = manager.filterSuggestions(suggestions, "Item").take(5)
 
         assertEquals(5, result.size)
     }
 
     @Test
-    fun `getTopFilteredSuggestions returns empty for no matches`() {
+    fun `filterSuggestionsAndTake returns empty for no matches`() {
         val suggestions = listOf("Apple", "Banana", "Cherry")
 
-        val result = manager.getTopFilteredSuggestions(suggestions, "XYZ")
+        val result = manager.filterSuggestions(suggestions, "XYZ").take(5)
 
         assertTrue("Should return empty list", result.isEmpty())
     }
 
     @Test
-    fun `getTopFilteredSuggestions respects custom limit`() {
+    fun `filterSuggestionsAndTake respects custom limit`() {
         val suggestions = listOf("A1", "A2", "A3", "A4", "A5")
 
-        val resultLimit2 = manager.getTopFilteredSuggestions(suggestions, "A", limit = 2)
-        val resultLimit3 = manager.getTopFilteredSuggestions(suggestions, "A", limit = 3)
+        val resultLimit2 = manager.filterSuggestions(suggestions, "A").take(2)
+        val resultLimit3 = manager.filterSuggestions(suggestions, "A").take(3)
 
         assertEquals(2, resultLimit2.size)
         assertEquals(3, resultLimit3.size)
     }
 
     @Test
-    fun `getTopFilteredSuggestions filters and limits correctly`() {
+    fun `filterSuggestionsAndTake filters and limits correctly`() {
         val suggestions =
             listOf(
                 "Lunch",
@@ -321,17 +321,17 @@ class SuggestionsManagerTest : BaseUnitTest() {
                 "Breakfast",
             )
 
-        val result = manager.getTopFilteredSuggestions(suggestions, "Lunch", limit = 3)
+        val result = manager.filterSuggestions(suggestions, "Lunch").take(3)
 
         assertEquals(3, result.size)
         assertTrue("All results should contain 'Lunch'", result.all { it.contains("Lunch") })
     }
 
     @Test
-    fun `getTopFilteredSuggestions preserves order`() {
+    fun `filterSuggestionsAndTake preserves order`() {
         val suggestions = listOf("B1", "A2", "A1", "A3")
 
-        val result = manager.getTopFilteredSuggestions(suggestions, "A", limit = 5)
+        val result = manager.filterSuggestions(suggestions, "A").take(5)
 
         // Should preserve original order from the input list
         assertEquals(listOf("A2", "A1", "A3"), result)

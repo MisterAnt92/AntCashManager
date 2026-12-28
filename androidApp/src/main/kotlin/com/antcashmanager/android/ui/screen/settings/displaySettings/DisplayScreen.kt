@@ -107,25 +107,26 @@ import java.util.Locale
 @Composable
 fun DisplayScreen(navController: NavController) {
     val viewModel: DisplayViewModel = koinViewModel()
+    val state by viewModel.state.collectAsStateWithLifecycle()
 
-    val currencySymbol by viewModel.currencySymbol.collectAsStateWithLifecycle()
-    val decimalDigits by viewModel.decimalDigits.collectAsStateWithLifecycle()
-    val decimalSeparator by viewModel.decimalSeparator.collectAsStateWithLifecycle()
-    val thousandsSeparator by viewModel.thousandsSeparator.collectAsStateWithLifecycle()
-    val mealVoucherValue by viewModel.mealVoucherValue.collectAsStateWithLifecycle()
-    val showChartsSection by viewModel.showChartsSection.collectAsStateWithLifecycle()
-    val dateFormat by viewModel.dateFormat.collectAsStateWithLifecycle()
-    val showTransactionNotes by viewModel.showTransactionNotes.collectAsStateWithLifecycle()
-    val maskAmounts by viewModel.maskAmounts.collectAsStateWithLifecycle()
-    val showPaymentTypeBreakdown by viewModel.showPaymentTypeBreakdown.collectAsStateWithLifecycle()
-    val showQuickInsightsCard by viewModel.showQuickInsightsCard.collectAsStateWithLifecycle()
-    val defaultPaymentType by viewModel.defaultPaymentType.collectAsStateWithLifecycle()
-    val transactionDisplayType by viewModel.transactionDisplayType.collectAsStateWithLifecycle()
-    val transactionsTransactionDisplayType by viewModel.transactionsTransactionDisplayType.collectAsStateWithLifecycle()
-    val chartsZoomEnabled by viewModel.chartsZoomEnabled.collectAsStateWithLifecycle()
-    val widgetBackgroundColor by viewModel.widgetBackgroundColor.collectAsStateWithLifecycle()
-    val widgetOpacity by viewModel.widgetOpacity.collectAsStateWithLifecycle()
-    val useDynamicColor by viewModel.useDynamicColor.collectAsStateWithLifecycle()
+    val currencySymbol = state.currencySymbol
+    val decimalDigits = state.decimalDigits
+    val decimalSeparator = state.decimalSeparator
+    val thousandsSeparator = state.thousandsSeparator
+    val mealVoucherValue = state.mealVoucherValue
+    val showChartsSection = state.showChartsSection
+    val dateFormat = state.dateFormat
+    val showTransactionNotes = state.showTransactionNotes
+    val maskAmounts = state.maskAmounts
+    val showPaymentTypeBreakdown = state.showPaymentTypeBreakdown
+    val showQuickInsightsCard = state.showQuickInsightsCard
+    val defaultPaymentType = state.defaultPaymentType
+    val transactionDisplayType = state.transactionDisplayType
+    val transactionsTransactionDisplayType = state.transactionsTransactionDisplayType
+    val chartsZoomEnabled = state.chartsZoomEnabled
+    val widgetBackgroundColor = state.widgetBackgroundColor
+    val widgetOpacity = state.widgetOpacity
+    val useDynamicColor = state.useDynamicColor
 
     DisplayContent(
         currencySymbol = currencySymbol,

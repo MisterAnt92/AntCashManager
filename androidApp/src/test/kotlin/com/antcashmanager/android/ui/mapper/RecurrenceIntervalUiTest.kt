@@ -10,7 +10,7 @@ class RecurrenceIntervalUiTest {
     @Test
     fun recurrenceIntervalOf_shouldParseKeysCaseInsensitively_whenKnown() {
         assertEquals(RecurrenceInterval.WEEKLY, recurrenceIntervalOf(" Weekly "))
-        assertEquals(RecurrenceInterval.DAILY, recurrenceIntervalOf(RecurrenceIntervalKeys.DAILY))
+        assertEquals(RecurrenceInterval.DAILY, recurrenceIntervalOf(RecurrenceInterval.DAILY.key()))
     }
 
     @Test
@@ -27,6 +27,6 @@ class RecurrenceIntervalUiTest {
 
     @Test
     fun key_shouldMatchAllKeys_whenIteratingEnum() {
-        assertEquals(RecurrenceIntervalKeys.ALL, RecurrenceInterval.entries.map { it.key() })
+        assertEquals(RecurrenceInterval.entries.map { it.name.lowercase() }, RecurrenceInterval.entries.map { it.key() })
     }
 }

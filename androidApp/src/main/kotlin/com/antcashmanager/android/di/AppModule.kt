@@ -90,7 +90,11 @@ import com.antcashmanager.android.domain.usecase.drive.DisconnectDriveUseCase
 import com.antcashmanager.android.domain.usecase.drive.IsDriveAvailableUseCase
 import com.antcashmanager.android.domain.usecase.drive.IsDriveConnectedUseCase
 import com.antcashmanager.android.domain.usecase.profile.DeleteProfilePhotoUseCase
+import com.antcashmanager.android.domain.usecase.backup.CancelAutoBackupUseCase
+import com.antcashmanager.android.domain.usecase.backup.ScheduleAutoBackupUseCase
 import com.antcashmanager.android.domain.usecase.profile.SaveProfilePhotoUseCase
+import com.antcashmanager.android.domain.usecase.widget.LoadWidgetSettingsUseCase
+import com.antcashmanager.android.domain.usecase.widget.NotifyWidgetsTransactionsChangedUseCase
 import com.antcashmanager.domain.usecase.transaction.DeleteTransactionUseCase
 import com.antcashmanager.domain.usecase.transaction.FilterTransactionsUseCase
 import com.antcashmanager.domain.usecase.transaction.GetTransactionByIdUseCase
@@ -200,6 +204,10 @@ val useCaseModule =
         factory { DeleteTransactionUseCase(transactionRepository = get(), dispatcher = Dispatchers.IO) }
         factory { DeleteAllTransactionsUseCase(transactionRepository = get(), dispatcher = Dispatchers.IO) }
         factory { DeleteAllCategoriesUseCase(categoryRepository = get()) }
+        factory { LoadWidgetSettingsUseCase(settingsRepository = get()) }
+        factory { NotifyWidgetsTransactionsChangedUseCase(widgetUpdateNotifier = get()) }
+        factory { ScheduleAutoBackupUseCase(autoBackupScheduler = get()) }
+        factory { CancelAutoBackupUseCase(autoBackupScheduler = get()) }
         factory { CreateBackupUseCase(backupService = get()) }
         factory { RestoreBackupUseCase(backupService = get()) }
         factory { IsDriveAvailableUseCase(driveBackupGateway = get()) }
@@ -427,7 +435,7 @@ val presentationModule =
             SettingsViewModel(
                 settingsUseCases = get(),
                 settingsRepository = get(),
-                widgetUpdateNotifier = get(),
+                notifyWidgetsTransactionsChangedUseCase = get(),
                 sendFeedbackEmailUseCase = get(),
                 importDebugDataUseCase = get(),
                 getProfilesUseCase = get(),
@@ -438,7 +446,7 @@ val presentationModule =
         viewModel {
             DisplayViewModel(
                 settingsRepository = get(),
-                widgetUpdateNotifier = get(),
+                notifyWidgetsTransactionsChangedUseCase = get(),
                 analyticsManager = get(),
                 engagementTracker = get<EngagementTracker>(),
             )
@@ -457,7 +465,8 @@ val presentationModule =
                 authorizeDriveUseCase = get(),
                 completeDriveConsentUseCase = get(),
                 disconnectDriveUseCase = get(),
-                autoBackupScheduler = get(),
+                scheduleAutoBackupUseCase = get(),
+                cancelAutoBackupUseCase = get(),
                 performanceTracker = get<PerformanceTracker>(),
                 errorTracker = get<ErrorTracker>(),
                 analyticsManager = get(),

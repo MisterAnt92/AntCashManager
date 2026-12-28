@@ -10,6 +10,7 @@ import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onStart
 
 /**
  * Base class per UseCase con parametri che restituiscono un [Flow] di [Result] (stream di dati).
@@ -48,6 +49,7 @@ public abstract class ObservableUseCase<in P, R>(
      */
     public operator fun invoke(params: P): Flow<Result<R>> =
         flow { emitAll(execute(params)) }
+            .onStart { log.d { "started" } }
             .map { Result.success(it) }
             .catch { throwable ->
                 if (throwable is CancellationException) throw throwable

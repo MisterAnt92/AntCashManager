@@ -21,6 +21,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -59,8 +61,13 @@ fun TransactionDetailsDialog(
     val viewModel: TransactionDetailsViewModel = koinViewModel()
     val context = LocalContext.current
 
-    LaunchedEffect(viewModel) {
-        viewModel.shareText.collect { shareText -> startShareChooser(context, shareText) }
+    val state by viewModel.state.collectAsStateWithLifecycle()
+
+    LaunchedEffect(state.pendingShareText) {
+        state.pendingShareText?.let { shareText ->
+            startShareChooser(context, shareText)
+            viewModel.emitEvent(TransactionDetailsEvent.ShareTextConsumedEvent)
+        }
     }
 
     TransactionDetailsDialogContent(

@@ -63,14 +63,15 @@ class RecentTransactionsWidget : GlanceAppWidget() {
         id: GlanceId,
     ) {
         try {
-            val transactionRepository = WidgetDependencies.transactionRepository
-            val settingsRepository = WidgetDependencies.settingsRepository
+            val getTransactions = WidgetDependencies.getTransactionsUseCase
+            val loadWidgetSettings = WidgetDependencies.loadWidgetSettingsUseCase
 
             val transactions =
-                transactionRepository.getAllTransactions().first().take(MAX_TRANSACTIONS)
-            val currencyFormat = loadCurrencyFormat(settingsRepository)
-            val palette = loadWidgetPalette(settingsRepository)
-            val language = loadLanguage(settingsRepository)
+                getTransactions().first().getOrThrow().take(MAX_TRANSACTIONS)
+            val settings = loadWidgetSettings().getOrThrow()
+            val currencyFormat = settings.currencyFormat
+            val palette = settings.toWidgetPalette()
+            val language = settings.language
 
             val localizedContext =
                 if (language != AppLanguage.SYSTEM) {

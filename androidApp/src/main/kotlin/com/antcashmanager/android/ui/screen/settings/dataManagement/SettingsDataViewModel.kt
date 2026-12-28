@@ -12,7 +12,8 @@ import com.antcashmanager.android.analytics.tracker.PerformanceTracker
 import com.antcashmanager.android.drive.DriveAuthOutcome
 import com.antcashmanager.android.security.BackupPayloadCipher
 import com.antcashmanager.android.ui.base.AndroidBaseViewModel
-import com.antcashmanager.android.work.AutoBackupScheduler
+import com.antcashmanager.android.domain.usecase.backup.CancelAutoBackupUseCase
+import com.antcashmanager.android.domain.usecase.backup.ScheduleAutoBackupUseCase
 import com.antcashmanager.domain.model.BackupDestination
 import com.antcashmanager.domain.model.BackupFrequency
 import com.antcashmanager.domain.repository.SettingsRepository
@@ -58,7 +59,8 @@ class SettingsDataViewModel(
     private val authorizeDriveUseCase: AuthorizeDriveUseCase,
     private val completeDriveConsentUseCase: CompleteDriveConsentUseCase,
     private val disconnectDriveUseCase: DisconnectDriveUseCase,
-    private val autoBackupScheduler: AutoBackupScheduler,
+    private val scheduleAutoBackupUseCase: ScheduleAutoBackupUseCase,
+    private val cancelAutoBackupUseCase: CancelAutoBackupUseCase,
     private val performanceTracker: PerformanceTracker,
     private val errorTracker: ErrorTracker,
     private val analyticsManager: AnalyticsManager,
@@ -253,10 +255,10 @@ class SettingsDataViewModel(
         viewModelScope.launch {
             if (enabled) {
                 // Enable: chiama il scheduler con la frequenza corrente
-                autoBackupScheduler.schedule(_state.value.autoBackupFrequency.intervalDays)
+                scheduleAutoBackupUseCase(_state.value.autoBackupFrequency.intervalDays).getOrThrow()
             } else {
                 // Disable: cancella il lavoro schedulato
-                autoBackupScheduler.cancel()
+                cancelAutoBackupUseCase().getOrThrow()
             }
             settingsRepositoryRef.setAutoBackupEnabled(enabled)
         }
@@ -268,7 +270,7 @@ class SettingsDataViewModel(
             // Persisti URI, abilita backup, e schedula il lavoro
             settingsRepositoryRef.setAutoBackupFolderUri(uriString)
             settingsRepositoryRef.setAutoBackupEnabled(true)
-            autoBackupScheduler.schedule(_state.value.autoBackupFrequency.intervalDays)
+            scheduleAutoBackupUseCase(_state.value.autoBackupFrequency.intervalDays).getOrThrow()
         }
     }
 
@@ -279,7 +281,7 @@ class SettingsDataViewModel(
             settingsRepositoryRef.setBackupFrequency(frequency)
             // Se il backup è abilitato, re-schedula con il nuovo intervallo
             if (_state.value.autoBackupEnabled) {
-                autoBackupScheduler.schedule(frequency.intervalDays)
+                scheduleAutoBackupUseCase(frequency.intervalDays).getOrThrow()
             }
         }
     }
@@ -749,7 +751,7 @@ class SettingsDataViewModel(
                 )
             }
             if (_state.value.autoBackupEnabled) {
-                autoBackupScheduler.schedule(_state.value.autoBackupFrequency.intervalDays)
+                scheduleAutoBackupUseCase(_state.value.autoBackupFrequency.intervalDays).getOrThrow()
             }
         } catch (e: Exception) {
             logError("Error handling Drive authorization: ${e.message}", e)

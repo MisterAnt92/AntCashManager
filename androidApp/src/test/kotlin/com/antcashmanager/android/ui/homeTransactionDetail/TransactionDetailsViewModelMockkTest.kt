@@ -45,7 +45,7 @@ class TransactionDetailsViewModelMockkTest : BaseUnitTest() {
                 shareTransactionUseCase(ShareTransactionUseCase.Params(expenseTransaction))
             } returns Result.success("formatted expense")
             val shared = mutableListOf<String>()
-            val collector = launch { viewModel.shareText.toList(shared) }
+            val collector = launch { viewModel.state.collect { st -> st.pendingShareText?.let { shared.add(it); viewModel.emitEvent(TransactionDetailsEvent.ShareTextConsumedEvent) } } }
 
             viewModel.emitEvent(TransactionDetailsEvent.ShareTransactionEvent(expenseTransaction))
             advanceUntilIdle()
@@ -61,7 +61,7 @@ class TransactionDetailsViewModelMockkTest : BaseUnitTest() {
                 shareTransactionUseCase(ShareTransactionUseCase.Params(incomeTransaction))
             } returns Result.success("formatted income")
             val shared = mutableListOf<String>()
-            val collector = launch { viewModel.shareText.toList(shared) }
+            val collector = launch { viewModel.state.collect { st -> st.pendingShareText?.let { shared.add(it); viewModel.emitEvent(TransactionDetailsEvent.ShareTextConsumedEvent) } } }
 
             viewModel.emitEvent(TransactionDetailsEvent.ShareTransactionEvent(incomeTransaction))
             advanceUntilIdle()
@@ -77,7 +77,7 @@ class TransactionDetailsViewModelMockkTest : BaseUnitTest() {
                 shareTransactionUseCase(ShareTransactionUseCase.Params(expenseTransaction))
             } returns Result.failure(IllegalStateException("format error"))
             val shared = mutableListOf<String>()
-            val collector = launch { viewModel.shareText.toList(shared) }
+            val collector = launch { viewModel.state.collect { st -> st.pendingShareText?.let { shared.add(it); viewModel.emitEvent(TransactionDetailsEvent.ShareTextConsumedEvent) } } }
 
             viewModel.emitEvent(TransactionDetailsEvent.ShareTransactionEvent(expenseTransaction))
             advanceUntilIdle()

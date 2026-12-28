@@ -39,6 +39,7 @@ Presentation (androidApp)  →  Domain (shared/commonMain)  →  Data (shared/an
 - Package-by-feature. Domain is pure Kotlin: no Android imports in `commonMain`.
 - **KMP scope: Android only.** iOS is out of scope — do not create `iosMain`, iOS targets, or `expect/actual` for iOS. Keep `commonMain` platform-free so iOS can be added later.
 - Reference features: `ui/screen/home`, `ui/screen/categories`, `ui/screen/settings`.
+- **Widget** (`ui/widget/`, Glance): leggono i dati solo tramite use case (ottenuti da Koin via `WidgetDependencies`), mai dai repository.
 
 ## 5. Commands
 
@@ -75,6 +76,7 @@ All ViewModels extend `AndroidBaseViewModel<E, S>` from `androidApp/src/main/kot
 
 - **Public entry point: `emitEvent(event: E)`** (final, non-suspend, thread-safe). Enqueues into `Channel<E>`.
 - **Internal routing: `override fun handleEvent(event: E)`** — implement with a `when` that delegates to **private** methods. No other public mutators.
+- **Un solo state**: la UI legge solo `state`. Nessuna proprietà pubblica di tipo `Flow`/`StateFlow`/`SharedFlow` oltre a `state`, né accessori di compatibilità. Gli effetti one-shot passano dallo state (es. `pendingShareText` consumato con un evento).
 - State: `_state` is a `protected MutableStateFlow` declared in the base class; the ViewModel exposes `val state: StateFlow<...>` and updates it with `_state.update { it.copy(...) }` only (never `_state.value = ...`). Reactive sources: `combine(...)` + `stateIn(viewModelScope, WhileSubscribed(5_000), default)`. A ViewModel that overrides `state` this way (e.g. `DisplayViewModel`, `SettingsViewModel`, `TransactionsViewModel`, `NavSettingsViewModel`) does **not** write to `_state`: its `_state` stays unused.
 - Results: `useCase(p).handleError { err -> _state.update { it.copy(errorState = err) } }` (returns value or `null`). For `Flow<Result<R>>`: `.onSuccess { } .onFailure { if (it is CancellationException) throw it; logError(...) }`.
 - Logging: `logDebug/logInfo/logWarn/logError` from the base (tag is automatic). Never `Log`, `println`, or a manual `TAG`.
@@ -91,7 +93,7 @@ fun FeatureScreen(navController: NavController, modifier: Modifier = Modifier) {
     FeatureContent(state = state, onEvent = viewModel::emitEvent, navController = navController, modifier = modifier)
 }
 ```
-- UI reads `state`, calls `onEvent(...)` mapped to `viewModel::emitEvent`. Zero repository access, zero business logic.
+- UI reads `state`, calls `onEvent(...)` mapped to `viewModel::emitEvent`. Nessun `viewModel.<flow>.collectAs...`: solo `viewModel.state`. Zero repository access, zero business logic.
 - Navigation only via `navigation/NavigationExtensions.kt` (`navigateToHome()`, `navigateToAddTransaction()`, `safePopBackStack()`, …) and `AppRoute` — never string literals.
 - Root-only exception: `AntCashManagerNavHost` may inject `SettingsRepository` via Koin for global display prefs.
 - Colors/typography from `MaterialTheme`. Only allowed semantic colors outside it: `IncomeGreen`/`ExpenseRed` (`ui/theme/Color.kt`). Spacing 8/16/24 dp.

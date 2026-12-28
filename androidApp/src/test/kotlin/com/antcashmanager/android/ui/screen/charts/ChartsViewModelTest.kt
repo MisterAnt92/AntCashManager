@@ -49,11 +49,11 @@ class ChartsViewModelTest : BaseUnitTest() {
         runViewModelTest {
             val collectJob =
                 launchInBackground {
-                    viewModel.chartData.collect { }
+                    viewModel.state.collect { }
                 }
             advanceUntilIdle()
 
-            val chartData = viewModel.chartData.value
+            val chartData = viewModel.state.value.chartData
             assertEquals(0, chartData.dailyTimeline.size)
             assertEquals(0, chartData.expenseByWeekday.size)
 
@@ -127,13 +127,13 @@ class ChartsViewModelTest : BaseUnitTest() {
 
             val collectJob =
                 launchInBackground {
-                    viewModel.chartData.collect { }
+                    viewModel.state.collect { }
                 }
 
             viewModel.emitEvent(ChartEvent.SetDateRangeEvent(jan1 - 86_400_000L, jan3 + 86_400_000L))
             advanceUntilIdle()
 
-            val chartData = viewModel.chartData.value
+            val chartData = viewModel.state.value.chartData
             assertEquals(3, chartData.dailyTimeline.size)
             assertEquals(150.0, chartData.dailyTimeline[0].expense, 0.01)
             assertEquals(75.0, chartData.dailyTimeline[1].expense, 0.01)
@@ -176,7 +176,7 @@ class ChartsViewModelTest : BaseUnitTest() {
 
             val collectJob =
                 launchInBackground {
-                    viewModel.chartData.collect { }
+                    viewModel.state.collect { }
                 }
 
             cal.set(2024, 0, 1, 0, 0, 0)
@@ -187,7 +187,7 @@ class ChartsViewModelTest : BaseUnitTest() {
             viewModel.emitEvent(ChartEvent.SetDateRangeEvent(startDate, endDate))
             advanceUntilIdle()
 
-            val chartData = viewModel.chartData.value
+            val chartData = viewModel.state.value.chartData
             assertTrue(chartData.expenseByWeekday.isNotEmpty())
 
             // Monday is day 1 in EU convention (sum = 150.0)
@@ -232,7 +232,7 @@ class ChartsViewModelTest : BaseUnitTest() {
 
             val collectJob =
                 launchInBackground {
-                    viewModel.chartData.collect { }
+                    viewModel.state.collect { }
                 }
 
             cal.set(2024, 0, 1, 0, 0, 0)
@@ -243,7 +243,7 @@ class ChartsViewModelTest : BaseUnitTest() {
             viewModel.emitEvent(ChartEvent.SetDateRangeEvent(startDate, endDate))
             advanceUntilIdle()
 
-            val chartData = viewModel.chartData.value
+            val chartData = viewModel.state.value.chartData
             // Monday expense should be 100.0 (only the expense, not the income of 5000)
             val mondayExpense = chartData.expenseByWeekday[1]
             // The value should only include the -100.0 expense, not the +5000.0 income
@@ -278,13 +278,13 @@ class ChartsViewModelTest : BaseUnitTest() {
 
             val collectJob =
                 launchInBackground {
-                    viewModel.chartData.collect { }
+                    viewModel.state.collect { }
                 }
 
             viewModel.emitEvent(ChartEvent.SetDateRangeEvent(date1 - 86_400_000L, date1 + 86_400_000L))
             advanceUntilIdle()
 
-            val chartData = viewModel.chartData.value
+            val chartData = viewModel.state.value.chartData
             assertEquals(1, chartData.dailyTimeline.size)
             assertEquals(42.50, chartData.dailyTimeline[0].expense, 0.01)
             assertTrue(chartData.expenseByWeekday.isNotEmpty())
@@ -316,14 +316,14 @@ class ChartsViewModelTest : BaseUnitTest() {
             )
             fakeTransactionRepo.transactions.value = listOf(prevExpense, currExpense)
 
-            val collectJob = launchInBackground { viewModel.chartData.collect { } }
+            val collectJob = launchInBackground { viewModel.state.collect { } }
 
             // 7-day window: prev period = [now-14d, now-7d], curr = [now-7d, now]
             val from = now - 86_400_000L * 7
             viewModel.emitEvent(ChartEvent.SetDateRangeEvent(from, now))
             advanceUntilIdle()
 
-            val data = viewModel.chartData.value
+            val data = viewModel.state.value.chartData
             assertEquals(80.0, data.totalExpense, 0.01)
             assertEquals(50.0, data.previousPeriodExpense, 0.01)
 

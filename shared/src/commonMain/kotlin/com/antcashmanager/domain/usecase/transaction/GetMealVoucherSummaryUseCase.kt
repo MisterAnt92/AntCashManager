@@ -8,6 +8,9 @@ import com.antcashmanager.domain.usecase.base.UseCase
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 
+/**
+ * Calcola il riepilogo dei buoni pasto a partire dai parametri forniti.
+ */
 public class GetMealVoucherSummaryUseCase(
     dispatcher: CoroutineDispatcher = Dispatchers.Default,
 ) : UseCase<GetMealVoucherSummaryUseCase.Params, MealVoucherSummary?>(dispatcher) {

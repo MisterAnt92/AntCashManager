@@ -78,13 +78,13 @@ class ChartsViewModel(
     )
 
     private val _dateRange = MutableStateFlow(getDefaultDateRange())
-    val dateRange: StateFlow<DateRange> = _dateRange.asStateFlow()
+    private val dateRange: StateFlow<DateRange> = _dateRange.asStateFlow()
     private val _selectedPresetIndex = MutableStateFlow(1)
-    val selectedPresetIndex: StateFlow<Int> = _selectedPresetIndex.asStateFlow()
+    private val selectedPresetIndex: StateFlow<Int> = _selectedPresetIndex.asStateFlow()
 
     // Chart details for tap-to-details interaction
     private val _selectedChartDetails = MutableStateFlow<ChartDetailsData?>(null)
-    val selectedChartDetails: StateFlow<ChartDetailsData?> = _selectedChartDetails.asStateFlow()
+    private val selectedChartDetails: StateFlow<ChartDetailsData?> = _selectedChartDetails.asStateFlow()
 
     // Locale tag supplied by the Screen via UpdateLocale event; avoids JVM-default locale bug.
     private val _localeTag = MutableStateFlow(java.util.Locale.getDefault().toLanguageTag())
@@ -98,7 +98,7 @@ class ChartsViewModel(
             .mapNotNull { it.getOrNull() }
             .stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
-    val chartData: StateFlow<ChartData> =
+    private val chartData: StateFlow<ChartData> =
         kotlinx.coroutines.flow.combine(_dateRange, _localeTag) { range, localeTag ->
             range to localeTag
         }
@@ -120,7 +120,7 @@ class ChartsViewModel(
                 initialValue = ChartData(),
             )
 
-    val chartsZoomEnabled: StateFlow<Boolean> =
+    private val chartsZoomEnabled: StateFlow<Boolean> =
         settingsRepository
             .getChartsZoomEnabled()
             .stateIn(
@@ -129,7 +129,7 @@ class ChartsViewModel(
                 initialValue = false,
             )
 
-    val chartsCardOrder: StateFlow<String> =
+    private val chartsCardOrder: StateFlow<String> =
         settingsRepository
             .getChartCardsOrder()
             .stateIn(

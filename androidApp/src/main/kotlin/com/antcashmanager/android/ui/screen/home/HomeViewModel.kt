@@ -439,12 +439,6 @@ class HomeViewModel(
             initialValue = HomeState(isLoading = true),
         )
 
-    // Convenience StateFlows used by UI/tests: expose transactions and recentTransactions directly
-    val transactions =
-        state
-            .map { it.filteredTransactions }
-            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
-
     init {
         observeSavedDateFilter()
         observeAnalyticsSignals()

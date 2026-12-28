@@ -67,10 +67,10 @@ class HomeViewModelComprehensiveTest : BaseUnitTest() {
     @Test
     fun transactions_shouldBeEmpty_whenRepositoryIsEmpty() =
         runViewModelTest {
-            val collectJob = launch { viewModel.transactions.collect {} }
+            val collectJob = launch { viewModel.state.collect {} }
             advanceUntilIdle()
 
-            assertTrue(viewModel.transactions.value.isEmpty())
+            assertTrue(viewModel.state.value.filteredTransactions.isEmpty())
             collectJob.cancel()
         }
 
@@ -85,10 +85,10 @@ class HomeViewModelComprehensiveTest : BaseUnitTest() {
                 )
             includeAllTransactions()
 
-            val collectJob = launch { viewModel.transactions.collect {} }
+            val collectJob = launch { viewModel.state.collect {} }
             advanceUntilIdle()
 
-            assertEquals(3, viewModel.transactions.value.size)
+            assertEquals(3, viewModel.state.value.filteredTransactions.size)
             collectJob.cancel()
         }
 
@@ -103,10 +103,10 @@ class HomeViewModelComprehensiveTest : BaseUnitTest() {
                 )
             includeAllTransactions()
 
-            val collectJob = launch { viewModel.transactions.collect {} }
+            val collectJob = launch { viewModel.state.collect {} }
             advanceUntilIdle()
 
-            val txs = viewModel.transactions.value
+            val txs = viewModel.state.value.filteredTransactions
             assertEquals(2, txs.filter { it.type == TransactionType.EXPENSE }.size)
             assertEquals(1, txs.filter { it.type == TransactionType.INCOME }.size)
             collectJob.cancel()

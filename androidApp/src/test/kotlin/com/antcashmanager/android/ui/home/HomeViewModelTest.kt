@@ -65,11 +65,11 @@ class HomeViewModelTest : BaseUnitTest() {
         runViewModelTest {
             val collectJob =
                 launch {
-                    viewModel.transactions.collect {}
+                    viewModel.state.collect {}
                 }
             advanceUntilIdle()
 
-            assertTrue(viewModel.transactions.value.isEmpty())
+            assertTrue(viewModel.state.value.filteredTransactions.isEmpty())
             collectJob.cancel()
         }
 
@@ -100,7 +100,7 @@ class HomeViewModelTest : BaseUnitTest() {
 
             val collectJob =
                 launch {
-                    viewModel.transactions.collect {}
+                    viewModel.state.collect {}
                 }
             advanceUntilIdle()
 
@@ -112,9 +112,9 @@ class HomeViewModelTest : BaseUnitTest() {
             )
             advanceUntilIdle()
 
-            assertEquals(2, viewModel.transactions.value.size)
-            assertEquals("Salary", viewModel.transactions.value[0].title)
-            assertEquals("Groceries", viewModel.transactions.value[1].title)
+            assertEquals(2, viewModel.state.value.filteredTransactions.size)
+            assertEquals("Salary", viewModel.state.value.filteredTransactions[0].title)
+            assertEquals("Groceries", viewModel.state.value.filteredTransactions[1].title)
             collectJob.cancel()
         }
 
@@ -198,7 +198,7 @@ class HomeViewModelTest : BaseUnitTest() {
 
             val collectJob =
                 launch {
-                    viewModel.transactions.collect {}
+                    viewModel.state.collect {}
                 }
             advanceUntilIdle()
 
@@ -210,9 +210,9 @@ class HomeViewModelTest : BaseUnitTest() {
             )
             advanceUntilIdle()
 
-            val incomes = viewModel.transactions.value.filter { it.type == TransactionType.INCOME }
+            val incomes = viewModel.state.value.filteredTransactions.filter { it.type == TransactionType.INCOME }
             val expenses =
-                viewModel.transactions.value.filter { it.type == TransactionType.EXPENSE }
+                viewModel.state.value.filteredTransactions.filter { it.type == TransactionType.EXPENSE }
             assertEquals(1, incomes.size)
             assertEquals(1, expenses.size)
             assertEquals(3000.0, incomes.first().amount, 0.01)

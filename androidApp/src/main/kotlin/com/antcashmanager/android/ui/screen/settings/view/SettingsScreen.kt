@@ -73,7 +73,6 @@ fun SettingsScreen(
     val noEmailAppInstalledMessage = stringResource(R.string.no_email_app_installed)
     val viewModel: SettingsViewModel = koinViewModel()
     val state by viewModel.state.collectAsStateWithLifecycle()
-    val analyticsConsent by viewModel.analyticsConsent.collectAsStateWithLifecycle()
 
     SettingsContent(
         currentTheme = state.theme,
@@ -98,7 +97,7 @@ fun SettingsScreen(
         thousandsSeparator = state.thousandsSeparator,
         onThousandsSeparatorSelected = { viewModel.emitEvent(SettingEvent.SetThousandsSeparatorEvent(it)) },
         activeProfileName = state.activeProfileName,
-        analyticsConsent = analyticsConsent,
+        analyticsConsent = state.analyticsConsent,
         onAnalyticsConsentChanged = { viewModel.emitEvent(SettingEvent.SetAnalyticsConsentEvent(it)) },
         onImportDebugData = { viewModel.emitEvent(SettingEvent.ImportDebugDataEvent) },
         onSendFeedbackEmail = { emailBody ->

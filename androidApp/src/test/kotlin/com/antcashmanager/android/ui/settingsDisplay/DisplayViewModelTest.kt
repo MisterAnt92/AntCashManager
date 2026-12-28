@@ -8,6 +8,7 @@ import com.antcashmanager.android.ui.screen.settings.displaySettings.DisplayEven
 import com.antcashmanager.android.ui.screen.settings.displaySettings.DisplayViewModel
 import com.antcashmanager.domain.model.TransactionDisplayType
 import com.antcashmanager.domain.service.WidgetUpdateNotifier
+import com.antcashmanager.android.domain.usecase.widget.NotifyWidgetsTransactionsChangedUseCase
 import io.mockk.mockk
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.launch
@@ -33,7 +34,12 @@ class DisplayViewModelTest : BaseUnitTest() {
         fakeWidgetUpdateNotifier = FakeWidgetUpdateNotifier()
         analyticsManager = mockk(relaxed = true)
         engagementTracker = mockk(relaxed = true)
-        viewModel = DisplayViewModel(fakeSettingsRepo, fakeWidgetUpdateNotifier, analyticsManager, engagementTracker)
+        viewModel = DisplayViewModel(
+            fakeSettingsRepo,
+            NotifyWidgetsTransactionsChangedUseCase(fakeWidgetUpdateNotifier, testDispatcher),
+            analyticsManager,
+            engagementTracker,
+        )
     }
 
     // --- Default state ---
@@ -43,17 +49,17 @@ class DisplayViewModelTest : BaseUnitTest() {
         runViewModelTest {
             val collectJob =
                 launch(UnconfinedTestDispatcher(testScheduler)) {
-                    launch { viewModel.currencySymbol.collect { } }
-                    launch { viewModel.decimalDigits.collect { } }
-                    launch { viewModel.decimalSeparator.collect { } }
-                    launch { viewModel.thousandsSeparator.collect { } }
+                    launch { viewModel.state.collect { } }
+                    launch { viewModel.state.collect { } }
+                    launch { viewModel.state.collect { } }
+                    launch { viewModel.state.collect { } }
                 }
             advanceUntilIdle()
 
-            assertEquals("€", viewModel.currencySymbol.value)
-            assertEquals(2, viewModel.decimalDigits.value)
-            assertEquals(",", viewModel.decimalSeparator.value)
-            assertEquals("", viewModel.thousandsSeparator.value)
+            assertEquals("€", viewModel.state.value.currencySymbol)
+            assertEquals(2, viewModel.state.value.decimalDigits)
+            assertEquals(",", viewModel.state.value.decimalSeparator)
+            assertEquals("", viewModel.state.value.thousandsSeparator)
 
             collectJob.cancel()
         }
@@ -63,13 +69,13 @@ class DisplayViewModelTest : BaseUnitTest() {
         runViewModelTest {
             val collectJob =
                 launch(UnconfinedTestDispatcher(testScheduler)) {
-                    launch { viewModel.widgetBackgroundColor.collect { } }
-                    launch { viewModel.widgetOpacity.collect { } }
+                    launch { viewModel.state.collect { } }
+                    launch { viewModel.state.collect { } }
                 }
             advanceUntilIdle()
 
-            assertEquals(0xFFFFFFFFL, viewModel.widgetBackgroundColor.value)
-            assertEquals(100, viewModel.widgetOpacity.value)
+            assertEquals(0xFFFFFFFFL, viewModel.state.value.widgetBackgroundColor)
+            assertEquals(100, viewModel.state.value.widgetOpacity)
 
             collectJob.cancel()
         }
@@ -80,13 +86,13 @@ class DisplayViewModelTest : BaseUnitTest() {
     fun onSetCurrencySymbolEvent_shouldUpdateCurrencySymbol_whenValidSymbolProvided() =
         runViewModelTest {
             val collectJob =
-                launch(UnconfinedTestDispatcher(testScheduler)) { launch { viewModel.currencySymbol.collect { } } }
+                launch(UnconfinedTestDispatcher(testScheduler)) { launch { viewModel.state.collect { } } }
             advanceUntilIdle()
 
             viewModel.emitEvent(DisplayEvent.SetCurrencySymbolEvent("$"))
             advanceUntilIdle()
 
-            assertEquals("$", viewModel.currencySymbol.value)
+            assertEquals("$", viewModel.state.value.currencySymbol)
             collectJob.cancel()
         }
 
@@ -94,13 +100,13 @@ class DisplayViewModelTest : BaseUnitTest() {
     fun onSetCurrencySymbolEvent_shouldKeepCurrentValue_whenSymbolExceedsMaxLength() =
         runViewModelTest {
             val collectJob =
-                launch(UnconfinedTestDispatcher(testScheduler)) { launch { viewModel.currencySymbol.collect { } } }
+                launch(UnconfinedTestDispatcher(testScheduler)) { launch { viewModel.state.collect { } } }
             advanceUntilIdle()
 
             viewModel.emitEvent(DisplayEvent.SetCurrencySymbolEvent("INVALID"))
             advanceUntilIdle()
 
-            assertEquals("€", viewModel.currencySymbol.value)
+            assertEquals("€", viewModel.state.value.currencySymbol)
             collectJob.cancel()
         }
 
@@ -108,13 +114,13 @@ class DisplayViewModelTest : BaseUnitTest() {
     fun onSetDecimalDigitsEvent_shouldUpdateDecimalDigits_whenValidCountProvided() =
         runViewModelTest {
             val collectJob =
-                launch(UnconfinedTestDispatcher(testScheduler)) { launch { viewModel.decimalDigits.collect { } } }
+                launch(UnconfinedTestDispatcher(testScheduler)) { launch { viewModel.state.collect { } } }
             advanceUntilIdle()
 
             viewModel.emitEvent(DisplayEvent.SetDecimalDigitsEvent(0))
             advanceUntilIdle()
 
-            assertEquals(0, viewModel.decimalDigits.value)
+            assertEquals(0, viewModel.state.value.decimalDigits)
             collectJob.cancel()
         }
 
@@ -122,13 +128,13 @@ class DisplayViewModelTest : BaseUnitTest() {
     fun onSetDecimalDigitsEvent_shouldClampToMaximum_whenValueExceedsMax() =
         runViewModelTest {
             val collectJob =
-                launch(UnconfinedTestDispatcher(testScheduler)) { launch { viewModel.decimalDigits.collect { } } }
+                launch(UnconfinedTestDispatcher(testScheduler)) { launch { viewModel.state.collect { } } }
             advanceUntilIdle()
 
             viewModel.emitEvent(DisplayEvent.SetDecimalDigitsEvent(9))
             advanceUntilIdle()
 
-            assertEquals(4, viewModel.decimalDigits.value)
+            assertEquals(4, viewModel.state.value.decimalDigits)
             collectJob.cancel()
         }
 
@@ -136,13 +142,13 @@ class DisplayViewModelTest : BaseUnitTest() {
     fun onSetDecimalDigitsEvent_shouldClampToZero_whenValueIsNegative() =
         runViewModelTest {
             val collectJob =
-                launch(UnconfinedTestDispatcher(testScheduler)) { launch { viewModel.decimalDigits.collect { } } }
+                launch(UnconfinedTestDispatcher(testScheduler)) { launch { viewModel.state.collect { } } }
             advanceUntilIdle()
 
             viewModel.emitEvent(DisplayEvent.SetDecimalDigitsEvent(-5))
             advanceUntilIdle()
 
-            assertEquals(0, viewModel.decimalDigits.value)
+            assertEquals(0, viewModel.state.value.decimalDigits)
             collectJob.cancel()
         }
 
@@ -150,13 +156,13 @@ class DisplayViewModelTest : BaseUnitTest() {
     fun onSetThousandsSeparatorEvent_shouldKeepDefault_whenSeparatorExceedsMaxLength() =
         runViewModelTest {
             val collectJob =
-                launch(UnconfinedTestDispatcher(testScheduler)) { launch { viewModel.thousandsSeparator.collect { } } }
+                launch(UnconfinedTestDispatcher(testScheduler)) { launch { viewModel.state.collect { } } }
             advanceUntilIdle()
 
             viewModel.emitEvent(DisplayEvent.SetThousandsSeparatorEvent("INVALID"))
             advanceUntilIdle()
 
-            assertEquals("", viewModel.thousandsSeparator.value)
+            assertEquals("", viewModel.state.value.thousandsSeparator)
             collectJob.cancel()
         }
 
@@ -165,8 +171,8 @@ class DisplayViewModelTest : BaseUnitTest() {
         runViewModelTest {
             val collectJob =
                 launch(UnconfinedTestDispatcher(testScheduler)) {
-                    launch { viewModel.decimalSeparator.collect { } }
-                    launch { viewModel.thousandsSeparator.collect { } }
+                    launch { viewModel.state.collect { } }
+                    launch { viewModel.state.collect { } }
                 }
             advanceUntilIdle()
 
@@ -174,8 +180,8 @@ class DisplayViewModelTest : BaseUnitTest() {
             viewModel.emitEvent(DisplayEvent.SetThousandsSeparatorEvent(","))
             advanceUntilIdle()
 
-            assertEquals(".", viewModel.decimalSeparator.value)
-            assertEquals(",", viewModel.thousandsSeparator.value)
+            assertEquals(".", viewModel.state.value.decimalSeparator)
+            assertEquals(",", viewModel.state.value.thousandsSeparator)
             collectJob.cancel()
         }
 
@@ -184,8 +190,8 @@ class DisplayViewModelTest : BaseUnitTest() {
         runViewModelTest {
             val collectJob =
                 launch(UnconfinedTestDispatcher(testScheduler)) {
-                    launch { viewModel.decimalSeparator.collect { } }
-                    launch { viewModel.thousandsSeparator.collect { } }
+                    launch { viewModel.state.collect { } }
+                    launch { viewModel.state.collect { } }
                 }
             advanceUntilIdle()
 
@@ -196,10 +202,10 @@ class DisplayViewModelTest : BaseUnitTest() {
             viewModel.emitEvent(DisplayEvent.ResetAllPreferencesEvent)
             advanceUntilIdle()
 
-            assertEquals("€", viewModel.currencySymbol.value)
-            assertEquals(2, viewModel.decimalDigits.value)
-            assertEquals(",", viewModel.decimalSeparator.value)
-            assertEquals("", viewModel.thousandsSeparator.value)
+            assertEquals("€", viewModel.state.value.currencySymbol)
+            assertEquals(2, viewModel.state.value.decimalDigits)
+            assertEquals(",", viewModel.state.value.decimalSeparator)
+            assertEquals("", viewModel.state.value.thousandsSeparator)
             collectJob.cancel()
         }
 
@@ -208,8 +214,8 @@ class DisplayViewModelTest : BaseUnitTest() {
         runViewModelTest {
             val collectJob =
                 launch(UnconfinedTestDispatcher(testScheduler)) {
-                    launch { viewModel.decimalSeparator.collect { } }
-                    launch { viewModel.thousandsSeparator.collect { } }
+                    launch { viewModel.state.collect { } }
+                    launch { viewModel.state.collect { } }
                 }
             advanceUntilIdle()
 
@@ -217,8 +223,8 @@ class DisplayViewModelTest : BaseUnitTest() {
             viewModel.emitEvent(DisplayEvent.SetThousandsSeparatorEvent(","))
             advanceUntilIdle()
 
-            assertEquals(",", viewModel.decimalSeparator.value)
-            assertEquals("", viewModel.thousandsSeparator.value)
+            assertEquals(",", viewModel.state.value.decimalSeparator)
+            assertEquals("", viewModel.state.value.thousandsSeparator)
             collectJob.cancel()
         }
 
@@ -227,22 +233,22 @@ class DisplayViewModelTest : BaseUnitTest() {
         runViewModelTest {
             val collectJob =
                 launch(UnconfinedTestDispatcher(testScheduler)) {
-                    launch { viewModel.decimalSeparator.collect { } }
-                    launch { viewModel.thousandsSeparator.collect { } }
+                    launch { viewModel.state.collect { } }
+                    launch { viewModel.state.collect { } }
                 }
             advanceUntilIdle()
 
             // Set up state: thousands = ".", decimal = ","
             viewModel.emitEvent(DisplayEvent.SetThousandsSeparatorEvent("."))
             advanceUntilIdle()
-            assertEquals(".", viewModel.thousandsSeparator.value)
+            assertEquals(".", viewModel.state.value.thousandsSeparator)
 
             // Setting decimal to same value as thousands → thousands must be cleared
             viewModel.emitEvent(DisplayEvent.SetDecimalSeparatorEvent("."))
             advanceUntilIdle()
 
-            assertEquals(".", viewModel.decimalSeparator.value)
-            assertEquals("", viewModel.thousandsSeparator.value)
+            assertEquals(".", viewModel.state.value.decimalSeparator)
+            assertEquals("", viewModel.state.value.thousandsSeparator)
             collectJob.cancel()
         }
 
@@ -252,13 +258,13 @@ class DisplayViewModelTest : BaseUnitTest() {
     fun onSetMealVoucherValueEvent_shouldUpdateValue_whenValueIsPositive() =
         runViewModelTest {
             val collectJob =
-                launch(UnconfinedTestDispatcher(testScheduler)) { launch { viewModel.mealVoucherValue.collect { } } }
+                launch(UnconfinedTestDispatcher(testScheduler)) { launch { viewModel.state.collect { } } }
             advanceUntilIdle()
 
             viewModel.emitEvent(DisplayEvent.SetMealVoucherValueEvent(7.5))
             advanceUntilIdle()
 
-            assertEquals(7.5, viewModel.mealVoucherValue.value, 0.0)
+            assertEquals(7.5, viewModel.state.value.mealVoucherValue, 0.0)
             collectJob.cancel()
         }
 
@@ -266,13 +272,13 @@ class DisplayViewModelTest : BaseUnitTest() {
     fun onSetMealVoucherValueEvent_shouldClampToZero_whenValueIsNegative() =
         runViewModelTest {
             val collectJob =
-                launch(UnconfinedTestDispatcher(testScheduler)) { launch { viewModel.mealVoucherValue.collect { } } }
+                launch(UnconfinedTestDispatcher(testScheduler)) { launch { viewModel.state.collect { } } }
             advanceUntilIdle()
 
             viewModel.emitEvent(DisplayEvent.SetMealVoucherValueEvent(-1.0))
             advanceUntilIdle()
 
-            assertEquals(0.0, viewModel.mealVoucherValue.value, 0.0)
+            assertEquals(0.0, viewModel.state.value.mealVoucherValue, 0.0)
             collectJob.cancel()
         }
 
@@ -282,13 +288,13 @@ class DisplayViewModelTest : BaseUnitTest() {
     fun onSetDateFormatEvent_shouldUpdateDateFormat_whenValidFormatProvided() =
         runViewModelTest {
             val collectJob =
-                launch(UnconfinedTestDispatcher(testScheduler)) { launch { viewModel.dateFormat.collect { } } }
+                launch(UnconfinedTestDispatcher(testScheduler)) { launch { viewModel.state.collect { } } }
             advanceUntilIdle()
 
             viewModel.emitEvent(DisplayEvent.SetDateFormatEvent("yyyy-MM-dd"))
             advanceUntilIdle()
 
-            assertEquals("yyyy-MM-dd", viewModel.dateFormat.value)
+            assertEquals("yyyy-MM-dd", viewModel.state.value.dateFormat)
             collectJob.cancel()
         }
 
@@ -298,13 +304,13 @@ class DisplayViewModelTest : BaseUnitTest() {
     fun onSetShowChartsSectionEvent_shouldUpdateShowChartsSection_whenEventReceived() =
         runViewModelTest {
             val collectJob =
-                launch(UnconfinedTestDispatcher(testScheduler)) { launch { viewModel.showChartsSection.collect { } } }
+                launch(UnconfinedTestDispatcher(testScheduler)) { launch { viewModel.state.collect { } } }
             advanceUntilIdle()
 
             viewModel.emitEvent(DisplayEvent.SetShowChartsSectionEvent(false))
             advanceUntilIdle()
 
-            assertFalse(viewModel.showChartsSection.value)
+            assertFalse(viewModel.state.value.showChartsSection)
             collectJob.cancel()
         }
 
@@ -312,13 +318,13 @@ class DisplayViewModelTest : BaseUnitTest() {
     fun onSetChartsZoomEnabledEvent_shouldUpdateChartsZoomEnabled_whenEventReceived() =
         runViewModelTest {
             val collectJob =
-                launch(UnconfinedTestDispatcher(testScheduler)) { launch { viewModel.chartsZoomEnabled.collect { } } }
+                launch(UnconfinedTestDispatcher(testScheduler)) { launch { viewModel.state.collect { } } }
             advanceUntilIdle()
 
             viewModel.emitEvent(DisplayEvent.SetChartsZoomEnabledEvent(true))
             advanceUntilIdle()
 
-            assertTrue(viewModel.chartsZoomEnabled.value)
+            assertTrue(viewModel.state.value.chartsZoomEnabled)
             collectJob.cancel()
         }
 
@@ -326,13 +332,13 @@ class DisplayViewModelTest : BaseUnitTest() {
     fun onSetShowTransactionNotesEvent_shouldUpdateShowTransactionNotes_whenEventReceived() =
         runViewModelTest {
             val collectJob =
-                launch(UnconfinedTestDispatcher(testScheduler)) { launch { viewModel.showTransactionNotes.collect { } } }
+                launch(UnconfinedTestDispatcher(testScheduler)) { launch { viewModel.state.collect { } } }
             advanceUntilIdle()
 
             viewModel.emitEvent(DisplayEvent.SetShowTransactionNotesEvent(false))
             advanceUntilIdle()
 
-            assertFalse(viewModel.showTransactionNotes.value)
+            assertFalse(viewModel.state.value.showTransactionNotes)
             collectJob.cancel()
         }
 
@@ -341,14 +347,14 @@ class DisplayViewModelTest : BaseUnitTest() {
         runViewModelTest {
             val collectJob =
                 launch(UnconfinedTestDispatcher(testScheduler)) {
-                    launch { viewModel.showPaymentTypeBreakdown.collect { } }
+                    launch { viewModel.state.collect { } }
                 }
             advanceUntilIdle()
 
             viewModel.emitEvent(DisplayEvent.SetShowPaymentTypeBreakdownEvent(true))
             advanceUntilIdle()
 
-            assertTrue(viewModel.showPaymentTypeBreakdown.value)
+            assertTrue(viewModel.state.value.showPaymentTypeBreakdown)
             collectJob.cancel()
         }
 
@@ -357,14 +363,14 @@ class DisplayViewModelTest : BaseUnitTest() {
         runViewModelTest {
             val collectJob =
                 launch(UnconfinedTestDispatcher(testScheduler)) {
-                    launch { viewModel.showQuickInsightsCard.collect { } }
+                    launch { viewModel.state.collect { } }
                 }
             advanceUntilIdle()
 
             viewModel.emitEvent(DisplayEvent.SetShowQuickInsightsCardEvent(true))
             advanceUntilIdle()
 
-            assertTrue(viewModel.showQuickInsightsCard.value)
+            assertTrue(viewModel.state.value.showQuickInsightsCard)
             collectJob.cancel()
         }
 
@@ -372,13 +378,13 @@ class DisplayViewModelTest : BaseUnitTest() {
     fun onSetMaskAmountsEvent_shouldUpdateMaskAmounts_whenEventReceived() =
         runViewModelTest {
             val collectJob =
-                launch(UnconfinedTestDispatcher(testScheduler)) { launch { viewModel.maskAmounts.collect { } } }
+                launch(UnconfinedTestDispatcher(testScheduler)) { launch { viewModel.state.collect { } } }
             advanceUntilIdle()
 
             viewModel.emitEvent(DisplayEvent.SetMaskAmountsEvent(true))
             advanceUntilIdle()
 
-            assertTrue(viewModel.maskAmounts.value)
+            assertTrue(viewModel.state.value.maskAmounts)
             collectJob.cancel()
         }
 
@@ -389,14 +395,14 @@ class DisplayViewModelTest : BaseUnitTest() {
         runViewModelTest {
             val collectJob =
                 launch(UnconfinedTestDispatcher(testScheduler)) {
-                    launch { viewModel.transactionDisplayType.collect { } }
+                    launch { viewModel.state.collect { } }
                 }
             advanceUntilIdle()
 
             viewModel.emitEvent(DisplayEvent.SetTransactionDisplayTypeEvent(TransactionDisplayType.CATEGORY))
             advanceUntilIdle()
 
-            assertEquals(TransactionDisplayType.CATEGORY, viewModel.transactionDisplayType.value)
+            assertEquals(TransactionDisplayType.CATEGORY, viewModel.state.value.transactionDisplayType)
             collectJob.cancel()
         }
 
@@ -405,14 +411,14 @@ class DisplayViewModelTest : BaseUnitTest() {
         runViewModelTest {
             val collectJob =
                 launch(UnconfinedTestDispatcher(testScheduler)) {
-                    launch { viewModel.transactionsTransactionDisplayType.collect { } }
+                    launch { viewModel.state.collect { } }
                 }
             advanceUntilIdle()
 
             viewModel.emitEvent(DisplayEvent.SetTransactionsTransactionDisplayTypeEvent(TransactionDisplayType.CATEGORY))
             advanceUntilIdle()
 
-            assertEquals(TransactionDisplayType.CATEGORY, viewModel.transactionsTransactionDisplayType.value)
+            assertEquals(TransactionDisplayType.CATEGORY, viewModel.state.value.transactionsTransactionDisplayType)
             collectJob.cancel()
         }
 
@@ -423,14 +429,14 @@ class DisplayViewModelTest : BaseUnitTest() {
         runViewModelTest {
             val collectJob =
                 launch(UnconfinedTestDispatcher(testScheduler)) {
-                    launch { viewModel.widgetBackgroundColor.collect { } }
+                    launch { viewModel.state.collect { } }
                 }
             advanceUntilIdle()
 
             viewModel.emitEvent(DisplayEvent.SetWidgetBackgroundColorEvent(0xFF212121L))
             advanceUntilIdle()
 
-            assertEquals(0xFF212121L, viewModel.widgetBackgroundColor.value)
+            assertEquals(0xFF212121L, viewModel.state.value.widgetBackgroundColor)
             assertEquals(1, fakeWidgetUpdateNotifier.notifyCount)
             collectJob.cancel()
         }
@@ -439,13 +445,13 @@ class DisplayViewModelTest : BaseUnitTest() {
     fun onSetWidgetOpacityEvent_shouldUpdateOpacityAndNotify_whenValueInRange() =
         runViewModelTest {
             val collectJob =
-                launch(UnconfinedTestDispatcher(testScheduler)) { launch { viewModel.widgetOpacity.collect { } } }
+                launch(UnconfinedTestDispatcher(testScheduler)) { launch { viewModel.state.collect { } } }
             advanceUntilIdle()
 
             viewModel.emitEvent(DisplayEvent.SetWidgetOpacityEvent(40))
             advanceUntilIdle()
 
-            assertEquals(40, viewModel.widgetOpacity.value)
+            assertEquals(40, viewModel.state.value.widgetOpacity)
             assertEquals(1, fakeWidgetUpdateNotifier.notifyCount)
             collectJob.cancel()
         }
@@ -454,13 +460,13 @@ class DisplayViewModelTest : BaseUnitTest() {
     fun onSetWidgetOpacityEvent_shouldClampToHundred_whenValueExceedsMax() =
         runViewModelTest {
             val collectJob =
-                launch(UnconfinedTestDispatcher(testScheduler)) { launch { viewModel.widgetOpacity.collect { } } }
+                launch(UnconfinedTestDispatcher(testScheduler)) { launch { viewModel.state.collect { } } }
             advanceUntilIdle()
 
             viewModel.emitEvent(DisplayEvent.SetWidgetOpacityEvent(150))
             advanceUntilIdle()
 
-            assertEquals(100, viewModel.widgetOpacity.value)
+            assertEquals(100, viewModel.state.value.widgetOpacity)
             collectJob.cancel()
         }
 
@@ -468,13 +474,13 @@ class DisplayViewModelTest : BaseUnitTest() {
     fun onSetWidgetOpacityEvent_shouldClampToZero_whenValueIsNegative() =
         runViewModelTest {
             val collectJob =
-                launch(UnconfinedTestDispatcher(testScheduler)) { launch { viewModel.widgetOpacity.collect { } } }
+                launch(UnconfinedTestDispatcher(testScheduler)) { launch { viewModel.state.collect { } } }
             advanceUntilIdle()
 
             viewModel.emitEvent(DisplayEvent.SetWidgetOpacityEvent(-20))
             advanceUntilIdle()
 
-            assertEquals(0, viewModel.widgetOpacity.value)
+            assertEquals(0, viewModel.state.value.widgetOpacity)
             collectJob.cancel()
         }
 }

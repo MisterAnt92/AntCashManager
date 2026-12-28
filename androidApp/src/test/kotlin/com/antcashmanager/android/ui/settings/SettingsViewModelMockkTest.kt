@@ -6,6 +6,7 @@ import com.antcashmanager.android.ui.screen.settings.SettingsViewModel
 import com.antcashmanager.domain.model.AppLanguage
 import com.antcashmanager.domain.model.AppTheme
 import com.antcashmanager.domain.service.WidgetUpdateNotifier
+import com.antcashmanager.android.domain.usecase.widget.NotifyWidgetsTransactionsChangedUseCase
 import com.antcashmanager.domain.usecase.SendFeedbackEmailUseCase
 import com.antcashmanager.domain.usecase.settings.GetSettingUseCase
 import com.antcashmanager.domain.usecase.settings.ImportDebugDataUseCase
@@ -19,6 +20,7 @@ import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import com.antcashmanager.domain.repository.SettingsRepository
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.advanceUntilIdle
@@ -246,8 +248,11 @@ class SettingsViewModelMockkTest : BaseUnitTest() {
             getProfilesUseCase = mockk(relaxed = true),
             profileManager = mockk(relaxed = true),
             settingsUseCases = settingsUseCasesProvider,
-            settingsRepository = mockk(relaxed = true),
-            widgetUpdateNotifier = widgetUpdateNotifier,
+            settingsRepository =
+                mockk(relaxed = true) {
+                    every { getAnalyticsConsent() } returns flowOf(null)
+                },
+            notifyWidgetsTransactionsChangedUseCase = NotifyWidgetsTransactionsChangedUseCase(widgetUpdateNotifier),
             sendFeedbackEmailUseCase = sendFeedbackEmailUseCase,
             importDebugDataUseCase = importDebugDataUseCase,
             analyticsManager = mockk(relaxed = true),

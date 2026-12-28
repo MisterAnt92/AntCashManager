@@ -7,7 +7,7 @@ import com.antcashmanager.domain.model.Transaction
  * UDF Pattern: Events for Transaction Details dialog.
  *
  * Gli eventi sono dati puri: la condivisione passa da [ShareTransactionEvent] e il testo
- * risultante esce da [TransactionDetailsViewModel.shareText].
+ * risultante esce dallo state in [TransactionDetailsState.pendingShareText].
  */
 sealed class TransactionDetailsEvent : UIEvent() {
     data class ShareTransactionEvent(
@@ -15,4 +15,7 @@ sealed class TransactionDetailsEvent : UIEvent() {
     ) : TransactionDetailsEvent()
 
     data object RetryLastOperationEvent : TransactionDetailsEvent()
+
+    /** La UI ha avviato la condivisione: azzera [TransactionDetailsState.pendingShareText]. */
+    data object ShareTextConsumedEvent : TransactionDetailsEvent()
 }
