@@ -16,7 +16,7 @@ import com.antcashmanager.android.ui.screen.charts.ChartsConstant
 import com.antcashmanager.android.ui.screen.charts.ChartsState
 import com.antcashmanager.android.ui.screen.charts.MonthlyAmount
 import com.antcashmanager.android.ui.screen.charts.YearlyAmount
-import com.antcashmanager.android.ui.theme.AntCashManagerTheme
+import com.antcashmanager.compose.theme.AntCashManagerTheme
 import com.antcashmanager.domain.model.CurrencyFormat
 import com.antcashmanager.domain.usecase.transaction.DateRange
 import java.text.SimpleDateFormat

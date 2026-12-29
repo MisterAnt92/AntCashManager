@@ -42,8 +42,6 @@
     <!-- Transactions Filters -->
     <string name="transactions_search">검색</string>
     <string name="transactions_filter">필터</string>
-    <string name="transactions_search_label">거래 검색</string>
-    <string name="transactions_search_placeholder">이름 또는 금액…</string>
     <string name="transactions_advanced_filters">상세 필터</string>
     <string name="transactions_filter_type">거래 유형</string>
     <string name="transactions_filter_payment">결제 유형</string>
@@ -313,15 +311,10 @@
     <string name="dialog_ok">확인</string>
     <string name="dialog_delete">삭제</string>
     <string name="dialog_add">추가</string>
-    <string name="exit_app_title">앱을 종료하시겠습니까?</string>
-    <string name="exit_app_message">AntCashManager를 닫으시겠습니까?</string>
-    <string name="exit_app_confirm">종료</string>
 
     <!-- Common Actions -->
     <string name="common_confirm">확인</string>
     <string name="common_cancel">취소</string>
-    <string name="common_collapse">접기</string>
-    <string name="common_expand">펼치기</string>
 
     <!-- Backup/Restore -->
     <string name="backup_success_title">백업 완료</string>
@@ -490,7 +483,6 @@
     <!-- Feedback Error Messages -->
     <string name="no_email_app_installed">설치된 이메일 앱이 없습니다</string>
     <string name="error_opening_link">링크를 열 수 없습니다. 앱 설정을 확인하세요.</string>
-    <string name="settings_easter_egg_message">🐜 안녕하세요! AntCash를 사용해 주셔서 감사합니다!</string>
 
     <!-- Transaction Display Section -->
     <string name="settings_display_charts">차트</string>
@@ -520,7 +512,6 @@
     <string name="functionality_prompt_message">앱으로 무엇을 할 수 있는지 간단히 살펴보시겠어요?</string>
     <string name="functionality_prompt_accept">네, 보여주세요</string>
     <string name="functionality_prompt_dismiss">아니요, 괜찮아요</string>
-    <string name="common_skip">건너뛰기</string>
 
     <string name="settings_about">Information</string>
 
@@ -562,8 +553,6 @@
     <string name="receipt_scan_retry">다시 스캔</string>
     <string name="receipt_scan_nav_label">영수증 스캔</string>
     <string name="receipt_scan_select_payment_type">결제 유형 선택</string>
-    <string name="help_features_label">기능:</string>
-    <string name="common_help">도움말</string>
 
     <!-- Home Help Dialog -->
     <string name="help_home_title">홈 가이드</string>
@@ -613,11 +602,6 @@
     <string name="help_categories_feature_delete_title">카테고리 삭제</string>
     <string name="help_categories_feature_delete_desc">더 이상 필요하지 않은 사용자 정의 카���고리를 삭제합니다.</string>
     <string name="common_close">닫기</string>
-    <string name="common_click_here">여기를 클릭</string>
-    <string name="preview_app_text_title">예제 제목</string>
-    <string name="preview_app_text_dark">다크 제목</string>
-    <string name="preview_app_text_clickable">클릭 가능한 텍스트</string>
-    <string name="preview_app_text_all_caps">이 텍스트는 모두 대문자입니다</string>
     <string name="home_balance_negative">📉 적자</string>
     <string name="home_balance_stats_transactions">%d 건</string>
     <string name="home_balance_stats_daily_avg">평균 %s/일</string>
@@ -681,7 +665,6 @@
 
 
     <!-- App Description -->
-    <string name="app_description">이 앱은 구독 없이 가족 지출을 추적해야 하는 필요성에서 탄생했으며, 지출을 보고 가격 인상을 비교할 수 있습니다.</string>
 
     <!-- Payment Type Settings -->
     <string name="settings_payment_type_section">결제 방법</string>
@@ -691,10 +674,6 @@
 
 
     <!-- Analytics Consent Dialog (GDPR) -->
-    <string name="consent_title">앱 개선에 도움을 주세요</string>
-    <string name="consent_body">앱 개선을 위해 익명 사용 통계(방문한 화면, 오류)를 수집합니다. 금융 데이터는 전송되지 않습니다. 설정에서 언제든지 변경할 수 있습니다.</string>
-    <string name="consent_accept">수락</string>
-    <string name="consent_decline">거부</string>
     <!-- Settings: Analytics consent toggle -->
     <string name="settings_analytics_consent_title">익명 사용 통계 공유</string>
     <string name="settings_analytics_consent_desc">방문한 화면과 오류만. 금융 데이터는 전송되지 않습니다.</string>
@@ -708,7 +687,6 @@
     <string name="transactions_help_search_desc">@string/help_transactions_feature_search_desc</string>
     <string name="transactions_help_display_title">@string/settings_transaction_display</string>
     <string name="transactions_help_display_desc">@string/settings_transaction_display_desc</string>
-    <string name="transactions_details_empty">세부 정보를 보려면 거래를 선택하세요</string>
 
     <!-- Meal Vouchers Card -->
     <string name="home_meal_vouchers_title">식사 바우처</string>
@@ -767,7 +745,6 @@
     <string name="nav_icon_sort_desc">정렬</string>
     <string name="nav_icon_toggle_navigation_desc">탐색 전환</string>
     <string name="categories_color_option_desc">색상 옵션 %1$d</string>
-    <string name="date_range_start_desc">시작 날짜 편집: %1$s</string>
 
     <!-- App functionality -->
     <string name="sidebar_app_functionality">앱 기능</string>

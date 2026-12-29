@@ -42,8 +42,6 @@
     <!-- Transactions Filters -->
     <string name="transactions_search">Szukaj</string>
     <string name="transactions_filter">Filtry</string>
-    <string name="transactions_search_label">Szukaj transakcji</string>
-    <string name="transactions_search_placeholder">Nazwa lub kwota…</string>
     <string name="transactions_advanced_filters">Filtry zaawansowane</string>
     <string name="transactions_filter_type">Typ transakcji</string>
     <string name="transactions_filter_payment">Typ płatności</string>
@@ -313,15 +311,10 @@
     <string name="dialog_ok">OK</string>
     <string name="dialog_delete">Usuń</string>
     <string name="dialog_add">Dodaj</string>
-    <string name="exit_app_title">Wyjść z aplikacji?</string>
-    <string name="exit_app_message">Czy chcesz zamknąć AntCashManager?</string>
-    <string name="exit_app_confirm">Wyjdź</string>
 
     <!-- Common Actions -->
     <string name="common_confirm">Potwierdź</string>
     <string name="common_cancel">Anuluj</string>
-    <string name="common_collapse">Zwiń</string>
-    <string name="common_expand">Rozwiń</string>
 
     <!-- Backup/Restore -->
     <string name="backup_success_title">Kopia zapasowa gotowa</string>
@@ -490,7 +483,6 @@
     <!-- Feedback Error Messages -->
     <string name="no_email_app_installed">Brak zainstalowanej aplikacji e-mail</string>
     <string name="error_opening_link">Nie udało się otworzyć linku. Sprawdź swoje aplikacje.</string>
-    <string name="settings_easter_egg_message">🐜 Cześć! Dzięki, że korzystasz z AntCash!</string>
 
     <!-- Transaction Display Section -->
     <string name="settings_display_charts">Wykresy</string>
@@ -520,7 +512,6 @@
     <string name="functionality_prompt_message">Chcesz szybko sprawdzić, co potrafi aplikacja?</string>
     <string name="functionality_prompt_accept">Tak, pokaż mi</string>
     <string name="functionality_prompt_dismiss">Nie, dziękuję</string>
-    <string name="common_skip">Pomiń</string>
 
     <string name="settings_about">Information</string>
 
@@ -562,8 +553,6 @@
     <string name="receipt_scan_retry">Skanuj ponownie</string>
     <string name="receipt_scan_nav_label">Skanuj paragon</string>
     <string name="receipt_scan_select_payment_type">Wybierz typ płatności</string>
-    <string name="help_features_label">Funkcje:</string>
-    <string name="common_help">Pomoc</string>
 
     <!-- Home Help Dialog -->
     <string name="help_home_title">Przewodnik po Start</string>
@@ -613,11 +602,6 @@
     <string name="help_categories_feature_delete_title">Usuwanie kategorii</string>
     <string name="help_categories_feature_delete_desc">Usuwaj własne kategorie, gdy nie są już potrzebne.</string>
     <string name="common_close">Zamknij</string>
-    <string name="common_click_here">Kliknij tutaj</string>
-    <string name="preview_app_text_title">Przykładowy tytuł</string>
-    <string name="preview_app_text_dark">Ciemny tytuł</string>
-    <string name="preview_app_text_clickable">Klikalny tekst</string>
-    <string name="preview_app_text_all_caps">ten tekst jest wielkimi literami</string>
     <string name="home_balance_negative">📉 Ujemne</string>
     <string name="home_balance_stats_transactions">%d transakcji</string>
     <string name="home_balance_stats_daily_avg">Śr. %s/dzień</string>
@@ -681,7 +665,6 @@
 
 
     <!-- App Description -->
-    <string name="app_description">Ta aplikacja narodziła się z potrzeby śledzenia wydatków rodzinnych bez subskrypcji i możliwości przeglądania wydatków oraz porównywania podwyżek cen.</string>
 
     <!-- Payment Type Settings -->
     <string name="settings_payment_type_section">Metody płatności</string>
@@ -691,10 +674,6 @@
 
 
     <!-- Analytics Consent Dialog (GDPR) -->
-    <string name="consent_title">Pomóż nam ulepszyć aplikację</string>
-    <string name="consent_body">Zbieramy anonimowe statystyki użytkowania (odwiedzone ekrany, błędy), aby ulepszać aplikację. Żadne dane finansowe nie są wysyłane. Możesz to zmienić w Ustawieniach w dowolnym momencie.</string>
-    <string name="consent_accept">Zaakceptuj</string>
-    <string name="consent_decline">Odrzuć</string>
     <!-- Settings: Analytics consent toggle -->
     <string name="settings_analytics_consent_title">Udostępnij anonimowe statystyki użytkowania</string>
     <string name="settings_analytics_consent_desc">Tylko odwiedzone ekrany i błędy. Żadne dane finansowe nie są wysyłane.</string>
@@ -708,7 +687,6 @@
     <string name="transactions_help_search_desc">@string/help_transactions_feature_search_desc</string>
     <string name="transactions_help_display_title">@string/settings_transaction_display</string>
     <string name="transactions_help_display_desc">@string/settings_transaction_display_desc</string>
-    <string name="transactions_details_empty">Wybierz transakcję, aby zobaczyć szczegóły</string>
 
     <!-- Meal Vouchers Card -->
     <string name="home_meal_vouchers_title">Bony Posiłkowe</string>
@@ -767,7 +745,6 @@
     <string name="nav_icon_sort_desc">Sortuj</string>
     <string name="nav_icon_toggle_navigation_desc">Przełącz nawigację</string>
     <string name="categories_color_option_desc">Opcja koloru %1$d</string>
-    <string name="date_range_start_desc">Edytuj datę początkową: %1$s</string>
 
     <!-- App functionality -->
     <string name="sidebar_app_functionality">Funkcje aplikacji</string>

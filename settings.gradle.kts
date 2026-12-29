@@ -23,3 +23,4 @@ rootProject.name = "AntCashManager"
 include(":architectureModule")
 include(":androidApp")
 include(":shared")
+include(":composeModule")

@@ -45,23 +45,27 @@ internal fun HomeContent(state: HomeState, onEvent: (HomeEvent) -> Unit, onAddTr
   }
   ```
 
-## Component inventory — `ui/components/` (reuse, never recreate)
+## Component inventory — `composeModule` (reuse, never recreate)
 
-| Need | Use |
-|---|---|
-| Screen scaffold / header | `AntScreenScaffold`, `ScreenHeader`, `OptimizedScaffold` |
-| Cards | `AppCard`, `AppCardSectionHeader`, `AppCategoryCard`, `AppSelectionItemCard`, `AnimatedCard`, `ExpandableAnimatedCard`, `EqualHeightRow` + `equalHeightCell()` (card affiancate, stessa altezza) |
-| Buttons / links | `AppButton`, `TextLink`, `VisibilityToggleButton`, `ReorderButtons`, `HelpButton` |
-| Inputs | `AppTextField`, `AutocompleteTextField`, `AppSwitch`, `AppRadioButton`, `AppSlider`, `AppUnitDropdown` |
-| Lists | `AppListItem`, `AppCategoryListItem`, `AnimatedListItem` |
-| Text / money | `AppText`, `MoneyText`, `CompactMoneyText`, `TransactionAmountText`, `BalanceText`, `AnimatedCounter` |
-| State | `AntEmptyState`, `AntErrorState`, `SkeletonLoader`, `TransactionSkeletonLoader`, `BlockingProgressDialog` |
-| Filters / search | `SearchComponent`, `DateRangeFilter` |
-| Dialogs | `AppHelpDialog`, `HelpDialogContent`, `AppExitConfirmationDialog`, `AnalyticsConsentDialog` |
-| Layout | `FoldableAwareLayout`, `rememberAdaptiveLayoutInfo()`, `VerticalSpacer`, `HorizontalSpacer`, `AppDivider`, `NavigationRailTablet`, `LeftSidebar` |
-| Motion | `FadeInOnAppear`, `SlideInOnAppear`, `PulsingElement`, `BouncingElement` (respect `LocalReduceMotion`) |
-| Festive (dicembre) | `FestiveOverlay` (param `dismissOnTap`, usato da `NavGraph` e dal dialog dei ringraziamenti), `SnowFall` (`FlakeShape.DOT`/`CRYSTAL`), `GiftBox`, `SantaPassing`, `drawSantaHat` (usato da `AppText`, nessuna azione richiesta) |
-| Demo / sezione segreta | `SecretAnimationsScreen` (7 tap sulla versione nel drawer; replay di tutte le animazioni). `AppText(forceFestiveHat = true)` solo per la demo del cappello |
+Modulo Gradle separato (`:composeModule`, package `com.antcashmanager.compose.*`): solo componenti Compose puri + preview, organizzati per **uso** (non per tipo tecnico di widget), senza logica di business, Context, ViewModel o dipendenze da `androidApp`. Un componente che oggi riceveva un domain model o chiamava un util di business riceve invece parametri primitivi già calcolati dal chiamante (es. `formattedAmount: String`, `icon: ImageVector?`, `photoBitmap: ImageBitmap?`) — vedi gli Screen/ViewModel per come costruirli.
+
+| Gruppo (package `compose.<gruppo>`) | Need | Use |
+|---|---|---|
+| `theme` | Colori / temi / tipografia | `AntCashManagerTheme`, `IncomeGreen`/`ExpenseRed`, `ColorScales`, `ThemeConstants`, `ThemeSwatches`, `rememberResponsiveTypography()`, Google Font Poppins (`Type.kt`) |
+| `foundation` | Testo / icone / spaziatura base | `AppText`, `AppIcon`, `AppSpacer` (`VerticalSpacer`/`HorizontalSpacer`, `SpacingSize`), `TextLink`, `ScreenHeader`, `AppSwitch`, `AppRadioButton`, `AppSlider`, `AppListItem`, `AppDivider` |
+| `actions` | Bottoni | `AppButton`, `ReorderButtons`, `VisibilityToggleButton` |
+| `inputs` | Input / filtri | `AppTextField`, `AppUnitDropdown`, `AutocompleteTextField`, `SearchComponent`, `DateRangeFilter` (richiede `displayText: String` già calcolato — vedi `getRangeDisplayText` in `androidApp`) |
+| `surfaces` | Card / contenitori | `AppCard`, `AppCardSectionHeader`, `AppCategoryCard` (parametri `name`/`icon: ImageVector?`/`colorValue`, non `Category`), `EqualHeightRow` + `equalHeightCell()` |
+| `lists` | Righe di lista/selezione | `AppCategoryListItem`, `AppSelectionItemCard` (stesso pattern `icon: ImageVector?` di `AppCategoryCard`) |
+| `display` | Presentazione dati | `MoneyText`/`BalanceText`/`TransactionAmountText`/`CompactMoneyText` (ricevono `formattedAmount: String` + `isNegative: Boolean`, non `amount: Double`), `TransactionIconBadge`, `ProfileAvatar` (riceve `photoBitmap: ImageBitmap?` già caricato, non `Profile`), `TransactionDetailsPane` (riceve `title`/`categoryAndTypeLabel`/`formattedAmount`/`isNoteValid`) |
+| `feedback` | Dialog / stato / loading | `AppHelpDialog`, `HelpDialogContent`/`HelpButton`, `AppExitConfirmationDialog`, `AnalyticsConsentDialog`, `BlockingProgressDialog`, `AntEmptyState`, `AntErrorState`, `SkeletonLoader`, `TransactionSkeletonLoader` |
+| `motion` | Animazioni riusabili | `AnimatedCard`, `AnimatedCounter`, `AnimatedListItem`, `FadeInOnAppear`, `SlideInOnAppear`, `AntSplashScreen`, `BouncingAnt`, `AntEasterEggAnimation`, `ShimmerGradientBackground` (rispettano `LocalReduceMotion`) |
+| `navigation` | Navigazione laterale | `NavigationRailTablet`, `LeftSidebar` (riceve `List<NavItemUi>` — route/label/icon/onClick già risolti dal chiamante — e parametri profilo primitivi, non `BottomNavItem`/`Profile`; `onFooterTap` sostituisce il tap-counter interno, gestito da `NavGraph` con `SecretTapCounter`) |
+| `layout` | Scaffolding responsive | `AntScreenScaffold`, `FoldableAwareLayout`, `rememberAdaptiveLayoutInfo()`, `LocalDisplayFeatures`, `isFoldVertical`/`isFoldHorizontal` |
+| `decorative` | Effetti festivi (dicembre) | `FestiveOverlay` (param `dismissOnTap`), `SnowFall` (`FlakeShape.DOT`/`CRYSTAL`), `GiftBox`, `SantaPassing`, `drawSantaHat` (usato da `AppText`), `isFestiveSeason()`, `festiveHatLetterIndex()`, `FestiveVariant` |
+| `locals` | CompositionLocal di presentazione | `LocalCurrencyFormat`, `LocalAmountsMasked` |
+
+Demo / sezione segreta (restano in `androidApp`, non in `composeModule`): `SecretAnimationsScreen` (7 tap sulla versione nel drawer; replay di tutte le animazioni), `SecretTapCounter` (`ui/secret/`, stateful), `AppText(forceFestiveHat = true)` solo per la demo del cappello.
 
 ### Screen-specific composables (non in `ui/components/`, ma riusabili come pattern)
 
@@ -79,17 +83,17 @@ internal fun HomeContent(state: HomeState, onEvent: (HomeEvent) -> Unit, onAddTr
 | `SettingsDataSections` (`DataManagementSection`, `AutoBackupPathSection`, `SecuritySection`, …) | `dataManagement/view/SettingsDataSections.kt` | Sezioni Dati e backup; `SettingsDataContent` in `view/SettingsDataContent.kt` |
 | `FunctionalityCategoryCard` | `functionalitylist/view/FunctionalityCategoryCard.kt` | Card categoria espandibile (chevron animato) per la schermata "App functionality"; sotto-voci solo informative |
 
-Regenerate: `grep -rhoE "^(internal )?fun [A-Z]\w+\(" androidApp/src/main/kotlin/com/antcashmanager/android/ui/components | sort -u`
+Regenerate: `grep -rhoE "^(internal )?fun [A-Z]\w+\(" composeModule/src/main/kotlin/com/antcashmanager/compose | sort -u`
 
 ## Theme & spacing
 
-- `MaterialTheme.colorScheme.*` / `MaterialTheme.typography.*` only. Semantic exceptions: `IncomeGreen`, `ExpenseRed` (`ui/theme/Color.kt`). Never `Color(0x…)` or `fontSize = N.sp` in screens.
+- `MaterialTheme.colorScheme.*` / `MaterialTheme.typography.*` only. Semantic exceptions: `IncomeGreen`, `ExpenseRed` (`composeModule/.../compose/theme/Color.kt`). Never `Color(0x…)` or `fontSize = N.sp` in screens.
 - Spacing: 8 dp between items, 16 dp screen padding, 24 dp section breaks. `Arrangement.spacedBy(8.dp)` for card lists.
 - Touch targets via `AppButton` / `clickable(indication = ripple())`.
 
 ## Previews
 
-**REQUIRED for every `@Composable` — including root `*Screen` composables, `ui/components/`, and `screen/<feature>/view/`: 3 variants (Light, Dark, 2x font scale). This applies to ALL composables without exception (AGENTS.md §8).**
+**REQUIRED for every `@Composable` — including root `*Screen` composables, `composeModule` components, and `screen/<feature>/view/`: 3 variants (Light, Dark, 2x font scale). This applies to ALL composables without exception (AGENTS.md §8).**
 
 Every new `@Composable` created must include these 3 previews immediately:
 
@@ -134,7 +138,7 @@ private fun ComponentNameLargeTextPreview() {
 
 - [ ] `koinViewModel()`, `collectAsStateWithLifecycle()`, `viewModel::onEvent`; no repository/business logic
 - [ ] Navigation via `NavigationExtensions` / `AppRoute`
-- [ ] Reused inventory components; new component only if none fits, placed in `ui/components/<kind>/`
+- [ ] Reused inventory components; new pure-UI component only if none fits, placed in `composeModule/.../compose/<gruppo>/` (mai logica di business, Context o domain model nella firma)
 - [ ] Strings via `stringResource`, present in all 13 locales
 - [ ] Colors/typography from `MaterialTheme`; spacing 8/16/24
 - [ ] Previews Light+Dark+2x for **every** composable (components, `view/`, and stateless `*Screen`; `*Route` binders are exempt)

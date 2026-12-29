@@ -34,19 +34,20 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.antcashmanager.android.R
-import com.antcashmanager.android.ui.components.filter.DateRangeFilter
-import com.antcashmanager.android.ui.components.filter.SearchComponent
-import com.antcashmanager.android.ui.components.layout.SpacingSize
-import com.antcashmanager.android.ui.components.layout.VerticalSpacer
-import com.antcashmanager.android.ui.components.state.AntEmptyState
-import com.antcashmanager.android.ui.components.text.AppText
+import com.antcashmanager.android.ui.screen.common.getRangeDisplayText
+import com.antcashmanager.compose.inputs.DateRangeFilter
+import com.antcashmanager.compose.inputs.SearchComponent
+import com.antcashmanager.compose.foundation.SpacingSize
+import com.antcashmanager.compose.foundation.VerticalSpacer
+import com.antcashmanager.compose.feedback.AntEmptyState
+import com.antcashmanager.compose.foundation.AppText
 import com.antcashmanager.android.ui.mapper.TransactionUi
 import com.antcashmanager.android.ui.screen.home.HomeConstant
 import com.antcashmanager.android.ui.screen.home.HomeState
 import com.antcashmanager.android.ui.screen.home.event.HomeEvent
 import com.antcashmanager.android.ui.screen.home.model.HomeTopCardType
 import androidx.compose.foundation.layout.Box
-import com.antcashmanager.android.ui.theme.AntCashManagerTheme
+import com.antcashmanager.compose.theme.AntCashManagerTheme
 import kotlinx.coroutines.launch
 import kotlin.math.abs
 
@@ -111,6 +112,12 @@ fun HomeListPane(
                     DateRangeFilter(
                         selectedPresetIndex = state.selectedPresetIndex,
                         presets = HomeState.PRESETS,
+                        displayText =
+                            getRangeDisplayText(
+                                selectedPresetIndex = state.selectedPresetIndex,
+                                dateRangeFrom = state.dateRangeFrom,
+                                dateRangeTo = state.dateRangeTo,
+                            ),
                         dateRangeFrom = state.dateRangeFrom,
                         dateRangeTo = state.dateRangeTo,
                         expanded = state.dateFilterExpanded,

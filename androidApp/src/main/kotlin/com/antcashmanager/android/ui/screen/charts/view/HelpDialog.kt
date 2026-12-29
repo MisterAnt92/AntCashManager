@@ -8,9 +8,9 @@ import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.tooling.preview.Preview
 import com.antcashmanager.android.R
-import com.antcashmanager.android.ui.components.dialog.AppHelpDialog
-import com.antcashmanager.android.ui.components.dialog.HelpDialogFeatureSpec
-import com.antcashmanager.android.ui.theme.AntCashManagerTheme
+import com.antcashmanager.compose.feedback.AppHelpDialog
+import com.antcashmanager.compose.feedback.HelpDialogFeatureSpec
+import com.antcashmanager.compose.theme.AntCashManagerTheme
 
 @Composable
 internal fun HelpDialog(onDismiss: () -> Unit) {

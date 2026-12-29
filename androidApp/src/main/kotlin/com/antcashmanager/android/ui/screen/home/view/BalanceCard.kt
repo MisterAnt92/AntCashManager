@@ -44,23 +44,24 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.antcashmanager.android.R
-import com.antcashmanager.android.ui.components.animation.AnimatedCard
-import com.antcashmanager.android.ui.components.animation.FadeInOnAppear
-import com.antcashmanager.android.ui.components.layout.SpacingSize
-import com.antcashmanager.android.ui.components.layout.VerticalSpacer
-import com.antcashmanager.android.ui.components.text.AppText
-import com.antcashmanager.android.ui.components.text.BalanceText
-import com.antcashmanager.android.ui.components.text.MoneyText
+import com.antcashmanager.compose.motion.AnimatedCard
+import com.antcashmanager.compose.motion.FadeInOnAppear
+import com.antcashmanager.compose.foundation.SpacingSize
+import com.antcashmanager.compose.foundation.VerticalSpacer
+import com.antcashmanager.compose.foundation.AppText
+import com.antcashmanager.compose.display.BalanceText
+import com.antcashmanager.compose.display.MoneyText
 import com.antcashmanager.android.ui.mapper.icon
 import com.antcashmanager.android.ui.mapper.labelRes
 import com.antcashmanager.android.ui.screen.home.HomeConstant
-import com.antcashmanager.android.ui.theme.AntCashManagerTheme
-import com.antcashmanager.android.ui.theme.expenseColor
-import com.antcashmanager.android.ui.theme.incomeColor
+import com.antcashmanager.compose.theme.AntCashManagerTheme
+import com.antcashmanager.compose.theme.expenseColor
+import com.antcashmanager.compose.theme.incomeColor
 import com.antcashmanager.android.ui.theme.ThemeConstants
-import com.antcashmanager.android.util.LocalAmountsMasked
-import com.antcashmanager.android.util.LocalCurrencyFormat
+import com.antcashmanager.compose.locals.LocalAmountsMasked
+import com.antcashmanager.compose.locals.LocalCurrencyFormat
 import com.antcashmanager.android.util.formatAmount
+import com.antcashmanager.android.util.formatMoneyDisplay
 import com.antcashmanager.android.util.maskDigits
 import com.antcashmanager.domain.model.PaymentType
 import java.util.Locale
@@ -144,7 +145,8 @@ fun BalanceCard(
                     )
                     VerticalSpacer(SpacingSize.SM)
                     BalanceText(
-                        amount = balance,
+                        formattedAmount = formatMoneyDisplay(balance, masked = LocalAmountsMasked.current),
+                        isNegative = balance < 0,
                         modifier = Modifier.align(Alignment.CenterHorizontally),
                         fontSize = 32,
                         positiveColor = MaterialTheme.colorScheme.onPrimaryContainer,
@@ -295,7 +297,7 @@ private fun PaymentTypeItem(
             )
             VerticalSpacer(SpacingSize.XXXS)
             MoneyText(
-                amount = amount,
+                formattedAmount = formatMoneyDisplay(amount),
                 fontSize = 15,
                 color = MaterialTheme.colorScheme.onSurface,
                 fontWeight = FontWeight.Bold,

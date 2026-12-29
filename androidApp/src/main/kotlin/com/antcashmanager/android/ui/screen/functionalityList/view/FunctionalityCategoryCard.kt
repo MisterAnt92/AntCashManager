@@ -35,11 +35,11 @@ import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.antcashmanager.android.ui.components.text.AppText
+import com.antcashmanager.compose.foundation.AppText
 import com.antcashmanager.android.ui.screen.functionalityList.FunctionalityCategorySpec
 import com.antcashmanager.android.ui.screen.functionalityList.FunctionalityItemSpec
 import com.antcashmanager.android.ui.screen.functionalityList.FunctionalityListConstant
-import com.antcashmanager.android.ui.theme.AntCashManagerTheme
+import com.antcashmanager.compose.theme.AntCashManagerTheme
 
 /**
  * Riga espandibile per una categoria di funzionalità: tap sull'intestazione mostra/nasconde

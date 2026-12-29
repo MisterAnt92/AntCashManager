@@ -15,10 +15,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.antcashmanager.android.ui.components.animation.SkeletonLoader
-import com.antcashmanager.android.ui.components.layout.SpacingSize
+import com.antcashmanager.compose.feedback.SkeletonLoader
+import com.antcashmanager.compose.foundation.SpacingSize
 import com.antcashmanager.android.ui.screen.charts.ChartsConstant
-import com.antcashmanager.android.ui.theme.AntCashManagerTheme
+import com.antcashmanager.compose.theme.AntCashManagerTheme
 
 /**
  * Placeholder for [ChartsScreen] while chart data loads.

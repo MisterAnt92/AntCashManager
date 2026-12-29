@@ -21,17 +21,19 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.antcashmanager.android.R
-import com.antcashmanager.android.ui.components.animation.AnimatedCard
-import com.antcashmanager.android.ui.components.animation.AnimatedListItem
-import com.antcashmanager.android.ui.components.layout.HorizontalSpacer
-import com.antcashmanager.android.ui.components.layout.SpacingSize
-import com.antcashmanager.android.ui.components.text.AppText
-import com.antcashmanager.android.ui.components.text.TransactionAmountText
-import com.antcashmanager.android.ui.components.transaction.TransactionIconBadge
+import com.antcashmanager.compose.motion.AnimatedCard
+import com.antcashmanager.compose.motion.AnimatedListItem
+import com.antcashmanager.compose.foundation.HorizontalSpacer
+import com.antcashmanager.compose.foundation.SpacingSize
+import com.antcashmanager.compose.foundation.AppText
+import com.antcashmanager.compose.display.TransactionAmountText
+import com.antcashmanager.android.ui.screen.categories.view.categoryIconMap
+import com.antcashmanager.compose.display.TransactionIconBadge
 import com.antcashmanager.android.ui.mapper.recurrenceIntervalLabelRes
-import com.antcashmanager.android.ui.theme.AntCashManagerTheme
-import com.antcashmanager.android.ui.theme.LocalAnnaTheme
-import com.antcashmanager.android.util.LocalAmountsMasked
+import com.antcashmanager.compose.theme.AntCashManagerTheme
+import com.antcashmanager.compose.theme.LocalAnnaTheme
+import com.antcashmanager.compose.locals.LocalAmountsMasked
+import com.antcashmanager.android.util.formatTransactionAmountDisplay
 import com.antcashmanager.android.util.isProtectedSalaryTransaction
 import com.antcashmanager.android.util.isValidNote
 import com.antcashmanager.domain.model.Transaction
@@ -77,7 +79,7 @@ fun TransactionItem(
                 TransactionIconBadge(
                     isIncome = isIncome,
                     displayType = displayType,
-                    categoryIcon = transaction.categoryIcon,
+                    categoryIcon = categoryIconMap[transaction.categoryIcon],
                     categoryColor = transaction.categoryColor,
                     categoryName = transaction.category,
                     categoryInitial = transaction.category.take(1).uppercase(),
@@ -178,12 +180,16 @@ fun TransactionItem(
                             .padding(8.dp),
                 ) {
                     TransactionAmountText(
-                        amount = transaction.amount, // Amount will already be negative for expenses
-                        masked =
-                            LocalAmountsMasked.current &&
-                                isProtectedSalaryTransaction(
-                                    transaction,
-                                ),
+                        formattedAmount =
+                            formatTransactionAmountDisplay(
+                                amount = transaction.amount, // Amount will already be negative for expenses
+                                masked =
+                                    LocalAmountsMasked.current &&
+                                        isProtectedSalaryTransaction(
+                                            transaction,
+                                        ),
+                            ),
+                        isNegative = transaction.amount < 0,
                     )
                 }
             }

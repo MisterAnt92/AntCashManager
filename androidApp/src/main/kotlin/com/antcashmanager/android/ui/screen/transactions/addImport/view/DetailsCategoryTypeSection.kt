@@ -7,10 +7,11 @@ import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import com.antcashmanager.android.R
-import com.antcashmanager.android.ui.components.layout.SpacingSize
-import com.antcashmanager.android.ui.components.layout.VerticalSpacer
-import com.antcashmanager.android.ui.components.selection.AppSelectionItemCard
-import com.antcashmanager.android.ui.theme.AntCashManagerTheme
+import com.antcashmanager.compose.foundation.SpacingSize
+import com.antcashmanager.compose.foundation.VerticalSpacer
+import com.antcashmanager.android.ui.screen.categories.view.categoryIconMap
+import com.antcashmanager.compose.lists.AppSelectionItemCard
+import com.antcashmanager.compose.theme.AntCashManagerTheme
 import com.antcashmanager.domain.model.Category
 import com.antcashmanager.domain.model.PaymentType
 import com.antcashmanager.domain.model.TransactionType
@@ -59,7 +60,7 @@ internal fun DetailsCategoryTypeSection(
         value =
             selectedCategory?.name
                 ?: stringResource(R.string.add_transaction_none),
-        icon = selectedCategory?.icon,
+        icon = selectedCategory?.let { categoryIconMap[it.icon] },
         isEditable = true,
         onClick = onEditCategory,
     )
@@ -74,12 +75,7 @@ internal fun DetailsCategoryTypeSection(
                 TransactionType.EXPENSE -> stringResource(R.string.add_transaction_expense_label)
                 null -> stringResource(R.string.add_transaction_none)
             },
-        icon =
-            when (selectedType) {
-                TransactionType.INCOME -> "💰"
-                TransactionType.EXPENSE -> "💸"
-                null -> null
-            },
+        icon = null,
         isEditable = true,
         onClick = onEditType,
     )

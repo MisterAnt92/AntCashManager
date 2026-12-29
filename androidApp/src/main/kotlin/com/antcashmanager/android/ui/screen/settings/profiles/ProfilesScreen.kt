@@ -11,7 +11,7 @@ import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
 import com.antcashmanager.android.navigation.safePopBackStack
 import com.antcashmanager.android.ui.screen.settings.profiles.view.ProfilesContent
-import com.antcashmanager.android.ui.theme.AntCashManagerTheme
+import com.antcashmanager.compose.theme.AntCashManagerTheme
 import org.koin.androidx.compose.koinViewModel
 
 /**

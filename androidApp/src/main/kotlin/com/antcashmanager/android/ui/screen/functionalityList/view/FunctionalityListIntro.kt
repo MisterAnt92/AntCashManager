@@ -18,8 +18,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.antcashmanager.android.R
-import com.antcashmanager.android.ui.components.text.AppText
-import com.antcashmanager.android.ui.theme.AntCashManagerTheme
+import com.antcashmanager.compose.foundation.AppText
+import com.antcashmanager.compose.theme.AntCashManagerTheme
 
 /**
  * Intestazione della schermata "App functionality": icona dell'app e una riga che spiega

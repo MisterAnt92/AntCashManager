@@ -20,8 +20,6 @@
     <string name="transactions_help_search_desc">Cerca transazioni per titolo o importo usando la barra di ricerca.</string>
     <string name="transactions_help_display_title">Opzioni di Visualizzazione</string>
     <string name="transactions_help_display_desc">Cambia il modo in cui le transazioni sono visualizzate nella lista dal menu impostazioni.</string>
-    <string name="help_features_label">Caratteristiche:</string>
-    <string name="common_help">Aiuto</string>
     <string name="help_home_title">Guida Home</string>
     <string name="help_home_desc">Benvenuto nella Home! Qui puoi visualizzare il riepilogo finanziario e le transazioni recenti.</string>
     <string name="help_home_feature_date_filters_title">Filtri Intervallo Date</string>
@@ -88,8 +86,6 @@
     <string name="transactions_interval_yearly">Annuale</string>
     <string name="transactions_search">Cerca</string>
     <string name="transactions_filter">Filtri</string>
-    <string name="transactions_search_label">Cerca transazioni</string>
-    <string name="transactions_search_placeholder">Nome o importo…</string>
     <string name="transactions_advanced_filters">Filtri avanzati</string>
     <string name="transactions_filter_type">Tipo transazione</string>
     <string name="transactions_filter_payment">Tipo pagamento</string>
@@ -348,13 +344,8 @@
     <string name="dialog_ok">OK</string>
     <string name="dialog_delete">Elimina</string>
     <string name="dialog_add">Aggiungi</string>
-    <string name="exit_app_title">Uscire dall\'app?</string>
-    <string name="exit_app_message">Vuoi chiudere AntCashManager?</string>
-    <string name="exit_app_confirm">Esci</string>
     <string name="common_confirm">Conferma</string>
     <string name="common_cancel">Annulla</string>
-    <string name="common_collapse">Comprimi</string>
-    <string name="common_expand">Espandi</string>
     <string name="backup_success_title">Backup Completato</string>
     <string name="backup_success_message">I tuoi dati sono stati esportati con successo.</string>
     <string name="backup_error_title">Backup Fallito</string>
@@ -522,7 +513,6 @@
     <string name="functionality_prompt_message">Vuoi dare un\'occhiata a cosa può fare l\'app?</string>
     <string name="functionality_prompt_accept">Sì, mostrami</string>
     <string name="functionality_prompt_dismiss">No, grazie</string>
-    <string name="common_skip">Salta</string>
     <string name="category_uncategorized">Non categorizzato</string>
     <string name="category_home">Casa</string>
     <string name="category_transport">Trasporti</string>
@@ -562,13 +552,7 @@
     <string name="home_balance_stats_transactions">%d transazioni</string>
     <string name="home_balance_stats_daily_avg">Media %s/g</string>
     <string name="transactions_title">Transazioni</string>
-    <string name="settings_easter_egg_message">🐜 Ehi! Grazie per usare AntCashManager app!</string>
     <string name="common_close">Chiudi</string>
-    <string name="common_click_here">Clicca qui</string>
-    <string name="preview_app_text_title">Titolo di esempio</string>
-    <string name="preview_app_text_dark">Titolo scuro</string>
-    <string name="preview_app_text_clickable">Testo cliccabile</string>
-    <string name="preview_app_text_all_caps">questo testo è in tutto maiuscolo</string>
     <string name="add_transaction_tags_suggestions">Suggerimenti:</string>
     <string name="add_transaction_delete_confirm_msg">Sei sicuro di voler eliminare questa transazione? L\'azione non può essere annullata.</string>
     <string name="categories_selection_hint">Tocca una categoria per selezionarla (avanzamento automatico nell\'app reale)</string>
@@ -631,13 +615,8 @@
     <string name="chart_trend_stable">Trend spesa: Stabile</string>
 
     <!-- App Description -->
-    <string name="app_description">Questa app nasce dall\'esigenza di tracciare le spese familiari gratuitamente e di confrontare gli aumenti dei prezzi.</string>
 
     <!-- Analytics Consent Dialog (GDPR) -->
-    <string name="consent_title">Aiutaci a migliorare</string>
-    <string name="consent_body">Raccogliamo statistiche di utilizzo anonime (schermate visitate, errori) per migliorare l\'app. Non vengono mai inviati dati finanziari. Puoi modificarlo in qualsiasi momento nelle Impostazioni.</string>
-    <string name="consent_accept">Accetta</string>
-    <string name="consent_decline">Rifiuta</string>
     <!-- Settings: Analytics consent toggle -->
     <string name="settings_analytics_consent_title">Condividi statistiche d\'uso anonime</string>
     <string name="settings_analytics_consent_desc">Solo schermate visitate ed errori. Non vengono mai inviati dati finanziari.</string>
@@ -645,7 +624,6 @@
     <!-- HelpDialog (Transactions) - missing aliases -->
     <string name="transactions_help_title">@string/help_transactions_title</string>
     <string name="transactions_help_desc">@string/help_transactions_desc</string>
-    <string name="transactions_details_empty">Seleziona una transazione per vedere i dettagli</string>
 
     <!-- Meal Vouchers Card -->
     <string name="home_meal_vouchers_title">Buoni Pasto</string>
@@ -704,7 +682,6 @@
     <string name="nav_icon_sort_desc">Ordinamento</string>
     <string name="nav_icon_toggle_navigation_desc">Attiva/disattiva navigazione</string>
     <string name="categories_color_option_desc">Opzione colore %1$d</string>
-    <string name="date_range_start_desc">Modifica data inizio: %1$s</string>
 
     <!-- App functionality -->
     <string name="sidebar_app_functionality">Funzionalità dell\'app</string>

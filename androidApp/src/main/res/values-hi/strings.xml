@@ -41,8 +41,6 @@
     <string name="transactions_interval_yearly">वार्षिक</string>
     <string name="transactions_search">खोजें</string>
     <string name="transactions_filter">फ़िल्टर</string>
-    <string name="transactions_search_label">लेनदेन खोजें</string>
-    <string name="transactions_search_placeholder">नाम या राशि…</string>
     <string name="transactions_advanced_filters">उन्नत फ़िल्टर</string>
     <string name="transactions_filter_type">लेनदेन का प्रकार</string>
     <string name="transactions_filter_payment">भुगतान का प्रकार</string>
@@ -312,15 +310,10 @@
     <string name="dialog_ok">ठीक है</string>
     <string name="dialog_delete">हटाएं</string>
     <string name="dialog_add">जोड़ें</string>
-    <string name="exit_app_title">ऐप से बाहर निकलें?</string>
-    <string name="exit_app_message">क्या आप AntCashManager को बंद करना चाहते हैं?</string>
-    <string name="exit_app_confirm">बाहर निकलें</string>
 
     <!-- Common Actions -->
     <string name="common_confirm">पुष्टि करें</string>
     <string name="common_cancel">रद्द करें</string>
-    <string name="common_collapse">छोटा करें</string>
-    <string name="common_expand">विस्तार करें</string>
 
     <!-- Backup/Restore -->
     <string name="backup_success_title">बैकअप पूरा हुआ</string>
@@ -487,7 +480,6 @@
     <!-- Feedback Error Messages -->
     <string name="no_email_app_installed">कोई ईमेल ऐप इंस्टॉल नहीं है</string>
     <string name="error_opening_link">लिंक नहीं खोला जा सका। कृपया अपने ऐप्स देखें।</string>
-    <string name="settings_easter_egg_message">🐜 नमस्ते! AntCash का उपयोग करने के लिए धन्यवाद!</string>
 
     <!-- Transaction Display Section -->
     <string name="settings_display_charts">चार्ट</string>
@@ -517,7 +509,6 @@
     <string name="functionality_prompt_message">क्या आप देखना चाहेंगे कि ऐप क्या-क्या कर सकता है?</string>
     <string name="functionality_prompt_accept">हां, दिखाएं</string>
     <string name="functionality_prompt_dismiss">नहीं, धन्यवाद</string>
-    <string name="common_skip">छोड़ें</string>
 
     <string name="settings_about">Information</string>
 
@@ -559,8 +550,6 @@
     <string name="receipt_scan_retry">फिर से स्कैन करें</string>
     <string name="receipt_scan_nav_label">रसीद स्कैन करें</string>
     <string name="receipt_scan_select_payment_type">भुगतान का प्रकार चुनें</string>
-    <string name="help_features_label">विशेषताएं:</string>
-    <string name="common_help">सहायता</string>
 
     <!-- Home Help Dialog -->
     <string name="help_home_title">होम गाइड</string>
@@ -610,11 +599,6 @@
     <string name="help_categories_feature_delete_title">श्रेणियां हटाएं</string>
     <string name="help_categories_feature_delete_desc">जब कस्टम श्रेणियों की अब आवश्यकता न हो, तो उन्हें हटा दें।</string>
     <string name="common_close">बंद करें</string>
-    <string name="common_click_here">यहाँ क्लिक करें</string>
-    <string name="preview_app_text_title">उदाहरण शीर्षक</string>
-    <string name="preview_app_text_dark">डार्क शीर्षक</string>
-    <string name="preview_app_text_clickable">क्लिक करने योग्य टेक्स्ट</string>
-    <string name="preview_app_text_all_caps">यह टेक्स्ट सभी बड़े अक्षरों में है</string>
     <string name="home_balance_negative">📉 ऋणात्मक</string>
     <string name="home_balance_stats_transactions">%d लेनदेन</string>
     <string name="home_balance_stats_daily_avg">औसत %s/दिन</string>
@@ -678,7 +662,6 @@
 
 
     <!-- App Description -->
-    <string name="app_description">यह ऐप पारिवारिक खर्चों को सदस्यता के बिना ट्रैक करने की आवश्यकता से पैदा हुआ था, और ���र्चों को देखने और मूल्य वृद्धि की तुलना करने के लिए।</string>
 
     <!-- Payment Type Settings -->
     <string name="settings_payment_type_section">भुगतान विधियाँ</string>
@@ -688,10 +671,6 @@
 
 
     <!-- Analytics Consent Dialog (GDPR) -->
-    <string name="consent_title">हमें बेहतर बनाने में मदद करें</string>
-    <string name="consent_body">हम ऐप को बेहतर बनाने के लिए अज्ञात उपयोग आंकड़े (देखे गए पृष्ठ, त्रुटियाँ) एकत्र करते हैं। कोई वित्तीय डेटा नहीं भेजा जाता। आप इसे सेटिंग में कभी भी बदल सकते हैं।</string>
-    <string name="consent_accept">��्वीकार करें</string>
-    <string name="consent_decline">अस्वीकार करें</string>
     <!-- Settings: Analytics consent toggle -->
     <string name="settings_analytics_consent_title">अज्ञात उपयोग सांख्यिकी साझा करें</string>
     <string name="settings_analytics_consent_desc">केवल देखे गए पृष्ठ और त्रुटियाँ। कोई वित्तीय डेटा कभी नहीं भेजा जाता।</string>
@@ -705,7 +684,6 @@
     <string name="transactions_help_search_desc">@string/help_transactions_feature_search_desc</string>
     <string name="transactions_help_display_title">@string/settings_transaction_display</string>
     <string name="transactions_help_display_desc">@string/settings_transaction_display_desc</string>
-    <string name="transactions_details_empty">विवरण देखने के लिए एक लेन-देन चुनें</string>
 
     <!-- Meal Vouchers Card -->
     <string name="home_meal_vouchers_title">भोजन वाउचर</string>
@@ -764,7 +742,6 @@
     <string name="nav_icon_sort_desc">क्रमबद्ध करें</string>
     <string name="nav_icon_toggle_navigation_desc">नेविगेशन टॉगल करें</string>
     <string name="categories_color_option_desc">रंग विकल्प %1$d</string>
-    <string name="date_range_start_desc">आरंभ तिथि संपादित करें: %1$s</string>
 
     <!-- App functionality -->
     <string name="sidebar_app_functionality">ऐप सुविधाएं</string>

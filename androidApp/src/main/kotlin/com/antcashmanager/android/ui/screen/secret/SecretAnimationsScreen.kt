@@ -32,14 +32,14 @@ import androidx.navigation.compose.rememberNavController
 import com.antcashmanager.android.BuildConfig
 import com.antcashmanager.android.R
 import com.antcashmanager.android.navigation.safePopBackStack
-import com.antcashmanager.android.ui.components.animation.AntEasterEggAnimation
-import com.antcashmanager.android.ui.components.animation.AntSplashScreen
-import com.antcashmanager.android.ui.components.animation.TransactionSkeletonLoader
-import com.antcashmanager.android.ui.components.button.AppButton
-import com.antcashmanager.android.ui.components.festive.FestiveOverlay
-import com.antcashmanager.android.ui.components.text.AppText
-import com.antcashmanager.android.ui.festive.FestiveVariant
-import com.antcashmanager.android.ui.theme.AntCashManagerTheme
+import com.antcashmanager.compose.motion.AntEasterEggAnimation
+import com.antcashmanager.compose.motion.AntSplashScreen
+import com.antcashmanager.compose.feedback.TransactionSkeletonLoader
+import com.antcashmanager.compose.actions.AppButton
+import com.antcashmanager.compose.decorative.FestiveOverlay
+import com.antcashmanager.compose.foundation.AppText
+import com.antcashmanager.compose.decorative.FestiveVariant
+import com.antcashmanager.compose.theme.AntCashManagerTheme
 import kotlinx.coroutines.delay
 
 /** Animations that can be replayed from the hidden section. */

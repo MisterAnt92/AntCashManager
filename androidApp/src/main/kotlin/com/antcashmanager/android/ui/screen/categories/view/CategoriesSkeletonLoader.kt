@@ -16,11 +16,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.antcashmanager.android.ui.components.animation.SkeletonLoader
-import com.antcashmanager.android.ui.components.layout.HorizontalSpacer
-import com.antcashmanager.android.ui.components.layout.SpacingSize
-import com.antcashmanager.android.ui.components.layout.VerticalSpacer
-import com.antcashmanager.android.ui.theme.AntCashManagerTheme
+import com.antcashmanager.compose.feedback.SkeletonLoader
+import com.antcashmanager.compose.foundation.HorizontalSpacer
+import com.antcashmanager.compose.foundation.SpacingSize
+import com.antcashmanager.compose.foundation.VerticalSpacer
+import com.antcashmanager.compose.theme.AntCashManagerTheme
 
 /**
  * Placeholder for [CategoriesScreen] while categories load.

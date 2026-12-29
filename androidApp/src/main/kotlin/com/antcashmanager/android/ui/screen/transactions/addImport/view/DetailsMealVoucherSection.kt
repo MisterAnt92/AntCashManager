@@ -23,9 +23,9 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.antcashmanager.android.R
-import com.antcashmanager.android.ui.components.layout.SpacingSize
-import com.antcashmanager.android.ui.components.layout.VerticalSpacer
-import com.antcashmanager.android.ui.components.text.AppText
+import com.antcashmanager.compose.foundation.SpacingSize
+import com.antcashmanager.compose.foundation.VerticalSpacer
+import com.antcashmanager.compose.foundation.AppText
 import com.antcashmanager.android.ui.screen.transactions.addImport.validator.TransactionValidator
 import com.antcashmanager.domain.model.PaymentType
 

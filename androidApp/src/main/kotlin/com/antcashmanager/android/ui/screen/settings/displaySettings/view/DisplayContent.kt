@@ -47,8 +47,8 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.antcashmanager.android.R
-import com.antcashmanager.android.ui.components.layout.rememberAdaptiveLayoutInfo
-import com.antcashmanager.android.ui.components.text.AppText
+import com.antcashmanager.compose.layout.rememberAdaptiveLayoutInfo
+import com.antcashmanager.compose.foundation.AppText
 import com.antcashmanager.android.ui.screen.settings.displaySettings.DisplayConstant
 import com.antcashmanager.android.ui.screen.settings.displaySettings.translateSeparatorOptions
 import com.antcashmanager.android.ui.screen.settings.displaySettings.view.ChartsDisplaySection
@@ -65,7 +65,7 @@ import com.antcashmanager.android.ui.screen.settings.view.MealVoucherDialog
 import com.antcashmanager.android.ui.screen.settings.view.SeparatorDialog
 import com.antcashmanager.android.ui.screen.settings.view.TransactionDisplayDialog
 import com.antcashmanager.android.ui.screen.settings.view.WidgetBackgroundColorDialog
-import com.antcashmanager.android.ui.theme.AntCashManagerTheme
+import com.antcashmanager.compose.theme.AntCashManagerTheme
 import com.antcashmanager.domain.model.CurrencyFormat
 import com.antcashmanager.domain.model.TransactionDisplayType
 

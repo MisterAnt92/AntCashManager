@@ -33,20 +33,21 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.antcashmanager.android.R
-import com.antcashmanager.android.ui.components.animation.AnimatedCard
-import com.antcashmanager.android.ui.components.animation.FadeInOnAppear
-import com.antcashmanager.android.ui.components.card.EqualHeightRow
-import com.antcashmanager.android.ui.components.card.equalHeightCell
-import com.antcashmanager.android.ui.components.layout.SpacingSize
-import com.antcashmanager.android.ui.components.layout.VerticalSpacer
-import com.antcashmanager.android.ui.components.text.AppText
-import com.antcashmanager.android.ui.components.text.CompactMoneyText
-import com.antcashmanager.android.ui.components.text.MoneyText
+import com.antcashmanager.compose.motion.AnimatedCard
+import com.antcashmanager.compose.motion.FadeInOnAppear
+import com.antcashmanager.compose.surfaces.EqualHeightRow
+import com.antcashmanager.compose.surfaces.equalHeightCell
+import com.antcashmanager.compose.foundation.SpacingSize
+import com.antcashmanager.compose.foundation.VerticalSpacer
+import com.antcashmanager.compose.foundation.AppText
+import com.antcashmanager.compose.display.CompactMoneyText
+import com.antcashmanager.compose.display.MoneyText
+import com.antcashmanager.android.util.formatMoneyDisplay
 import com.antcashmanager.android.ui.screen.charts.TrendDirection
 import com.antcashmanager.android.ui.screen.home.HomeConstant
-import com.antcashmanager.android.ui.theme.AntCashManagerTheme
-import com.antcashmanager.android.ui.theme.expenseColor
-import com.antcashmanager.android.ui.theme.incomeColor
+import com.antcashmanager.compose.theme.AntCashManagerTheme
+import com.antcashmanager.compose.theme.expenseColor
+import com.antcashmanager.compose.theme.incomeColor
 import kotlin.math.abs
 
 @Composable
@@ -93,7 +94,7 @@ fun IncomeExpenseRow(
                     }
                     Spacer(modifier = Modifier.height(4.dp))
                     CompactMoneyText(
-                        amount = totalIncome,
+                        formattedAmount = formatMoneyDisplay(totalIncome),
                         fontSize = 20,
                         fontWeight = FontWeight.Bold,
                     )
@@ -132,7 +133,7 @@ fun IncomeExpenseRow(
                     }
                     Spacer(modifier = Modifier.height(4.dp))
                     CompactMoneyText(
-                        amount = totalExpense,
+                        formattedAmount = formatMoneyDisplay(totalExpense),
                         fontSize = 20,
                         fontWeight = FontWeight.Bold,
                     )
@@ -192,7 +193,7 @@ private fun TrendBadge(
         }
         if (absoluteDelta != null) {
             MoneyText(
-                amount = abs(absoluteDelta),
+                formattedAmount = formatMoneyDisplay(abs(absoluteDelta)),
                 fontSize = 9,
                 fontWeight = FontWeight.Medium,
                 color = baseColor,

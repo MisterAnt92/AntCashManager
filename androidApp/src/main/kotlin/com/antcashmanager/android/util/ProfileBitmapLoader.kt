@@ -3,6 +3,9 @@ package com.antcashmanager.android.util
 import android.content.Context
 import android.graphics.BitmapFactory
 import android.net.Uri
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.produceState
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import kotlinx.coroutines.Dispatchers
@@ -36,3 +39,12 @@ suspend fun loadProfileBitmap(
             null
         }
     }
+
+/** Carica in modo reattivo la foto profilo da [path] (es. per [com.antcashmanager.compose.display.ProfileAvatar]). */
+@Composable
+fun rememberProfilePhotoBitmap(path: String?): ImageBitmap? {
+    val bitmap by produceState<ImageBitmap?>(null, path) {
+        value = path?.let { loadProfileBitmap(it) }
+    }
+    return bitmap
+}

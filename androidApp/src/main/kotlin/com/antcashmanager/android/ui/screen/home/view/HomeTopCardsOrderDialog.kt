@@ -17,10 +17,10 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.antcashmanager.android.R
-import com.antcashmanager.android.ui.components.button.ReorderButtons
-import com.antcashmanager.android.ui.components.text.AppText
+import com.antcashmanager.compose.actions.ReorderButtons
+import com.antcashmanager.compose.foundation.AppText
 import com.antcashmanager.android.ui.screen.home.model.HomeTopCardType
-import com.antcashmanager.android.ui.theme.AntCashManagerTheme
+import com.antcashmanager.compose.theme.AntCashManagerTheme
 
 @Composable
 fun HomeTopCardsOrderDialog(

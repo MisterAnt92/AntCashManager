@@ -17,7 +17,7 @@ import com.antcashmanager.android.ui.screen.settings.displaySettings.view.Displa
 import com.antcashmanager.android.ui.screen.settings.displaySettings.view.HomeDisplaySection
 import com.antcashmanager.android.ui.screen.settings.displaySettings.view.OtherSection
 import com.antcashmanager.android.ui.screen.settings.displaySettings.view.TransactionsDisplaySection
-import com.antcashmanager.android.ui.theme.AntCashManagerTheme
+import com.antcashmanager.compose.theme.AntCashManagerTheme
 import org.koin.androidx.compose.koinViewModel
 
 /**

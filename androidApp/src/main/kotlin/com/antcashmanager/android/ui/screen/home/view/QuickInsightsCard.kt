@@ -22,13 +22,14 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.antcashmanager.android.R
-import com.antcashmanager.android.ui.components.animation.AnimatedCard
-import com.antcashmanager.android.ui.components.text.AppText
-import com.antcashmanager.android.ui.components.text.CompactMoneyText
-import com.antcashmanager.android.ui.theme.AntCashManagerTheme
-import com.antcashmanager.android.util.LocalAmountsMasked
-import com.antcashmanager.android.util.LocalCurrencyFormat
+import com.antcashmanager.compose.motion.AnimatedCard
+import com.antcashmanager.compose.foundation.AppText
+import com.antcashmanager.compose.display.CompactMoneyText
+import com.antcashmanager.compose.theme.AntCashManagerTheme
+import com.antcashmanager.compose.locals.LocalAmountsMasked
+import com.antcashmanager.compose.locals.LocalCurrencyFormat
 import com.antcashmanager.android.util.formatAmount
+import com.antcashmanager.android.util.formatMoneyDisplay
 import com.antcashmanager.android.util.maskDigits
 import com.antcashmanager.android.util.translateCategory
 import kotlin.math.abs
@@ -137,7 +138,7 @@ private fun InsightRow(
 
         if (money != null) {
             CompactMoneyText(
-                amount = money,
+                formattedAmount = formatMoneyDisplay(money),
                 fontWeight = FontWeight.Bold,
             )
         } else {

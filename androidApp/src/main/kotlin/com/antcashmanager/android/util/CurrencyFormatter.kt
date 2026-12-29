@@ -1,17 +1,10 @@
 package com.antcashmanager.android.util
 
-import androidx.compose.runtime.compositionLocalOf
 import com.antcashmanager.domain.model.CurrencyFormat
 import com.antcashmanager.domain.model.Transaction
 import com.antcashmanager.domain.model.TransactionType
 import java.util.Locale
 import kotlin.math.abs
-
-/** CompositionLocal that provides the current [CurrencyFormat] to the entire composable tree. */
-val LocalCurrencyFormat = compositionLocalOf { CurrencyFormat.DEFAULT }
-
-/** CompositionLocal that indicates whether monetary amounts should be masked with asterisks. */
-val LocalAmountsMasked = compositionLocalOf { false }
 
 /**
  * Replaces every digit in [text] with an asterisk, preserving currency symbol, sign and

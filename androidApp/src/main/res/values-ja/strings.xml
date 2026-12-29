@@ -42,8 +42,6 @@
     <!-- Transactions Filters -->
     <string name="transactions_search">検索</string>
     <string name="transactions_filter">フィルター</string>
-    <string name="transactions_search_label">取引を検索</string>
-    <string name="transactions_search_placeholder">名前または金額…</string>
     <string name="transactions_advanced_filters">高度なフィルター</string>
     <string name="transactions_filter_type">取引タイプ</string>
     <string name="transactions_filter_payment">支払い方法</string>
@@ -313,15 +311,10 @@
     <string name="dialog_ok">OK</string>
     <string name="dialog_delete">削除</string>
     <string name="dialog_add">追加</string>
-    <string name="exit_app_title">アプリを終了しますか？</string>
-    <string name="exit_app_message">AntCashManagerを閉じますか？</string>
-    <string name="exit_app_confirm">終了</string>
 
     <!-- Common Actions -->
     <string name="common_confirm">確認</string>
     <string name="common_cancel">キャンセル</string>
-    <string name="common_collapse">折りたたむ</string>
-    <string name="common_expand">展開する</string>
 
     <!-- Backup/Restore -->
     <string name="backup_success_title">バックアップ完了</string>
@@ -490,7 +483,6 @@
     <!-- Feedback Error Messages -->
     <string name="no_email_app_installed">メールアプリが見つかりません</string>
     <string name="error_opening_link">リンクを開けませんでした。アプリの設定を確認してください。</string>
-    <string name="settings_easter_egg_message">🐜 こんにちは！AntCashをご利用いただきありがとうございます！</string>
 
     <!-- Transaction Display Section -->
     <string name="settings_display_charts">グラフ</string>
@@ -520,7 +512,6 @@
     <string name="functionality_prompt_message">アプリでできることを少し見てみますか?</string>
     <string name="functionality_prompt_accept">はい、見る</string>
     <string name="functionality_prompt_dismiss">いいえ、結構です</string>
-    <string name="common_skip">スキップ</string>
 
     <string name="settings_about">Information</string>
 
@@ -562,8 +553,6 @@
     <string name="receipt_scan_retry">もう一度スキャン</string>
     <string name="receipt_scan_nav_label">レシートスキャン</string>
     <string name="receipt_scan_select_payment_type">支払い方法を選択</string>
-    <string name="help_features_label">機能一覧:</string>
-    <string name="common_help">ヘルプ</string>
 
     <!-- Home Help Dialog -->
     <string name="help_home_title">ホームガイド</string>
@@ -613,11 +602,6 @@
     <string name="help_categories_feature_delete_title">カテゴリの削除</string>
     <string name="help_categories_feature_delete_desc">不要になったカスタムカテゴリを削除できます。</string>
     <string name="common_close">閉じる</string>
-    <string name="common_click_here">こちらをクリック</string>
-    <string name="preview_app_text_title">タイトルの例</string>
-    <string name="preview_app_text_dark">ダークタイトル</string>
-    <string name="preview_app_text_clickable">クリック可能なテキスト</string>
-    <string name="preview_app_text_all_caps">このテキストは大文字です</string>
     <string name="home_balance_negative">📉 赤字</string>
     <string name="home_balance_stats_transactions">%d 件</string>
     <string name="home_balance_stats_daily_avg">平均 %s/日</string>
@@ -681,7 +665,6 @@
 
 
     <!-- App Description -->
-    <string name="app_description">このアプリは、家族の支出を無料で追跡し、価格上昇を比較する必要から生まれました。</string>
 
     <!-- Payment Type Settings -->
     <string name="settings_payment_type_section">支払い方法</string>
@@ -691,10 +674,6 @@
 
 
     <!-- Analytics Consent Dialog (GDPR) -->
-    <string name="consent_title">アプリの改善にご協力ください</string>
-    <string name="consent_body">��プリを改善するために、匿名の使用統計情報（訪問した画面、エラー）を収集します。財務データは送信されません。設定からいつでも変更できます。</string>
-    <string name="consent_accept">同意する</string>
-    <string name="consent_decline">拒否する</string>
     <!-- Settings: Analytics consent toggle -->
     <string name="settings_analytics_consent_title">匿名使用統計を共有する</string>
     <string name="settings_analytics_consent_desc">訪問した画面とエラーのみ。財務データは送信されません。</string>
@@ -708,7 +687,6 @@
     <string name="transactions_help_search_desc">@string/help_transactions_feature_search_desc</string>
     <string name="transactions_help_display_title">@string/settings_transaction_display</string>
     <string name="transactions_help_display_desc">@string/settings_transaction_display_desc</string>
-    <string name="transactions_details_empty">詳細を表示するには取引を選択してください</string>
 
     <!-- Meal Vouchers Card -->
     <string name="home_meal_vouchers_title">食事券</string>
@@ -767,7 +745,6 @@
     <string name="nav_icon_sort_desc">並べ替え</string>
     <string name="nav_icon_toggle_navigation_desc">ナビゲーションを切り替え</string>
     <string name="categories_color_option_desc">色オプション %1$d</string>
-    <string name="date_range_start_desc">開始日を編集: %1$s</string>
 
     <!-- App functionality -->
     <string name="sidebar_app_functionality">アプリの機能</string>

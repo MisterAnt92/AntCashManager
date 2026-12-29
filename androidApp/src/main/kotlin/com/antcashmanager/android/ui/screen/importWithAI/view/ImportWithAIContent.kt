@@ -43,14 +43,14 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.antcashmanager.android.R
-import com.antcashmanager.android.ui.components.button.AppButton
-import com.antcashmanager.android.ui.components.layout.SpacingSize
-import com.antcashmanager.android.ui.components.layout.VerticalSpacer
-import com.antcashmanager.android.ui.components.text.AppText
+import com.antcashmanager.compose.actions.AppButton
+import com.antcashmanager.compose.foundation.SpacingSize
+import com.antcashmanager.compose.foundation.VerticalSpacer
+import com.antcashmanager.compose.foundation.AppText
 import com.antcashmanager.android.ui.screen.importWithAI.ImportWithAIConstant
 import com.antcashmanager.android.ui.screen.importWithAI.ImportWithAIState
 import com.antcashmanager.android.ui.screen.importWithAI.StructureSaveResult
-import com.antcashmanager.android.ui.theme.AntCashManagerTheme
+import com.antcashmanager.compose.theme.AntCashManagerTheme
 import java.nio.charset.StandardCharsets
 import kotlinx.coroutines.CancellationException
 

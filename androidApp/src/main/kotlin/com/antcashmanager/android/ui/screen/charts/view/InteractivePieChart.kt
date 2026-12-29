@@ -20,8 +20,8 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.antcashmanager.android.ui.theme.AntCashManagerTheme
-import com.antcashmanager.android.ui.theme.LocalReduceMotion
+import com.antcashmanager.compose.theme.AntCashManagerTheme
+import com.antcashmanager.compose.theme.LocalReduceMotion
 import kotlin.math.atan2
 import kotlin.math.min
 import kotlin.math.sqrt

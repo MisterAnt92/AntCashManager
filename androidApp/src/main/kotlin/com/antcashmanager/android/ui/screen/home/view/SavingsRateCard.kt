@@ -17,14 +17,15 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.antcashmanager.android.R
-import com.antcashmanager.android.ui.components.animation.AnimatedCard
-import com.antcashmanager.android.ui.components.layout.SpacingSize
-import com.antcashmanager.android.ui.components.layout.VerticalSpacer
-import com.antcashmanager.android.ui.components.text.AppText
-import com.antcashmanager.android.ui.components.text.MoneyText
-import com.antcashmanager.android.ui.theme.AntCashManagerTheme
-import com.antcashmanager.android.ui.theme.expenseColor
-import com.antcashmanager.android.ui.theme.incomeColor
+import com.antcashmanager.compose.motion.AnimatedCard
+import com.antcashmanager.compose.foundation.SpacingSize
+import com.antcashmanager.compose.foundation.VerticalSpacer
+import com.antcashmanager.compose.foundation.AppText
+import com.antcashmanager.compose.display.MoneyText
+import com.antcashmanager.android.util.formatMoneyDisplay
+import com.antcashmanager.compose.theme.AntCashManagerTheme
+import com.antcashmanager.compose.theme.expenseColor
+import com.antcashmanager.compose.theme.incomeColor
 import kotlin.math.abs
 
 /**
@@ -82,7 +83,7 @@ fun SavingsRateCard(
                     color = MaterialTheme.colorScheme.onTertiaryContainer.copy(alpha = 0.7f),
                 )
                 MoneyText(
-                    amount = savingsAmount,
+                    formattedAmount = formatMoneyDisplay(savingsAmount),
                     color = accentColor,
                     fontWeight = FontWeight.Medium,
                 )

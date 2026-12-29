@@ -4,6 +4,7 @@ import com.antcashmanager.android.R
 import android.app.Activity
 import android.content.Context
 import android.content.ContextWrapper
+import android.os.SystemClock
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
@@ -29,6 +30,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Sort
 import androidx.compose.material.icons.filled.FilterList
+import androidx.compose.material.icons.filled.Apps
 import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Icon
@@ -51,7 +53,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -67,14 +71,17 @@ import androidx.navigation.compose.rememberNavController
 import co.touchlab.kermit.Logger
 import com.antcashmanager.android.analytics.AnalyticsManager
 import com.antcashmanager.android.analytics.tracker.PerformanceTracker
-import com.antcashmanager.android.ui.components.animation.AntEasterEggAnimation
-import com.antcashmanager.android.ui.components.dialog.AnalyticsConsentDialog
-import com.antcashmanager.android.ui.components.dialog.AppExitConfirmationDialog
-import com.antcashmanager.android.ui.components.layout.AntScreenScaffold
-import com.antcashmanager.android.ui.components.layout.LeftSidebar
-import com.antcashmanager.android.ui.components.layout.LocalDisplayFeatures
-import com.antcashmanager.android.ui.components.layout.rememberAdaptiveLayoutInfo
-import com.antcashmanager.android.ui.components.text.AppText
+import com.antcashmanager.compose.motion.AntEasterEggAnimation
+import com.antcashmanager.compose.feedback.AnalyticsConsentDialog
+import com.antcashmanager.compose.feedback.AppExitConfirmationDialog
+import com.antcashmanager.compose.layout.AntScreenScaffold
+import com.antcashmanager.compose.navigation.LeftSidebar
+import com.antcashmanager.compose.navigation.NavItemUi
+import com.antcashmanager.android.ui.secret.SecretTapCounter
+import com.antcashmanager.android.util.rememberProfilePhotoBitmap
+import com.antcashmanager.compose.layout.LocalDisplayFeatures
+import com.antcashmanager.compose.layout.rememberAdaptiveLayoutInfo
+import com.antcashmanager.compose.foundation.AppText
 import com.antcashmanager.android.ui.screen.categories.view.CategoriesRoute
 import com.antcashmanager.android.ui.screen.charts.view.ChartsRoute
 import com.antcashmanager.android.ui.screen.home.HomeRoute
@@ -88,16 +95,16 @@ import com.antcashmanager.android.ui.screen.functionalityPrompt.FunctionalityPro
 import com.antcashmanager.android.ui.screen.functionalityPrompt.FunctionalityPromptViewModel
 import com.antcashmanager.android.ui.screen.functionalityPrompt.view.FunctionalityPromptDialog
 import com.antcashmanager.android.util.AppExitManager.safeFinish
-import com.antcashmanager.android.util.LocalAmountsMasked
-import com.antcashmanager.android.util.LocalCurrencyFormat
+import com.antcashmanager.compose.locals.LocalAmountsMasked
+import com.antcashmanager.compose.locals.LocalCurrencyFormat
 import com.antcashmanager.domain.manager.ProfileManager
 import com.antcashmanager.domain.model.CurrencyFormat
 import com.antcashmanager.domain.usecase.profile.GetProfilesUseCase
 import org.koin.androidx.compose.koinViewModel
 import org.koin.compose.koinInject
 import com.antcashmanager.android.BuildConfig
-import com.antcashmanager.android.ui.components.festive.FestiveOverlay
-import com.antcashmanager.android.ui.festive.isFestiveSeason
+import com.antcashmanager.compose.decorative.FestiveOverlay
+import com.antcashmanager.compose.decorative.isFestiveSeason
 
 /**
  * Host di navigazione principale dell'app.
@@ -808,24 +815,49 @@ fun AntCashManagerNavHost() {
                     enter = slideInHorizontally(initialOffsetX = { -it }, animationSpec = tween(300)),
                     exit = slideOutHorizontally(targetOffsetX = { -it }, animationSpec = tween(300)),
                 ) {
+                    val onSidebarNavigate: (String) -> Unit = { route ->
+                        analyticsManager.logEvent(
+                            "sidebar_navigation_clicked",
+                            android.os.Bundle().apply { putString("destination", route) },
+                        )
+                        navController.navigate(route) {
+                            popUpTo(navController.graph.findStartDestination().id) {
+                                saveState = true
+                            }
+                            launchSingleTop = true
+                            restoreState = true
+                        }
+                        isSidebarOpen = false
+                    }
+                    val sidebarItems =
+                        sidebarNavItems.map { item ->
+                            NavItemUi(
+                                route = item.route,
+                                label = stringResource(item.titleResId),
+                                icon = item.icon,
+                                onClick = { onSidebarNavigate(item.route) },
+                            )
+                        } + NavItemUi(
+                            route = AppRoute.FunctionalityRoute.List.route,
+                            label = stringResource(R.string.sidebar_app_functionality),
+                            icon = Icons.Filled.Apps,
+                            showDividerBefore = true,
+                            onClick = {
+                                navController.navigateToAppFunctionality()
+                                isSidebarOpen = false
+                            },
+                        )
+                    val sidebarSecretCounter = remember { SecretTapCounter() }
+                    val sidebarHaptics = LocalHapticFeedback.current
                     LeftSidebar(
                         selectedRoute = currentDestination?.route,
-                        onNavigate = { route ->
-                            analyticsManager.logEvent(
-                                "sidebar_navigation_clicked",
-                                android.os.Bundle().apply { putString("destination", route) },
-                            )
-                            navController.navigate(route) {
-                                popUpTo(navController.graph.findStartDestination().id) {
-                                    saveState = true
-                                }
-                                launchSingleTop = true
-                                restoreState = true
-                            }
-                            isSidebarOpen = false
-                        },
-                        visibleNavItems = sidebarNavItems,
-                        activeProfile = activeProfile,
+                        navItems = sidebarItems,
+                        photoBitmap = rememberProfilePhotoBitmap(activeProfile?.photoPath),
+                        avatarEmoji = activeProfile?.avatarEmoji.orEmpty(),
+                        colorArgb = activeProfile?.colorArgb ?: 0xFF6650A4L,
+                        hasActiveProfile = activeProfile != null,
+                        profileName = activeProfile?.name ?: stringResource(R.string.profiles_title),
+                        appVersionLabel = "v${BuildConfig.VERSION_NAME}",
                         onProfileClick = {
                             analyticsManager.logEvent("sidebar_profile_header_clicked")
                             navController.navigate(AppRoute.SettingsRoute.Profiles.route) {
@@ -833,14 +865,13 @@ fun AntCashManagerNavHost() {
                             }
                             isSidebarOpen = false
                         },
-                        onHeaderClick = { showAntAnimation = true },
-                        onSecretUnlocked = {
-                            navController.navigateToSecretAnimations()
-                            isSidebarOpen = false
-                        },
-                        onFunctionalityListClick = {
-                            navController.navigateToAppFunctionality()
-                            isSidebarOpen = false
+                        onFooterTap = {
+                            // Monotonic clock: a wall-clock change (NTP, manual time) must not alter the 2 s gap.
+                            if (sidebarSecretCounter.onTap(SystemClock.elapsedRealtime())) {
+                                sidebarHaptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                                navController.navigateToSecretAnimations()
+                                isSidebarOpen = false
+                            }
                         },
                         modifier = Modifier.padding(top = 8.dp, bottom = 8.dp),
                     )

@@ -37,8 +37,6 @@
     <string name="transactions_interval_yearly">Anual</string>
     <string name="transactions_search">Buscar</string>
     <string name="transactions_filter">Filtros</string>
-    <string name="transactions_search_label">Buscar transacciones</string>
-    <string name="transactions_search_placeholder">Nombre o cantidad…</string>
     <string name="transactions_advanced_filters">Filtros avanzados</string>
     <string name="transactions_filter_type">Tipo de transacción</string>
     <string name="transactions_filter_payment">Tipo de pago</string>
@@ -306,13 +304,8 @@
     <string name="dialog_ok">OK</string>
     <string name="dialog_delete">Eliminar</string>
     <string name="dialog_add">A\u00f1adir</string>
-    <string name="exit_app_title">¿Salir de la aplicación?</string>
-    <string name="exit_app_message">¿Quieres cerrar AntCashManager?</string>
-    <string name="exit_app_confirm">Salir</string>
     <string name="common_confirm">Confirmar</string>
     <string name="common_cancel">Cancelar</string>
-    <string name="common_collapse">Contraer</string>
-    <string name="common_expand">Expandir</string>
     <string name="backup_success_title">Copia de Seguridad Completada</string>
     <string name="backup_success_message">Tus datos han sido exportados correctamente.</string>
     <string name="backup_error_title">Error en Copia de Seguridad</string>
@@ -497,8 +490,6 @@
     <string name="category_subscriptions">Suscripciones</string>
     <string name="category_personal_care">Cuidado personal</string>
     <string name="category_meal_vouchers">Vales de comida</string>
-    <string name="help_features_label">Características:</string>
-    <string name="common_help">Ayuda</string>
     <string name="help_home_title">Guía de Inicio</string>
     <string name="help_home_desc">Bienvenido a Inicio. Aquí puedes ver tu resumen financiero y las transacciones recientes.</string>
     <string name="help_home_feature_date_filters_title">Filtros de Rango de Fechas</string>
@@ -543,18 +534,12 @@
     <string name="functionality_prompt_message">¿Quieres ver rápidamente todo lo que la app puede hacer?</string>
     <string name="functionality_prompt_accept">Sí, mostrarme</string>
     <string name="functionality_prompt_dismiss">No, gracias</string>
-    <string name="common_skip">Omitir</string>
     <string name="home_balance_negative">📉 Negativo</string>
     <string name="home_balance_stats_transactions">%d transacciones</string>
     <string name="home_balance_stats_daily_avg">Med. %s/día</string>
     <string name="transactions_title">Transacciones</string>
     <string name="common_close">Cerrar</string>
-    <string name="common_click_here">Haz clic aquí</string>
     <string name="common_preview">Vista previa</string>
-    <string name="preview_app_text_title">Título de ejemplo</string>
-    <string name="preview_app_text_dark">Título oscuro</string>
-    <string name="preview_app_text_clickable">Texto clicable</string>
-    <string name="preview_app_text_all_caps">este texto está en mayúsculas</string>
     <string name="common_dashboard">Panel</string>
     <string name="common_home">Inicio</string>
     <string name="common_charts">Gráficos</string>
@@ -570,7 +555,6 @@
     <string name="categories_selection_hint">Toca una categoría para seleccionarla (avance automático en la aplicación real)</string>
     <string name="settings_third_party_author">por %s</string>
     <string name="error_opening_link">No se pudo abrir el enlace. Por favor, compruebe sus aplicaciones.</string>
-    <string name="settings_easter_egg_message">🐜 ¡Hola! ¡Gracias por usar AntCash!</string>
     <string name="settings_title">Settings</string>
     <string name="settings_project_by">Un proyecto hecho con amor por Formica Simone @MisterAnt92</string>
     <string name="chart_customize_order">Personalizar orden de tarjetas</string>
@@ -627,7 +611,6 @@
 
 
     <!-- App Description -->
-    <string name="app_description">Esta app nace de la necesidad de rastrear gastos familiares gratuitamente y comparar aumentos de precios.</string>
 
     <!-- Payment Type Settings -->
     <string name="settings_payment_type_section">Métodos de pago</string>
@@ -637,10 +620,6 @@
 
 
     <!-- Analytics Consent Dialog (GDPR) -->
-    <string name="consent_title">Ayúdanos a mejorar</string>
-    <string name="consent_body">Recopilamos estadísticas de uso anónimas (pantallas visitadas, errores) para mejorar la aplicación. No se envían datos financieros. Puedes cambiarlo en Configuración en cualquier momento.</string>
-    <string name="consent_accept">Aceptar</string>
-    <string name="consent_decline">Rechazar</string>
     <!-- Settings: Analytics consent toggle -->
     <string name="settings_analytics_consent_title">Compartir estadísticas de uso anónimas</string>
     <string name="settings_analytics_consent_desc">Solo pantallas visitadas y errores. No se envan datos financieros.</string>
@@ -648,7 +627,6 @@
     <!-- HelpDialog (Transactions) - missing aliases -->
     <string name="transactions_help_title">@string/help_transactions_title</string>
     <string name="transactions_help_desc">@string/help_transactions_desc</string>
-    <string name="transactions_details_empty">Selecciona una transacción para ver los detalles</string>
 
     <!-- Meal Vouchers Card -->
     <string name="home_meal_vouchers_title">Vales de Comida</string>
@@ -707,7 +685,6 @@
     <string name="nav_icon_sort_desc">Ordenar</string>
     <string name="nav_icon_toggle_navigation_desc">Alternar navegación</string>
     <string name="categories_color_option_desc">Opción de color %1$d</string>
-    <string name="date_range_start_desc">Editar fecha de inicio: %1$s</string>
 
     <!-- App functionality -->
     <string name="sidebar_app_functionality">Funciones de la app</string>

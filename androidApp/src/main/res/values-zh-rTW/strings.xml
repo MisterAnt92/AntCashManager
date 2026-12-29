@@ -42,8 +42,6 @@
     <!-- Transactions Filters -->
     <string name="transactions_search">搜尋</string>
     <string name="transactions_filter">篩選</string>
-    <string name="transactions_search_label">搜尋交易</string>
-    <string name="transactions_search_placeholder">名稱或金額…</string>
     <string name="transactions_advanced_filters">進階篩選</string>
     <string name="transactions_filter_type">交易類型</string>
     <string name="transactions_filter_payment">支付類型</string>
@@ -310,15 +308,10 @@
     <string name="dialog_ok">確定</string>
     <string name="dialog_delete">刪除</string>
     <string name="dialog_add">新增</string>
-    <string name="exit_app_title">退出應用程式？</string>
-    <string name="exit_app_message">您要關閉 AntCashManager 嗎？</string>
-    <string name="exit_app_confirm">退出</string>
 
     <!-- Common Actions -->
     <string name="common_confirm">確認</string>
     <string name="common_cancel">取消</string>
-    <string name="common_collapse">折疊</string>
-    <string name="common_expand">展開</string>
 
     <!-- Backup/Restore -->
     <string name="backup_success_title">備份完成</string>
@@ -486,7 +479,6 @@
     <!-- Feedback Error Messages -->
     <string name="no_email_app_installed">未安裝電子郵件應用程式</string>
     <string name="error_opening_link">無法開啟連結。請檢查您的應用程式。</string>
-    <string name="settings_easter_egg_message">🐜 你好！感謝使用 AntCash！</string>
 
     <!-- Transaction Display Section -->
     <string name="settings_display_charts">圖表</string>
@@ -516,7 +508,6 @@
     <string name="functionality_prompt_message">想快速看看應用程式能做什麼嗎？</string>
     <string name="functionality_prompt_accept">好的，給我看看</string>
     <string name="functionality_prompt_dismiss">不用了，謝謝</string>
-    <string name="common_skip">跳過</string>
 
     <string name="settings_about">Information</string>
 
@@ -558,8 +549,6 @@
     <string name="receipt_scan_retry">重新掃描</string>
     <string name="receipt_scan_nav_label">掃描收據</string>
     <string name="receipt_scan_select_payment_type">選擇支付類型</string>
-    <string name="help_features_label">功能：</string>
-    <string name="common_help">幫助</string>
 
     <!-- Home Help Dialog -->
     <string name="help_home_title">首頁指南</string>
@@ -609,11 +598,6 @@
     <string name="help_categories_feature_delete_title">刪除分類</string>
     <string name="help_categories_feature_delete_desc">當不再需要自訂分類時將其刪除。</string>
     <string name="common_close">關閉</string>
-    <string name="common_click_here">點擊這裡</string>
-    <string name="preview_app_text_title">範例標題</string>
-    <string name="preview_app_text_dark">深色標題</string>
-    <string name="preview_app_text_clickable">可點擊文字</string>
-    <string name="preview_app_text_all_caps">此文字全為大寫</string>
     <string name="home_balance_negative">📉 負數</string>
     <string name="home_balance_stats_transactions">%d 筆</string>
     <string name="home_balance_stats_daily_avg">均 %s/天</string>
@@ -676,14 +660,9 @@
     <string name="error_generic">An error occurred</string>
 
     <!-- App Description -->
-    <string name="app_description">這個應用的誕生源於無需訂閱的情況下追蹤家庭支出的需要，並能夠查看支出並比較價格上漲。</string>
 
 
     <!-- Analytics Consent Dialog (GDPR) -->
-    <string name="consent_title">幫助我們改善應用程式</string>
-    <string name="consent_body">我們收集匿名使用統計資料（造訪的畫面、錯誤）以改善應用程式。不會傳送任何財務資料。您可以隨時在設定中更改此選項。</string>
-    <string name="consent_accept">接受</string>
-    <string name="consent_decline">拒絕</string>
     <!-- Settings: Analytics consent toggle -->
     <string name="settings_analytics_consent_title">共享匿名使用統計資料</string>
     <string name="settings_analytics_consent_desc">僅造訪的畫面和錯誤。不會傳送任何財務資料。</string>
@@ -697,7 +676,6 @@
     <string name="transactions_help_search_desc">@string/help_transactions_feature_search_desc</string>
     <string name="transactions_help_display_title">@string/settings_transaction_display</string>
     <string name="transactions_help_display_desc">@string/settings_transaction_display_desc</string>
-    <string name="transactions_details_empty">選擇一筆交易以查看詳情</string>
 
     <!-- Meal Vouchers Card -->
     <string name="home_meal_vouchers_title">餐券</string>
@@ -765,7 +743,6 @@
     <string name="nav_icon_sort_desc">排序</string>
     <string name="nav_icon_toggle_navigation_desc">切換導覽</string>
     <string name="categories_color_option_desc">顏色選項 %1$d</string>
-    <string name="date_range_start_desc">編輯開始日期：%1$s</string>
 
     <!-- App functionality -->
     <string name="sidebar_app_functionality">應用程式功能</string>

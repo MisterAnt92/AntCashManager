@@ -77,15 +77,16 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.antcashmanager.android.R
-import com.antcashmanager.android.ui.components.common.AppIcon
-import com.antcashmanager.android.ui.components.layout.HorizontalSpacer
-import com.antcashmanager.android.ui.components.layout.SpacingSize
-import com.antcashmanager.android.ui.components.layout.VerticalSpacer
-import com.antcashmanager.android.ui.components.profile.ProfileAvatar
-import com.antcashmanager.android.ui.components.text.AppText
+import com.antcashmanager.compose.foundation.AppIcon
+import com.antcashmanager.compose.foundation.HorizontalSpacer
+import com.antcashmanager.compose.foundation.SpacingSize
+import com.antcashmanager.compose.foundation.VerticalSpacer
+import com.antcashmanager.android.util.rememberProfilePhotoBitmap
+import com.antcashmanager.compose.display.ProfileAvatar
+import com.antcashmanager.compose.foundation.AppText
 import com.antcashmanager.android.ui.screen.settings.profiles.ProfilesEvent
 import com.antcashmanager.android.ui.screen.settings.profiles.ProfilesState
-import com.antcashmanager.android.ui.theme.AntCashManagerTheme
+import com.antcashmanager.compose.theme.AntCashManagerTheme
 import com.antcashmanager.domain.model.Profile
 
 internal val PROFILE_COLORS = listOf(
@@ -300,7 +301,13 @@ internal fun ActiveProfileHeader(
                 .padding(horizontal = 20.dp, vertical = 16.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            ProfileAvatar(profile = profile, isActive = true, size = 56.dp)
+            ProfileAvatar(
+                photoBitmap = rememberProfilePhotoBitmap(profile.photoPath),
+                avatarEmoji = profile.avatarEmoji,
+                colorArgb = profile.colorArgb,
+                isActive = true,
+                size = 56.dp,
+            )
             HorizontalSpacer(SpacingSize.MD)
             Column(modifier = Modifier.weight(1f)) {
                 AppText(
@@ -366,7 +373,13 @@ internal fun ProfileItem(
                 .padding(horizontal = 16.dp, vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            ProfileAvatar(profile = profile, isActive = isActive, size = 48.dp)
+            ProfileAvatar(
+                photoBitmap = rememberProfilePhotoBitmap(profile.photoPath),
+                avatarEmoji = profile.avatarEmoji,
+                colorArgb = profile.colorArgb,
+                isActive = isActive,
+                size = 48.dp,
+            )
             HorizontalSpacer(SpacingSize.MD)
             Column(modifier = Modifier.weight(1f)) {
                 AppText(

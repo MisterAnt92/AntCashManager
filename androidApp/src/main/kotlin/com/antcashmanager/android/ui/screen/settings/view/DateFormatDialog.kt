@@ -11,11 +11,11 @@ import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import com.antcashmanager.android.R
-import com.antcashmanager.android.ui.components.common.AppIcon
-import com.antcashmanager.android.ui.components.common.AppListItem
-import com.antcashmanager.android.ui.components.common.AppRadioButton
-import com.antcashmanager.android.ui.components.text.AppText
-import com.antcashmanager.android.ui.theme.AntCashManagerTheme
+import com.antcashmanager.compose.foundation.AppIcon
+import com.antcashmanager.compose.foundation.AppListItem
+import com.antcashmanager.compose.foundation.AppRadioButton
+import com.antcashmanager.compose.foundation.AppText
+import com.antcashmanager.compose.theme.AntCashManagerTheme
 import com.antcashmanager.domain.model.DateFormatType
 import java.text.SimpleDateFormat
 import java.util.Date

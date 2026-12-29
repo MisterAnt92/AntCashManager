@@ -26,21 +26,29 @@ import com.antcashmanager.android.R
 import com.antcashmanager.android.navigation.LocalScreenHeaderConfigCallback
 import com.antcashmanager.android.navigation.ScreenHeaderConfig
 import com.antcashmanager.android.ui.base.LocalMultiPaneCoordinator
-import com.antcashmanager.android.ui.components.animation.AntEasterEggAnimation
-import com.antcashmanager.android.ui.components.layout.FoldableAwareLayout
-import com.antcashmanager.android.ui.components.layout.LocalDisplayFeatures
-import com.antcashmanager.android.ui.components.layout.rememberAdaptiveLayoutInfo
-import com.antcashmanager.android.ui.components.state.AntErrorState
-import com.antcashmanager.android.ui.components.text.AppText
-import com.antcashmanager.android.ui.components.transaction.TransactionDetailsPane
+import com.antcashmanager.compose.motion.AntEasterEggAnimation
+import com.antcashmanager.compose.layout.FoldableAwareLayout
+import com.antcashmanager.compose.layout.LocalDisplayFeatures
+import com.antcashmanager.compose.layout.rememberAdaptiveLayoutInfo
+import com.antcashmanager.compose.feedback.AntErrorState
+import com.antcashmanager.compose.foundation.AppText
+import com.antcashmanager.compose.display.TransactionDetailsPane
 import com.antcashmanager.android.navigation.navigateToAddTransaction
+import com.antcashmanager.android.ui.mapper.labelRes
+import com.antcashmanager.android.util.formatAmount
+import com.antcashmanager.android.util.isProtectedSalaryTransaction
+import com.antcashmanager.android.util.isValidNote
+import com.antcashmanager.android.util.maskDigits
+import com.antcashmanager.android.util.translateCategory
+import com.antcashmanager.compose.locals.LocalAmountsMasked
+import com.antcashmanager.compose.locals.LocalCurrencyFormat
 import com.antcashmanager.android.ui.screen.home.event.HomeEvent
 import com.antcashmanager.android.ui.screen.home.transactionDetail.TransactionDetailsRoute
 
 import com.antcashmanager.android.ui.screen.home.view.HomeListPane
 import com.antcashmanager.android.ui.screen.home.view.HomeSkeletonLoader
 import com.antcashmanager.android.ui.screen.home.view.HomeTopCardsOrderDialog
-import com.antcashmanager.android.ui.theme.AntCashManagerTheme
+import com.antcashmanager.compose.theme.AntCashManagerTheme
 import org.koin.androidx.compose.koinViewModel
 
 // ══════════════════════════════════════════════════════════════════════════════
@@ -208,7 +216,25 @@ internal fun HomeContent(
                 },
                 bottomContent = { _, _ ->
                     if (!state.isLoading && multiPaneCoordinator?.showDetailsPane?.value == true) {
-                        TransactionDetailsPane(transaction = state.selectedTransaction)
+                        val selected = state.selectedTransaction
+                        TransactionDetailsPane(
+                            title = selected?.title,
+                            categoryAndTypeLabel =
+                                selected?.let {
+                                    "${translateCategory(it.category)} • ${stringResource(it.type.labelRes())}"
+                                } ?: "",
+                            formattedAmount =
+                                selected?.let {
+                                    val amountText = formatAmount(it.amount, LocalCurrencyFormat.current)
+                                    if (LocalAmountsMasked.current && isProtectedSalaryTransaction(it)) {
+                                        maskDigits(amountText)
+                                    } else {
+                                        amountText
+                                    }
+                                } ?: "",
+                            notes = selected?.notes.orEmpty(),
+                            isNoteValid = selected?.notes.isValidNote(),
+                        )
                     }
                 },
             )

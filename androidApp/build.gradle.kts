@@ -177,6 +177,7 @@ configurations.matching { it.name.startsWith("full") && it.name.endsWith("UnitTe
 
 dependencies {
     implementation(project(":shared"))
+    implementation(project(":composeModule"))
     implementation(libs.androidx.core.splashscreen)
     implementation(platform(libs.firebase.bom))
     implementation(libs.androidx.core.ktx)

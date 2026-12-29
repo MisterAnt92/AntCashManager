@@ -1,6 +1,8 @@
 package com.antcashmanager.android.ui.theme
 
 import androidx.compose.ui.graphics.Color
+import com.antcashmanager.compose.theme.AnnaAccentScales
+import com.antcashmanager.compose.theme.DefaultAccentScales
 import com.antcashmanager.domain.model.AppTheme
 
 /** Tono M3 usato per le anteprime del selettore: chiaro 40, scuro 80. */

@@ -44,8 +44,6 @@
     <!-- Transactions Filters -->
     <string name="transactions_search">Пошук</string>
     <string name="transactions_filter">Фільтри</string>
-    <string name="transactions_search_label">Пошук транзакцій</string>
-    <string name="transactions_search_placeholder">Назва або сума…</string>
     <string name="transactions_advanced_filters">Розширені фільтри</string>
     <string name="transactions_filter_type">Тип транзакції</string>
     <string name="transactions_filter_payment">Тип платежу</string>
@@ -315,15 +313,10 @@
     <string name="dialog_ok">OK</string>
     <string name="dialog_delete">Видалити</string>
     <string name="dialog_add">Додати</string>
-    <string name="exit_app_title">Вийти з додатка?</string>
-    <string name="exit_app_message">Бажаєте закрити AntCashManager?</string>
-    <string name="exit_app_confirm">Вийти</string>
 
     <!-- Common Actions -->
     <string name="common_confirm">Підтвердити</string>
     <string name="common_cancel">Скасувати</string>
-    <string name="common_collapse">Згорнути</string>
-    <string name="common_expand">Розгорнути</string>
 
     <!-- Backup/Restore -->
     <string name="backup_success_title">Копіювання завершено</string>
@@ -492,7 +485,6 @@
     <!-- Feedback Error Messages -->
     <string name="no_email_app_installed">Поштовий додаток не встановлено</string>
     <string name="error_opening_link">Не вдалося відкрити посилання. Перевірте свої додатки.</string>
-    <string name="settings_easter_egg_message">🐜 Привіт! Дякуємо за використання AntCash!</string>
 
     <!-- Transaction Display Section -->
     <string name="settings_display_charts">Графіки</string>
@@ -522,7 +514,6 @@
     <string name="functionality_prompt_message">Хочете швидко переглянути, що вміє застосунок?</string>
     <string name="functionality_prompt_accept">Так, покажіть</string>
     <string name="functionality_prompt_dismiss">Ні, дякую</string>
-    <string name="common_skip">Пропустити</string>
 
     <string name="settings_about">Information</string>
 
@@ -564,8 +555,6 @@
     <string name="receipt_scan_retry">Сканувати знову</string>
     <string name="receipt_scan_nav_label">Сканувати чек</string>
     <string name="receipt_scan_select_payment_type">Виберіть тип платежу</string>
-    <string name="help_features_label">Можливості:</string>
-    <string name="common_help">Допомога</string>
 
     <!-- Home Help Dialog -->
     <string name="help_home_title">Посібник по головній</string>
@@ -615,11 +604,6 @@
     <string name="help_categories_feature_delete_title">Видалення</string>
     <string name="help_categories_feature_delete_desc">Видаляйте категорії, якщо вони більше не потрібні.</string>
     <string name="common_close">Закрити</string>
-    <string name="common_click_here">Натисніть сюди</string>
-    <string name="preview_app_text_title">Приклад заголовка</string>
-    <string name="preview_app_text_dark">Темний заголовок</string>
-    <string name="preview_app_text_clickable">Текст, на який можна натиснути</string>
-    <string name="preview_app_text_all_caps">цей текст написаний великими літерами</string>
     <string name="home_balance_negative">📉 Негативно</string>
     <string name="home_balance_stats_transactions">%d операцій</string>
     <string name="home_balance_stats_daily_avg">Сер. %s/день</string>
@@ -683,7 +667,6 @@
 
 
     <!-- App Description -->
-    <string name="app_description">Ця програма виникла з необхідності відстежувати сімейні видатки без підписок та можливості переглядати видатки і порівнювати підвищення цін.</string>
 
     <!-- Payment Type Settings -->
     <string name="settings_payment_type_section">Способи оплати</string>
@@ -693,10 +676,6 @@
 
 
     <!-- Analytics Consent Dialog (GDPR) -->
-    <string name="consent_title">Допоможіть нам покращити застосунок</string>
-    <string name="consent_body">Ми збираємо анонімну статистику використання (відвідані екрани, помилки) для покращення застосунку. Фінансові дані ніколи не надсилаються. Ви можете змінити це в Налаштуваннях будь-коли.</string>
-    <string name="consent_accept">Прийняти</string>
-    <string name="consent_decline">Відхилити</string>
     <!-- Settings: Analytics consent toggle -->
     <string name="settings_analytics_consent_title">Ділитися анонімною статистикою використання</string>
     <string name="settings_analytics_consent_desc">Лише відвідані екрани та помилки. Фінансові дані ніколи не надсилаються.</string>
@@ -710,7 +689,6 @@
     <string name="transactions_help_search_desc">@string/help_transactions_feature_search_desc</string>
     <string name="transactions_help_display_title">@string/settings_transaction_display</string>
     <string name="transactions_help_display_desc">@string/settings_transaction_display_desc</string>
-    <string name="transactions_details_empty">Виберіть транзакцію, щоб переглянути деталі</string>
 
     <!-- Meal Vouchers Card -->
     <string name="home_meal_vouchers_title">Талони на харчування</string>
@@ -769,7 +747,6 @@
     <string name="nav_icon_sort_desc">Сортування</string>
     <string name="nav_icon_toggle_navigation_desc">Перемкнути навігацію</string>
     <string name="categories_color_option_desc">Варіант кольору %1$d</string>
-    <string name="date_range_start_desc">Змінити дату початку: %1$s</string>
 
     <!-- App functionality -->
     <string name="sidebar_app_functionality">Функції застосунку</string>

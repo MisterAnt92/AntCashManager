@@ -2,7 +2,7 @@ package com.antcashmanager.android.ui.screen.settings.dataManagement
 
 import androidx.compose.ui.tooling.preview.Preview
 import android.content.res.Configuration
-import com.antcashmanager.android.ui.theme.AntCashManagerTheme
+import com.antcashmanager.compose.theme.AntCashManagerTheme
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.IntentSenderRequest
 import androidx.activity.result.contract.ActivityResultContracts

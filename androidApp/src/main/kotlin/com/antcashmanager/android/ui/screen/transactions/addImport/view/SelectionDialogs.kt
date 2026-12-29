@@ -25,9 +25,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.antcashmanager.android.R
-import com.antcashmanager.android.ui.components.card.AppCategoryCard
-import com.antcashmanager.android.ui.components.text.AppText
-import com.antcashmanager.android.ui.theme.AntCashManagerTheme
+import com.antcashmanager.android.ui.screen.categories.view.categoryIconMap
+import com.antcashmanager.compose.surfaces.AppCategoryCard
+import com.antcashmanager.compose.foundation.AppText
+import com.antcashmanager.compose.theme.AntCashManagerTheme
 import com.antcashmanager.domain.model.Category
 import com.antcashmanager.domain.model.PaymentType
 import com.antcashmanager.domain.model.TransactionType
@@ -64,7 +65,9 @@ internal fun CategorySelectionDialog(
                         }
 
                     AppCategoryCard(
-                        category = category,
+                        name = category.name,
+                        icon = categoryIconMap[category.icon],
+                        colorValue = category.color,
                         isSelected = selectedCategory?.id == category.id,
                         onClick = { onSelectCategory(category) },
                         subtitle = typeLabel,

@@ -6,14 +6,15 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import com.antcashmanager.android.R
-import com.antcashmanager.android.ui.components.filter.DateRangeFilter
-import com.antcashmanager.android.ui.components.filter.SearchComponent
-import com.antcashmanager.android.ui.components.layout.SpacingSize
-import com.antcashmanager.android.ui.components.layout.VerticalSpacer
-import com.antcashmanager.android.ui.components.text.AppText
+import com.antcashmanager.compose.inputs.DateRangeFilter
+import com.antcashmanager.compose.inputs.SearchComponent
+import com.antcashmanager.compose.foundation.SpacingSize
+import com.antcashmanager.compose.foundation.VerticalSpacer
+import com.antcashmanager.compose.foundation.AppText
+import com.antcashmanager.android.ui.screen.common.getRangeDisplayText
 import com.antcashmanager.android.ui.screen.transactions.TransactionsState
 import com.antcashmanager.android.ui.screen.transactions.event.TransactionsEvent
-import com.antcashmanager.android.ui.theme.AntCashManagerTheme
+import com.antcashmanager.compose.theme.AntCashManagerTheme
 
 /**
  * Renders transaction list headers including search, filters, and date range filter.
@@ -104,6 +105,12 @@ fun TransactionListHeaders(
     DateRangeFilter(
         selectedPresetIndex = state.selectedPresetIndex,
         presets = TransactionsState.PRESETS,
+        displayText =
+            getRangeDisplayText(
+                selectedPresetIndex = state.selectedPresetIndex,
+                dateRangeFrom = state.dateRangeFrom,
+                dateRangeTo = state.dateRangeTo,
+            ),
         dateRangeFrom = state.dateRangeFrom,
         dateRangeTo = state.dateRangeTo,
         expanded = dateFilterExpanded,
