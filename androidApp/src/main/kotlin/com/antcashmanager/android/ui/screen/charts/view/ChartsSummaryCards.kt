@@ -5,6 +5,8 @@ import android.content.Intent
 import android.content.res.Configuration
 import androidx.compose.ui.tooling.preview.Preview
 import com.antcashmanager.compose.theme.AntCashManagerTheme
+import com.antcashmanager.compose.theme.ExpenseRed
+import com.antcashmanager.compose.theme.IncomeGreen
 import com.antcashmanager.architecture.ErrorState
 import androidx.activity.compose.BackHandler
 import androidx.annotation.StringRes
@@ -747,7 +749,7 @@ internal fun SummaryCard(
                             .padding(top = 4.dp)
                             .size(6.dp)
                             .background(
-                                if (state.amount >= 0) Color(0xFF4CAF50) else Color(0xFFF44336),
+                                if (state.amount >= 0) IncomeGreen else ExpenseRed,
                                 CircleShape,
                             ),
                 )
@@ -756,5 +758,352 @@ internal fun SummaryCard(
                 VerticalSpacer(SpacingSize.SM)
             }
         }
+    }
+}
+
+private val previewDateFormat = SimpleDateFormat("dd/MM/yyyy", Locale.getDefault())
+private val previewFmt = CurrencyFormat.DEFAULT
+private val previewChartData =
+    ChartData(
+        totalIncome = 2500.0,
+        totalExpense = 1800.0,
+        expenseByCategory = mapOf("Food" to 600.0, "Transport" to 200.0, "Rent" to 1000.0),
+    )
+private val previewMonthlyData =
+    listOf(
+        MonthlyAmount("Gen", income = 2500.0, expense = 1800.0),
+        MonthlyAmount("Feb", income = 2600.0, expense = 1700.0),
+        MonthlyAmount("Mar", income = 2400.0, expense = 1900.0),
+    )
+private val previewYearlyData =
+    listOf(
+        YearlyAmount(2024, "2024", income = 30000.0, expense = 22000.0),
+        YearlyAmount(2025, "2025", income = 31000.0, expense = 21500.0),
+    )
+
+@Preview(showBackground = true, name = "PeriodFilterCard - Light")
+@Composable
+private fun PeriodFilterCardLightPreview() {
+    AntCashManagerTheme(dynamicColor = false) {
+        PeriodFilterCard(
+            chartCardContainerColor = MaterialTheme.colorScheme.surfaceVariant,
+            selectedPreset = 1,
+            dateRange = DateRange(0L, System.currentTimeMillis()),
+            dateFormat = previewDateFormat,
+            onPresetSelected = {},
+            onShowFromPicker = {},
+            onShowToPicker = {},
+        )
+    }
+}
+
+@Preview(showBackground = true, name = "PeriodFilterCard - Dark", uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Composable
+private fun PeriodFilterCardDarkPreview() {
+    AntCashManagerTheme(darkTheme = true, dynamicColor = false) {
+        PeriodFilterCard(
+            chartCardContainerColor = MaterialTheme.colorScheme.surfaceVariant,
+            selectedPreset = 1,
+            dateRange = DateRange(0L, System.currentTimeMillis()),
+            dateFormat = previewDateFormat,
+            onPresetSelected = {},
+            onShowFromPicker = {},
+            onShowToPicker = {},
+        )
+    }
+}
+
+@Preview(showBackground = true, name = "PeriodFilterCard - 2x", fontScale = 2.0f)
+@Composable
+private fun PeriodFilterCardLargeTextPreview() {
+    AntCashManagerTheme(dynamicColor = false) {
+        PeriodFilterCard(
+            chartCardContainerColor = MaterialTheme.colorScheme.surfaceVariant,
+            selectedPreset = 1,
+            dateRange = DateRange(0L, System.currentTimeMillis()),
+            dateFormat = previewDateFormat,
+            onPresetSelected = {},
+            onShowFromPicker = {},
+            onShowToPicker = {},
+        )
+    }
+}
+
+@Preview(showBackground = true, name = "ChartsSummaryRow - Light")
+@Composable
+private fun ChartsSummaryRowLightPreview() {
+    AntCashManagerTheme(dynamicColor = false) {
+        ChartsSummaryRow(chartData = previewChartData, fmt = previewFmt)
+    }
+}
+
+@Preview(showBackground = true, name = "ChartsSummaryRow - Dark", uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Composable
+private fun ChartsSummaryRowDarkPreview() {
+    AntCashManagerTheme(darkTheme = true, dynamicColor = false) {
+        ChartsSummaryRow(chartData = previewChartData, fmt = previewFmt)
+    }
+}
+
+@Preview(showBackground = true, name = "ChartsSummaryRow - 2x", fontScale = 2.0f)
+@Composable
+private fun ChartsSummaryRowLargeTextPreview() {
+    AntCashManagerTheme(dynamicColor = false) {
+        ChartsSummaryRow(chartData = previewChartData, fmt = previewFmt)
+    }
+}
+
+@Preview(showBackground = true, name = "CategoryPieChartCard - Light")
+@Composable
+private fun CategoryPieChartCardLightPreview() {
+    AntCashManagerTheme(dynamicColor = false) {
+        CategoryPieChartCard(
+            title = "Spese per categoria",
+            data = mapOf("Food" to 600.0, "Transport" to 200.0, "Rent" to 1000.0),
+            translateKeys = false,
+            shareSubjectRes = R.string.share_monthly_subject,
+            chartHeight = 220.dp,
+            zoomEnabled = false,
+            chartCardContainerColor = MaterialTheme.colorScheme.surfaceVariant,
+            fmt = previewFmt,
+            shareLabel = "Condividi",
+            context = LocalContext.current,
+            onShared = {},
+        )
+    }
+}
+
+@Preview(showBackground = true, name = "CategoryPieChartCard - Dark", uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Composable
+private fun CategoryPieChartCardDarkPreview() {
+    AntCashManagerTheme(darkTheme = true, dynamicColor = false) {
+        CategoryPieChartCard(
+            title = "Spese per categoria",
+            data = mapOf("Food" to 600.0, "Transport" to 200.0, "Rent" to 1000.0),
+            translateKeys = false,
+            shareSubjectRes = R.string.share_monthly_subject,
+            chartHeight = 220.dp,
+            zoomEnabled = false,
+            chartCardContainerColor = MaterialTheme.colorScheme.surfaceVariant,
+            fmt = previewFmt,
+            shareLabel = "Condividi",
+            context = LocalContext.current,
+            onShared = {},
+        )
+    }
+}
+
+@Preview(showBackground = true, name = "CategoryPieChartCard - 2x", fontScale = 2.0f)
+@Composable
+private fun CategoryPieChartCardLargeTextPreview() {
+    AntCashManagerTheme(dynamicColor = false) {
+        CategoryPieChartCard(
+            title = "Spese per categoria",
+            data = mapOf("Food" to 600.0, "Transport" to 200.0, "Rent" to 1000.0),
+            translateKeys = false,
+            shareSubjectRes = R.string.share_monthly_subject,
+            chartHeight = 220.dp,
+            zoomEnabled = false,
+            chartCardContainerColor = MaterialTheme.colorScheme.surfaceVariant,
+            fmt = previewFmt,
+            shareLabel = "Condividi",
+            context = LocalContext.current,
+            onShared = {},
+        )
+    }
+}
+
+@Preview(showBackground = true, name = "TopCategoriesCard - Light")
+@Composable
+private fun TopCategoriesCardLightPreview() {
+    AntCashManagerTheme(dynamicColor = false) {
+        TopCategoriesCard(
+            title = "Top categorie",
+            entries = listOf("Rent" to 1000.0, "Food" to 600.0, "Transport" to 200.0),
+            fmt = previewFmt,
+            chartCardContainerColor = MaterialTheme.colorScheme.surfaceVariant,
+        )
+    }
+}
+
+@Preview(showBackground = true, name = "TopCategoriesCard - Dark", uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Composable
+private fun TopCategoriesCardDarkPreview() {
+    AntCashManagerTheme(darkTheme = true, dynamicColor = false) {
+        TopCategoriesCard(
+            title = "Top categorie",
+            entries = listOf("Rent" to 1000.0, "Food" to 600.0, "Transport" to 200.0),
+            fmt = previewFmt,
+            chartCardContainerColor = MaterialTheme.colorScheme.surfaceVariant,
+        )
+    }
+}
+
+@Preview(showBackground = true, name = "TopCategoriesCard - 2x", fontScale = 2.0f)
+@Composable
+private fun TopCategoriesCardLargeTextPreview() {
+    AntCashManagerTheme(dynamicColor = false) {
+        TopCategoriesCard(
+            title = "Top categorie",
+            entries = listOf("Rent" to 1000.0, "Food" to 600.0, "Transport" to 200.0),
+            fmt = previewFmt,
+            chartCardContainerColor = MaterialTheme.colorScheme.surfaceVariant,
+        )
+    }
+}
+
+@Preview(showBackground = true, name = "MonthlyBarChartCard - Light")
+@Composable
+private fun MonthlyBarChartCardLightPreview() {
+    AntCashManagerTheme(dynamicColor = false) {
+        MonthlyBarChartCard(
+            data = previewMonthlyData,
+            chartHeight = 220.dp,
+            zoomEnabled = false,
+            chartCardContainerColor = MaterialTheme.colorScheme.surfaceVariant,
+            fmt = previewFmt,
+            shareLabel = "Condividi",
+            context = LocalContext.current,
+            onShared = {},
+        )
+    }
+}
+
+@Preview(showBackground = true, name = "MonthlyBarChartCard - Dark", uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Composable
+private fun MonthlyBarChartCardDarkPreview() {
+    AntCashManagerTheme(darkTheme = true, dynamicColor = false) {
+        MonthlyBarChartCard(
+            data = previewMonthlyData,
+            chartHeight = 220.dp,
+            zoomEnabled = false,
+            chartCardContainerColor = MaterialTheme.colorScheme.surfaceVariant,
+            fmt = previewFmt,
+            shareLabel = "Condividi",
+            context = LocalContext.current,
+            onShared = {},
+        )
+    }
+}
+
+@Preview(showBackground = true, name = "MonthlyBarChartCard - 2x", fontScale = 2.0f)
+@Composable
+private fun MonthlyBarChartCardLargeTextPreview() {
+    AntCashManagerTheme(dynamicColor = false) {
+        MonthlyBarChartCard(
+            data = previewMonthlyData,
+            chartHeight = 220.dp,
+            zoomEnabled = false,
+            chartCardContainerColor = MaterialTheme.colorScheme.surfaceVariant,
+            fmt = previewFmt,
+            shareLabel = "Condividi",
+            context = LocalContext.current,
+            onShared = {},
+        )
+    }
+}
+
+@Preview(showBackground = true, name = "YearlyBarChartCard - Light")
+@Composable
+private fun YearlyBarChartCardLightPreview() {
+    AntCashManagerTheme(dynamicColor = false) {
+        YearlyBarChartCard(
+            data = previewYearlyData,
+            chartHeight = 220.dp,
+            zoomEnabled = false,
+            chartCardContainerColor = MaterialTheme.colorScheme.surfaceVariant,
+            fmt = previewFmt,
+            shareLabel = "Condividi",
+            context = LocalContext.current,
+            onShared = {},
+        )
+    }
+}
+
+@Preview(showBackground = true, name = "YearlyBarChartCard - Dark", uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Composable
+private fun YearlyBarChartCardDarkPreview() {
+    AntCashManagerTheme(darkTheme = true, dynamicColor = false) {
+        YearlyBarChartCard(
+            data = previewYearlyData,
+            chartHeight = 220.dp,
+            zoomEnabled = false,
+            chartCardContainerColor = MaterialTheme.colorScheme.surfaceVariant,
+            fmt = previewFmt,
+            shareLabel = "Condividi",
+            context = LocalContext.current,
+            onShared = {},
+        )
+    }
+}
+
+@Preview(showBackground = true, name = "YearlyBarChartCard - 2x", fontScale = 2.0f)
+@Composable
+private fun YearlyBarChartCardLargeTextPreview() {
+    AntCashManagerTheme(dynamicColor = false) {
+        YearlyBarChartCard(
+            data = previewYearlyData,
+            chartHeight = 220.dp,
+            zoomEnabled = false,
+            chartCardContainerColor = MaterialTheme.colorScheme.surfaceVariant,
+            fmt = previewFmt,
+            shareLabel = "Condividi",
+            context = LocalContext.current,
+            onShared = {},
+        )
+    }
+}
+
+@Preview(showBackground = true, name = "SummaryCard - Light")
+@Composable
+private fun SummaryCardLightPreview() {
+    AntCashManagerTheme(dynamicColor = false) {
+        SummaryCard(
+            state =
+                SummaryCardState(
+                    label = "Saldo",
+                    amount = 700.0,
+                    containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                    contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                    fmt = previewFmt,
+                    isBalance = true,
+                ),
+        )
+    }
+}
+
+@Preview(showBackground = true, name = "SummaryCard - Dark", uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Composable
+private fun SummaryCardDarkPreview() {
+    AntCashManagerTheme(darkTheme = true, dynamicColor = false) {
+        SummaryCard(
+            state =
+                SummaryCardState(
+                    label = "Saldo",
+                    amount = 700.0,
+                    containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                    contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                    fmt = previewFmt,
+                    isBalance = true,
+                ),
+        )
+    }
+}
+
+@Preview(showBackground = true, name = "SummaryCard - 2x", fontScale = 2.0f)
+@Composable
+private fun SummaryCardLargeTextPreview() {
+    AntCashManagerTheme(dynamicColor = false) {
+        SummaryCard(
+            state =
+                SummaryCardState(
+                    label = "Saldo",
+                    amount = 700.0,
+                    containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                    contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                    fmt = previewFmt,
+                    isBalance = true,
+                ),
+        )
     }
 }

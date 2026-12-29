@@ -627,3 +627,39 @@ internal fun ChartsContent(
         ) { DatePicker(state = state) }
     }
 }
+
+@Preview(showBackground = true, name = "ChartsContent - Light")
+@Composable
+private fun ChartsContentLightPreview() {
+    AntCashManagerTheme(dynamicColor = false) {
+        ChartsContent(
+            chartData = ChartData(),
+            dateRange = DateRange(0L, 0L),
+            chartsCardOrderRaw = ChartsConstant.DEFAULT_CHARTS_CARDS_ORDER,
+        )
+    }
+}
+
+@Preview(showBackground = true, name = "ChartsContent - Dark", uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Composable
+private fun ChartsContentDarkPreview() {
+    AntCashManagerTheme(darkTheme = true, dynamicColor = false) {
+        ChartsContent(
+            chartData = ChartData(),
+            dateRange = DateRange(0L, 0L),
+            chartsCardOrderRaw = ChartsConstant.DEFAULT_CHARTS_CARDS_ORDER,
+        )
+    }
+}
+
+@Preview(showBackground = true, name = "ChartsContent - 2x", fontScale = 2.0f)
+@Composable
+private fun ChartsContentLargeTextPreview() {
+    AntCashManagerTheme(dynamicColor = false) {
+        ChartsContent(
+            chartData = ChartData(),
+            dateRange = DateRange(0L, 0L),
+            chartsCardOrderRaw = ChartsConstant.DEFAULT_CHARTS_CARDS_ORDER,
+        )
+    }
+}

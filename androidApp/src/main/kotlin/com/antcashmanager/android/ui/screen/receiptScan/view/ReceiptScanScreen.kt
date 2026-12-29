@@ -140,6 +140,30 @@ internal fun ReceiptScanScreen(
     )
 }
 
+@Preview(showBackground = true, name = "ReceiptScanScreen - Light")
+@Composable
+private fun ReceiptScanScreenLightPreview() {
+    AntCashManagerTheme(dynamicColor = false) {
+        ReceiptScanScreen(state = ReceiptScanState(), onEvent = {})
+    }
+}
+
+@Preview(showBackground = true, name = "ReceiptScanScreen - Dark", uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Composable
+private fun ReceiptScanScreenDarkPreview() {
+    AntCashManagerTheme(darkTheme = true, dynamicColor = false) {
+        ReceiptScanScreen(state = ReceiptScanState(), onEvent = {})
+    }
+}
+
+@Preview(showBackground = true, name = "ReceiptScanScreen - 2x", fontScale = 2.0f)
+@Composable
+private fun ReceiptScanScreenLargeTextPreview() {
+    AntCashManagerTheme(dynamicColor = false) {
+        ReceiptScanScreen(state = ReceiptScanState(), onEvent = {})
+    }
+}
+
 // ══════════════════════════════════════════════════════════════════════════════
 // CONTENT COMPOSABLE
 // ══════════════════════════════════════════════════════════════════════════════

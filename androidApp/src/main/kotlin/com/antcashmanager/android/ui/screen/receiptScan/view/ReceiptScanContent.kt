@@ -535,3 +535,219 @@ internal fun ReceiptAmountCard(
 // ══════════════════════════════════════════════════════════════════════════════
 // PREVIEW
 // ══════════════════════════════════════════════════════════════════════════════
+
+private val previewReceiptState =
+    ReceiptScanState(
+        step = ReceiptScanStep.REVIEW,
+        receiptData = ReceiptData(totalAmount = 24.90, rawText = ""),
+        title = "Supermercato",
+        payee = "Conad",
+        location = "Via Roma 1",
+    )
+
+@Preview(showBackground = true, name = "ReceiptScanContent - Light")
+@Composable
+private fun ReceiptScanContentLightPreview() {
+    AntCashManagerTheme(dynamicColor = false) {
+        ReceiptScanContent(
+            state = previewReceiptState,
+            onImageBytes = {},
+            onUpdateTitle = {},
+            onUpdatePayee = {},
+            onUpdateLocation = {},
+            onUpdateNotes = {},
+            onUpdateAmount = {},
+            onSelectCategory = {},
+            onShowCategoryDialog = {},
+            onDismissCategoryDialog = {},
+            onSelectPaymentType = {},
+            onShowPaymentTypeDialog = {},
+            onDismissPaymentTypeDialog = {},
+            onRetry = {},
+            onSave = {},
+            onClearError = {},
+            onNavigateBack = {},
+        )
+    }
+}
+
+@Preview(showBackground = true, name = "ReceiptScanContent - Dark", uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Composable
+private fun ReceiptScanContentDarkPreview() {
+    AntCashManagerTheme(darkTheme = true, dynamicColor = false) {
+        ReceiptScanContent(
+            state = previewReceiptState,
+            onImageBytes = {},
+            onUpdateTitle = {},
+            onUpdatePayee = {},
+            onUpdateLocation = {},
+            onUpdateNotes = {},
+            onUpdateAmount = {},
+            onSelectCategory = {},
+            onShowCategoryDialog = {},
+            onDismissCategoryDialog = {},
+            onSelectPaymentType = {},
+            onShowPaymentTypeDialog = {},
+            onDismissPaymentTypeDialog = {},
+            onRetry = {},
+            onSave = {},
+            onClearError = {},
+            onNavigateBack = {},
+        )
+    }
+}
+
+@Preview(showBackground = true, name = "ReceiptScanContent - 2x", fontScale = 2.0f)
+@Composable
+private fun ReceiptScanContentLargeTextPreview() {
+    AntCashManagerTheme(dynamicColor = false) {
+        ReceiptScanContent(
+            state = previewReceiptState,
+            onImageBytes = {},
+            onUpdateTitle = {},
+            onUpdatePayee = {},
+            onUpdateLocation = {},
+            onUpdateNotes = {},
+            onUpdateAmount = {},
+            onSelectCategory = {},
+            onShowCategoryDialog = {},
+            onDismissCategoryDialog = {},
+            onSelectPaymentType = {},
+            onShowPaymentTypeDialog = {},
+            onDismissPaymentTypeDialog = {},
+            onRetry = {},
+            onSave = {},
+            onClearError = {},
+            onNavigateBack = {},
+        )
+    }
+}
+
+@Preview(showBackground = true, name = "CaptureStep - Light")
+@Composable
+private fun CaptureStepLightPreview() {
+    AntCashManagerTheme(dynamicColor = false) {
+        CaptureStep(onImageBytes = {})
+    }
+}
+
+@Preview(showBackground = true, name = "CaptureStep - Dark", uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Composable
+private fun CaptureStepDarkPreview() {
+    AntCashManagerTheme(darkTheme = true, dynamicColor = false) {
+        CaptureStep(onImageBytes = {})
+    }
+}
+
+@Preview(showBackground = true, name = "CaptureStep - 2x", fontScale = 2.0f)
+@Composable
+private fun CaptureStepLargeTextPreview() {
+    AntCashManagerTheme(dynamicColor = false) {
+        CaptureStep(onImageBytes = {})
+    }
+}
+
+@Preview(showBackground = true, name = "ProcessingStep - Light")
+@Composable
+private fun ProcessingStepLightPreview() {
+    AntCashManagerTheme(dynamicColor = false) {
+        ProcessingStep()
+    }
+}
+
+@Preview(showBackground = true, name = "ProcessingStep - Dark", uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Composable
+private fun ProcessingStepDarkPreview() {
+    AntCashManagerTheme(darkTheme = true, dynamicColor = false) {
+        ProcessingStep()
+    }
+}
+
+@Preview(showBackground = true, name = "ProcessingStep - 2x", fontScale = 2.0f)
+@Composable
+private fun ProcessingStepLargeTextPreview() {
+    AntCashManagerTheme(dynamicColor = false) {
+        ProcessingStep()
+    }
+}
+
+@Preview(showBackground = true, name = "ReviewStep - Light")
+@Composable
+private fun ReviewStepLightPreview() {
+    AntCashManagerTheme(dynamicColor = false) {
+        ReviewStep(
+            state = previewReceiptState,
+            onUpdateTitle = {},
+            onUpdatePayee = {},
+            onUpdateLocation = {},
+            onUpdateNotes = {},
+            onUpdateAmount = {},
+            onShowCategoryDialog = {},
+            onShowPaymentTypeDialog = {},
+            onRetry = {},
+            onSave = {},
+        )
+    }
+}
+
+@Preview(showBackground = true, name = "ReviewStep - Dark", uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Composable
+private fun ReviewStepDarkPreview() {
+    AntCashManagerTheme(darkTheme = true, dynamicColor = false) {
+        ReviewStep(
+            state = previewReceiptState,
+            onUpdateTitle = {},
+            onUpdatePayee = {},
+            onUpdateLocation = {},
+            onUpdateNotes = {},
+            onUpdateAmount = {},
+            onShowCategoryDialog = {},
+            onShowPaymentTypeDialog = {},
+            onRetry = {},
+            onSave = {},
+        )
+    }
+}
+
+@Preview(showBackground = true, name = "ReviewStep - 2x", fontScale = 2.0f)
+@Composable
+private fun ReviewStepLargeTextPreview() {
+    AntCashManagerTheme(dynamicColor = false) {
+        ReviewStep(
+            state = previewReceiptState,
+            onUpdateTitle = {},
+            onUpdatePayee = {},
+            onUpdateLocation = {},
+            onUpdateNotes = {},
+            onUpdateAmount = {},
+            onShowCategoryDialog = {},
+            onShowPaymentTypeDialog = {},
+            onRetry = {},
+            onSave = {},
+        )
+    }
+}
+
+@Preview(showBackground = true, name = "ReceiptAmountCard - Light")
+@Composable
+private fun ReceiptAmountCardLightPreview() {
+    AntCashManagerTheme(dynamicColor = false) {
+        ReceiptAmountCard(amount = 24.90, editedAmount = null, onAmountChange = {}, vatNote = "IVA inclusa")
+    }
+}
+
+@Preview(showBackground = true, name = "ReceiptAmountCard - Dark", uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Composable
+private fun ReceiptAmountCardDarkPreview() {
+    AntCashManagerTheme(darkTheme = true, dynamicColor = false) {
+        ReceiptAmountCard(amount = 24.90, editedAmount = null, onAmountChange = {}, vatNote = "IVA inclusa")
+    }
+}
+
+@Preview(showBackground = true, name = "ReceiptAmountCard - 2x", fontScale = 2.0f)
+@Composable
+private fun ReceiptAmountCardLargeTextPreview() {
+    AntCashManagerTheme(dynamicColor = false) {
+        ReceiptAmountCard(amount = 24.90, editedAmount = null, onAmountChange = {}, vatNote = "IVA inclusa")
+    }
+}

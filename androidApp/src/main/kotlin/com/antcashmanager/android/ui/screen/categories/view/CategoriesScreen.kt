@@ -319,3 +319,27 @@ internal fun CategoriesScreen(
         )
     }
 }
+
+@Preview(showBackground = true, name = "CategoriesScreen - Light")
+@Composable
+private fun CategoriesScreenLightPreview() {
+    AntCashManagerTheme(dynamicColor = false) {
+        CategoriesScreen(state = CategoriesState(isLoading = false), onEvent = {})
+    }
+}
+
+@Preview(showBackground = true, name = "CategoriesScreen - Dark", uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Composable
+private fun CategoriesScreenDarkPreview() {
+    AntCashManagerTheme(darkTheme = true, dynamicColor = false) {
+        CategoriesScreen(state = CategoriesState(isLoading = false), onEvent = {})
+    }
+}
+
+@Preview(showBackground = true, name = "CategoriesScreen - 2x", fontScale = 2.0f)
+@Composable
+private fun CategoriesScreenLargeTextPreview() {
+    AntCashManagerTheme(dynamicColor = false) {
+        CategoriesScreen(state = CategoriesState(isLoading = false), onEvent = {})
+    }
+}

@@ -148,6 +148,30 @@ internal fun ChartsScreen(
     )
 }
 
+@Preview(showBackground = true, name = "ChartsScreen - Light")
+@Composable
+private fun ChartsScreenLightPreview() {
+    AntCashManagerTheme(dynamicColor = false) {
+        ChartsScreen(state = ChartsState(), onEvent = {})
+    }
+}
+
+@Preview(showBackground = true, name = "ChartsScreen - Dark", uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Composable
+private fun ChartsScreenDarkPreview() {
+    AntCashManagerTheme(darkTheme = true, dynamicColor = false) {
+        ChartsScreen(state = ChartsState(), onEvent = {})
+    }
+}
+
+@Preview(showBackground = true, name = "ChartsScreen - 2x", fontScale = 2.0f)
+@Composable
+private fun ChartsScreenLargeTextPreview() {
+    AntCashManagerTheme(dynamicColor = false) {
+        ChartsScreen(state = ChartsState(), onEvent = {})
+    }
+}
+
 // SECTIONS
 
 internal data class SummaryCardState(

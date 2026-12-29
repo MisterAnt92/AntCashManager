@@ -133,3 +133,27 @@ internal fun SettingsScreen(
         modifier = modifier,
     )
 }
+
+@Preview(showBackground = true, name = "SettingsScreen - Light")
+@Composable
+private fun SettingsScreenLightPreview() {
+    AntCashManagerTheme(dynamicColor = false) {
+        SettingsScreen(state = SettingsState(), onEvent = {}, navController = rememberNavController())
+    }
+}
+
+@Preview(showBackground = true, name = "SettingsScreen - Dark", uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Composable
+private fun SettingsScreenDarkPreview() {
+    AntCashManagerTheme(darkTheme = true, dynamicColor = false) {
+        SettingsScreen(state = SettingsState(), onEvent = {}, navController = rememberNavController())
+    }
+}
+
+@Preview(showBackground = true, name = "SettingsScreen - 2x", fontScale = 2.0f)
+@Composable
+private fun SettingsScreenLargeTextPreview() {
+    AntCashManagerTheme(dynamicColor = false) {
+        SettingsScreen(state = SettingsState(), onEvent = {}, navController = rememberNavController())
+    }
+}

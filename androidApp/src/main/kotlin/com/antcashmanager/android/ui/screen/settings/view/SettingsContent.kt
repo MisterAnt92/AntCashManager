@@ -477,6 +477,30 @@ internal fun SettingsContent(
     }
 }
 
+@Preview(showBackground = true, name = "SettingsContent - Light")
+@Composable
+private fun SettingsContentLightPreview() {
+    AntCashManagerTheme(dynamicColor = false) {
+        SettingsContent(currentTheme = AppTheme.LIGHT, onThemeSelected = {}, versionName = "1.9.7")
+    }
+}
+
+@Preview(showBackground = true, name = "SettingsContent - Dark", uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Composable
+private fun SettingsContentDarkPreview() {
+    AntCashManagerTheme(darkTheme = true, dynamicColor = false) {
+        SettingsContent(currentTheme = AppTheme.DARK, onThemeSelected = {}, versionName = "1.9.7")
+    }
+}
+
+@Preview(showBackground = true, name = "SettingsContent - 2x", fontScale = 2.0f)
+@Composable
+private fun SettingsContentLargeTextPreview() {
+    AntCashManagerTheme(dynamicColor = false) {
+        SettingsContent(currentTheme = AppTheme.LIGHT, onThemeSelected = {}, versionName = "1.9.7")
+    }
+}
+
 @Composable
 internal fun languageDisplayName(language: AppLanguage): String =
     when (language) {

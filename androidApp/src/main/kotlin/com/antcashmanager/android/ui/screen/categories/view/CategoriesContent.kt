@@ -518,6 +518,30 @@ internal fun CategoriesContent(
     }
 }
 
+@Preview(showBackground = true, name = "CategoriesContent - Light")
+@Composable
+private fun CategoriesContentLightPreview() {
+    AntCashManagerTheme(dynamicColor = false) {
+        CategoriesContent(state = CategoriesState(isLoading = false))
+    }
+}
+
+@Preview(showBackground = true, name = "CategoriesContent - Dark", uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Composable
+private fun CategoriesContentDarkPreview() {
+    AntCashManagerTheme(darkTheme = true, dynamicColor = false) {
+        CategoriesContent(state = CategoriesState(isLoading = false))
+    }
+}
+
+@Preview(showBackground = true, name = "CategoriesContent - 2x", fontScale = 2.0f)
+@Composable
+private fun CategoriesContentLargeTextPreview() {
+    AntCashManagerTheme(dynamicColor = false) {
+        CategoriesContent(state = CategoriesState(isLoading = false))
+    }
+}
+
 @Composable
 internal fun CategorySectionHeader(
     title: String,
@@ -542,5 +566,29 @@ internal fun CategorySectionHeader(
                 AppText(stringResource(R.string.categories_reorder))
             }
         }
+    }
+}
+
+@Preview(showBackground = true, name = "CategorySectionHeader - Light")
+@Composable
+private fun CategorySectionHeaderLightPreview() {
+    AntCashManagerTheme(dynamicColor = false) {
+        CategorySectionHeader(title = "Default", count = 5, onReorder = {})
+    }
+}
+
+@Preview(showBackground = true, name = "CategorySectionHeader - Dark", uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Composable
+private fun CategorySectionHeaderDarkPreview() {
+    AntCashManagerTheme(darkTheme = true, dynamicColor = false) {
+        CategorySectionHeader(title = "Default", count = 5, onReorder = {})
+    }
+}
+
+@Preview(showBackground = true, name = "CategorySectionHeader - 2x", fontScale = 2.0f)
+@Composable
+private fun CategorySectionHeaderLargeTextPreview() {
+    AntCashManagerTheme(dynamicColor = false) {
+        CategorySectionHeader(title = "Default", count = 5, onReorder = {})
     }
 }

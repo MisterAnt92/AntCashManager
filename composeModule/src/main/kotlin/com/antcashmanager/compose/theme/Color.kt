@@ -89,6 +89,23 @@ fun incomeColor(): Color = if (isSystemInDarkTheme()) IncomeGreenDark else Incom
 @ReadOnlyComposable
 fun expenseColor(): Color = if (isSystemInDarkTheme()) ExpenseRedDark else ExpenseRed
 
+// Categorical palette for charts (pie/bar category colors) — single source, do not duplicate locally
+val ChartCategoryColors: List<Color> =
+    listOf(
+        Color(0xFFE57373),
+        Color(0xFF81C784),
+        Color(0xFF64B5F6),
+        Color(0xFFFFB74D),
+        Color(0xFFBA68C8),
+        Color(0xFF4FC3F7),
+        Color(0xFFF06292),
+        Color(0xFFDCE775),
+        Color(0xFF4DB6AC),
+        Color(0xFF7986CB),
+        Color(0xFFA1887F),
+        Color(0xFF90A4AE),
+    )
+
 // Anna accents are read from ColorScales.kt (AnnaPrimary, AnnaSecondary, AnnaTertiary)
 
 // Anna Light

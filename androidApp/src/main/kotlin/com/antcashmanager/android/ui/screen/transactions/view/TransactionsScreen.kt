@@ -133,6 +133,30 @@ internal fun TransactionsScreen(
     )
 }
 
+@Preview(showBackground = true, name = "TransactionsScreen - Light")
+@Composable
+private fun TransactionsScreenLightPreview() {
+    AntCashManagerTheme(dynamicColor = false) {
+        TransactionsScreen(state = TransactionsState(), onEvent = {})
+    }
+}
+
+@Preview(showBackground = true, name = "TransactionsScreen - Dark", uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Composable
+private fun TransactionsScreenDarkPreview() {
+    AntCashManagerTheme(darkTheme = true, dynamicColor = false) {
+        TransactionsScreen(state = TransactionsState(), onEvent = {})
+    }
+}
+
+@Preview(showBackground = true, name = "TransactionsScreen - 2x", fontScale = 2.0f)
+@Composable
+private fun TransactionsScreenLargeTextPreview() {
+    AntCashManagerTheme(dynamicColor = false) {
+        TransactionsScreen(state = TransactionsState(), onEvent = {})
+    }
+}
+
 // ══════════════════════════════════════════════════════════════════════════════
 // CONTENT
 // ══════════════════════════════════════════════════════════════════════════════

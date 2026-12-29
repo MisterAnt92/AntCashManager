@@ -741,6 +741,30 @@ data class TransactionsContentParams(
     val modifier: Modifier = Modifier,
 )
 
+@Preview(showBackground = true, name = "TransactionsContent - Light")
+@Composable
+private fun TransactionsContentLightPreview() {
+    AntCashManagerTheme(dynamicColor = false) {
+        TransactionsContent(params = TransactionsContentParams(state = TransactionsState(), onEvent = {}))
+    }
+}
+
+@Preview(showBackground = true, name = "TransactionsContent - Dark", uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Composable
+private fun TransactionsContentDarkPreview() {
+    AntCashManagerTheme(darkTheme = true, dynamicColor = false) {
+        TransactionsContent(params = TransactionsContentParams(state = TransactionsState(), onEvent = {}))
+    }
+}
+
+@Preview(showBackground = true, name = "TransactionsContent - 2x", fontScale = 2.0f)
+@Composable
+private fun TransactionsContentLargeTextPreview() {
+    AntCashManagerTheme(dynamicColor = false) {
+        TransactionsContent(params = TransactionsContentParams(state = TransactionsState(), onEvent = {}))
+    }
+}
+
 internal object TransactionsScreenDefaults {
     val ScreenHorizontalPadding = 16.dp
     val ScreenVerticalPadding = 12.dp
