@@ -79,6 +79,8 @@ sealed class AppRoute(
         route: String,
     ) : AppRoute(route) {
         object Home : HomeRoute("home")
+
+        object TotalAmount : HomeRoute("home_total_amount")
     }
 
     // Receipt Scan routes
@@ -131,7 +133,8 @@ sealed class AppRoute(
                 route == SettingsRoute.Profiles.route ||
                 route == SettingsRoute.ImportWithAI.route ||
                 route == SecretRoute.Animations.route ||
-                route == FunctionalityRoute.List.route)
+                route == FunctionalityRoute.List.route ||
+                route == HomeRoute.TotalAmount.route)
         }
     }
 }

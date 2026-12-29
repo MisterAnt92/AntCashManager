@@ -1,6 +1,6 @@
 # AntCashManager — App Spec
 
-## Versione corrente: v1.9.7  
+## Versione corrente: v1.9.8  
 _Aggiornato: 2026-12-29_
 
 ---
@@ -28,6 +28,7 @@ Seguire questo ciclo per ogni nuova feature:
 - `[DONE]` 14 lingue (en, it, fr, de, es, hi, ja, ko, pl, ru, uk, zh, zh-rTW)
 - `[DONE]` Material You (dynamic color), multi-tema (light/dark/system), accessibilità
 - `[DONE]` Foldable support (split-pane Home/Transactions/Categories) + tablet grid layouts
+- `[DONE]` Saldo Reale: valore storico inserito manualmente (globale, non per-profilo), Room entity `real_balance_entries` (v17→v18), `RealBalanceRepository`, 4 UseCase (Get latest/history, Set, Delete all), card Home cliccabile → schermata `ui.screen.home.totalAmount` (riepilogo saldo totale sincronizzato col filtro data di Home, input/salvataggio, differenza, statistiche storiche), toggle on/off su Home card e in Impostazioni → Visualizzazione, 13 locale
 - `[DONE]` Widget per saldo rapido
 - `[DONE]` "App functionality": elenco informativo delle funzioni dell'app per categoria, raggiunto dalla sidebar (`ui/screen/functionalitylist/`)
 - `[DONE]` Rimosso il tutorial Reveal-spotlight; al primo avvio (o per chi aggiorna senza transazioni) una dialog one-shot chiede se visualizzare "App functionality" (`ui/screen/functionalityPrompt/`, flag `has_seen_functionality_prompt`)

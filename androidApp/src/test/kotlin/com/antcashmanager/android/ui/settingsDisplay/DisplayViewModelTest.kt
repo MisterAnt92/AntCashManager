@@ -38,6 +38,7 @@ class DisplayViewModelTest : BaseUnitTest() {
     private lateinit var maskAmountsFlow: MutableStateFlow<Boolean>
     private lateinit var showPaymentTypeBreakdownFlow: MutableStateFlow<Boolean>
     private lateinit var showQuickInsightsCardFlow: MutableStateFlow<Boolean>
+    private lateinit var showRealBalanceCardFlow: MutableStateFlow<Boolean>
     private lateinit var defaultPaymentTypeFlow: MutableStateFlow<String>
     private lateinit var transactionDisplayTypeFlow: MutableStateFlow<TransactionDisplayType>
     private lateinit var transactionsTransactionDisplayTypeFlow: MutableStateFlow<TransactionDisplayType>
@@ -65,6 +66,7 @@ class DisplayViewModelTest : BaseUnitTest() {
         maskAmountsFlow = MutableStateFlow(DisplayConstant.DEFAULT_MASK_AMOUNTS)
         showPaymentTypeBreakdownFlow = MutableStateFlow(DisplayConstant.DEFAULT_SHOW_PAYMENT_BREAKDOWN)
         showQuickInsightsCardFlow = MutableStateFlow(DisplayConstant.DEFAULT_SHOW_QUICK_INSIGHTS_CARD)
+        showRealBalanceCardFlow = MutableStateFlow(DisplayConstant.DEFAULT_SHOW_REAL_BALANCE_CARD)
         defaultPaymentTypeFlow = MutableStateFlow(DisplayConstant.DEFAULT_PAYMENT_TYPE)
         transactionDisplayTypeFlow = MutableStateFlow(DisplayConstant.DEFAULT_TRANSACTION_DISPLAY_TYPE)
         transactionsTransactionDisplayTypeFlow = MutableStateFlow(DisplayConstant.DEFAULT_TRANSACTION_DISPLAY_TYPE)
@@ -85,6 +87,7 @@ class DisplayViewModelTest : BaseUnitTest() {
         every { settingsRepository.getMaskAmounts() } returns maskAmountsFlow
         every { settingsRepository.getShowPaymentTypeBreakdown() } returns showPaymentTypeBreakdownFlow
         every { settingsRepository.getShowQuickInsightsCard() } returns showQuickInsightsCardFlow
+        every { settingsRepository.getShowRealBalanceCard() } returns showRealBalanceCardFlow
         every { settingsRepository.getDefaultPaymentType() } returns defaultPaymentTypeFlow
         every { settingsRepository.getTransactionDisplayType() } returns transactionDisplayTypeFlow
         every { settingsRepository.getTransactionsTransactionDisplayType() } returns transactionsTransactionDisplayTypeFlow
@@ -104,6 +107,7 @@ class DisplayViewModelTest : BaseUnitTest() {
         coEvery { settingsRepository.setMaskAmounts(any()) } answers { maskAmountsFlow.value = firstArg() }
         coEvery { settingsRepository.setShowPaymentTypeBreakdown(any()) } answers { showPaymentTypeBreakdownFlow.value = firstArg() }
         coEvery { settingsRepository.setShowQuickInsightsCard(any()) } answers { showQuickInsightsCardFlow.value = firstArg() }
+        coEvery { settingsRepository.setShowRealBalanceCard(any()) } answers { showRealBalanceCardFlow.value = firstArg() }
         coEvery { settingsRepository.setDefaultPaymentType(any()) } answers { defaultPaymentTypeFlow.value = firstArg() }
         coEvery { settingsRepository.setTransactionDisplayType(any()) } answers { transactionDisplayTypeFlow.value = firstArg() }
         coEvery { settingsRepository.setTransactionsTransactionDisplayType(any()) } answers { transactionsTransactionDisplayTypeFlow.value = firstArg() }
@@ -123,6 +127,7 @@ class DisplayViewModelTest : BaseUnitTest() {
             maskAmountsFlow.value = DisplayConstant.DEFAULT_MASK_AMOUNTS
             showPaymentTypeBreakdownFlow.value = DisplayConstant.DEFAULT_SHOW_PAYMENT_BREAKDOWN
             showQuickInsightsCardFlow.value = DisplayConstant.DEFAULT_SHOW_QUICK_INSIGHTS_CARD
+            showRealBalanceCardFlow.value = DisplayConstant.DEFAULT_SHOW_REAL_BALANCE_CARD
             defaultPaymentTypeFlow.value = DisplayConstant.DEFAULT_PAYMENT_TYPE
             transactionDisplayTypeFlow.value = DisplayConstant.DEFAULT_TRANSACTION_DISPLAY_TYPE
             transactionsTransactionDisplayTypeFlow.value = DisplayConstant.DEFAULT_TRANSACTION_DISPLAY_TYPE

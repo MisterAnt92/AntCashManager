@@ -34,6 +34,7 @@ import com.antcashmanager.compose.feedback.AntErrorState
 import com.antcashmanager.compose.foundation.AppText
 import com.antcashmanager.compose.display.TransactionDetailsPane
 import com.antcashmanager.android.navigation.navigateToAddTransaction
+import com.antcashmanager.android.navigation.navigateToTotalAmount
 import com.antcashmanager.android.ui.mapper.labelRes
 import com.antcashmanager.android.util.formatAmount
 import com.antcashmanager.android.util.isProtectedSalaryTransaction
@@ -99,7 +100,7 @@ internal fun HomeScreen(
 internal fun HomeContent(
     state: HomeState,
     onEvent: (HomeEvent) -> Unit,
-    @Suppress("UNUSED_PARAMETER") navController: NavController,
+    navController: NavController,
     modifier: Modifier = Modifier,
 ) {
     // Pure UI state: dialog visibility
@@ -196,6 +197,7 @@ internal fun HomeContent(
                 onEvent(HomeEvent.ShowTransactionDetailsEvent(item.transaction))
             },
             onAddTransaction = { navController.navigateToAddTransaction() },
+            onNavigateToTotalAmount = { navController.navigateToTotalAmount() },
             modifier = modifier,
         )
     }

@@ -6,6 +6,7 @@ import androidx.compose.material.icons.automirrored.filled.Label
 import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material.icons.automirrored.filled.CompareArrows
 import androidx.compose.material.icons.automirrored.filled.ReceiptLong
+import androidx.compose.material.icons.filled.AccountBalance
 import androidx.compose.material.icons.filled.AccountBalanceWallet
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Backup
@@ -15,9 +16,11 @@ import androidx.compose.material.icons.filled.CloudUpload
 import androidx.compose.material.icons.filled.FormatSize
 import androidx.compose.material.icons.filled.Group
 import androidx.compose.material.icons.filled.Language
+import androidx.compose.material.icons.filled.Lightbulb
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.People
+import androidx.compose.material.icons.filled.PieChart
 import androidx.compose.material.icons.filled.Receipt
 import androidx.compose.material.icons.filled.Repeat
 import androidx.compose.material.icons.filled.Restaurant
@@ -26,6 +29,7 @@ import androidx.compose.material.icons.filled.SaveAlt
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.Timeline
+import androidx.compose.material.icons.filled.UploadFile
 import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material.icons.filled.Widgets
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -90,6 +94,16 @@ internal object FunctionalityListConstant {
                         descriptionResId = R.string.functionality_item_encrypted_search_desc,
                         icon = Icons.Filled.Search,
                     ),
+                    FunctionalityItemSpec(
+                        titleResId = R.string.functionality_item_ai_import_title,
+                        descriptionResId = R.string.functionality_item_ai_import_desc,
+                        icon = Icons.Filled.UploadFile,
+                    ),
+                    FunctionalityItemSpec(
+                        titleResId = R.string.functionality_item_suggestions_title,
+                        descriptionResId = R.string.functionality_item_suggestions_desc,
+                        icon = Icons.Filled.Lightbulb,
+                    ),
                 ),
                 exampleResId = R.string.functionality_example_transactions,
             ),
@@ -145,6 +159,11 @@ internal object FunctionalityListConstant {
                         titleResId = R.string.functionality_item_savings_rate_title,
                         descriptionResId = R.string.functionality_item_savings_rate_desc,
                         icon = Icons.Filled.Savings,
+                    ),
+                    FunctionalityItemSpec(
+                        titleResId = R.string.functionality_item_real_balance_title,
+                        descriptionResId = R.string.functionality_item_real_balance_desc,
+                        icon = Icons.Filled.AccountBalance,
                     ),
                 ),
                 exampleResId = R.string.functionality_example_statistics,
@@ -229,9 +248,14 @@ internal object FunctionalityListConstant {
                 icon = Icons.Filled.Widgets,
                 items = listOf(
                     FunctionalityItemSpec(
-                        titleResId = R.string.functionality_item_balance_widget_title,
-                        descriptionResId = R.string.functionality_item_balance_widget_desc,
-                        icon = Icons.Filled.Widgets,
+                        titleResId = R.string.functionality_item_recent_transactions_widget_title,
+                        descriptionResId = R.string.functionality_item_recent_transactions_widget_desc,
+                        icon = Icons.AutoMirrored.Filled.List,
+                    ),
+                    FunctionalityItemSpec(
+                        titleResId = R.string.functionality_item_category_breakdown_widget_title,
+                        descriptionResId = R.string.functionality_item_category_breakdown_widget_desc,
+                        icon = Icons.Filled.PieChart,
                     ),
                 ),
                 exampleResId = R.string.functionality_example_widget,

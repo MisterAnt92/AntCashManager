@@ -459,6 +459,8 @@
     <string name="settings_show_payment_breakdown_desc">Saldo-Aufschlüsselung nach Zahlungsmethode auf dem Startbildschirm anzeigen</string>
     <string name="settings_show_quick_insights_card">Karte „Schnelle Einblicke“ anzeigen</string>
     <string name="settings_show_quick_insights_card_desc">Zeigen Sie eine Zusammenfassung mit schnellen Einblicken auf dem Startbildschirm an</string>
+    <string name="settings_show_real_balance_card">Echtguthaben anzeigen</string>
+    <string name="settings_show_real_balance_card_desc">Zeigt das manuell eingegebene Echtguthaben auf der Gesamtguthaben-Karte in der Startseite an</string>
     <string name="settings_show_initial_animation">Anfängliche Animation anzeigen</string>
     <string name="settings_show_initial_animation_desc">Zeigt eine kurze Animation beim Start der App an</string>
 
@@ -599,6 +601,22 @@
     <string name="home_balance_negative">📉 Negativ</string>
     <string name="home_balance_stats_transactions">%d Transaktionen</string>
     <string name="home_balance_stats_daily_avg">Ø %s/Tag</string>
+    <string name="home_real_balance_cta">Echtguthaben festlegen</string>
+    <string name="home_real_balance_label">Echtguthaben: %s</string>
+    <string name="home_real_balance_matches">Entspricht dem Gesamtguthaben</string>
+    <string name="home_real_balance_higher">%s mehr als das Gesamtguthaben</string>
+    <string name="home_real_balance_lower">%s weniger als das Gesamtguthaben</string>
+    <string name="total_amount_title">Gesamtguthaben</string>
+    <string name="total_amount_explanation">Das Gesamtguthaben wird aus Ihren Transaktionen berechnet. Das Echtguthaben ist der Betrag, den Sie tatsächlich besitzen (Bargeld + Konten), und kann aufgrund von nicht erfasstem Bargeld, Rundungen oder vergessenen Ausgaben abweichen.</string>
+    <string name="total_amount_input_label">Echtguthaben</string>
+    <string name="total_amount_input_placeholder">z. B. 1250.00</string>
+    <string name="total_amount_save">Speichern</string>
+    <string name="total_amount_save_success">Echtguthaben gespeichert</string>
+    <string name="total_amount_show_on_home_card_desc">Zeigt das Echtguthaben und die Differenz auf der Gesamtguthaben-Karte in der Startseite an</string>
+    <string name="total_amount_statistics_title">Statistiken</string>
+    <string name="total_amount_last_updated">Zuletzt aktualisiert: %s</string>
+    <string name="total_amount_entries_count">%d gespeicherte Einträge</string>
+    <string name="total_amount_average_difference">Durchschnittliche Differenz: %s</string>
     <string name="transactions_title">Transaktionen</string>
     <string name="common_close">Schließen</string>
     <string name="common_preview">Vorschau</string>
@@ -607,6 +625,10 @@
     <string name="dialog_close">Schließen</string>
     <string name="settings_third_party_author">von %s</string>
     <string name="categories_selection_hint">Tippen Sie auf eine Kategorie, um sie auszuwählen (in der eigentlichen App erfolgt der Wechsel automatisch).</string>
+    <string name="categories_orphan_banner_title">Nicht mehr vorhandene Kategorien</string>
+    <string name="categories_orphan_item_subtitle">%1$d Transaktionen</string>
+    <string name="categories_orphan_reassign_action">Neu zuweisen</string>
+    <string name="categories_orphan_dialog_title">Neu zuweisen an</string>
     <string name="settings_project_by">Ein Projekt, mit Liebe gemacht von Formica Simone @MisterAnt92</string>
     <string name="chart_customize_order">Kartensortierung anpassen</string>
     <string name="chart_cards_order_dialog_title">Diagrammkarten neu ordnen</string>
@@ -757,6 +779,10 @@
     <string name="functionality_item_receipt_scan_desc">Fotografiere einen Beleg und fülle die Transaktion automatisch per OCR aus</string>
     <string name="functionality_item_encrypted_search_title">Verschlüsselte Suche</string>
     <string name="functionality_item_encrypted_search_desc">Durchsuche Notizen und Zahlungsempfänger, ohne sie bei aktiver Verschlüsselung preiszugeben</string>
+    <string name="functionality_item_ai_import_title">KI-Import</string>
+    <string name="functionality_item_ai_import_desc">Importiere Transaktionen aus einem Kontoauszug oder einer Tabelle mit KI-gestützter Strukturerkennung</string>
+    <string name="functionality_item_suggestions_title">Intelligente Vorschläge</string>
+    <string name="functionality_item_suggestions_desc">Felder aus früheren Transaktionen automatisch ausfüllen und über mögliche Duplikate benachrichtigt werden</string>
     <string name="functionality_item_custom_categories_title">Eigene Kategorien</string>
     <string name="functionality_item_custom_categories_desc">Erstelle eigene Kategorien neben den vordefinierten</string>
     <string name="functionality_item_hide_categories_title">Kategorien ausblenden</string>
@@ -773,6 +799,8 @@
     <string name="functionality_item_spending_forecast_desc">Schätze die Ausgaben zum Monatsende anhand des aktuellen Trends</string>
     <string name="functionality_item_savings_rate_title">Sparquote</string>
     <string name="functionality_item_savings_rate_desc">Verfolge, wie viel deines Einkommens du sparst</string>
+    <string name="functionality_item_real_balance_title">Echtguthaben-Abgleich</string>
+    <string name="functionality_item_real_balance_desc">Gib dein tatsächliches Bargeld- und Kontoguthaben ein und vergleiche es mit dem berechneten Gesamtbetrag</string>
     <string name="functionality_item_multi_profile_title">Mehrere Profile</string>
     <string name="functionality_item_multi_profile_desc">Halte die Finanzen mehrerer Personen getrennt, jede mit eigenem Avatar und eigener Farbe</string>
     <string name="functionality_item_shared_transactions_title">Geteilte Transaktionen</string>
@@ -793,8 +821,10 @@
     <string name="functionality_item_language_desc">Nutze die App in einer von 13 unterstützten Sprachen</string>
     <string name="functionality_item_accessibility_title">Barrierefreiheit</string>
     <string name="functionality_item_accessibility_desc">Größerer Text und reduzierte Animationen für leichteres Lesen</string>
-    <string name="functionality_item_balance_widget_title">Saldo-Widget</string>
-    <string name="functionality_item_balance_widget_desc">Sieh deinen Saldo auf einen Blick vom Startbildschirm aus</string>
+    <string name="functionality_item_recent_transactions_widget_title">Widget für letzte Transaktionen</string>
+    <string name="functionality_item_recent_transactions_widget_desc">Sieh deine letzten Transaktionen auf einen Blick vom Startbildschirm aus</string>
+    <string name="functionality_item_category_breakdown_widget_title">Widget für Kategorienaufteilung</string>
+    <string name="functionality_item_category_breakdown_widget_desc">Sieh die Ausgaben nach Kategorie direkt vom Startbildschirm aus</string>
 
     <!-- App functionality - intro & examples -->
     <string name="functionality_list_intro_title">AntCashManager</string>
@@ -805,5 +835,5 @@
     <string name="functionality_example_profiles">Beispiel: Du und dein Partner habt jeweils ein eigenes Profil, teilt euch aber die Haushaltsausgaben.</string>
     <string name="functionality_example_backup_security">Beispiel: Du wechselst das Handy und bekommst alle Transaktionen zurück, indem du das Google-Drive-Backup wiederherstellst.</string>
     <string name="functionality_example_personalization">Beispiel: Du wechselst abends zum dunklen Theme, ohne sonst etwas zu ändern.</string>
-    <string name="functionality_example_widget">Beispiel: Du siehst den Saldo des Monats, ohne die App überhaupt zu öffnen.</string>
+    <string name="functionality_example_widget">Beispiel: Du siehst deine letzten Transaktionen oder die Ausgabenaufteilung, ohne die App überhaupt zu öffnen.</string>
 </resources>

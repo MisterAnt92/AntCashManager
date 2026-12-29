@@ -18,6 +18,7 @@ import com.antcashmanager.android.ui.screen.categories.CategoriesViewModel
 import com.antcashmanager.android.ui.screen.charts.ChartsViewModel
 import com.antcashmanager.android.ui.screen.functionalityList.FunctionalityListViewModel
 import com.antcashmanager.android.ui.screen.home.HomeViewModel
+import com.antcashmanager.android.ui.screen.home.totalAmount.TotalAmountViewModel
 import com.antcashmanager.android.ui.screen.home.transactionDetail.TransactionDetailsViewModel
 import com.antcashmanager.android.ui.screen.receiptScan.ReceiptScanViewModel
 import com.antcashmanager.android.ui.screen.settings.SettingsViewModel
@@ -165,6 +166,19 @@ val presentationModule =
                 getMealVoucherSummaryUseCase = get(),
                 segmentationTracker = get<SegmentationTracker>(),
                 analyticsManager = get(),
+                getLatestRealBalanceUseCase = get(),
+            )
+        }
+        viewModel {
+            TotalAmountViewModel(
+                getTransactionsUseCase = get(),
+                getDateFilterStateUseCase =
+                    GetSettingUseCase<SavedDateFilter>(getter = get<SettingsRepository>()::getDateFilterState),
+                getLatestRealBalanceUseCase = get(),
+                getRealBalanceHistoryUseCase = get(),
+                setRealBalanceUseCase = get(),
+                settingsRepository = get(),
+                analyticsManager = get(),
             )
         }
         viewModel {
@@ -253,6 +267,7 @@ val presentationModule =
                 settingsRepository = get(),
                 deleteAllTransactionsUseCase = get(),
                 deleteAllCategoriesUseCase = get(),
+                deleteAllRealBalanceEntriesUseCase = get(),
                 getTransactionsUseCase = get<GetTransactionsUseCase>(),
                 updateTransactionUseCase = get<UpdateTransactionUseCase>(),
                 createBackupUseCase = get(),

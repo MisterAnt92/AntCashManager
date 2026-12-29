@@ -93,6 +93,7 @@ public class SettingsRepositoryImpl(
     private val chartsZoomEnabledKey = booleanPreferencesKey("charts_zoom_enabled")
     private val showPaymentTypeBreakdownKey = booleanPreferencesKey("show_payment_type_breakdown")
     private val showQuickInsightsCardKey = booleanPreferencesKey("show_quick_insights_card")
+    private val showRealBalanceCardKey = booleanPreferencesKey("show_real_balance_card")
     private val transactionDisplayTypeKey = stringPreferencesKey("transaction_display_type")
     private val transactionsTransactionDisplayTypeKey =
         stringPreferencesKey("transactions_transaction_display_type")
@@ -331,6 +332,15 @@ public class SettingsRepositoryImpl(
 
     override suspend fun setShowQuickInsightsCard(show: Boolean) {
         profileStore(pid).edit { it[showQuickInsightsCardKey] = show }
+    }
+
+    override fun getShowRealBalanceCard(): Flow<Boolean> =
+        activeProfileStore.flatMapLatest {
+            it.data.map { p -> p[showRealBalanceCardKey] ?: true }
+        }
+
+    override suspend fun setShowRealBalanceCard(show: Boolean) {
+        profileStore(pid).edit { it[showRealBalanceCardKey] = show }
     }
 
     override fun getDefaultPaymentType(): Flow<String> =

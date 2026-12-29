@@ -11,6 +11,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -22,6 +23,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.AccountBalanceWallet
 import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.Receipt
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -75,6 +77,9 @@ fun BalanceCard(
     reduceMotion: Boolean = false,
     transactionCount: Int = 0,
     dailyAverageExpense: Double = 0.0,
+    showRealBalance: Boolean = false,
+    realBalance: Double? = null,
+    onClick: (() -> Unit)? = null,
 ) {
     val balanceStateColor by animateColorAsState(
         targetValue = if (balance >= 0) incomeColor() else expenseColor(),
@@ -98,7 +103,10 @@ fun BalanceCard(
 
     FadeInOnAppear(durationMillis = HomeConstant.BALANCE_COLOR_ANIM_MS) {
         AnimatedCard(
-            modifier = modifier.fillMaxWidth(),
+            modifier =
+                modifier
+                    .fillMaxWidth()
+                    .let { m -> if (onClick != null) m.clickable(onClick = onClick) else m },
             backgroundColor = MaterialTheme.colorScheme.primaryContainer,
         ) {
             val balanceStatusText =
@@ -176,6 +184,11 @@ fun BalanceCard(
                         transactionCount = transactionCount,
                         dailyAverageExpense = dailyAverageExpense,
                     )
+                }
+
+                if (showRealBalance) {
+                    VerticalSpacer(SpacingSize.SM)
+                    RealBalanceRow(balance = balance, realBalance = realBalance)
                 }
 
                 // Payment Type Breakdown (lo Spacer sopra vive qui dentro: altrimenti
@@ -355,6 +368,63 @@ private fun StatChip(
     }
 }
 
+@Composable
+private fun RealBalanceRow(
+    balance: Double,
+    realBalance: Double?,
+) {
+    if (realBalance == null) {
+        StatChip(
+            icon = Icons.Outlined.AccountBalanceWallet,
+            text = stringResource(R.string.home_real_balance_cta),
+        )
+        return
+    }
+    val difference = realBalance - balance
+    val currencyFormat = LocalCurrencyFormat.current
+    val realBalanceFormatted =
+        formatAmount(realBalance, currencyFormat).let {
+            if (LocalAmountsMasked.current) maskDigits(it) else it
+        }
+    val differenceText =
+        when {
+            kotlin.math.abs(difference) < HomeConstant.REAL_BALANCE_DIFFERENCE_EPSILON ->
+                stringResource(R.string.home_real_balance_matches)
+            difference > 0 -> stringResource(R.string.home_real_balance_higher, formatAmount(difference, currencyFormat))
+            else -> stringResource(R.string.home_real_balance_lower, formatAmount(-difference, currencyFormat))
+        }
+    val differenceColor =
+        when {
+            kotlin.math.abs(difference) < HomeConstant.REAL_BALANCE_DIFFERENCE_EPSILON ->
+                MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.65f)
+            difference > 0 -> incomeColor()
+            else -> expenseColor()
+        }
+    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Icon(
+                imageVector = Icons.Outlined.AccountBalanceWallet,
+                contentDescription = null,
+                modifier = Modifier.size(13.dp),
+                tint = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.65f),
+            )
+            Spacer(modifier = Modifier.width(4.dp))
+            AppText(
+                text = stringResource(R.string.home_real_balance_label, realBalanceFormatted),
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.65f),
+            )
+        }
+        VerticalSpacer(SpacingSize.XXXS)
+        AppText(
+            text = differenceText,
+            style = MaterialTheme.typography.labelSmall,
+            color = differenceColor,
+            fontWeight = FontWeight.SemiBold,
+        )
+    }
+}
+
 @Preview(showBackground = true, name = "Balance Card - Positive")
 @Composable
 private fun BalanceCardPositivePreview() {
@@ -521,6 +591,34 @@ private fun BalanceCardTwoTypesPreview() {
                     PaymentType.ELECTRONIC to 3500.0,
                     PaymentType.MEAL_VOUCHERS to 2000.0,
                 ),
+        )
+    }
+}
+
+@Preview(showBackground = true, name = "Balance Card - Real Balance Set")
+@Composable
+private fun BalanceCardRealBalanceSetPreview() {
+    AntCashManagerTheme(dynamicColor = false) {
+        BalanceCard(
+            balance = 2294.50,
+            transactionCount = 12,
+            dailyAverageExpense = 18.40,
+            showRealBalance = true,
+            realBalance = 2250.00,
+            onClick = {},
+        )
+    }
+}
+
+@Preview(showBackground = true, name = "Balance Card - Real Balance Not Set")
+@Composable
+private fun BalanceCardRealBalanceNotSetPreview() {
+    AntCashManagerTheme(dynamicColor = false) {
+        BalanceCard(
+            balance = 2294.50,
+            showRealBalance = true,
+            realBalance = null,
+            onClick = {},
         )
     }
 }

@@ -6,6 +6,7 @@ import com.antcashmanager.data.manager.ProfileManagerImpl
 import com.antcashmanager.data.repository.CategoryBudgetRepositoryImpl
 import com.antcashmanager.data.repository.CategoryRepositoryImpl
 import com.antcashmanager.data.repository.ProfileRepositoryImpl
+import com.antcashmanager.data.repository.RealBalanceRepositoryImpl
 import com.antcashmanager.data.repository.SettingsRepositoryImpl
 import com.antcashmanager.data.repository.TransactionRepositoryImpl
 import com.antcashmanager.data.security.LocalDataCipherImpl
@@ -16,6 +17,7 @@ import com.antcashmanager.domain.model.TransactionDisplayType
 import com.antcashmanager.domain.repository.CategoryBudgetRepository
 import com.antcashmanager.domain.repository.CategoryRepository
 import com.antcashmanager.domain.repository.ProfileRepository
+import com.antcashmanager.domain.repository.RealBalanceRepository
 import com.antcashmanager.domain.repository.SettingsRepository
 import com.antcashmanager.domain.repository.TransactionRepository
 import com.antcashmanager.domain.security.LocalDataCipher
@@ -38,6 +40,10 @@ import com.antcashmanager.domain.usecase.profile.GetProfilesUseCase
 import com.antcashmanager.domain.usecase.profile.ObserveActiveProfileIdUseCase
 import com.antcashmanager.domain.usecase.profile.SwitchProfileUseCase
 import com.antcashmanager.domain.usecase.profile.UpdateProfileUseCase
+import com.antcashmanager.domain.usecase.realBalance.DeleteAllRealBalanceEntriesUseCase
+import com.antcashmanager.domain.usecase.realBalance.GetLatestRealBalanceUseCase
+import com.antcashmanager.domain.usecase.realBalance.GetRealBalanceHistoryUseCase
+import com.antcashmanager.domain.usecase.realBalance.SetRealBalanceUseCase
 import com.antcashmanager.domain.usecase.receipt.CreateTransactionFromReceiptUseCase
 import com.antcashmanager.domain.usecase.receipt.ScanReceiptUseCase
 import com.antcashmanager.domain.usecase.settings.GetSettingUseCase
@@ -110,6 +116,9 @@ public val sharedDataModule: Module =
             single<CategoryBudgetRepository> {
                 CategoryBudgetRepositoryImpl(dao = get<AppDatabase>().categoryBudgetDao())
             }
+            single<RealBalanceRepository> {
+                RealBalanceRepositoryImpl(dao = get<AppDatabase>().realBalanceDao())
+            }
             single<TransactionValidator> { TransactionValidatorImpl() }
     }
 
@@ -140,6 +149,12 @@ public val sharedUseCaseModule: Module =
             factory { GetCategoryBudgetsUseCase(repository = get()) }
             factory { SetCategoryBudgetUseCase(repository = get()) }
             factory { DeleteCategoryBudgetUseCase(repository = get()) }
+
+            // Real balance use cases
+            factory { GetLatestRealBalanceUseCase(repository = get()) }
+            factory { GetRealBalanceHistoryUseCase(repository = get()) }
+            factory { SetRealBalanceUseCase(repository = get()) }
+            factory { DeleteAllRealBalanceEntriesUseCase(repository = get()) }
 
             // Profile use cases
             factory { GetProfilesUseCase(profileRepository = get()) }

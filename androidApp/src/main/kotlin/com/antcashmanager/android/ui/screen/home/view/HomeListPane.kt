@@ -67,6 +67,7 @@ fun HomeListPane(
     onToDateEdit: () -> Unit,
     onTransactionClick: (TransactionUi) -> Unit,
     onAddTransaction: (() -> Unit)? = null,
+    onNavigateToTotalAmount: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
 ) {
     val coroutineScope = rememberCoroutineScope()
@@ -129,7 +130,7 @@ fun HomeListPane(
                 }
                 state.visibleTopCards.forEach { topCardType ->
                     item(key = topCardType.storageKey) {
-                        TopCard(topCardType, state)
+                        TopCard(topCardType, state, onNavigateToTotalAmount)
                     }
                 }
                 val savingsRate = state.savingsRate
@@ -200,6 +201,7 @@ fun HomeListPane(
 private fun TopCard(
     type: HomeTopCardType,
     state: HomeState,
+    onNavigateToTotalAmount: (() -> Unit)? = null,
 ) {
     when (type) {
         HomeTopCardType.BALANCE ->
@@ -210,6 +212,9 @@ private fun TopCard(
                 reduceMotion = state.reduceMotion,
                 transactionCount = state.transactionCount,
                 dailyAverageExpense = state.dailyAverageExpense,
+                showRealBalance = state.showRealBalanceCard,
+                realBalance = state.realBalance,
+                onClick = onNavigateToTotalAmount,
             )
 
         HomeTopCardType.INCOME_EXPENSE ->

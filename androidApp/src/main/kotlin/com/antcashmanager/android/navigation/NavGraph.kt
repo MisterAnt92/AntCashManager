@@ -87,6 +87,7 @@ import com.antcashmanager.android.ui.screen.charts.view.ChartsRoute
 import com.antcashmanager.android.ui.screen.home.HomeRoute
 import com.antcashmanager.android.ui.screen.receiptScan.view.ReceiptScanRoute
 import com.antcashmanager.android.ui.screen.functionalityList.view.FunctionalityListRoute
+import com.antcashmanager.android.ui.screen.home.totalAmount.TotalAmountRoute
 import com.antcashmanager.android.ui.screen.secret.SecretAnimationsScreen
 import com.antcashmanager.android.ui.screen.splash.SplashScreen
 import com.antcashmanager.android.ui.screen.transactions.addImport.AddTransactionScreen
@@ -437,6 +438,9 @@ fun AntCashManagerNavHost() {
                                 }
                                 composable(AppRoute.FunctionalityRoute.List.route) {
                                     FunctionalityListRoute(navController = navController)
+                                }
+                                composable(AppRoute.HomeRoute.TotalAmount.route) {
+                                    TotalAmountRoute(navController = navController)
                                 }
                             }
                         }

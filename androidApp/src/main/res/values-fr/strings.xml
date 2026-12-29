@@ -423,6 +423,8 @@
     <string name="settings_show_payment_breakdown_desc">Afficher la répartition du solde par méthode de paiement sur l\'écran d\'accueil</string>
     <string name="settings_show_quick_insights_card">Afficher la carte « Aperçus rapides »</string>
     <string name="settings_show_quick_insights_card_desc">Affichez une carte de résumé avec des aperçus rapides sur l\'écran d\'accueil</string>
+    <string name="settings_show_real_balance_card">Afficher le solde réel</string>
+    <string name="settings_show_real_balance_card_desc">Affiche le solde réel saisi manuellement sur la carte du solde total dans l\'accueil</string>
     <string name="settings_show_initial_animation">Afficher l\'animation initiale</string>
     <string name="settings_show_initial_animation_desc">Affiche une brève animation au démarrage de l\'application</string>
     <string name="payment_breakdown_label">Solde par Type de Paiement</string>
@@ -539,6 +541,22 @@
     <string name="home_balance_negative">📉 Négatif</string>
     <string name="home_balance_stats_transactions">%d transactions</string>
     <string name="home_balance_stats_daily_avg">Moy. %s/j</string>
+    <string name="home_real_balance_cta">Définissez votre solde réel</string>
+    <string name="home_real_balance_label">Solde réel : %s</string>
+    <string name="home_real_balance_matches">Correspond au solde total</string>
+    <string name="home_real_balance_higher">%s de plus que le solde total</string>
+    <string name="home_real_balance_lower">%s de moins que le solde total</string>
+    <string name="total_amount_title">Solde total</string>
+    <string name="total_amount_explanation">Le solde total est calculé à partir de vos transactions. Le solde réel est le montant que vous possédez réellement (espèces + comptes), qui peut différer en raison d\'espèces non suivies, d\'arrondis ou de dépenses oubliées.</string>
+    <string name="total_amount_input_label">Solde réel</string>
+    <string name="total_amount_input_placeholder">ex. 1250.00</string>
+    <string name="total_amount_save">Enregistrer</string>
+    <string name="total_amount_save_success">Solde réel enregistré</string>
+    <string name="total_amount_show_on_home_card_desc">Afficher le solde réel et la différence sur la carte du solde total dans l\'accueil</string>
+    <string name="total_amount_statistics_title">Statistiques</string>
+    <string name="total_amount_last_updated">Dernière mise à jour : %s</string>
+    <string name="total_amount_entries_count">%d entrées enregistrées</string>
+    <string name="total_amount_average_difference">Différence moyenne : %s</string>
     <string name="transactions_title">Transactions</string>
     <string name="common_close">Fermer</string>
     <string name="common_dashboard">Tableau de bord</string>
@@ -555,6 +573,10 @@
     <string name="add_transaction_tags_suggestions">Suggestions :</string>
     <string name="add_transaction_delete_confirm_msg">Êtes-vous sûr de vouloir supprimer cette transaction ? Cette action ne peut pas être annulée.</string>
     <string name="categories_selection_hint">Appuyez sur une catégorie pour la sélectionner (avancement automatique dans l\'application réelle)</string>
+    <string name="categories_orphan_banner_title">Catégories qui n\'existent plus</string>
+    <string name="categories_orphan_item_subtitle">%1$d transactions</string>
+    <string name="categories_orphan_reassign_action">Réaffecter</string>
+    <string name="categories_orphan_dialog_title">Réaffecter à</string>
     <string name="settings_third_party_author">par %s</string>
     <string name="error_opening_link">Impossible d\'ouvrir le lien. Veuillez vérifier vos applications.</string>
     <string name="settings_project_by">Un projet fait avec amour par Formica Simone @MisterAnt92</string>
@@ -708,6 +730,10 @@
     <string name="functionality_item_receipt_scan_desc">Photographiez un ticket et remplissez la transaction automatiquement par OCR</string>
     <string name="functionality_item_encrypted_search_title">Recherche chiffrée</string>
     <string name="functionality_item_encrypted_search_desc">Recherchez notes et bénéficiaires sans les exposer quand le chiffrement est actif</string>
+    <string name="functionality_item_ai_import_title">Import avec IA</string>
+    <string name="functionality_item_ai_import_desc">Importez des transactions depuis un relevé bancaire ou un tableur grâce à la détection de structure assistée par IA</string>
+    <string name="functionality_item_suggestions_title">Suggestions intelligentes</string>
+    <string name="functionality_item_suggestions_desc">Complétez automatiquement les champs à partir des transactions passées et soyez averti des doublons possibles</string>
     <string name="functionality_item_custom_categories_title">Catégories personnalisées</string>
     <string name="functionality_item_custom_categories_desc">Créez vos propres catégories en plus de celles prédéfinies</string>
     <string name="functionality_item_hide_categories_title">Masquer des catégories</string>
@@ -724,6 +750,8 @@
     <string name="functionality_item_spending_forecast_desc">Estimez la dépense de fin de mois selon la tendance actuelle</string>
     <string name="functionality_item_savings_rate_title">Taux d\'épargne</string>
     <string name="functionality_item_savings_rate_desc">Suivez la part de vos revenus que vous épargnez</string>
+    <string name="functionality_item_real_balance_title">Rapprochement du solde réel</string>
+    <string name="functionality_item_real_balance_desc">Saisissez votre solde réel en espèces et en compte, et comparez-le au total calculé</string>
     <string name="functionality_item_multi_profile_title">Plusieurs profils</string>
     <string name="functionality_item_multi_profile_desc">Séparez les finances de plusieurs personnes, chacune avec son avatar et sa couleur</string>
     <string name="functionality_item_shared_transactions_title">Transactions partagées</string>
@@ -744,8 +772,10 @@
     <string name="functionality_item_language_desc">Utilisez l\'appli dans l\'une des 13 langues prises en charge</string>
     <string name="functionality_item_accessibility_title">Accessibilité</string>
     <string name="functionality_item_accessibility_desc">Texte plus grand et animations réduites pour une lecture plus facile</string>
-    <string name="functionality_item_balance_widget_title">Widget de solde</string>
-    <string name="functionality_item_balance_widget_desc">Consultez votre solde en un coup d\'œil depuis l\'écran d\'accueil</string>
+    <string name="functionality_item_recent_transactions_widget_title">Widget des transactions récentes</string>
+    <string name="functionality_item_recent_transactions_widget_desc">Consultez vos dernières transactions en un coup d\'œil depuis l\'écran d\'accueil</string>
+    <string name="functionality_item_category_breakdown_widget_title">Widget de répartition par catégorie</string>
+    <string name="functionality_item_category_breakdown_widget_desc">Consultez vos dépenses par catégorie directement depuis l\'écran d\'accueil</string>
 
     <!-- App functionality - intro & examples -->
     <string name="functionality_list_intro_title">AntCashManager</string>
@@ -756,5 +786,5 @@
     <string name="functionality_example_profiles">Exemple : vous et votre partenaire avez chacun votre profil, mais partagez les dépenses du foyer.</string>
     <string name="functionality_example_backup_security">Exemple : vous changez de téléphone et retrouvez toutes vos transactions en restaurant la sauvegarde Google Drive.</string>
     <string name="functionality_example_personalization">Exemple : passez au thème sombre le soir, sans rien changer d\'autre.</string>
-    <string name="functionality_example_widget">Exemple : consultez le solde du mois sans même ouvrir l\'appli.</string>
+    <string name="functionality_example_widget">Exemple : consultez vos transactions récentes ou la répartition des dépenses sans même ouvrir l\'appli.</string>
 </resources>

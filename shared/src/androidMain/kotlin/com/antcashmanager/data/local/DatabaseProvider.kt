@@ -29,6 +29,7 @@ public object DatabaseProvider {
                     Migration_14_15(),
                     Migration_15_16(),
                     Migration_16_17(),
+                    Migration_17_18(),
                 ).addCallback(object : androidx.room.RoomDatabase.Callback() {
                     override fun onCreate(db: SupportSQLiteDatabase) {
                         ensureDefaultProfileAndCleanOrphans(db)

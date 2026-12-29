@@ -106,6 +106,9 @@ object AnalyticsConstants {
         const val HOME_TRANSACTION_CLICKED = "home_transaction_clicked"
         const val HOME_TRANSACTION_DETAIL_OPENED = "home_transaction_detail_opened"
         const val HOME_QUICK_INSIGHTS_TOGGLED = "home_quick_insights_toggled"
+        const val REAL_BALANCE_SCREEN_OPENED = "real_balance_screen_opened"
+        const val REAL_BALANCE_SAVED = "real_balance_saved"
+        const val REAL_BALANCE_CARD_TOGGLED = "real_balance_card_toggled"
         const val SEARCH_QUERY_INITIATED = "search_query_initiated"
         const val FILTER_COMBINATION_APPLIED = "filter_combination_applied"
         const val EMPTY_STATE_ACTION_TAKEN = "empty_state_action_taken"
@@ -275,6 +278,7 @@ object AnalyticsConstants {
             Events.AUTO_BACKUP_FOLDER_SELECTED,
             Events.NOTIFICATION_PERMISSION_GRANTED,
             Events.BACKUP_FILE_READ_CHARSET_ERROR,
+            Events.BACKUP_FILE_READ_ERROR,
             Events.HOME_TRANSACTION_CLICKED,
             Events.DEFAULT_PAYMENT_TYPE_CHANGED,
             Events.DYNAMIC_COLOR_TOGGLED,
@@ -299,6 +303,9 @@ object AnalyticsConstants {
             Events.DATA_ENCRYPTION_TOGGLED,
             Events.SUGGESTIONS_TOGGLED,
             Events.HOME_QUICK_INSIGHTS_TOGGLED,
+            Events.REAL_BALANCE_SCREEN_OPENED,
+            Events.REAL_BALANCE_SAVED,
+            Events.REAL_BALANCE_CARD_TOGGLED,
             Events.DATE_FORMAT_CHANGED,
             Events.TRANSACTION_DISPLAY_TYPE_CHANGED,
             Events.THEME_CHANGED,

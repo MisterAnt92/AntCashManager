@@ -10,9 +10,11 @@ import com.antcashmanager.domain.model.Transaction
 import com.antcashmanager.domain.model.TransactionSuggestions
 import com.antcashmanager.domain.model.TransactionType
 import com.antcashmanager.domain.repository.CategoryRepository
+import com.antcashmanager.domain.repository.RealBalanceRepository
 import com.antcashmanager.domain.repository.SettingsRepository
 import com.antcashmanager.domain.repository.TransactionRepository
 import com.antcashmanager.domain.usecase.category.GetCategoriesUseCase
+import com.antcashmanager.domain.usecase.realBalance.GetLatestRealBalanceUseCase
 import com.antcashmanager.domain.usecase.settings.GetSettingUseCase
 import com.antcashmanager.domain.usecase.settings.SetSettingUseCase
 import com.antcashmanager.domain.usecase.transaction.FilterTransactionsUseCase
@@ -46,6 +48,7 @@ class HomeViewModelSearchTest : BaseUnitTest() {
     private lateinit var transactionRepository: TransactionRepository
     private lateinit var settingsRepository: SettingsRepository
     private lateinit var categoryRepository: CategoryRepository
+    private lateinit var realBalanceRepository: RealBalanceRepository
     private lateinit var viewModel: HomeViewModel
 
     @Before
@@ -55,6 +58,7 @@ class HomeViewModelSearchTest : BaseUnitTest() {
         transactionRepository = mockk()
         settingsRepository = mockk(relaxed = true)
         categoryRepository = mockk()
+        realBalanceRepository = mockk()
 
         every { transactionRepository.getAllTransactions() } returns transactionsFlow
         coEvery { transactionRepository.getSuggestions(any()) } returns TransactionSuggestions()
@@ -65,6 +69,8 @@ class HomeViewModelSearchTest : BaseUnitTest() {
         every { settingsRepository.getDateFilterExpanded() } returns MutableStateFlow(false)
         every { settingsRepository.getShowPaymentTypeBreakdown() } returns MutableStateFlow(false)
         every { settingsRepository.getShowQuickInsightsCard() } returns MutableStateFlow(false)
+        every { settingsRepository.getShowRealBalanceCard() } returns MutableStateFlow(true)
+        every { realBalanceRepository.getLatest() } returns MutableStateFlow(null)
         every { settingsRepository.getReduceMotion() } returns MutableStateFlow(false)
         every { settingsRepository.getTransactionDisplayType() } returns
             MutableStateFlow(com.antcashmanager.domain.model.TransactionDisplayType.TREND)
@@ -81,6 +87,7 @@ class HomeViewModelSearchTest : BaseUnitTest() {
                 getDateFilterStateUseCase = GetSettingUseCase(getter = settingsRepository::getDateFilterState, dispatcher = testDispatcher),
                 setDateFilterStateUseCase = SetSettingUseCase(setter = settingsRepository::setDateFilterState, dispatcher = testDispatcher),
                 getCategoriesUseCase = GetCategoriesUseCase(categoryRepository, testDispatcher),
+                getLatestRealBalanceUseCase = GetLatestRealBalanceUseCase(realBalanceRepository, testDispatcher),
                 settingsRepository = settingsRepository,
                 dispatcher = testDispatcher,
                 searchDebounceMs = 0L, // Debounce disabilitato per i test

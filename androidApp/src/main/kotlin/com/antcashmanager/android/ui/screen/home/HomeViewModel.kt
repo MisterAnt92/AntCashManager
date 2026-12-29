@@ -26,6 +26,7 @@ import com.antcashmanager.domain.model.sumAmountsByPaymentMethod
 import com.antcashmanager.domain.model.withCorrectAmounts
 import com.antcashmanager.domain.repository.SettingsRepository
 import com.antcashmanager.domain.usecase.category.GetCategoriesUseCase
+import com.antcashmanager.domain.usecase.realBalance.GetLatestRealBalanceUseCase
 import com.antcashmanager.domain.usecase.settings.GetSettingUseCase
 import com.antcashmanager.domain.usecase.settings.SetSettingUseCase
 import com.antcashmanager.domain.usecase.transaction.FilterTransactionsUseCase
@@ -73,6 +74,7 @@ class HomeViewModel(
     private val getMealVoucherSummaryUseCase: GetMealVoucherSummaryUseCase = GetMealVoucherSummaryUseCase(dispatcher),
     private val segmentationTracker: SegmentationTracker,
     private val analyticsManager: AnalyticsManager,
+    private val getLatestRealBalanceUseCase: GetLatestRealBalanceUseCase,
 ) : AndroidBaseViewModel<HomeEvent, HomeState>(HomeState()) {
     // ── Categories cache for enriching transactions ──
     private val categoriesCache: StateFlow<Map<String, Category>> =
@@ -260,6 +262,15 @@ class HomeViewModel(
         settingsRepository.getShowQuickInsightsCard()
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), true)
 
+    private val showRealBalanceCardFlow =
+        settingsRepository.getShowRealBalanceCard()
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), true)
+
+    private val latestRealBalanceFlow =
+        getLatestRealBalanceUseCase()
+            .map { it.getOrNull()?.amount }
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
     private val reduceMotionFlow =
         settingsRepository.getReduceMotion()
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
@@ -295,6 +306,8 @@ class HomeViewModel(
             savingsGoalRateFlow,
             previousPeriodFlow,
             _transactionsLoaded,
+            showRealBalanceCardFlow,
+            latestRealBalanceFlow,
         ) { args: Array<Any?> ->
             @Suppress("UNCHECKED_CAST")
             val transactions = (args[0] as? List<Transaction>) ?: emptyList()
@@ -319,6 +332,8 @@ class HomeViewModel(
             val previousPeriodIncome = prevPeriod.first
             val previousPeriodExpense = prevPeriod.second
             val transactionsLoaded = (args[15] as? Boolean) ?: false
+            val showRealBalanceCard = (args[16] as? Boolean) ?: true
+            val realBalance = args[17] as? Double
 
             val totalIncome = enrichedFiltered.calculateTotalIncome()
             val totalExpense = enrichedFiltered.calculateTotalExpense() // This will be negative
@@ -361,6 +376,8 @@ class HomeViewModel(
                 dateFilterExpanded = dateFilterExpanded,
                 showPaymentTypeBreakdown = showPaymentTypeBreakdown,
                 showQuickInsightsCard = showQuickInsightsCard,
+                showRealBalanceCard = showRealBalanceCard,
+                realBalance = realBalance,
                 reduceMotion = reduceMotion,
                 transactionDisplayType = transactionDisplayType,
                 mealVoucherSummary = mealVoucherSummary,

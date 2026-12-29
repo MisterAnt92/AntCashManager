@@ -96,6 +96,10 @@
     <string name="categories_hidden_section_title">Hidden categories (%d)</string>
     <string name="categories_reorder">Reorder categories</string>
     <string name="categories_selection_hint">Tap a category to select it (auto-advances in real app)</string>
+    <string name="categories_orphan_banner_title">Categories no longer in use</string>
+    <string name="categories_orphan_item_subtitle">%1$d transactions</string>
+    <string name="categories_orphan_reassign_action">Reassign</string>
+    <string name="categories_orphan_dialog_title">Reassign to</string>
 
     <!-- Category Icons -->
     <string name="icon_home">Home</string>
@@ -482,6 +486,8 @@
     <string name="settings_show_payment_breakdown_desc">Display balance breakdown by payment method on the Home screen</string>
     <string name="settings_show_quick_insights_card">Show Quick Insights card</string>
     <string name="settings_show_quick_insights_card_desc">Display a summary card with quick insights on the Home screen</string>
+    <string name="settings_show_real_balance_card">Show Real Balance</string>
+    <string name="settings_show_real_balance_card_desc">Show the manually entered real balance on the Home total card</string>
     <string name="settings_show_initial_animation">Show initial animation</string>
     <string name="settings_show_initial_animation_desc">Display a brief animation when the app starts</string>
 
@@ -629,6 +635,22 @@
     <string name="home_balance_negative">📉 Negative</string>
     <string name="home_balance_stats_transactions">%d transactions</string>
     <string name="home_balance_stats_daily_avg">Avg %s/day</string>
+    <string name="home_real_balance_cta">Set your real balance</string>
+    <string name="home_real_balance_label">Real balance: %s</string>
+    <string name="home_real_balance_matches">Matches the total balance</string>
+    <string name="home_real_balance_higher">%s more than the total balance</string>
+    <string name="home_real_balance_lower">%s less than the total balance</string>
+    <string name="total_amount_title">Total Balance</string>
+    <string name="total_amount_explanation">The total balance is calculated from your transactions. The real balance is the amount you actually have (cash + accounts), and may differ due to untracked cash, rounding or forgotten expenses.</string>
+    <string name="total_amount_input_label">Real balance</string>
+    <string name="total_amount_input_placeholder">e.g. 1250.00</string>
+    <string name="total_amount_save">Save</string>
+    <string name="total_amount_save_success">Real balance saved</string>
+    <string name="total_amount_show_on_home_card_desc">Show the real balance and the difference on the Home total balance card</string>
+    <string name="total_amount_statistics_title">Statistics</string>
+    <string name="total_amount_last_updated">Last updated: %s</string>
+    <string name="total_amount_entries_count">%d saved entries</string>
+    <string name="total_amount_average_difference">Average difference: %s</string>
     <string name="transactions_title">Transactions</string>
 
     <string name="dialog_cancel">Cancel</string>
@@ -772,6 +794,10 @@
     <string name="functionality_item_receipt_scan_desc">Capture a receipt and fill the transaction automatically with OCR</string>
     <string name="functionality_item_encrypted_search_title">Encrypted search</string>
     <string name="functionality_item_encrypted_search_desc">Search notes and payees without exposing them while encryption is on</string>
+    <string name="functionality_item_ai_import_title">AI import</string>
+    <string name="functionality_item_ai_import_desc">Import transactions from a bank statement or spreadsheet with AI-assisted structure detection</string>
+    <string name="functionality_item_suggestions_title">Smart suggestions</string>
+    <string name="functionality_item_suggestions_desc">Autocomplete fields from past transactions and get notified about possible duplicates</string>
     <string name="functionality_item_custom_categories_title">Custom categories</string>
     <string name="functionality_item_custom_categories_desc">Create your own categories alongside the built-in ones</string>
     <string name="functionality_item_hide_categories_title">Hide categories</string>
@@ -788,6 +814,8 @@
     <string name="functionality_item_spending_forecast_desc">Estimate your month-end spending from the current trend</string>
     <string name="functionality_item_savings_rate_title">Savings rate</string>
     <string name="functionality_item_savings_rate_desc">Track how much of your income you are saving</string>
+    <string name="functionality_item_real_balance_title">Real balance reconciliation</string>
+    <string name="functionality_item_real_balance_desc">Enter your actual cash and account balance and compare it with the calculated total</string>
     <string name="functionality_item_multi_profile_title">Multiple profiles</string>
     <string name="functionality_item_multi_profile_desc">Keep separate finances for different people, each with its own avatar and color</string>
     <string name="functionality_item_shared_transactions_title">Shared transactions</string>
@@ -808,8 +836,10 @@
     <string name="functionality_item_language_desc">Use the app in any of 13 supported languages</string>
     <string name="functionality_item_accessibility_title">Accessibility</string>
     <string name="functionality_item_accessibility_desc">Larger text and reduced motion for easier reading</string>
-    <string name="functionality_item_balance_widget_title">Balance widget</string>
-    <string name="functionality_item_balance_widget_desc">See your balance at a glance from the home screen</string>
+    <string name="functionality_item_recent_transactions_widget_title">Recent transactions widget</string>
+    <string name="functionality_item_recent_transactions_widget_desc">See your latest transactions at a glance from the home screen</string>
+    <string name="functionality_item_category_breakdown_widget_title">Category breakdown widget</string>
+    <string name="functionality_item_category_breakdown_widget_desc">See spending by category directly from the home screen</string>
 
     <!-- App functionality - intro & examples -->
     <string name="functionality_list_intro_title">AntCashManager</string>
@@ -820,5 +850,5 @@
     <string name="functionality_example_profiles">Example: you and your partner each have your own profile, but share the household expenses.</string>
     <string name="functionality_example_backup_security">Example: you switch phones and get all your transactions back by restoring the Google Drive backup.</string>
     <string name="functionality_example_personalization">Example: switch to dark theme in the evening, nothing else to change.</string>
-    <string name="functionality_example_widget">Example: check this month\'s balance without even opening the app.</string>
+    <string name="functionality_example_widget">Example: check your recent transactions or spending breakdown without even opening the app.</string>
 </resources>

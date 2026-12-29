@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.AccountBalanceWallet
 import androidx.compose.material.icons.filled.BarChart
 import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.CreditCard
@@ -301,6 +302,8 @@ internal fun HomeDisplaySection(
     onShowPaymentTypeBreakdownChanged: (Boolean) -> Unit,
     showQuickInsightsCard: Boolean,
     onShowQuickInsightsCardChanged: (Boolean) -> Unit,
+    showRealBalanceCard: Boolean,
+    onShowRealBalanceCardChanged: (Boolean) -> Unit,
     transactionDisplayType: TransactionDisplayType,
     onShowTransactionDisplayDialog: () -> Unit,
 ) {
@@ -332,6 +335,19 @@ internal fun HomeDisplaySection(
                 )
             },
             onClick = { onShowQuickInsightsCardChanged(!showQuickInsightsCard) },
+        )
+
+        AppCard(
+            title = stringResource(R.string.settings_show_real_balance_card),
+            subtitle = stringResource(R.string.settings_show_real_balance_card_desc),
+            leadingIcon = Icons.Default.AccountBalanceWallet,
+            trailingContent = {
+                AppSwitch(
+                    checked = showRealBalanceCard,
+                    onCheckedChange = onShowRealBalanceCardChanged,
+                )
+            },
+            onClick = { onShowRealBalanceCardChanged(!showRealBalanceCard) },
         )
 
         AppCard(
@@ -1030,6 +1046,8 @@ private fun HomeDisplaySectionLightPreview() {
             onShowPaymentTypeBreakdownChanged = {},
             showQuickInsightsCard = true,
             onShowQuickInsightsCardChanged = {},
+            showRealBalanceCard = true,
+            onShowRealBalanceCardChanged = {},
             transactionDisplayType = TransactionDisplayType.TREND,
             onShowTransactionDisplayDialog = {},
         )
@@ -1045,6 +1063,8 @@ private fun HomeDisplaySectionDarkPreview() {
             onShowPaymentTypeBreakdownChanged = {},
             showQuickInsightsCard = true,
             onShowQuickInsightsCardChanged = {},
+            showRealBalanceCard = true,
+            onShowRealBalanceCardChanged = {},
             transactionDisplayType = TransactionDisplayType.TREND,
             onShowTransactionDisplayDialog = {},
         )
@@ -1060,6 +1080,8 @@ private fun HomeDisplaySectionLargeTextPreview() {
             onShowPaymentTypeBreakdownChanged = {},
             showQuickInsightsCard = true,
             onShowQuickInsightsCardChanged = {},
+            showRealBalanceCard = true,
+            onShowRealBalanceCardChanged = {},
             transactionDisplayType = TransactionDisplayType.TREND,
             onShowTransactionDisplayDialog = {},
         )

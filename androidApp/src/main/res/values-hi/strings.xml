@@ -78,6 +78,10 @@
     <string name="categories_hidden_section_title">छिपी हुई श्रेणियां (%d)</string>
     <string name="categories_reorder">श्रेणियों को पुनर्व्यवस्थित करें</string>
     <string name="categories_selection_hint">चुनने के लिए श्रेणी पर टैप करें (वास्तविक ऐप में स्वतः आगे बढ़ता है)</string>
+    <string name="categories_orphan_banner_title">अब मौजूद न रहने वाली श्रेणियां</string>
+    <string name="categories_orphan_item_subtitle">%1$d लेनदेन</string>
+    <string name="categories_orphan_reassign_action">फिर से असाइन करें</string>
+    <string name="categories_orphan_dialog_title">इसे असाइन करें</string>
 
     <!-- Category Icons -->
     <string name="icon_home">घर</string>
@@ -461,6 +465,8 @@
     <string name="settings_show_payment_breakdown_desc">होम स्क्रीन पर भुगतान विधि द्वारा शेष विवरण प्रदर्शित करें</string>
     <string name="settings_show_quick_insights_card">त्वरित अंतर्दृष्टि कार्ड दिखाएं</string>
     <string name="settings_show_quick_insights_card_desc">होम स्क्रीन पर त्वरित अंतर्दृष्टि के साथ एक सारांश कार्ड प्रदर्शित करें</string>
+    <string name="settings_show_real_balance_card">वास्तविक बैलेंस दिखाएं</string>
+    <string name="settings_show_real_balance_card_desc">होम पर कुल बैलेंस कार्ड पर मैन्युअल रूप से दर्ज किया गया वास्तविक बैलेंस दिखाएं</string>
     <string name="settings_show_initial_animation">प्रारंभिक एनीमेशन दिखाएं</string>
     <string name="settings_show_initial_animation_desc">ऐप शुरू होने पर एक संक्षिप्त एनीमेशन प्रदर्शित करें</string>
 
@@ -602,6 +608,22 @@
     <string name="home_balance_negative">📉 ऋणात्मक</string>
     <string name="home_balance_stats_transactions">%d लेनदेन</string>
     <string name="home_balance_stats_daily_avg">औसत %s/दिन</string>
+    <string name="home_real_balance_cta">अपना वास्तविक बैलेंस सेट करें</string>
+    <string name="home_real_balance_label">वास्तविक बैलेंस: %s</string>
+    <string name="home_real_balance_matches">कुल बैलेंस से मेल खाता है</string>
+    <string name="home_real_balance_higher">कुल बैलेंस से %s अधिक</string>
+    <string name="home_real_balance_lower">कुल बैलेंस से %s कम</string>
+    <string name="total_amount_title">कुल बैलेंस</string>
+    <string name="total_amount_explanation">कुल बैलेंस आपके लेन-देन से गणना किया जाता है। वास्तविक बैलेंस वह राशि है जो आपके पास वास्तव में है (नकद + खाते), और यह बिना ट्रैक किए गए नकद, राउंडिंग या भूली हुई खर्चों के कारण भिन्न हो सकता है।</string>
+    <string name="total_amount_input_label">वास्तविक बैलेंस</string>
+    <string name="total_amount_input_placeholder">उदा. 1250.00</string>
+    <string name="total_amount_save">सहेजें</string>
+    <string name="total_amount_save_success">वास्तविक बैलेंस सहेजा गया</string>
+    <string name="total_amount_show_on_home_card_desc">होम पर कुल बैलेंस कार्ड पर वास्तविक बैलेंस और अंतर दिखाएं</string>
+    <string name="total_amount_statistics_title">आंकड़े</string>
+    <string name="total_amount_last_updated">अंतिम अपडेट: %s</string>
+    <string name="total_amount_entries_count">%d सहेजी गई प्रविष्टियां</string>
+    <string name="total_amount_average_difference">औसत अंतर: %s</string>
     <string name="transactions_title">लेनदेन</string>
 
     <string name="dialog_cancel">रद्द करें</string>
@@ -765,6 +787,10 @@
     <string name="functionality_item_receipt_scan_desc">रसीद की फोटो लें और OCR से लेन-देन अपने आप भरें</string>
     <string name="functionality_item_encrypted_search_title">एन्क्रिप्टेड खोज</string>
     <string name="functionality_item_encrypted_search_desc">एन्क्रिप्शन चालू होने पर नोट और प्राप्तकर्ताओं को बिना उजागर किए खोजें</string>
+    <string name="functionality_item_ai_import_title">AI इम्पोर्ट</string>
+    <string name="functionality_item_ai_import_desc">AI-सहायता प्राप्त संरचना पहचान के साथ बैंक स्टेटमेंट या स्प्रेडशीट से लेन-देन आयात करें</string>
+    <string name="functionality_item_suggestions_title">स्मार्ट सुझाव</string>
+    <string name="functionality_item_suggestions_desc">पिछले लेन-देन से फ़ील्ड स्वतः पूर्ण करें और संभावित डुप्लिकेट के बारे में सूचना पाएं</string>
     <string name="functionality_item_custom_categories_title">कस्टम श्रेणियां</string>
     <string name="functionality_item_custom_categories_desc">पूर्वनिर्धारित श्रेणियों के साथ अपनी खुद की श्रेणियां बनाएं</string>
     <string name="functionality_item_hide_categories_title">श्रेणियां छिपाएं</string>
@@ -781,6 +807,8 @@
     <string name="functionality_item_spending_forecast_desc">मौजूदा रुझान के आधार पर महीने के अंत के खर्च का अनुमान लगाएं</string>
     <string name="functionality_item_savings_rate_title">बचत दर</string>
     <string name="functionality_item_savings_rate_desc">देखें कि आप अपनी आय का कितना हिस्सा बचा रहे हैं</string>
+    <string name="functionality_item_real_balance_title">वास्तविक बैलेंस समाधान</string>
+    <string name="functionality_item_real_balance_desc">अपना वास्तविक नकद और खाता बैलेंस दर्ज करें और इसकी गणना किए गए कुल से तुलना करें</string>
     <string name="functionality_item_multi_profile_title">कई प्रोफ़ाइल</string>
     <string name="functionality_item_multi_profile_desc">अलग-अलग लोगों के वित्त को अलग रखें, हर एक का अपना अवतार और रंग</string>
     <string name="functionality_item_shared_transactions_title">साझा लेन-देन</string>
@@ -801,8 +829,10 @@
     <string name="functionality_item_language_desc">13 समर्थित भाषाओं में से किसी में ऐप का उपयोग करें</string>
     <string name="functionality_item_accessibility_title">सुलभता</string>
     <string name="functionality_item_accessibility_desc">आसानी से पढ़ने के लिए बड़ा टेक्स्ट और कम एनिमेशन</string>
-    <string name="functionality_item_balance_widget_title">बैलेंस विजेट</string>
-    <string name="functionality_item_balance_widget_desc">होम स्क्रीन से एक नज़र में अपना बैलेंस देखें</string>
+    <string name="functionality_item_recent_transactions_widget_title">हाल के लेन-देन विजेट</string>
+    <string name="functionality_item_recent_transactions_widget_desc">होम स्क्रीन से एक नज़र में अपने हाल के लेन-देन देखें</string>
+    <string name="functionality_item_category_breakdown_widget_title">श्रेणी विभाजन विजेट</string>
+    <string name="functionality_item_category_breakdown_widget_desc">होम स्क्रीन से सीधे श्रेणी के अनुसार खर्च देखें</string>
 
     <!-- App functionality - intro & examples -->
     <string name="functionality_list_intro_title">AntCashManager</string>
@@ -813,5 +843,5 @@
     <string name="functionality_example_profiles">उदाहरण: आप और आपके साथी की अपनी अलग प्रोफ़ाइल है, लेकिन घर के खर्च साझा करते हैं।</string>
     <string name="functionality_example_backup_security">उदाहरण: आप फ़ोन बदलते हैं और Google Drive बैकअप रीस्टोर करके सभी लेन-देन वापस पा लेते हैं।</string>
     <string name="functionality_example_personalization">उदाहरण: शाम को डार्क थीम पर स्विच करें, और कुछ बदलने की ज़रूरत नहीं।</string>
-    <string name="functionality_example_widget">उदाहरण: ऐप खोले बिना भी इस महीने का बैलेंस देखें।</string>
+    <string name="functionality_example_widget">उदाहरण: ऐप खोले बिना भी हाल के लेन-देन या खर्च का विभाजन देखें।</string>
 </resources>

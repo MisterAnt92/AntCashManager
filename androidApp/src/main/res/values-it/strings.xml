@@ -468,6 +468,8 @@
     <string name="settings_show_payment_breakdown_desc">Visualizza il saldo suddiviso per metodo di pagamento nella schermata Home</string>
     <string name="settings_show_quick_insights_card">Mostra card Riepilogo rapido</string>
     <string name="settings_show_quick_insights_card_desc">Visualizza una card di riepilogo con dati rapidi nella schermata Home</string>
+    <string name="settings_show_real_balance_card">Mostra Saldo Reale</string>
+    <string name="settings_show_real_balance_card_desc">Mostra il saldo reale inserito manualmente sulla card del saldo totale in Home</string>
     <string name="settings_show_initial_animation">Mostra animazione iniziale</string>
     <string name="settings_show_initial_animation_desc">Mostra una breve animazione all\'avvio dell\'app</string>
     <string name="settings_payment_type_section">Pagamenti</string>
@@ -551,11 +553,31 @@
     <string name="home_balance_negative">📉 Negativo</string>
     <string name="home_balance_stats_transactions">%d transazioni</string>
     <string name="home_balance_stats_daily_avg">Media %s/g</string>
+    <string name="home_real_balance_cta">Imposta il tuo saldo reale</string>
+    <string name="home_real_balance_label">Saldo reale: %s</string>
+    <string name="home_real_balance_matches">Corrisponde al saldo totale</string>
+    <string name="home_real_balance_higher">%s in più rispetto al saldo totale</string>
+    <string name="home_real_balance_lower">%s in meno rispetto al saldo totale</string>
+    <string name="total_amount_title">Saldo Totale</string>
+    <string name="total_amount_explanation">Il saldo totale è calcolato dalle tue transazioni. Il saldo reale è l\'importo che hai effettivamente (contanti + conti), e può differire per contanti non tracciati, arrotondamenti o spese dimenticate.</string>
+    <string name="total_amount_input_label">Saldo reale</string>
+    <string name="total_amount_input_placeholder">es. 1250.00</string>
+    <string name="total_amount_save">Salva</string>
+    <string name="total_amount_save_success">Saldo reale salvato</string>
+    <string name="total_amount_show_on_home_card_desc">Mostra il saldo reale e la differenza sulla card del saldo totale in Home</string>
+    <string name="total_amount_statistics_title">Statistiche</string>
+    <string name="total_amount_last_updated">Ultimo aggiornamento: %s</string>
+    <string name="total_amount_entries_count">%d voci salvate</string>
+    <string name="total_amount_average_difference">Differenza media: %s</string>
     <string name="transactions_title">Transazioni</string>
     <string name="common_close">Chiudi</string>
     <string name="add_transaction_tags_suggestions">Suggerimenti:</string>
     <string name="add_transaction_delete_confirm_msg">Sei sicuro di voler eliminare questa transazione? L\'azione non può essere annullata.</string>
     <string name="categories_selection_hint">Tocca una categoria per selezionarla (avanzamento automatico nell\'app reale)</string>
+    <string name="categories_orphan_banner_title">Categorie non più esistenti</string>
+    <string name="categories_orphan_item_subtitle">%1$d transazioni</string>
+    <string name="categories_orphan_reassign_action">Riassegna</string>
+    <string name="categories_orphan_dialog_title">Riassegna a</string>
     <string name="settings_third_party_author">di %s</string>
     <string name="settings_title">Impostazioni</string>
     <string name="charts_title">Grafici</string>
@@ -705,6 +727,10 @@
     <string name="functionality_item_receipt_scan_desc">Fotografa uno scontrino e compila la transazione automaticamente con l\'OCR</string>
     <string name="functionality_item_encrypted_search_title">Ricerca cifrata</string>
     <string name="functionality_item_encrypted_search_desc">Cerca note e beneficiari senza esporli quando la cifratura è attiva</string>
+    <string name="functionality_item_ai_import_title">Import con AI</string>
+    <string name="functionality_item_ai_import_desc">Importa transazioni da un estratto conto o foglio di calcolo con rilevamento della struttura assistito da AI</string>
+    <string name="functionality_item_suggestions_title">Suggerimenti intelligenti</string>
+    <string name="functionality_item_suggestions_desc">Autocompleta i campi dalle transazioni passate e ricevi un avviso sui possibili duplicati</string>
     <string name="functionality_item_custom_categories_title">Categorie personalizzate</string>
     <string name="functionality_item_custom_categories_desc">Crea le tue categorie accanto a quelle predefinite</string>
     <string name="functionality_item_hide_categories_title">Nascondi categorie</string>
@@ -721,6 +747,8 @@
     <string name="functionality_item_spending_forecast_desc">Stima la spesa di fine mese in base all\'andamento attuale</string>
     <string name="functionality_item_savings_rate_title">Tasso di risparmio</string>
     <string name="functionality_item_savings_rate_desc">Monitora quanta parte delle entrate stai risparmiando</string>
+    <string name="functionality_item_real_balance_title">Riconciliazione saldo reale</string>
+    <string name="functionality_item_real_balance_desc">Inserisci il saldo reale di contanti e conti e confrontalo con il totale calcolato</string>
     <string name="functionality_item_multi_profile_title">Più profili</string>
     <string name="functionality_item_multi_profile_desc">Tieni separate le finanze di più persone, ognuna con avatar e colore proprio</string>
     <string name="functionality_item_shared_transactions_title">Transazioni condivise</string>
@@ -741,8 +769,10 @@
     <string name="functionality_item_language_desc">Usa l\'app in una delle 13 lingue supportate</string>
     <string name="functionality_item_accessibility_title">Accessibilità</string>
     <string name="functionality_item_accessibility_desc">Testo più grande e animazioni ridotte per leggere più facilmente</string>
-    <string name="functionality_item_balance_widget_title">Widget saldo</string>
-    <string name="functionality_item_balance_widget_desc">Guarda il tuo saldo a colpo d\'occhio dalla schermata home</string>
+    <string name="functionality_item_recent_transactions_widget_title">Widget transazioni recenti</string>
+    <string name="functionality_item_recent_transactions_widget_desc">Guarda le ultime transazioni a colpo d\'occhio dalla schermata home</string>
+    <string name="functionality_item_category_breakdown_widget_title">Widget ripartizione categorie</string>
+    <string name="functionality_item_category_breakdown_widget_desc">Guarda la spesa per categoria direttamente dalla schermata home</string>
 
     <!-- App functionality - intro & examples -->
     <string name="functionality_list_intro_title">AntCashManager</string>
@@ -753,5 +783,5 @@
     <string name="functionality_example_profiles">Esempio: tu e il tuo partner avete ognuno il proprio profilo, ma condividete le spese di casa.</string>
     <string name="functionality_example_backup_security">Esempio: cambi telefono e ritrovi tutte le tue transazioni ripristinando il backup da Google Drive.</string>
     <string name="functionality_example_personalization">Esempio: passi al tema scuro la sera, senza toccare altro.</string>
-    <string name="functionality_example_widget">Esempio: vedi il saldo del mese senza nemmeno aprire l\'app.</string>
+    <string name="functionality_example_widget">Esempio: controlli le transazioni recenti o la ripartizione della spesa senza nemmeno aprire l\'app.</string>
 </resources>

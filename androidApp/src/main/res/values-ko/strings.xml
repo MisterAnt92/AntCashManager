@@ -79,6 +79,10 @@
     <string name="categories_hidden_section_title">숨겨진 카테고리 (%d)</string>
     <string name="categories_reorder">카테고리 순서 변경</string>
     <string name="categories_selection_hint">카테고리를 탭하여 선택 (실제 앱에서는 자동 진행됨)</string>
+    <string name="categories_orphan_banner_title">더 이상 존재하지 않는 카테고리</string>
+    <string name="categories_orphan_item_subtitle">거래 %1$d건</string>
+    <string name="categories_orphan_reassign_action">재할당</string>
+    <string name="categories_orphan_dialog_title">재할당 대상</string>
 
     <!-- Category Icons -->
     <string name="icon_home">집</string>
@@ -464,6 +468,8 @@
     <string name="settings_show_payment_breakdown_desc">홈 화면에 결제 수단별 잔액 분석을 표시합니다</string>
     <string name="settings_show_quick_insights_card">빠른 인사이트 카드 표시</string>
     <string name="settings_show_quick_insights_card_desc">홈 화면에 빠른 인사이트 ���약 카드를 표시합니다</string>
+    <string name="settings_show_real_balance_card">실제 잔액 표시</string>
+    <string name="settings_show_real_balance_card_desc">홈의 총 잔액 카드에 수동으로 입력한 실제 잔액을 표시합니다</string>
     <string name="settings_show_initial_animation">시작 애니메이션 표시</string>
     <string name="settings_show_initial_animation_desc">앱 시작 시 짧은 애니메이션을 표시합니다</string>
 
@@ -605,6 +611,22 @@
     <string name="home_balance_negative">📉 적자</string>
     <string name="home_balance_stats_transactions">%d 건</string>
     <string name="home_balance_stats_daily_avg">평균 %s/일</string>
+    <string name="home_real_balance_cta">실제 잔액을 설정하세요</string>
+    <string name="home_real_balance_label">실제 잔액: %s</string>
+    <string name="home_real_balance_matches">총 잔액과 일치합니다</string>
+    <string name="home_real_balance_higher">총 잔액보다 %s 많음</string>
+    <string name="home_real_balance_lower">총 잔액보다 %s 적음</string>
+    <string name="total_amount_title">총 잔액</string>
+    <string name="total_amount_explanation">총 잔액은 거래 내역에서 계산됩니다. 실제 잔액은 실제로 보유한 금액(현금 + 계좌)이며, 추적되지 않은 현금, 반올림 또는 잊어버린 지출로 인해 다를 수 있습니다.</string>
+    <string name="total_amount_input_label">실제 잔액</string>
+    <string name="total_amount_input_placeholder">예: 1250.00</string>
+    <string name="total_amount_save">저장</string>
+    <string name="total_amount_save_success">실제 잔액이 저장되었습니다</string>
+    <string name="total_amount_show_on_home_card_desc">홈의 총 잔액 카드에 실제 잔액과 차액을 표시합니다</string>
+    <string name="total_amount_statistics_title">통계</string>
+    <string name="total_amount_last_updated">마지막 업데이트: %s</string>
+    <string name="total_amount_entries_count">%d개의 저장된 항목</string>
+    <string name="total_amount_average_difference">평균 차액: %s</string>
     <string name="transactions_title">거래 내역</string>
 
     <string name="dialog_cancel">취소</string>
@@ -768,6 +790,10 @@
     <string name="functionality_item_receipt_scan_desc">영수증을 촬영하면 OCR로 거래가 자동 입력됨</string>
     <string name="functionality_item_encrypted_search_title">암호화 검색</string>
     <string name="functionality_item_encrypted_search_desc">암호화가 켜져 있을 때 메모와 수취인을 노출하지 않고 검색</string>
+    <string name="functionality_item_ai_import_title">AI 가져오기</string>
+    <string name="functionality_item_ai_import_desc">AI 지원 구조 감지 기능으로 은행 명세서나 스프레드시트에서 거래 가져오기</string>
+    <string name="functionality_item_suggestions_title">스마트 제안</string>
+    <string name="functionality_item_suggestions_desc">과거 거래 내역으로 필드를 자동 완성하고 중복 가능성을 알림받기</string>
     <string name="functionality_item_custom_categories_title">사용자 지정 카테고리</string>
     <string name="functionality_item_custom_categories_desc">기본 카테고리 외에 나만의 카테고리 만들기</string>
     <string name="functionality_item_hide_categories_title">카테고리 숨기기</string>
@@ -784,6 +810,8 @@
     <string name="functionality_item_spending_forecast_desc">현재 추세로 월말 지출을 예측</string>
     <string name="functionality_item_savings_rate_title">저축률</string>
     <string name="functionality_item_savings_rate_desc">수입 중 얼마를 저축하고 있는지 확인</string>
+    <string name="functionality_item_real_balance_title">실제 잔액 조정</string>
+    <string name="functionality_item_real_balance_desc">실제 현금 및 계좌 잔액을 입력하고 계산된 총액과 비교</string>
     <string name="functionality_item_multi_profile_title">다중 프로필</string>
     <string name="functionality_item_multi_profile_desc">여러 사람의 재정을 각각 아바타와 색상으로 분리 관리</string>
     <string name="functionality_item_shared_transactions_title">공유 거래</string>
@@ -804,8 +832,10 @@
     <string name="functionality_item_language_desc">지원되는 13개 언어 중 하나로 앱 사용</string>
     <string name="functionality_item_accessibility_title">접근성</string>
     <string name="functionality_item_accessibility_desc">더 큰 텍스트와 줄어든 애니메이션으로 읽기 쉽게</string>
-    <string name="functionality_item_balance_widget_title">잔액 위젯</string>
-    <string name="functionality_item_balance_widget_desc">홈 화면에서 한눈에 잔액 확인</string>
+    <string name="functionality_item_recent_transactions_widget_title">최근 거래 위젯</string>
+    <string name="functionality_item_recent_transactions_widget_desc">홈 화면에서 한눈에 최근 거래 확인</string>
+    <string name="functionality_item_category_breakdown_widget_title">카테고리별 분석 위젯</string>
+    <string name="functionality_item_category_breakdown_widget_desc">홈 화면에서 바로 카테고리별 지출 확인</string>
 
     <!-- App functionality - intro & examples -->
     <string name="functionality_list_intro_title">AntCashManager</string>
@@ -816,5 +846,5 @@
     <string name="functionality_example_profiles">예: 당신과 파트너가 각자 프로필을 가지면서도 가계 지출은 함께 관리합니다.</string>
     <string name="functionality_example_backup_security">예: 휴대폰을 바꿔도 Google 드라이브 백업을 복원하면 모든 거래가 그대로 돌아옵니다.</string>
     <string name="functionality_example_personalization">예: 저녁에는 다크 테마로 전환하기만 하면 됩니다.</string>
-    <string name="functionality_example_widget">예: 앱을 열지 않고도 이번 달 잔액을 한눈에 확인합니다.</string>
+    <string name="functionality_example_widget">예: 앱을 열지 않고도 최근 거래나 지출 분석을 한눈에 확인합니다.</string>
 </resources>

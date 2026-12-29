@@ -8,6 +8,7 @@ import com.antcashmanager.android.domain.usecase.drive.DisconnectDriveUseCase
 import com.antcashmanager.android.domain.usecase.drive.IsDriveAvailableUseCase
 import com.antcashmanager.android.domain.usecase.drive.IsDriveConnectedUseCase
 import com.antcashmanager.domain.usecase.category.DeleteAllCategoriesUseCase
+import com.antcashmanager.domain.usecase.realBalance.DeleteAllRealBalanceEntriesUseCase
 import com.antcashmanager.domain.usecase.transaction.GetTransactionsUseCase
 import com.antcashmanager.domain.usecase.transaction.UpdateTransactionUseCase
 import com.antcashmanager.android.BaseUnitTest
@@ -43,6 +44,7 @@ class SettingsDataViewModelAutoBackupTest : BaseUnitTest() {
     private val settingsRepository: SettingsRepository = mockk(relaxed = true)
     private val categoryRepository: CategoryRepository = mockk(relaxed = true)
     private val deleteAllTransactionsUseCase: DeleteAllTransactionsUseCase = mockk(relaxed = true)
+    private val deleteAllRealBalanceEntriesUseCase: DeleteAllRealBalanceEntriesUseCase = mockk(relaxed = true)
     private val backupService: BackupService = mockk(relaxed = true)
     private val autoBackupScheduler: AutoBackupScheduler = mockk(relaxed = true)
     private val driveBackupGateway: DriveBackupGateway = mockk(relaxed = true)
@@ -55,6 +57,7 @@ class SettingsDataViewModelAutoBackupTest : BaseUnitTest() {
             deleteAllCategoriesUseCase = DeleteAllCategoriesUseCase(categoryRepository, testDispatcher),
             getTransactionsUseCase = GetTransactionsUseCase(mockk(relaxed = true), testDispatcher),
             updateTransactionUseCase = UpdateTransactionUseCase(mockk(relaxed = true), testDispatcher),
+            deleteAllRealBalanceEntriesUseCase = deleteAllRealBalanceEntriesUseCase,
             deleteAllTransactionsUseCase = deleteAllTransactionsUseCase,
             createBackupUseCase = CreateBackupUseCase(backupService, testDispatcher),
             restoreBackupUseCase = RestoreBackupUseCase(backupService, testDispatcher),
@@ -200,6 +203,7 @@ class SettingsDataViewModelAutoBackupTest : BaseUnitTest() {
                     deleteAllCategoriesUseCase = DeleteAllCategoriesUseCase(categoryRepository, testDispatcher),
                     getTransactionsUseCase = GetTransactionsUseCase(mockk(relaxed = true), testDispatcher),
                     updateTransactionUseCase = UpdateTransactionUseCase(mockk(relaxed = true), testDispatcher),
+                    deleteAllRealBalanceEntriesUseCase = deleteAllRealBalanceEntriesUseCase,
                     deleteAllTransactionsUseCase = deleteAllTransactionsUseCase,
                     createBackupUseCase = CreateBackupUseCase(backupService, testDispatcher),
                     restoreBackupUseCase = RestoreBackupUseCase(backupService, testDispatcher),
@@ -241,6 +245,7 @@ class SettingsDataViewModelAutoBackupTest : BaseUnitTest() {
                     deleteAllCategoriesUseCase = DeleteAllCategoriesUseCase(categoryRepository, testDispatcher),
                     getTransactionsUseCase = GetTransactionsUseCase(mockk(relaxed = true), testDispatcher),
                     updateTransactionUseCase = UpdateTransactionUseCase(mockk(relaxed = true), testDispatcher),
+                    deleteAllRealBalanceEntriesUseCase = deleteAllRealBalanceEntriesUseCase,
                     deleteAllTransactionsUseCase = deleteAllTransactionsUseCase,
                     createBackupUseCase = CreateBackupUseCase(backupService, testDispatcher),
                     restoreBackupUseCase = RestoreBackupUseCase(backupService, testDispatcher),

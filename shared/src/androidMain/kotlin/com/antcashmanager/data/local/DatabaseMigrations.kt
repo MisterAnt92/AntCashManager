@@ -302,6 +302,19 @@ public class Migration_16_17 : Migration(16, 17) {
     }
 }
 
+/**
+ * Aggiunge la tabella dello storico del "Saldo Reale" inserito manualmente dall'utente.
+ */
+public class Migration_17_18 : Migration(17, 18) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL(
+            "CREATE TABLE IF NOT EXISTS `real_balance_entries` " +
+                "(`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `amount` REAL NOT NULL, " +
+                "`note` TEXT, `createdAt` INTEGER NOT NULL)",
+        )
+    }
+}
+
 public class Migration_15_16 : Migration(15, 16) {
     override fun migrate(db: SupportSQLiteDatabase) {
         db.execSQL(

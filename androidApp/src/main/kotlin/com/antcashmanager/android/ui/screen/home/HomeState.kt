@@ -39,6 +39,8 @@ data class HomeState(
     val dateFilterExpanded: Boolean = false,
     val showPaymentTypeBreakdown: Boolean = false,
     val showQuickInsightsCard: Boolean = true,
+    val showRealBalanceCard: Boolean = true,
+    val realBalance: Double? = null,
     val reduceMotion: Boolean = false,
     val transactionDisplayType: TransactionDisplayType = TransactionDisplayType.TREND,
     val mealVoucherSummary: MealVoucherSummary? = null,

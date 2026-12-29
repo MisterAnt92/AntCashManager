@@ -61,6 +61,10 @@ sealed class DisplayEvent : UIEvent() {
         val show: Boolean,
     ) : DisplayEvent()
 
+    data class SetShowRealBalanceCardEvent(
+        val show: Boolean,
+    ) : DisplayEvent()
+
     data class SetDefaultPaymentTypeEvent(
         val paymentType: String,
     ) : DisplayEvent()

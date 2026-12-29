@@ -79,6 +79,10 @@
     <string name="categories_hidden_section_title">Скрытые категории (%d)</string>
     <string name="categories_reorder">Изменить порядок категорий</string>
     <string name="categories_selection_hint">Нажмите на категорию, чтобы выбрать её (автоматически переходит далее в реальном приложении)</string>
+    <string name="categories_orphan_banner_title">Категории, которых больше не существует</string>
+    <string name="categories_orphan_item_subtitle">%1$d транзакций</string>
+    <string name="categories_orphan_reassign_action">Переназначить</string>
+    <string name="categories_orphan_dialog_title">Переназначить в</string>
 
     <!-- Category Icons -->
     <string name="icon_home">Дом</string>
@@ -462,6 +466,8 @@
     <string name="settings_show_payment_breakdown_desc">Показывать разбивку баланса по способам оплаты на главном экране</string>
     <string name="settings_show_quick_insights_card">Показать карточку быстрых выводов</string>
     <string name="settings_show_quick_insights_card_desc">Показывать сводку на главном экране</string>
+    <string name="settings_show_real_balance_card">Показывать реальный баланс</string>
+    <string name="settings_show_real_balance_card_desc">Показывает введённый вручную реальный баланс на карточке общего баланса на главном экране</string>
     <string name="settings_show_initial_animation">Показать начальную анимацию</string>
     <string name="settings_show_initial_animation_desc">Показывать короткую анимацию при запуске приложения</string>
 
@@ -605,6 +611,22 @@
     <string name="home_balance_negative">📉 Отрицательно</string>
     <string name="home_balance_stats_transactions">%d операций</string>
     <string name="home_balance_stats_daily_avg">Ср. %s/день</string>
+    <string name="home_real_balance_cta">Укажите ваш реальный баланс</string>
+    <string name="home_real_balance_label">Реальный баланс: %s</string>
+    <string name="home_real_balance_matches">Совпадает с общим балансом</string>
+    <string name="home_real_balance_higher">На %s больше общего баланса</string>
+    <string name="home_real_balance_lower">На %s меньше общего баланса</string>
+    <string name="total_amount_title">Общий баланс</string>
+    <string name="total_amount_explanation">Общий баланс рассчитывается на основе ваших транзакций. Реальный баланс — это сумма, которой вы фактически располагаете (наличные + счета), и она может отличаться из-за неучтённых наличных, округлений или забытых расходов.</string>
+    <string name="total_amount_input_label">Реальный баланс</string>
+    <string name="total_amount_input_placeholder">напр. 1250.00</string>
+    <string name="total_amount_save">Сохранить</string>
+    <string name="total_amount_save_success">Реальный баланс сохранён</string>
+    <string name="total_amount_show_on_home_card_desc">Показывает реальный баланс и разницу на карточке общего баланса на главном экране</string>
+    <string name="total_amount_statistics_title">Статистика</string>
+    <string name="total_amount_last_updated">Последнее обновление: %s</string>
+    <string name="total_amount_entries_count">%d сохранённых записей</string>
+    <string name="total_amount_average_difference">Средняя разница: %s</string>
     <string name="transactions_title">Транзакции</string>
 
     <string name="dialog_cancel">Отмена</string>
@@ -768,6 +790,10 @@
     <string name="functionality_item_receipt_scan_desc">Сфотографируйте чек — транзакция заполнится автоматически с помощью OCR</string>
     <string name="functionality_item_encrypted_search_title">Зашифрованный поиск</string>
     <string name="functionality_item_encrypted_search_desc">Ищите заметки и получателей, не раскрывая их, пока включено шифрование</string>
+    <string name="functionality_item_ai_import_title">Импорт с ИИ</string>
+    <string name="functionality_item_ai_import_desc">Импортируйте транзакции из банковской выписки или таблицы с распознаванием структуры на основе ИИ</string>
+    <string name="functionality_item_suggestions_title">Умные подсказки</string>
+    <string name="functionality_item_suggestions_desc">Автозаполнение полей на основе прошлых транзакций и уведомление о возможных дубликатах</string>
     <string name="functionality_item_custom_categories_title">Настраиваемые категории</string>
     <string name="functionality_item_custom_categories_desc">Создавайте собственные категории помимо стандартных</string>
     <string name="functionality_item_hide_categories_title">Скрытие категорий</string>
@@ -784,6 +810,8 @@
     <string name="functionality_item_spending_forecast_desc">Оцените расходы на конец месяца по текущему тренду</string>
     <string name="functionality_item_savings_rate_title">Норма сбережений</string>
     <string name="functionality_item_savings_rate_desc">Отслеживайте, какую долю дохода вы сберегаете</string>
+    <string name="functionality_item_real_balance_title">Сверка реального баланса</string>
+    <string name="functionality_item_real_balance_desc">Введите ваш реальный баланс наличных и счетов и сравните его с рассчитанным итогом</string>
     <string name="functionality_item_multi_profile_title">Несколько профилей</string>
     <string name="functionality_item_multi_profile_desc">Разделяйте финансы разных людей, у каждого свой аватар и цвет</string>
     <string name="functionality_item_shared_transactions_title">Общие транзакции</string>
@@ -804,8 +832,10 @@
     <string name="functionality_item_language_desc">Используйте приложение на одном из 13 поддерживаемых языков</string>
     <string name="functionality_item_accessibility_title">Доступность</string>
     <string name="functionality_item_accessibility_desc">Крупнее текст и меньше анимации для удобного чтения</string>
-    <string name="functionality_item_balance_widget_title">Виджет баланса</string>
-    <string name="functionality_item_balance_widget_desc">Смотрите баланс одним взглядом с главного экрана</string>
+    <string name="functionality_item_recent_transactions_widget_title">Виджет последних транзакций</string>
+    <string name="functionality_item_recent_transactions_widget_desc">Смотрите последние транзакции одним взглядом с главного экрана</string>
+    <string name="functionality_item_category_breakdown_widget_title">Виджет распределения по категориям</string>
+    <string name="functionality_item_category_breakdown_widget_desc">Смотрите расходы по категориям прямо с главного экрана</string>
 
     <!-- App functionality - intro & examples -->
     <string name="functionality_list_intro_title">AntCashManager</string>
@@ -816,5 +846,5 @@
     <string name="functionality_example_profiles">Пример: у вас и у партнёра свои отдельные профили, но общие домашние расходы.</string>
     <string name="functionality_example_backup_security">Пример: вы меняете телефон и возвращаете все транзакции, восстановив резервную копию из Google Drive.</string>
     <string name="functionality_example_personalization">Пример: вечером переключаетесь на тёмную тему — и больше ничего менять не нужно.</string>
-    <string name="functionality_example_widget">Пример: вы видите баланс за месяц, даже не открывая приложение.</string>
+    <string name="functionality_example_widget">Пример: вы видите последние транзакции или распределение расходов, даже не открывая приложение.</string>
 </resources>

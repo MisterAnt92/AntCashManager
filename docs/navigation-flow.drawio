@@ -67,6 +67,10 @@
           <mxGeometry x="860" y="350" width="210" height="90" as="geometry" />
         </mxCell>
 
+        <mxCell id="totalamount" value="TotalAmountScreen&#xa;route: home_total_amount&#xa;isSubScreen=true&#xa;Saldo Totale + Saldo Reale" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontStyle=1;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="860" y="460" width="210" height="80" as="geometry" />
+        </mxCell>
+
         <!-- === NAVIGATION EDGES === -->
 
         <!-- Splash → Home -->
@@ -101,6 +105,11 @@
 
         <!-- Home → TransactionDetailsDialog -->
         <mxCell id="e-home-txdetails" value="tap transaction&#xa;ShowTransactionDetailsEvent" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;endFill=1;dashed=1;" edge="1" source="home" target="txdetails" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- Home → TotalAmountScreen -->
+        <mxCell id="e-home-totalamount" value="tap Saldo Totale card&#xa;navigateToTotalAmount()" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;endFill=1;" edge="1" source="home" target="totalamount" parent="1">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
 

@@ -96,6 +96,8 @@ internal fun DisplayContent(
     onShowPaymentTypeBreakdownChanged: (Boolean) -> Unit,
     showQuickInsightsCard: Boolean,
     onShowQuickInsightsCardChanged: (Boolean) -> Unit,
+    showRealBalanceCard: Boolean,
+    onShowRealBalanceCardChanged: (Boolean) -> Unit,
     defaultPaymentType: String,
     onDefaultPaymentTypeSelected: (String) -> Unit,
     transactionDisplayType: TransactionDisplayType,
@@ -125,6 +127,9 @@ internal fun DisplayContent(
     val adaptiveLayoutInfo = rememberAdaptiveLayoutInfo()
     val handleShowQuickInsightsCardChanged: (Boolean) -> Unit = { show ->
         onShowQuickInsightsCardChanged(show)
+    }
+    val handleShowRealBalanceCardChanged: (Boolean) -> Unit = { show ->
+        onShowRealBalanceCardChanged(show)
     }
     val handleShowChartsSectionChanged: (Boolean) -> Unit = { show ->
         onShowChartsSectionChanged(show)
@@ -226,6 +231,8 @@ internal fun DisplayContent(
                         onShowPaymentTypeBreakdownChanged = handleShowPaymentTypeBreakdownChanged,
                         showQuickInsightsCard = showQuickInsightsCard,
                         onShowQuickInsightsCardChanged = handleShowQuickInsightsCardChanged,
+                        showRealBalanceCard = showRealBalanceCard,
+                        onShowRealBalanceCardChanged = handleShowRealBalanceCardChanged,
                         transactionDisplayType = transactionDisplayType,
                         onShowTransactionDisplayDialog = { showTransactionDisplayDialog = true },
                     )
@@ -329,6 +336,8 @@ internal fun DisplayContent(
                         onShowPaymentTypeBreakdownChanged = handleShowPaymentTypeBreakdownChanged,
                         showQuickInsightsCard = showQuickInsightsCard,
                         onShowQuickInsightsCardChanged = handleShowQuickInsightsCardChanged,
+                        showRealBalanceCard = showRealBalanceCard,
+                        onShowRealBalanceCardChanged = handleShowRealBalanceCardChanged,
                         transactionDisplayType = transactionDisplayType,
                         onShowTransactionDisplayDialog = { showTransactionDisplayDialog = true },
                     )
@@ -661,6 +670,8 @@ private fun DisplayContentPreview() {
             onShowPaymentTypeBreakdownChanged = {},
             showQuickInsightsCard = false,
             onShowQuickInsightsCardChanged = {},
+            showRealBalanceCard = true,
+            onShowRealBalanceCardChanged = {},
             defaultPaymentType = "ELECTRONIC",
             onDefaultPaymentTypeSelected = {},
             transactionDisplayType = TransactionDisplayType.TREND,

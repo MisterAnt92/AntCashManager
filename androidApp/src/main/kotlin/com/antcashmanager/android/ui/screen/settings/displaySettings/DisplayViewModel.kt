@@ -64,6 +64,7 @@ class DisplayViewModel(
             settingsRepository.getMaskAmounts(),
             settingsRepository.getShowPaymentTypeBreakdown(),
             settingsRepository.getShowQuickInsightsCard(),
+            settingsRepository.getShowRealBalanceCard(),
             settingsRepository.getDefaultPaymentType(),
             settingsRepository.getTransactionDisplayType(),
             settingsRepository.getTransactionsTransactionDisplayType(),
@@ -92,12 +93,13 @@ class DisplayViewModel(
                 maskAmounts = (values[7] as? Boolean) ?: DisplayConstant.DEFAULT_MASK_AMOUNTS,
                 showPaymentTypeBreakdown = (values[8] as? Boolean) ?: DisplayConstant.DEFAULT_SHOW_PAYMENT_BREAKDOWN,
                 showQuickInsightsCard = (values[9] as? Boolean) ?: DisplayConstant.DEFAULT_SHOW_QUICK_INSIGHTS_CARD,
-                defaultPaymentType = (values[10] as? String) ?: DisplayConstant.DEFAULT_PAYMENT_TYPE,
-                transactionDisplayType = (values[11] as? TransactionDisplayType) ?: DisplayConstant.DEFAULT_TRANSACTION_DISPLAY_TYPE,
-                transactionsTransactionDisplayType = (values[12] as? TransactionDisplayType) ?: DisplayConstant.DEFAULT_TRANSACTION_DISPLAY_TYPE,
-                widgetBackgroundColor = (values[13] as? Long) ?: DisplayConstant.DEFAULT_WIDGET_BACKGROUND_COLOR,
-                widgetOpacity = (values[14] as? Int) ?: DisplayConstant.DEFAULT_WIDGET_OPACITY,
-                useDynamicColor = (values[15] as? Boolean) ?: DisplayConstant.DEFAULT_USE_DYNAMIC_COLOR,
+                showRealBalanceCard = (values[10] as? Boolean) ?: DisplayConstant.DEFAULT_SHOW_REAL_BALANCE_CARD,
+                defaultPaymentType = (values[11] as? String) ?: DisplayConstant.DEFAULT_PAYMENT_TYPE,
+                transactionDisplayType = (values[12] as? TransactionDisplayType) ?: DisplayConstant.DEFAULT_TRANSACTION_DISPLAY_TYPE,
+                transactionsTransactionDisplayType = (values[13] as? TransactionDisplayType) ?: DisplayConstant.DEFAULT_TRANSACTION_DISPLAY_TYPE,
+                widgetBackgroundColor = (values[14] as? Long) ?: DisplayConstant.DEFAULT_WIDGET_BACKGROUND_COLOR,
+                widgetOpacity = (values[15] as? Int) ?: DisplayConstant.DEFAULT_WIDGET_OPACITY,
+                useDynamicColor = (values[16] as? Boolean) ?: DisplayConstant.DEFAULT_USE_DYNAMIC_COLOR,
             )
         }.stateIn(
             viewModelScope,
@@ -121,6 +123,7 @@ class DisplayViewModel(
             is DisplayEvent.SetMaskAmountsEvent -> setMaskAmounts(event.mask)
             is DisplayEvent.SetShowPaymentTypeBreakdownEvent -> setShowPaymentTypeBreakdown(event.show)
             is DisplayEvent.SetShowQuickInsightsCardEvent -> setShowQuickInsightsCard(event.show)
+            is DisplayEvent.SetShowRealBalanceCardEvent -> setShowRealBalanceCard(event.show)
             is DisplayEvent.SetDefaultPaymentTypeEvent -> setDefaultPaymentType(event.paymentType)
             is DisplayEvent.SetTransactionDisplayTypeEvent -> setTransactionDisplayType(event.displayType)
             is DisplayEvent.SetTransactionsTransactionDisplayTypeEvent ->
@@ -152,6 +155,7 @@ class DisplayViewModel(
         is DisplayEvent.SetMaskAmountsEvent -> "mask_amounts_toggled"
         is DisplayEvent.SetShowPaymentTypeBreakdownEvent -> "show_payment_breakdown_toggled"
         is DisplayEvent.SetShowQuickInsightsCardEvent -> "home_quick_insights_toggled"
+        is DisplayEvent.SetShowRealBalanceCardEvent -> "real_balance_card_toggled"
         is DisplayEvent.SetDefaultPaymentTypeEvent -> "default_payment_type_changed"
         is DisplayEvent.SetTransactionDisplayTypeEvent,
         is DisplayEvent.SetTransactionsTransactionDisplayTypeEvent,
@@ -293,6 +297,15 @@ class DisplayViewModel(
         updatePreference(
             logMsg = "Setting show quick insights card: $show",
             action = { settingsRepository.setShowQuickInsightsCard(show) },
+        )
+
+    /**
+     * Aggiorna la preferenza per mostrare il Saldo Reale sulla card Home.
+     */
+    private fun setShowRealBalanceCard(show: Boolean) =
+        updatePreference(
+            logMsg = "Setting show real balance card: $show",
+            action = { settingsRepository.setShowRealBalanceCard(show) },
         )
 
     /**

@@ -90,6 +90,11 @@ public interface SettingsRepository {
 
     public suspend fun setShowQuickInsightsCard(show: Boolean) {}
 
+    // ── Real Balance Card ──
+    public fun getShowRealBalanceCard(): Flow<Boolean> = flowOf(true)
+
+    public suspend fun setShowRealBalanceCard(show: Boolean) {}
+
     // ── Default Payment Type ──
     public fun getDefaultPaymentType(): Flow<String>
 

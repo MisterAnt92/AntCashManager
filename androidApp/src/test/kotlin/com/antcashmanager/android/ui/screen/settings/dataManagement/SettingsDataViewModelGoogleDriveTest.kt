@@ -8,6 +8,7 @@ import com.antcashmanager.android.domain.usecase.drive.DisconnectDriveUseCase
 import com.antcashmanager.android.domain.usecase.drive.IsDriveAvailableUseCase
 import com.antcashmanager.android.domain.usecase.drive.IsDriveConnectedUseCase
 import com.antcashmanager.domain.usecase.category.DeleteAllCategoriesUseCase
+import com.antcashmanager.domain.usecase.realBalance.DeleteAllRealBalanceEntriesUseCase
 import com.antcashmanager.domain.usecase.transaction.GetTransactionsUseCase
 import com.antcashmanager.domain.usecase.transaction.UpdateTransactionUseCase
 import android.app.PendingIntent
@@ -44,6 +45,7 @@ class SettingsDataViewModelGoogleDriveTest : BaseUnitTest() {
     private val settingsRepository: SettingsRepository = mockk(relaxed = true)
     private val categoryRepository: CategoryRepository = mockk(relaxed = true)
     private val deleteAllTransactionsUseCase: DeleteAllTransactionsUseCase = mockk(relaxed = true)
+    private val deleteAllRealBalanceEntriesUseCase: DeleteAllRealBalanceEntriesUseCase = mockk(relaxed = true)
     private val backupService: BackupService = mockk(relaxed = true)
     private val autoBackupScheduler: AutoBackupScheduler = mockk(relaxed = true)
     private val driveBackupGateway: DriveBackupGateway = mockk(relaxed = true)
@@ -62,6 +64,7 @@ class SettingsDataViewModelGoogleDriveTest : BaseUnitTest() {
         SettingsDataViewModel(
             settingsRepository = settingsRepository,
             deleteAllCategoriesUseCase = DeleteAllCategoriesUseCase(categoryRepository, testDispatcher),
+            deleteAllRealBalanceEntriesUseCase = deleteAllRealBalanceEntriesUseCase,
             getTransactionsUseCase = GetTransactionsUseCase(mockk(relaxed = true), testDispatcher),
             updateTransactionUseCase = UpdateTransactionUseCase(mockk(relaxed = true), testDispatcher),
             deleteAllTransactionsUseCase = deleteAllTransactionsUseCase,

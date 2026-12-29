@@ -8,9 +8,12 @@ import com.antcashmanager.android.domain.usecase.drive.DisconnectDriveUseCase
 import com.antcashmanager.android.domain.usecase.drive.IsDriveAvailableUseCase
 import com.antcashmanager.android.domain.usecase.drive.IsDriveConnectedUseCase
 import com.antcashmanager.domain.usecase.category.DeleteAllCategoriesUseCase
+import com.antcashmanager.domain.usecase.realBalance.DeleteAllRealBalanceEntriesUseCase
 import com.antcashmanager.domain.usecase.transaction.GetTransactionsUseCase
 import com.antcashmanager.domain.usecase.transaction.UpdateTransactionUseCase
 import com.antcashmanager.android.BaseUnitTest
+import com.antcashmanager.android.analytics.AnalyticsConstants.Events
+import com.antcashmanager.android.analytics.AnalyticsManager
 import com.antcashmanager.android.analytics.tracker.ErrorTracker
 import com.antcashmanager.android.analytics.tracker.PerformanceTracker
 import com.antcashmanager.android.data.backup.BackupService
@@ -31,6 +34,7 @@ import io.mockk.every
 import io.mockk.mockk
 import io.mockk.mockkObject
 import io.mockk.unmockkObject
+import io.mockk.verify
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.flowOf
@@ -53,14 +57,19 @@ class SettingsDataViewModelMockkTest : BaseUnitTest() {
     private lateinit var settingsRepository: SettingsRepository
     private lateinit var categoryRepository: CategoryRepository
     private lateinit var deleteAllTransactionsUseCase: DeleteAllTransactionsUseCase
+    private lateinit var deleteAllRealBalanceEntriesUseCase: DeleteAllRealBalanceEntriesUseCase
     private lateinit var backupService: BackupService
+    private lateinit var analyticsManager: AnalyticsManager
 
     @Before
     fun setup() {
         settingsRepository = mockk(relaxed = true)
         categoryRepository = mockk(relaxed = true)
         deleteAllTransactionsUseCase = mockk()
+        deleteAllRealBalanceEntriesUseCase = mockk()
+        coEvery { deleteAllRealBalanceEntriesUseCase() } returns Result.success(Unit)
         backupService = mockk()
+        analyticsManager = mockk(relaxed = true)
 
         every { settingsRepository.getDataEncryptionEnabled() } returns flowOf(false)
         every { settingsRepository.getLastBackupTimestamp() } returns flowOf(null)
@@ -355,6 +364,7 @@ class SettingsDataViewModelMockkTest : BaseUnitTest() {
             assertEquals(RestoreOperationResult.Error("file not readable"), state.restoreResult)
             assertEquals("file not readable", state.restoreErrorMessage)
             assertTrue(state.showRestoreErrorDialog)
+            verify(exactly = 1) { analyticsManager.logEvent(Events.BACKUP_FILE_READ_ERROR, any()) }
         }
 
     // ── deleteAllData ──
@@ -574,6 +584,7 @@ class SettingsDataViewModelMockkTest : BaseUnitTest() {
         return SettingsDataViewModel(
             settingsRepository = settingsRepository,
             deleteAllCategoriesUseCase = DeleteAllCategoriesUseCase(categoryRepository, testDispatcher),
+            deleteAllRealBalanceEntriesUseCase = deleteAllRealBalanceEntriesUseCase,
             getTransactionsUseCase = GetTransactionsUseCase(mockk(relaxed = true), testDispatcher),
             updateTransactionUseCase = UpdateTransactionUseCase(mockk(relaxed = true), testDispatcher),
             deleteAllTransactionsUseCase = deleteAllTransactionsUseCase,
@@ -588,7 +599,7 @@ class SettingsDataViewModelMockkTest : BaseUnitTest() {
             disconnectDriveUseCase = DisconnectDriveUseCase(driveBackupGateway, testDispatcher),
             performanceTracker = performanceTracker,
             errorTracker = errorTracker,
-            analyticsManager = mockk(relaxed = true),
+            analyticsManager = analyticsManager,
         )
     }
 

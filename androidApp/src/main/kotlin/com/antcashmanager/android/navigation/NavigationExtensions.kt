@@ -205,6 +205,20 @@ fun NavController.navigateToAddTransaction() {
 }
 
 /**
+ * Type-safe navigation to the Total Amount (Saldo Reale) screen.
+ *
+ * **Uso:**
+ * ```kotlin
+ * navController.navigateToTotalAmount()
+ * ```
+ */
+fun NavController.navigateToTotalAmount() {
+    navigate(AppRoute.HomeRoute.TotalAmount.route) {
+        launchSingleTop = true
+    }
+}
+
+/**
  * Type-safe navigation to Edit Transaction screen with transaction ID.
  *
  * **Uso:**

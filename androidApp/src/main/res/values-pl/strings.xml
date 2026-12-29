@@ -79,6 +79,10 @@
     <string name="categories_hidden_section_title">Ukryte kategorie (%d)</string>
     <string name="categories_reorder">Zmień kolejność kategorii</string>
     <string name="categories_selection_hint">Dotknij kategorii, aby ją wybrać (automatycznie przechodzi dalej w rzeczywistej aplikacji)</string>
+    <string name="categories_orphan_banner_title">Kategorie, które już nie istnieją</string>
+    <string name="categories_orphan_item_subtitle">%1$d transakcji</string>
+    <string name="categories_orphan_reassign_action">Przypisz ponownie</string>
+    <string name="categories_orphan_dialog_title">Przypisz ponownie do</string>
 
     <!-- Category Icons -->
     <string name="icon_home">Dom</string>
@@ -462,6 +466,8 @@
     <string name="settings_show_payment_breakdown_desc">Wyświetla podział salda według metody płatności na ekranie głównym</string>
     <string name="settings_show_quick_insights_card">Pokaż kartę szybkich wglądów</string>
     <string name="settings_show_quick_insights_card_desc">Wyświetla podsumowanie z szybkimi wglądami na ekranie głównym</string>
+    <string name="settings_show_real_balance_card">Pokaż rzeczywiste saldo</string>
+    <string name="settings_show_real_balance_card_desc">Pokazuje ręcznie wprowadzone rzeczywiste saldo na karcie salda całkowitego na ekranie głównym</string>
     <string name="settings_show_initial_animation">Pokaż animację startową</string>
     <string name="settings_show_initial_animation_desc">Wyświetla krótką animację podczas uruchamiania aplikacji</string>
 
@@ -605,6 +611,22 @@
     <string name="home_balance_negative">📉 Ujemne</string>
     <string name="home_balance_stats_transactions">%d transakcji</string>
     <string name="home_balance_stats_daily_avg">Śr. %s/dzień</string>
+    <string name="home_real_balance_cta">Ustaw swoje rzeczywiste saldo</string>
+    <string name="home_real_balance_label">Rzeczywiste saldo: %s</string>
+    <string name="home_real_balance_matches">Zgadza się z saldem całkowitym</string>
+    <string name="home_real_balance_higher">%s więcej niż saldo całkowite</string>
+    <string name="home_real_balance_lower">%s mniej niż saldo całkowite</string>
+    <string name="total_amount_title">Saldo całkowite</string>
+    <string name="total_amount_explanation">Saldo całkowite jest obliczane na podstawie Twoich transakcji. Rzeczywiste saldo to kwota, którą faktycznie posiadasz (gotówka + konta), i może się różnić z powodu nieśledzonej gotówki, zaokrągleń lub zapomnianych wydatków.</string>
+    <string name="total_amount_input_label">Rzeczywiste saldo</string>
+    <string name="total_amount_input_placeholder">np. 1250.00</string>
+    <string name="total_amount_save">Zapisz</string>
+    <string name="total_amount_save_success">Rzeczywiste saldo zapisane</string>
+    <string name="total_amount_show_on_home_card_desc">Pokazuje rzeczywiste saldo i różnicę na karcie salda całkowitego na ekranie głównym</string>
+    <string name="total_amount_statistics_title">Statystyki</string>
+    <string name="total_amount_last_updated">Ostatnia aktualizacja: %s</string>
+    <string name="total_amount_entries_count">%d zapisanych wpisów</string>
+    <string name="total_amount_average_difference">Średnia różnica: %s</string>
     <string name="transactions_title">Transakcje</string>
 
     <string name="dialog_cancel">Anuluj</string>
@@ -768,6 +790,10 @@
     <string name="functionality_item_receipt_scan_desc">Sfotografuj paragon, a transakcja wypełni się automatycznie dzięki OCR</string>
     <string name="functionality_item_encrypted_search_title">Szyfrowane wyszukiwanie</string>
     <string name="functionality_item_encrypted_search_desc">Przeszukuj notatki i odbiorców bez ich ujawniania, gdy szyfrowanie jest włączone</string>
+    <string name="functionality_item_ai_import_title">Import z AI</string>
+    <string name="functionality_item_ai_import_desc">Importuj transakcje z wyciągu bankowego lub arkusza kalkulacyjnego dzięki wykrywaniu struktury wspomaganemu przez AI</string>
+    <string name="functionality_item_suggestions_title">Inteligentne sugestie</string>
+    <string name="functionality_item_suggestions_desc">Automatyczne uzupełnianie pól na podstawie poprzednich transakcji i powiadomienia o możliwych duplikatach</string>
     <string name="functionality_item_custom_categories_title">Własne kategorie</string>
     <string name="functionality_item_custom_categories_desc">Twórz własne kategorie obok domyślnych</string>
     <string name="functionality_item_hide_categories_title">Ukrywanie kategorii</string>
@@ -784,6 +810,8 @@
     <string name="functionality_item_spending_forecast_desc">Oszacuj wydatki na koniec miesiąca na podstawie bieżącego trendu</string>
     <string name="functionality_item_savings_rate_title">Wskaźnik oszczędności</string>
     <string name="functionality_item_savings_rate_desc">Śledź, jaką część przychodów oszczędzasz</string>
+    <string name="functionality_item_real_balance_title">Uzgadnianie rzeczywistego salda</string>
+    <string name="functionality_item_real_balance_desc">Wprowadź rzeczywiste saldo gotówki i kont oraz porównaj je z obliczonym saldem całkowitym</string>
     <string name="functionality_item_multi_profile_title">Wiele profili</string>
     <string name="functionality_item_multi_profile_desc">Oddziel finanse różnych osób, każda z własnym awatarem i kolorem</string>
     <string name="functionality_item_shared_transactions_title">Udostępnione transakcje</string>
@@ -804,8 +832,10 @@
     <string name="functionality_item_language_desc">Używaj aplikacji w jednym z 13 obsługiwanych języków</string>
     <string name="functionality_item_accessibility_title">Dostępność</string>
     <string name="functionality_item_accessibility_desc">Większy tekst i mniej animacji dla łatwiejszego czytania</string>
-    <string name="functionality_item_balance_widget_title">Widżet salda</string>
-    <string name="functionality_item_balance_widget_desc">Sprawdź saldo na pierwszy rzut oka z ekranu głównego</string>
+    <string name="functionality_item_recent_transactions_widget_title">Widżet ostatnich transakcji</string>
+    <string name="functionality_item_recent_transactions_widget_desc">Sprawdź ostatnie transakcje na pierwszy rzut oka z ekranu głównego</string>
+    <string name="functionality_item_category_breakdown_widget_title">Widżet podziału na kategorie</string>
+    <string name="functionality_item_category_breakdown_widget_desc">Sprawdź wydatki według kategorii bezpośrednio z ekranu głównego</string>
 
     <!-- App functionality - intro & examples -->
     <string name="functionality_list_intro_title">AntCashManager</string>
@@ -816,5 +846,5 @@
     <string name="functionality_example_profiles">Przykład: ty i twój partner macie osobne profile, ale dzielicie wydatki domowe.</string>
     <string name="functionality_example_backup_security">Przykład: zmieniasz telefon i odzyskujesz wszystkie transakcje, przywracając kopię z Google Drive.</string>
     <string name="functionality_example_personalization">Przykład: wieczorem przełączasz się na ciemny motyw, nic więcej nie trzeba zmieniać.</string>
-    <string name="functionality_example_widget">Przykład: sprawdzasz saldo tego miesiąca, nawet nie otwierając aplikacji.</string>
+    <string name="functionality_example_widget">Przykład: sprawdzasz ostatnie transakcje lub podział wydatków, nawet nie otwierając aplikacji.</string>
 </resources>

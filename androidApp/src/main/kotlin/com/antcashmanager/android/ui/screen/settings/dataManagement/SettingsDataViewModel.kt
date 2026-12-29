@@ -35,6 +35,7 @@ import com.antcashmanager.android.domain.usecase.drive.DisconnectDriveUseCase
 import com.antcashmanager.android.domain.usecase.drive.IsDriveAvailableUseCase
 import com.antcashmanager.android.domain.usecase.drive.IsDriveConnectedUseCase
 import com.antcashmanager.domain.usecase.category.DeleteAllCategoriesUseCase
+import com.antcashmanager.domain.usecase.realBalance.DeleteAllRealBalanceEntriesUseCase
 import com.antcashmanager.domain.usecase.transaction.GetTransactionsUseCase
 import com.antcashmanager.domain.usecase.transaction.UpdateTransactionUseCase
 
@@ -51,6 +52,7 @@ class SettingsDataViewModel(
     settingsRepository: SettingsRepository,
     private val deleteAllTransactionsUseCase: DeleteAllTransactionsUseCase,
     private val deleteAllCategoriesUseCase: DeleteAllCategoriesUseCase,
+    private val deleteAllRealBalanceEntriesUseCase: DeleteAllRealBalanceEntriesUseCase,
     private val getTransactionsUseCase: GetTransactionsUseCase,
     private val updateTransactionUseCase: UpdateTransactionUseCase,
     private val createBackupUseCase: CreateBackupUseCase,
@@ -398,6 +400,7 @@ class SettingsDataViewModel(
     }
 
     private fun onRestoreFileReadError(message: String) {
+        analyticsManager.logEvent(Events.BACKUP_FILE_READ_ERROR)
         _state.update {
             it.copy(
                 restoreResult = RestoreOperationResult.Error(message),
@@ -414,6 +417,7 @@ class SettingsDataViewModel(
                 deleteAllTransactionsUseCase()
                     .onSuccess {
                         deleteAllCategoriesUseCase().getOrThrow()
+                        deleteAllRealBalanceEntriesUseCase().getOrThrow()
                         _state.update {
                             it.copy(
                                 deleteResult = DeleteResult.Success,

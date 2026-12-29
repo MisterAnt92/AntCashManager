@@ -79,6 +79,10 @@
     <string name="categories_hidden_section_title">隱藏分類 (%d)</string>
     <string name="categories_reorder">重新排序分類</string>
     <string name="categories_selection_hint">點擊分類以選取（在真實應用中自動推進）</string>
+    <string name="categories_orphan_banner_title">不再存在的分類</string>
+    <string name="categories_orphan_item_subtitle">%1$d 筆交易</string>
+    <string name="categories_orphan_reassign_action">重新分配</string>
+    <string name="categories_orphan_dialog_title">重新分配到</string>
 
     <!-- Category Icons -->
     <string name="icon_home">家</string>
@@ -458,6 +462,8 @@
     <string name="settings_show_payment_breakdown_desc">在主螢幕上顯示按支付方式劃分的餘額細分</string>
     <string name="settings_show_quick_insights_card">顯示快速見解卡片</string>
     <string name="settings_show_quick_insights_card_desc">在主螢幕上顯示包含快速見解的摘要卡片</string>
+    <string name="settings_show_real_balance_card">顯示實際餘額</string>
+    <string name="settings_show_real_balance_card_desc">在首頁的總餘額卡片上顯示手動輸入的實際餘額</string>
     <string name="settings_show_initial_animation">顯示初始動畫</string>
     <string name="settings_show_initial_animation_desc">應用程式啟動時顯示簡短動畫</string>
 
@@ -601,6 +607,22 @@
     <string name="home_balance_negative">📉 負數</string>
     <string name="home_balance_stats_transactions">%d 筆</string>
     <string name="home_balance_stats_daily_avg">均 %s/天</string>
+    <string name="home_real_balance_cta">設定您的實際餘額</string>
+    <string name="home_real_balance_label">實際餘額：%s</string>
+    <string name="home_real_balance_matches">與總餘額一致</string>
+    <string name="home_real_balance_higher">比總餘額多%s</string>
+    <string name="home_real_balance_lower">比總餘額少%s</string>
+    <string name="total_amount_title">總餘額</string>
+    <string name="total_amount_explanation">總餘額根據您的交易計算得出。實際餘額是您實際擁有的金額(現金+帳戶),可能因未記錄的現金、四捨五入或遺忘的支出而有所不同。</string>
+    <string name="total_amount_input_label">實際餘額</string>
+    <string name="total_amount_input_placeholder">例如 1250.00</string>
+    <string name="total_amount_save">儲存</string>
+    <string name="total_amount_save_success">實際餘額已儲存</string>
+    <string name="total_amount_show_on_home_card_desc">在首頁的總餘額卡片上顯示實際餘額和差額</string>
+    <string name="total_amount_statistics_title">統計資料</string>
+    <string name="total_amount_last_updated">最後更新：%s</string>
+    <string name="total_amount_entries_count">%d 筆已儲存記錄</string>
+    <string name="total_amount_average_difference">平均差額：%s</string>
     <string name="transactions_title">交易</string>
 
     <string name="dialog_cancel">取消</string>
@@ -766,6 +788,10 @@
     <string name="functionality_item_receipt_scan_desc">拍攝收據後透過 OCR 自動填寫交易</string>
     <string name="functionality_item_encrypted_search_title">加密搜尋</string>
     <string name="functionality_item_encrypted_search_desc">在加密開啟時搜尋備註和收款人而不暴露內容</string>
+    <string name="functionality_item_ai_import_title">AI 匯入</string>
+    <string name="functionality_item_ai_import_desc">透過 AI 輔助的結構辨識，從銀行對帳單或試算表匯入交易</string>
+    <string name="functionality_item_suggestions_title">智慧建議</string>
+    <string name="functionality_item_suggestions_desc">根據過去的交易自動填入欄位，並在可能出現重複時提醒你</string>
     <string name="functionality_item_custom_categories_title">自訂分類</string>
     <string name="functionality_item_custom_categories_desc">在預設分類之外建立自己的分類</string>
     <string name="functionality_item_hide_categories_title">隱藏分類</string>
@@ -782,6 +808,8 @@
     <string name="functionality_item_spending_forecast_desc">依目前趨勢估算月底支出</string>
     <string name="functionality_item_savings_rate_title">儲蓄率</string>
     <string name="functionality_item_savings_rate_desc">追蹤你的收入中有多少被儲蓄下來</string>
+    <string name="functionality_item_real_balance_title">實際餘額核對</string>
+    <string name="functionality_item_real_balance_desc">輸入你實際的現金和帳戶餘額，並與計算出的總額進行比較</string>
     <string name="functionality_item_multi_profile_title">多個人檔案</string>
     <string name="functionality_item_multi_profile_desc">分別管理不同人的財務，各自擁有頭像與顏色</string>
     <string name="functionality_item_shared_transactions_title">共用交易</string>
@@ -802,8 +830,10 @@
     <string name="functionality_item_language_desc">以 13 種支援語言之一使用本應用程式</string>
     <string name="functionality_item_accessibility_title">無障礙</string>
     <string name="functionality_item_accessibility_desc">更大的文字與更少的動畫，閱讀更輕鬆</string>
-    <string name="functionality_item_balance_widget_title">餘額小工具</string>
-    <string name="functionality_item_balance_widget_desc">在主畫面一眼看到你的餘額</string>
+    <string name="functionality_item_recent_transactions_widget_title">最近交易小工具</string>
+    <string name="functionality_item_recent_transactions_widget_desc">在主畫面一眼看到你最近的交易</string>
+    <string name="functionality_item_category_breakdown_widget_title">分類明細小工具</string>
+    <string name="functionality_item_category_breakdown_widget_desc">直接在主畫面查看按分類的支出</string>
 
     <!-- App functionality - intro & examples -->
     <string name="functionality_list_intro_title">AntCashManager</string>
@@ -814,5 +844,5 @@
     <string name="functionality_example_profiles">範例：你和伴侶各自擁有自己的個人檔案，但共同管理家庭支出。</string>
     <string name="functionality_example_backup_security">範例：換手機後還原 Google 雲端硬碟備份，所有交易記錄都能找回來。</string>
     <string name="functionality_example_personalization">範例：晚上切換到深色主題，其他什麼都不用改。</string>
-    <string name="functionality_example_widget">範例：不用打開應用程式就能看到本月餘額。</string>
+    <string name="functionality_example_widget">範例：不用打開應用程式就能看到最近的交易或支出明細。</string>
 </resources>

@@ -28,6 +28,9 @@ object HomeConstant {
 
     // Animations
     const val BALANCE_COLOR_ANIM_MS = 600
+
+    /** Below this absolute difference, Saldo Reale and Saldo Totale are treated as matching. */
+    const val REAL_BALANCE_DIFFERENCE_EPSILON = 0.005
     const val BALANCE_BREAKDOWN_ANIM_MS = 400
     const val BREAKDOWN_ITEM_FADE_MS = 300
     const val ROW_FADE_IN_MS = 800

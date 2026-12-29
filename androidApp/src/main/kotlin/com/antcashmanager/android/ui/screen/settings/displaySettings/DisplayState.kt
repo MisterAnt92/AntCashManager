@@ -27,6 +27,7 @@ data class DisplayState(
     val maskAmounts: Boolean = DisplayConstant.DEFAULT_MASK_AMOUNTS,
     val showPaymentTypeBreakdown: Boolean = DisplayConstant.DEFAULT_SHOW_PAYMENT_BREAKDOWN,
     val showQuickInsightsCard: Boolean = DisplayConstant.DEFAULT_SHOW_QUICK_INSIGHTS_CARD,
+    val showRealBalanceCard: Boolean = DisplayConstant.DEFAULT_SHOW_REAL_BALANCE_CARD,
     // ── Payment Settings ──
     val defaultPaymentType: String = DisplayConstant.DEFAULT_PAYMENT_TYPE,
     // ── Transaction Display ──

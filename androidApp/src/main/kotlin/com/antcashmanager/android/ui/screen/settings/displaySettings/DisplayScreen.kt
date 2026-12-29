@@ -59,6 +59,7 @@ internal fun DisplayScreen(
     val maskAmounts = state.maskAmounts
     val showPaymentTypeBreakdown = state.showPaymentTypeBreakdown
     val showQuickInsightsCard = state.showQuickInsightsCard
+    val showRealBalanceCard = state.showRealBalanceCard
     val defaultPaymentType = state.defaultPaymentType
     val transactionDisplayType = state.transactionDisplayType
     val transactionsTransactionDisplayType = state.transactionsTransactionDisplayType
@@ -91,6 +92,8 @@ internal fun DisplayScreen(
         onShowPaymentTypeBreakdownChanged = { onEvent(DisplayEvent.SetShowPaymentTypeBreakdownEvent(it)) },
         showQuickInsightsCard = showQuickInsightsCard,
         onShowQuickInsightsCardChanged = { onEvent(DisplayEvent.SetShowQuickInsightsCardEvent(it)) },
+        showRealBalanceCard = showRealBalanceCard,
+        onShowRealBalanceCardChanged = { onEvent(DisplayEvent.SetShowRealBalanceCardEvent(it)) },
         defaultPaymentType = defaultPaymentType,
         onDefaultPaymentTypeSelected = { onEvent(DisplayEvent.SetDefaultPaymentTypeEvent(it)) },
         transactionDisplayType = transactionDisplayType,
