@@ -10,15 +10,14 @@ import com.antcashmanager.android.analytics.tracker.PerformanceTracker
 import com.antcashmanager.android.analytics.tracker.SegmentationTracker
 import com.antcashmanager.android.ui.base.AndroidBaseViewModel
 import com.antcashmanager.android.ui.screen.common.DateRangePreset
-import com.antcashmanager.android.util.withCorrectAmounts
 import com.antcashmanager.architecture.ErrorState
 import com.antcashmanager.domain.model.PaymentType
 import com.antcashmanager.domain.model.SavedDateFilter
 import com.antcashmanager.domain.model.Transaction
 import com.antcashmanager.domain.model.TransactionType
 import com.antcashmanager.domain.model.sumAmountsByPaymentMethod
+import com.antcashmanager.domain.model.withCorrectAmounts
 import com.antcashmanager.domain.repository.SettingsRepository
-import com.antcashmanager.domain.repository.TransactionRepository
 import com.antcashmanager.domain.usecase.settings.GetSettingUseCase
 import com.antcashmanager.domain.usecase.settings.SetSettingUseCase
 import com.antcashmanager.domain.usecase.transaction.DateRange
@@ -52,32 +51,6 @@ class ChartsViewModel(
     private val analyticsManager: AnalyticsManager,
     dispatcher: CoroutineDispatcher = Dispatchers.Default,
 ) : AndroidBaseViewModel<ChartEvent, ChartsState>(ChartsState()) {
-    constructor(
-        transactionRepository: TransactionRepository,
-        settingsRepository: SettingsRepository,
-        dispatcher: CoroutineDispatcher = Dispatchers.Default,
-        performanceTracker: PerformanceTracker,
-        segmentationTracker: SegmentationTracker,
-        analyticsManager: AnalyticsManager,
-    ) : this(
-        getTransactionsByDateRangeUseCase =
-            GetTransactionsByDateRangeUseCase(
-                transactionRepository = transactionRepository,
-                dispatcher = dispatcher,
-            ),
-        getDateFilterStateUseCase = GetSettingUseCase<SavedDateFilter>(getter = settingsRepository::getDateFilterState),
-        setDateFilterStateUseCase =
-            SetSettingUseCase<SavedDateFilter>(
-                setter = settingsRepository::setDateFilterState,
-                dispatcher = dispatcher,
-            ),
-        performanceTracker = performanceTracker,
-        segmentationTracker = segmentationTracker,
-        settingsRepository = settingsRepository,
-        analyticsManager = analyticsManager,
-        dispatcher = dispatcher,
-    )
-
     private val _dateRange = MutableStateFlow(getDefaultDateRange())
     private val dateRange: StateFlow<DateRange> = _dateRange.asStateFlow()
     private val _selectedPresetIndex = MutableStateFlow(DateRangePreset.DEFAULT_PRESET_INDEX)

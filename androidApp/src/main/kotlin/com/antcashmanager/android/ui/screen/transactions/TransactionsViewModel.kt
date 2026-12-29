@@ -12,7 +12,6 @@ import com.antcashmanager.android.analytics.AnalyticsManager
 import com.antcashmanager.android.analytics.tracker.EngagementTracker
 import com.antcashmanager.android.ui.base.AndroidBaseViewModel
 import com.antcashmanager.android.ui.screen.transactions.event.TransactionsEvent
-import com.antcashmanager.android.util.withCorrectAmounts
 import com.antcashmanager.domain.model.Category
 import com.antcashmanager.domain.model.PaymentType
 import com.antcashmanager.domain.model.SavedDateFilter
@@ -20,9 +19,8 @@ import com.antcashmanager.domain.model.Transaction
 import com.antcashmanager.domain.model.TransactionDisplayType
 import com.antcashmanager.domain.model.TransactionSuggestions
 import com.antcashmanager.domain.model.TransactionType
-import com.antcashmanager.domain.repository.CategoryRepository
+import com.antcashmanager.domain.model.withCorrectAmounts
 import com.antcashmanager.domain.repository.SettingsRepository
-import com.antcashmanager.domain.repository.TransactionRepository
 import com.antcashmanager.domain.usecase.category.GetCategoriesUseCase
 import com.antcashmanager.domain.usecase.settings.GetSettingUseCase
 import com.antcashmanager.domain.usecase.settings.SetSettingUseCase
@@ -72,65 +70,6 @@ class TransactionsViewModel(
     private val engagementTracker: EngagementTracker,
     private val analyticsManager: AnalyticsManager,
 ) : AndroidBaseViewModel<TransactionsEvent, TransactionsState>(TransactionsState()) {
-    constructor(
-        transactionRepository: TransactionRepository,
-        categoryRepository: CategoryRepository,
-        settingsRepository: SettingsRepository,
-        dispatcher: CoroutineDispatcher = Dispatchers.Default,
-        engagementTracker: EngagementTracker,
-        analyticsManager: AnalyticsManager,
-    ) : this(
-        getTransactionsUseCase =
-            GetTransactionsUseCase(
-                transactionRepository = transactionRepository,
-                dispatcher = dispatcher,
-            ),
-        insertTransactionUseCase =
-            InsertTransactionUseCase(
-                transactionRepository = transactionRepository,
-                dispatcher = dispatcher,
-            ),
-        updateTransactionUseCase =
-            UpdateTransactionUseCase(
-                transactionRepository = transactionRepository,
-                dispatcher = dispatcher,
-            ),
-        deleteTransactionUseCase =
-            DeleteTransactionUseCase(
-                transactionRepository = transactionRepository,
-                dispatcher = dispatcher,
-            ),
-        getCategoriesUseCase =
-            GetCategoriesUseCase(
-                categoryRepository = categoryRepository,
-                dispatcher = dispatcher,
-            ),
-        filterTransactionsUseCase =
-            FilterTransactionsUseCase(
-                dispatcher = dispatcher,
-            ),
-        getTransactionSuggestionsUseCase =
-            GetTransactionSuggestionsUseCase(
-                repository = transactionRepository,
-                settingsRepository = settingsRepository,
-                dispatcher = dispatcher,
-            ),
-        getDateFilterStateUseCase =
-            GetSettingUseCase<SavedDateFilter>(
-                getter = settingsRepository::getDateFilterState,
-                dispatcher = dispatcher,
-            ),
-        setDateFilterStateUseCase =
-            SetSettingUseCase<SavedDateFilter>(
-                setter = settingsRepository::setDateFilterState,
-                dispatcher = dispatcher,
-            ),
-        settingsRepository = settingsRepository,
-        dispatcher = dispatcher,
-        engagementTracker = engagementTracker,
-        analyticsManager = analyticsManager,
-    )
-
     // ── Internal filter state ──
     private val _filterState = MutableStateFlow(FilterState())
 

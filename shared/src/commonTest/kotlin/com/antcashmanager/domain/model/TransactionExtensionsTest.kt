@@ -1,9 +1,7 @@
-package com.antcashmanager.android.util
+package com.antcashmanager.domain.model
 
-import com.antcashmanager.domain.model.Transaction
-import com.antcashmanager.domain.model.TransactionType
-import org.junit.Assert.assertEquals
-import org.junit.Test
+import kotlin.test.Test
+import kotlin.test.assertEquals
 
 class TransactionExtensionsTest {
     @Test

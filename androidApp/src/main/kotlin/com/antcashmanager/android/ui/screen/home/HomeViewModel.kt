@@ -11,11 +11,7 @@ import com.antcashmanager.android.ui.mapper.toUi
 import com.antcashmanager.android.ui.screen.home.event.HomeEvent
 import com.antcashmanager.android.ui.screen.home.model.HomeTopCardType
 import com.antcashmanager.android.ui.screen.settings.displaySettings.DisplayConstant
-import com.antcashmanager.android.util.calculateBalance
-import com.antcashmanager.android.util.calculateTotalExpense
-import com.antcashmanager.android.util.calculateTotalIncome
 import com.antcashmanager.android.util.moved
-import com.antcashmanager.android.util.withCorrectAmounts
 import com.antcashmanager.architecture.ErrorState
 import com.antcashmanager.domain.model.Category
 import com.antcashmanager.domain.model.SavedDateFilter
@@ -23,10 +19,12 @@ import com.antcashmanager.domain.model.Transaction
 import com.antcashmanager.domain.model.TransactionDisplayType
 import com.antcashmanager.domain.model.TransactionSuggestions
 import com.antcashmanager.domain.model.TransactionType
+import com.antcashmanager.domain.model.calculateBalance
+import com.antcashmanager.domain.model.calculateTotalExpense
+import com.antcashmanager.domain.model.calculateTotalIncome
 import com.antcashmanager.domain.model.sumAmountsByPaymentMethod
-import com.antcashmanager.domain.repository.CategoryRepository
+import com.antcashmanager.domain.model.withCorrectAmounts
 import com.antcashmanager.domain.repository.SettingsRepository
-import com.antcashmanager.domain.repository.TransactionRepository
 import com.antcashmanager.domain.usecase.category.GetCategoriesUseCase
 import com.antcashmanager.domain.usecase.settings.GetSettingUseCase
 import com.antcashmanager.domain.usecase.settings.SetSettingUseCase
@@ -76,52 +74,6 @@ class HomeViewModel(
     private val segmentationTracker: SegmentationTracker,
     private val analyticsManager: AnalyticsManager,
 ) : AndroidBaseViewModel<HomeEvent, HomeState>(HomeState()) {
-    constructor(
-        transactionRepository: TransactionRepository,
-        settingsRepository: SettingsRepository,
-        categoryRepository: CategoryRepository,
-        dispatcher: CoroutineDispatcher = Dispatchers.Default,
-        searchDebounceMs: Long = 300L,
-        segmentationTracker: SegmentationTracker,
-        analyticsManager: AnalyticsManager,
-    ) : this(
-        getTransactionsUseCase =
-            GetTransactionsUseCase(
-                transactionRepository = transactionRepository,
-                dispatcher = dispatcher,
-            ),
-        filterTransactionsUseCase =
-            FilterTransactionsUseCase(
-                dispatcher = dispatcher,
-            ),
-        getTransactionSuggestionsUseCase =
-            GetTransactionSuggestionsUseCase(
-                repository = transactionRepository,
-                settingsRepository = settingsRepository,
-                dispatcher = dispatcher,
-            ),
-        getDateFilterStateUseCase =
-            GetSettingUseCase<SavedDateFilter>(
-                getter = settingsRepository::getDateFilterState,
-                dispatcher = dispatcher,
-            ),
-        setDateFilterStateUseCase =
-            SetSettingUseCase<SavedDateFilter>(
-                setter = settingsRepository::setDateFilterState,
-                dispatcher = dispatcher,
-            ),
-        getCategoriesUseCase =
-            GetCategoriesUseCase(
-                categoryRepository = categoryRepository,
-                dispatcher = dispatcher,
-            ),
-        settingsRepository = settingsRepository,
-        searchDebounceMs = searchDebounceMs,
-        dispatcher = dispatcher,
-        segmentationTracker = segmentationTracker,
-        analyticsManager = analyticsManager,
-    )
-
     // ── Categories cache for enriching transactions ──
     private val categoriesCache: StateFlow<Map<String, Category>> =
         getCategoriesUseCase()

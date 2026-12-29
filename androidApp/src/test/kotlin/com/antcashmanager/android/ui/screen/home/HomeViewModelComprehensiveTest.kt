@@ -9,6 +9,12 @@ import com.antcashmanager.android.ui.screen.home.HomeViewModel
 import com.antcashmanager.domain.model.SavedDateFilter
 import com.antcashmanager.domain.model.Transaction
 import com.antcashmanager.domain.model.TransactionType
+import com.antcashmanager.domain.usecase.category.GetCategoriesUseCase
+import com.antcashmanager.domain.usecase.settings.GetSettingUseCase
+import com.antcashmanager.domain.usecase.settings.SetSettingUseCase
+import com.antcashmanager.domain.usecase.transaction.FilterTransactionsUseCase
+import com.antcashmanager.domain.usecase.transaction.GetTransactionSuggestionsUseCase
+import com.antcashmanager.domain.usecase.transaction.GetTransactionsUseCase
 import io.mockk.mockk
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.cancel
@@ -45,9 +51,13 @@ class HomeViewModelComprehensiveTest : BaseUnitTest() {
         fakeSettingsRepository = FakeSettingsRepository()
         viewModel =
             HomeViewModel(
-                transactionRepository = fakeRepo,
+                getTransactionsUseCase = GetTransactionsUseCase(fakeRepo, testDispatcher),
+                filterTransactionsUseCase = FilterTransactionsUseCase(testDispatcher),
+                getTransactionSuggestionsUseCase = GetTransactionSuggestionsUseCase(fakeRepo, fakeSettingsRepository, testDispatcher),
+                getDateFilterStateUseCase = GetSettingUseCase<SavedDateFilter>(getter = fakeSettingsRepository::getDateFilterState, dispatcher = testDispatcher),
+                setDateFilterStateUseCase = SetSettingUseCase<SavedDateFilter>(setter = fakeSettingsRepository::setDateFilterState, dispatcher = testDispatcher),
+                getCategoriesUseCase = GetCategoriesUseCase(fakeCategoryRepo, testDispatcher),
                 settingsRepository = fakeSettingsRepository,
-                categoryRepository = fakeCategoryRepo,
                 dispatcher = testDispatcher,
                 searchDebounceMs = 0L,
                 segmentationTracker = mockk(relaxed = true),

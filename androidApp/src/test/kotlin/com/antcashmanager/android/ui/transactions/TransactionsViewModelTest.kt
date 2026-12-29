@@ -15,6 +15,15 @@ import com.antcashmanager.domain.model.SavedDateFilter
 import com.antcashmanager.domain.model.Transaction
 import com.antcashmanager.domain.model.TransactionSuggestions
 import com.antcashmanager.domain.model.TransactionType
+import com.antcashmanager.domain.usecase.category.GetCategoriesUseCase
+import com.antcashmanager.domain.usecase.settings.GetSettingUseCase
+import com.antcashmanager.domain.usecase.settings.SetSettingUseCase
+import com.antcashmanager.domain.usecase.transaction.DeleteTransactionUseCase
+import com.antcashmanager.domain.usecase.transaction.FilterTransactionsUseCase
+import com.antcashmanager.domain.usecase.transaction.GetTransactionSuggestionsUseCase
+import com.antcashmanager.domain.usecase.transaction.GetTransactionsUseCase
+import com.antcashmanager.domain.usecase.transaction.InsertTransactionUseCase
+import com.antcashmanager.domain.usecase.transaction.UpdateTransactionUseCase
 import io.mockk.mockk
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.cancel
@@ -47,8 +56,15 @@ class TransactionsViewModelTest : BaseUnitTest() {
         analyticsManager = mockk(relaxed = true)
         viewModel =
             TransactionsViewModel(
-                transactionRepository = fakeTransactionRepo,
-                categoryRepository = fakeCategoryRepo,
+                getTransactionsUseCase = GetTransactionsUseCase(fakeTransactionRepo, testDispatcher),
+                insertTransactionUseCase = InsertTransactionUseCase(fakeTransactionRepo, testDispatcher),
+                updateTransactionUseCase = UpdateTransactionUseCase(fakeTransactionRepo, testDispatcher),
+                deleteTransactionUseCase = DeleteTransactionUseCase(fakeTransactionRepo, testDispatcher),
+                getCategoriesUseCase = GetCategoriesUseCase(fakeCategoryRepo, testDispatcher),
+                filterTransactionsUseCase = FilterTransactionsUseCase(testDispatcher),
+                getTransactionSuggestionsUseCase = GetTransactionSuggestionsUseCase(fakeTransactionRepo, fakeSettingsRepository, testDispatcher),
+                getDateFilterStateUseCase = GetSettingUseCase<SavedDateFilter>(getter = fakeSettingsRepository::getDateFilterState, dispatcher = testDispatcher),
+                setDateFilterStateUseCase = SetSettingUseCase<SavedDateFilter>(setter = fakeSettingsRepository::setDateFilterState, dispatcher = testDispatcher),
                 settingsRepository = fakeSettingsRepository,
                 dispatcher = testDispatcher,
                 engagementTracker = engagementTracker,
@@ -307,8 +323,15 @@ class TransactionsViewModelTest : BaseUnitTest() {
 
             val testViewModel =
                 TransactionsViewModel(
-                    transactionRepository = fakeTransactionRepo,
-                    categoryRepository = fakeCategoryRepo,
+                    getTransactionsUseCase = GetTransactionsUseCase(fakeTransactionRepo, testDispatcher),
+                    insertTransactionUseCase = InsertTransactionUseCase(fakeTransactionRepo, testDispatcher),
+                    updateTransactionUseCase = UpdateTransactionUseCase(fakeTransactionRepo, testDispatcher),
+                    deleteTransactionUseCase = DeleteTransactionUseCase(fakeTransactionRepo, testDispatcher),
+                    getCategoriesUseCase = GetCategoriesUseCase(fakeCategoryRepo, testDispatcher),
+                    filterTransactionsUseCase = FilterTransactionsUseCase(testDispatcher),
+                    getTransactionSuggestionsUseCase = GetTransactionSuggestionsUseCase(fakeTransactionRepo, fakeSettingsRepository, testDispatcher),
+                    getDateFilterStateUseCase = GetSettingUseCase<SavedDateFilter>(getter = fakeSettingsRepository::getDateFilterState, dispatcher = testDispatcher),
+                    setDateFilterStateUseCase = SetSettingUseCase<SavedDateFilter>(setter = fakeSettingsRepository::setDateFilterState, dispatcher = testDispatcher),
                     settingsRepository = fakeSettingsRepository,
                     dispatcher = testDispatcher,
                     engagementTracker = engagementTracker,
@@ -448,8 +471,15 @@ class TransactionsViewModelTest : BaseUnitTest() {
 
             val restoredViewModel =
                 TransactionsViewModel(
-                    transactionRepository = fakeTransactionRepo,
-                    categoryRepository = fakeCategoryRepo,
+                    getTransactionsUseCase = GetTransactionsUseCase(fakeTransactionRepo, testDispatcher),
+                    insertTransactionUseCase = InsertTransactionUseCase(fakeTransactionRepo, testDispatcher),
+                    updateTransactionUseCase = UpdateTransactionUseCase(fakeTransactionRepo, testDispatcher),
+                    deleteTransactionUseCase = DeleteTransactionUseCase(fakeTransactionRepo, testDispatcher),
+                    getCategoriesUseCase = GetCategoriesUseCase(fakeCategoryRepo, testDispatcher),
+                    filterTransactionsUseCase = FilterTransactionsUseCase(testDispatcher),
+                    getTransactionSuggestionsUseCase = GetTransactionSuggestionsUseCase(fakeTransactionRepo, fakeSettingsRepository, testDispatcher),
+                    getDateFilterStateUseCase = GetSettingUseCase<SavedDateFilter>(getter = fakeSettingsRepository::getDateFilterState, dispatcher = testDispatcher),
+                    setDateFilterStateUseCase = SetSettingUseCase<SavedDateFilter>(setter = fakeSettingsRepository::setDateFilterState, dispatcher = testDispatcher),
                     settingsRepository = fakeSettingsRepository,
                     dispatcher = testDispatcher,
                     engagementTracker = engagementTracker,
@@ -486,8 +516,15 @@ class TransactionsViewModelTest : BaseUnitTest() {
 
             val restoredViewModel =
                 TransactionsViewModel(
-                    transactionRepository = fakeTransactionRepo,
-                    categoryRepository = fakeCategoryRepo,
+                    getTransactionsUseCase = GetTransactionsUseCase(fakeTransactionRepo, testDispatcher),
+                    insertTransactionUseCase = InsertTransactionUseCase(fakeTransactionRepo, testDispatcher),
+                    updateTransactionUseCase = UpdateTransactionUseCase(fakeTransactionRepo, testDispatcher),
+                    deleteTransactionUseCase = DeleteTransactionUseCase(fakeTransactionRepo, testDispatcher),
+                    getCategoriesUseCase = GetCategoriesUseCase(fakeCategoryRepo, testDispatcher),
+                    filterTransactionsUseCase = FilterTransactionsUseCase(testDispatcher),
+                    getTransactionSuggestionsUseCase = GetTransactionSuggestionsUseCase(fakeTransactionRepo, fakeSettingsRepository, testDispatcher),
+                    getDateFilterStateUseCase = GetSettingUseCase<SavedDateFilter>(getter = fakeSettingsRepository::getDateFilterState, dispatcher = testDispatcher),
+                    setDateFilterStateUseCase = SetSettingUseCase<SavedDateFilter>(setter = fakeSettingsRepository::setDateFilterState, dispatcher = testDispatcher),
                     settingsRepository = fakeSettingsRepository,
                     dispatcher = testDispatcher,
                     engagementTracker = mockk(relaxed = true),
@@ -529,8 +566,15 @@ class TransactionsViewModelTest : BaseUnitTest() {
             // Crea un ViewModel che caricherà il filtro stantio dallo storage
             val testViewModel =
                 TransactionsViewModel(
-                    transactionRepository = fakeTransactionRepo,
-                    categoryRepository = fakeCategoryRepo,
+                    getTransactionsUseCase = GetTransactionsUseCase(fakeTransactionRepo, testDispatcher),
+                    insertTransactionUseCase = InsertTransactionUseCase(fakeTransactionRepo, testDispatcher),
+                    updateTransactionUseCase = UpdateTransactionUseCase(fakeTransactionRepo, testDispatcher),
+                    deleteTransactionUseCase = DeleteTransactionUseCase(fakeTransactionRepo, testDispatcher),
+                    getCategoriesUseCase = GetCategoriesUseCase(fakeCategoryRepo, testDispatcher),
+                    filterTransactionsUseCase = FilterTransactionsUseCase(testDispatcher),
+                    getTransactionSuggestionsUseCase = GetTransactionSuggestionsUseCase(fakeTransactionRepo, fakeSettingsRepository, testDispatcher),
+                    getDateFilterStateUseCase = GetSettingUseCase<SavedDateFilter>(getter = fakeSettingsRepository::getDateFilterState, dispatcher = testDispatcher),
+                    setDateFilterStateUseCase = SetSettingUseCase<SavedDateFilter>(setter = fakeSettingsRepository::setDateFilterState, dispatcher = testDispatcher),
                     settingsRepository = fakeSettingsRepository,
                     dispatcher = testDispatcher,
                     engagementTracker = mockk(relaxed = true),
@@ -579,8 +623,15 @@ class TransactionsViewModelTest : BaseUnitTest() {
 
             val testViewModel =
                 TransactionsViewModel(
-                    transactionRepository = fakeTransactionRepo,
-                    categoryRepository = fakeCategoryRepo,
+                    getTransactionsUseCase = GetTransactionsUseCase(fakeTransactionRepo, testDispatcher),
+                    insertTransactionUseCase = InsertTransactionUseCase(fakeTransactionRepo, testDispatcher),
+                    updateTransactionUseCase = UpdateTransactionUseCase(fakeTransactionRepo, testDispatcher),
+                    deleteTransactionUseCase = DeleteTransactionUseCase(fakeTransactionRepo, testDispatcher),
+                    getCategoriesUseCase = GetCategoriesUseCase(fakeCategoryRepo, testDispatcher),
+                    filterTransactionsUseCase = FilterTransactionsUseCase(testDispatcher),
+                    getTransactionSuggestionsUseCase = GetTransactionSuggestionsUseCase(fakeTransactionRepo, fakeSettingsRepository, testDispatcher),
+                    getDateFilterStateUseCase = GetSettingUseCase<SavedDateFilter>(getter = fakeSettingsRepository::getDateFilterState, dispatcher = testDispatcher),
+                    setDateFilterStateUseCase = SetSettingUseCase<SavedDateFilter>(setter = fakeSettingsRepository::setDateFilterState, dispatcher = testDispatcher),
                     settingsRepository = fakeSettingsRepository,
                     dispatcher = testDispatcher,
                     engagementTracker = mockk(relaxed = true),

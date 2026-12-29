@@ -11,6 +11,9 @@ import com.antcashmanager.domain.model.PaymentType
 import com.antcashmanager.domain.model.SavedDateFilter
 import com.antcashmanager.domain.model.Transaction
 import com.antcashmanager.domain.model.TransactionType
+import com.antcashmanager.domain.usecase.settings.GetSettingUseCase
+import com.antcashmanager.domain.usecase.settings.SetSettingUseCase
+import com.antcashmanager.domain.usecase.transaction.GetTransactionsByDateRangeUseCase
 import io.mockk.mockk
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
@@ -42,8 +45,10 @@ class ChartsViewModelSelectCategoryTest : BaseUnitTest() {
         segmentationTracker = mockk(relaxed = true)
         viewModel =
             ChartsViewModel(
-                fakeTransactionRepo,
-                fakeSettingsRepo,
+                getTransactionsByDateRangeUseCase = GetTransactionsByDateRangeUseCase(fakeTransactionRepo, testDispatcher),
+                getDateFilterStateUseCase = GetSettingUseCase<SavedDateFilter>(getter = fakeSettingsRepo::getDateFilterState),
+                setDateFilterStateUseCase = SetSettingUseCase<SavedDateFilter>(setter = fakeSettingsRepo::setDateFilterState),
+                settingsRepository = fakeSettingsRepo,
                 dispatcher = testDispatcher,
                 performanceTracker = performanceTracker,
                 segmentationTracker = segmentationTracker,

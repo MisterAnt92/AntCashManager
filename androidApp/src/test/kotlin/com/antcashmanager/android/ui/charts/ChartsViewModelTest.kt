@@ -7,8 +7,12 @@ import com.antcashmanager.android.testutil.FakeSettingsRepository
 import com.antcashmanager.android.testutil.FakeTransactionRepository
 import com.antcashmanager.android.ui.screen.charts.ChartEvent
 import com.antcashmanager.android.ui.screen.charts.ChartsViewModel
+import com.antcashmanager.domain.model.SavedDateFilter
 import com.antcashmanager.domain.model.Transaction
 import com.antcashmanager.domain.model.TransactionType
+import com.antcashmanager.domain.usecase.settings.GetSettingUseCase
+import com.antcashmanager.domain.usecase.settings.SetSettingUseCase
+import com.antcashmanager.domain.usecase.transaction.GetTransactionsByDateRangeUseCase
 import io.mockk.mockk
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.launch
@@ -35,7 +39,9 @@ class ChartsViewModelTest : BaseUnitTest() {
         segmentationTracker = mockk(relaxed = true)
         viewModel =
             ChartsViewModel(
-                transactionRepository = fakeRepo,
+                getTransactionsByDateRangeUseCase = GetTransactionsByDateRangeUseCase(fakeRepo, testDispatcher),
+                getDateFilterStateUseCase = GetSettingUseCase<SavedDateFilter>(getter = fakeSettingsRepository::getDateFilterState),
+                setDateFilterStateUseCase = SetSettingUseCase<SavedDateFilter>(setter = fakeSettingsRepository::setDateFilterState),
                 settingsRepository = fakeSettingsRepository,
                 dispatcher = testDispatcher,
                 performanceTracker = performanceTracker,
@@ -103,10 +109,15 @@ class ChartsViewModelTest : BaseUnitTest() {
             // fire-and-forget, quindi selezioni multiple ravvicinate sulla stessa istanza potrebbero
             // risolversi fuori ordine e non sono rappresentative del calcolo del range in sé.
             multiYearPresets.forEach { preset ->
+                val presetSettingsRepository = FakeSettingsRepository()
                 val presetViewModel =
                     ChartsViewModel(
-                        transactionRepository = fakeRepo,
-                        settingsRepository = FakeSettingsRepository(),
+                        getTransactionsByDateRangeUseCase = GetTransactionsByDateRangeUseCase(fakeRepo, testDispatcher),
+                        getDateFilterStateUseCase =
+                            GetSettingUseCase<SavedDateFilter>(getter = presetSettingsRepository::getDateFilterState),
+                        setDateFilterStateUseCase =
+                            SetSettingUseCase<SavedDateFilter>(setter = presetSettingsRepository::setDateFilterState),
+                        settingsRepository = presetSettingsRepository,
                         dispatcher = testDispatcher,
                         performanceTracker = mockk(relaxed = true),
                         segmentationTracker = mockk(relaxed = true),

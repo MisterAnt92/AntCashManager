@@ -8,9 +8,12 @@ import com.antcashmanager.android.analytics.tracker.PerformanceTracker
 import com.antcashmanager.android.analytics.tracker.SegmentationTracker
 import com.antcashmanager.android.testutil.FakeSettingsRepository
 import com.antcashmanager.android.testutil.FakeTransactionRepository
-import com.antcashmanager.domain.model.Transaction
 import com.antcashmanager.domain.model.SavedDateFilter
+import com.antcashmanager.domain.model.Transaction
 import com.antcashmanager.domain.model.TransactionType
+import com.antcashmanager.domain.usecase.settings.GetSettingUseCase
+import com.antcashmanager.domain.usecase.settings.SetSettingUseCase
+import com.antcashmanager.domain.usecase.transaction.GetTransactionsByDateRangeUseCase
 import io.mockk.mockk
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
@@ -61,7 +64,9 @@ class ChartsViewModelComprehensiveTest : BaseUnitTest() {
         segmentationTracker = mockk(relaxed = true)
         viewModel =
             ChartsViewModel(
-                transactionRepository = fakeRepo,
+                getTransactionsByDateRangeUseCase = GetTransactionsByDateRangeUseCase(fakeRepo, testDispatcher),
+                getDateFilterStateUseCase = GetSettingUseCase<SavedDateFilter>(getter = fakeSettingsRepository::getDateFilterState),
+                setDateFilterStateUseCase = SetSettingUseCase<SavedDateFilter>(setter = fakeSettingsRepository::setDateFilterState),
                 settingsRepository = fakeSettingsRepository,
                 dispatcher = testDispatcher,
                 performanceTracker = performanceTracker,
