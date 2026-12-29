@@ -14,7 +14,7 @@ Seguire questo ciclo per ogni nuova feature:
 3. Implementa step-by-step — compile check a ogni gruppo logico (`compileFullDebugKotlin`)
 4. Verifica visiva nell'app reale: golden path + edge case
 5. Segna `[DONE]` in questa spec e incrementa la versione header
-6. Se hai aggiunto componenti UI: aggiorna l'inventario in `.github/agents/agent-compose-ui.agent.md`
+6. Ogni componente grafico, colore o icona nuovo introdotto dalla feature deve essere in `composeModule` (mai creato ad-hoc nello Screen) con i 3 `@Preview` (Light/Dark/2x), **prima** di marcare `[DONE]`; aggiorna l'inventario in `.github/agents/agent-compose-ui.agent.md`
 
 ---
 

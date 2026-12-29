@@ -47,6 +47,8 @@ internal fun HomeContent(state: HomeState, onEvent: (HomeEvent) -> Unit, onAddTr
 
 ## Component inventory — `composeModule` (reuse, never recreate)
 
+**Regola vincolante: ogni nuovo componente grafico, colore semantico o icona riusata DEVE finire qui, mai creato ad-hoc in `androidApp/ui/screen/`.** Prima di scrivere un nuovo componente/colore/icona, cerca in questa tabella; se non esiste, aggiungilo al gruppo corretto invece di scriverlo nello Screen.
+
 Modulo Gradle separato (`:composeModule`, package `com.antcashmanager.compose.*`): solo componenti Compose puri + preview, organizzati per **uso** (non per tipo tecnico di widget), senza logica di business, Context, ViewModel o dipendenze da `androidApp`. Un componente che oggi riceveva un domain model o chiamava un util di business riceve invece parametri primitivi già calcolati dal chiamante (es. `formattedAmount: String`, `icon: ImageVector?`, `photoBitmap: ImageBitmap?`) — vedi gli Screen/ViewModel per come costruirli.
 
 | Gruppo (package `compose.<gruppo>`) | Need | Use |
@@ -88,6 +90,7 @@ Regenerate: `grep -rhoE "^(internal )?fun [A-Z]\w+\(" composeModule/src/main/kot
 ## Theme & spacing
 
 - `MaterialTheme.colorScheme.*` / `MaterialTheme.typography.*` only. Semantic exceptions: `IncomeGreen`, `ExpenseRed` (`composeModule/.../compose/theme/Color.kt`). Never `Color(0x…)` or `fontSize = N.sp` in screens.
+- Nuovo colore semantico → aggiunto in `composeModule/.../compose/theme/Color.kt`, mai `Color(0x…)` locale. Nuova icona riusata → esposta come parametro `ImageVector`/`ImageVector?` di un componente in `composeModule` (pattern già usato da `AppIcon`, `AppCategoryCard`), mai `Icons.*` diretto in uno Screen.
 - Spacing: 8 dp between items, 16 dp screen padding, 24 dp section breaks. `Arrangement.spacedBy(8.dp)` for card lists.
 - Touch targets via `AppButton` / `clickable(indication = ripple())`.
 
@@ -139,6 +142,7 @@ private fun ComponentNameLargeTextPreview() {
 - [ ] `koinViewModel()`, `collectAsStateWithLifecycle()`, `viewModel::onEvent`; no repository/business logic
 - [ ] Navigation via `NavigationExtensions` / `AppRoute`
 - [ ] Reused inventory components; new pure-UI component only if none fits, placed in `composeModule/.../compose/<gruppo>/` (mai logica di business, Context o domain model nella firma)
+- [ ] Nuovo componente/colore/icona → aggiunto a `composeModule`, mai creato in `androidApp/ui/screen/`
 - [ ] Strings via `stringResource`, present in all 13 locales
 - [ ] Colors/typography from `MaterialTheme`; spacing 8/16/24
 - [ ] Previews Light+Dark+2x for **every** composable (components, `view/`, and stateless `*Screen`; `*Route` binders are exempt)
