@@ -13,7 +13,7 @@ import kotlinx.coroutines.launch
 
 /**
  * Espone come [state] le impostazioni globali che il NavHost consuma (formato valuta, schede grafici,
- * tutorial completato, mascheramento importi, consenso analytics).
+ * prompt funzionalità mostrato, mascheramento importi, consenso analytics).
  * Unico punto di accesso per settare il consenso analytics tramite [onEvent].
  */
 class NavSettingsViewModel(
@@ -23,10 +23,10 @@ class NavSettingsViewModel(
     override val state: StateFlow<NavSettingsState> = combine(
         combine(
             settingsRepository.getShowCharts(),
-            settingsRepository.getIsTutorialCompleted().map { it as Boolean? }.onStart { emit(null) },
+            settingsRepository.getHasSeenFunctionalityPrompt().map { it as Boolean? }.onStart { emit(null) },
             settingsRepository.getCurrencySymbol(),
-        ) { showCharts, tutorialDone, currency ->
-            Triple(showCharts, tutorialDone, currency)
+        ) { showCharts, hasSeenPrompt, currency ->
+            Triple(showCharts, hasSeenPrompt, currency)
         },
         combine(
             settingsRepository.getDecimalDigits(),
@@ -44,7 +44,7 @@ class NavSettingsViewModel(
     ) { a, b, c ->
         NavSettingsState(
             showCharts = a.first,
-            isTutorialCompleted = a.second,
+            hasSeenFunctionalityPrompt = a.second,
             currencySymbol = a.third,
             decimalDigits = b.first,
             decimalSeparator = b.second,

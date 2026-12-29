@@ -507,26 +507,14 @@
     <string name="settings_transaction_icon_display_none">Brak</string>
     <string name="dialog_choose_transaction_icon_display">Wybierz typ wyświetlania ikony</string>
 
-    <!-- Tutorial -->
-    <string name="settings_tutorial">Samouczek</string>
-    <string name="settings_show_tutorial">Pokaż samouczek</string>
-    <string name="settings_show_tutorial_subtitle">Obejrzyj ponownie początkowy samouczek aplikacji</string>
-    <string name="tutorial_transactions_title">Strona główna</string>
-    <string name="tutorial_transactions_desc">Tutaj możesz przeglądać wszystkie swoje transakcje i udostępniać podsumowanie finansowe.</string>
-    <string name="tutorial_charts_title">Wykresy i wglądy</string>
-    <string name="tutorial_charts_desc">Wizualizuj swoje nawyki wydatkowe dzięki interaktywnym wykresom. Zobacz, gdzie idą Twoje pieniądze!</string>
-    <string name="tutorial_add_transaction_title">Dodaj transakcje</string>
-    <string name="tutorial_add_transaction_desc">Dotknij tutaj, aby szybko zarejestrować nowy przychód lub wydatek.</string>
-    <string name="tutorial_categories_title">Kategorie</string>
-    <string name="tutorial_categories_desc">Organizuj transakcje za pomocą własnych kategorii, ikon i kolorów.</string>
-    <string name="tutorial_sidebar_title">Menu i kategorie</string>
-    <string name="tutorial_sidebar_desc">Dotknij ikony menu, aby uzyskać dostęp do Kategorii, Ustawień i innych opcji z paska bocznego.</string>
-    <string name="tutorial_finish_title">Wszystko gotowe!</string>
-    <string name="tutorial_finish_desc">Zacznij swoją finansową podróż z AntCashManager już dziś. Miłego oszczędzania!</string>
-    <string name="tutorial_next">Dalej</string>
-    <string name="tutorial_skip">Pomiń</string>
-    <string name="tutorial_finish">Rozumiem!</string>
-    <string name="tutorial_progress_cd">Krok samouczka %1$d z %2$d</string>
+    <!-- Functionality prompt -->
+    <string name="settings_view_functionality">Zobacz funkcje aplikacji</string>
+    <string name="settings_view_functionality_subtitle">Odkryj wszystko, co potrafi aplikacja</string>
+    <string name="functionality_prompt_title">Poznaj funkcje aplikacji</string>
+    <string name="functionality_prompt_message">Chcesz szybko sprawdzić, co potrafi aplikacja?</string>
+    <string name="functionality_prompt_accept">Tak, pokaż mi</string>
+    <string name="functionality_prompt_dismiss">Nie, dziękuję</string>
+    <string name="common_skip">Pomiń</string>
 
     <string name="settings_about">Information</string>
 
@@ -774,4 +762,76 @@
     <string name="nav_icon_toggle_navigation_desc">Przełącz nawigację</string>
     <string name="categories_color_option_desc">Opcja koloru %1$d</string>
     <string name="date_range_start_desc">Edytuj datę początkową: %1$s</string>
+
+    <!-- App functionality -->
+    <string name="sidebar_app_functionality">Funkcje aplikacji</string>
+    <string name="functionality_list_title">Funkcje aplikacji</string>
+    <string name="functionality_category_transactions">Transakcje</string>
+    <string name="functionality_category_categories">Kategorie</string>
+    <string name="functionality_category_statistics">Statystyki</string>
+    <string name="functionality_category_profiles">Profile</string>
+    <string name="functionality_category_backup_security">Kopia zapasowa i bezpieczeństwo</string>
+    <string name="functionality_category_personalization">Personalizacja</string>
+    <string name="functionality_category_widget">Widżet</string>
+    <string name="functionality_item_add_edit_transaction_title">Dodaj, edytuj, usuń</string>
+    <string name="functionality_item_add_edit_transaction_desc">Zapisuj przychody i wydatki z kwotą, kategorią, odbiorcą, miejscem i notatkami</string>
+    <string name="functionality_item_recurring_title">Transakcje cykliczne</string>
+    <string name="functionality_item_recurring_desc">Automatyzuj transakcje powtarzające się według harmonogramu</string>
+    <string name="functionality_item_meal_vouchers_title">Bony żywieniowe</string>
+    <string name="functionality_item_meal_vouchers_desc">Śledź wartość bonu i ewentualną różnicę zapłaconą gotówką lub kartą</string>
+    <string name="functionality_item_tags_title">Tagi</string>
+    <string name="functionality_item_tags_desc">Oznaczaj transakcje dowolnymi tagami, by łatwiej je odnaleźć</string>
+    <string name="functionality_item_receipt_scan_title">Skanowanie paragonu</string>
+    <string name="functionality_item_receipt_scan_desc">Sfotografuj paragon, a transakcja wypełni się automatycznie dzięki OCR</string>
+    <string name="functionality_item_encrypted_search_title">Szyfrowane wyszukiwanie</string>
+    <string name="functionality_item_encrypted_search_desc">Przeszukuj notatki i odbiorców bez ich ujawniania, gdy szyfrowanie jest włączone</string>
+    <string name="functionality_item_custom_categories_title">Własne kategorie</string>
+    <string name="functionality_item_custom_categories_desc">Twórz własne kategorie obok domyślnych</string>
+    <string name="functionality_item_hide_categories_title">Ukrywanie kategorii</string>
+    <string name="functionality_item_hide_categories_desc">Ukryj nieużywane kategorie z list bez ich usuwania</string>
+    <string name="functionality_item_reorder_categories_title">Zmiana kolejności kategorii</string>
+    <string name="functionality_item_reorder_categories_desc">Ustaw kategorie w kolejności, w jakiej używasz ich najczęściej</string>
+    <string name="functionality_item_category_budget_title">Budżet na kategorię</string>
+    <string name="functionality_item_category_budget_desc">Ustal miesięczny limit dla każdej kategorii i śledź postępy</string>
+    <string name="functionality_item_charts_title">Wykresy przychodów i wydatków</string>
+    <string name="functionality_item_charts_desc">Wizualizuj zmiany wydatków i przychodów w czasie</string>
+    <string name="functionality_item_period_comparison_title">Porównanie okresów</string>
+    <string name="functionality_item_period_comparison_desc">Zobacz trend względem poprzedniego okresu, z procentową zmianą</string>
+    <string name="functionality_item_spending_forecast_title">Prognoza wydatków</string>
+    <string name="functionality_item_spending_forecast_desc">Oszacuj wydatki na koniec miesiąca na podstawie bieżącego trendu</string>
+    <string name="functionality_item_savings_rate_title">Wskaźnik oszczędności</string>
+    <string name="functionality_item_savings_rate_desc">Śledź, jaką część przychodów oszczędzasz</string>
+    <string name="functionality_item_multi_profile_title">Wiele profili</string>
+    <string name="functionality_item_multi_profile_desc">Oddziel finanse różnych osób, każda z własnym awatarem i kolorem</string>
+    <string name="functionality_item_shared_transactions_title">Udostępnione transakcje</string>
+    <string name="functionality_item_shared_transactions_desc">Udostępniaj wybrane transakcje między profilami</string>
+    <string name="functionality_item_local_backup_title">Kopia lokalna</string>
+    <string name="functionality_item_local_backup_desc">Zapisuj i przywracaj dane do pliku na tym urządzeniu</string>
+    <string name="functionality_item_google_drive_backup_title">Kopia na Google Drive</string>
+    <string name="functionality_item_google_drive_backup_desc">Automatyczne kopie zapasowe na Google Drive, z wybraną częstotliwością</string>
+    <string name="functionality_item_encryption_title">Szyfrowanie</string>
+    <string name="functionality_item_encryption_desc">Chroń notatki i odbiorców szyfrowaniem na urządzeniu</string>
+    <string name="functionality_item_mask_amounts_title">Ukrywanie kwot</string>
+    <string name="functionality_item_mask_amounts_desc">Maskuj wartości liczbowe na ekranie dla prywatności</string>
+    <string name="functionality_item_themes_title">Motywy</string>
+    <string name="functionality_item_themes_desc">Wybierz jasny, ciemny, systemowy lub motyw Anna</string>
+    <string name="functionality_item_dynamic_colors_title">Dynamiczne kolory</string>
+    <string name="functionality_item_dynamic_colors_desc">Dopasuj paletę aplikacji do tapety urządzenia (Material You)</string>
+    <string name="functionality_item_language_title">Język</string>
+    <string name="functionality_item_language_desc">Używaj aplikacji w jednym z 13 obsługiwanych języków</string>
+    <string name="functionality_item_accessibility_title">Dostępność</string>
+    <string name="functionality_item_accessibility_desc">Większy tekst i mniej animacji dla łatwiejszego czytania</string>
+    <string name="functionality_item_balance_widget_title">Widżet salda</string>
+    <string name="functionality_item_balance_widget_desc">Sprawdź saldo na pierwszy rzut oka z ekranu głównego</string>
+
+    <!-- App functionality - intro & examples -->
+    <string name="functionality_list_intro_title">AntCashManager</string>
+    <string name="functionality_list_intro_desc">Darmowa aplikacja do zarządzania wydatkami domowymi — wszystko zapisywane lokalnie na urządzeniu.</string>
+    <string name="functionality_example_transactions">Przykład: płacisz bonem żywieniowym 8€ plus 2€ gotówką — różnica zapisuje się automatycznie.</string>
+    <string name="functionality_example_categories">Przykład: ustawiasz limit 150€/miesiąc dla &quot;Zakupów&quot; i dostajesz ostrzeżenie po jego przekroczeniu.</string>
+    <string name="functionality_example_statistics">Przykład: w listopadzie wydałeś 12% mniej niż w październiku.</string>
+    <string name="functionality_example_profiles">Przykład: ty i twój partner macie osobne profile, ale dzielicie wydatki domowe.</string>
+    <string name="functionality_example_backup_security">Przykład: zmieniasz telefon i odzyskujesz wszystkie transakcje, przywracając kopię z Google Drive.</string>
+    <string name="functionality_example_personalization">Przykład: wieczorem przełączasz się na ciemny motyw, nic więcej nie trzeba zmieniać.</string>
+    <string name="functionality_example_widget">Przykład: sprawdzasz saldo tego miesiąca, nawet nie otwierając aplikacji.</string>
 </resources>

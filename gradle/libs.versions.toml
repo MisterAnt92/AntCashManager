@@ -37,7 +37,6 @@ googleOAuthClient = "1.40.0"
 testOrchestrator = "1.4.2"
 ktlint = "15.0.1"
 kover = "0.9.11"
-reveal = "5.2.3"
 
 [libraries]
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
@@ -93,7 +92,6 @@ google-drive-api = { group = "com.google.apis", name = "google-api-services-driv
 google-http-client = { group = "com.google.http-client", name = "google-http-client", version.ref = "googleHttpClient" }
 google-oauth-client = { group = "com.google.oauth-client", name = "google-oauth-client", version.ref = "googleOAuthClient" }
 androidx-test-orchestrator = { group = "androidx.test", name = "orchestrator", version.ref = "testOrchestrator" }
-reveal-core = { group = "com.svenjacobs.reveal", name = "reveal-core", version.ref = "reveal" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }

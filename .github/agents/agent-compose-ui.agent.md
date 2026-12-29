@@ -77,6 +77,7 @@ internal fun HomeContent(state: HomeState, onEvent: (HomeEvent) -> Unit, onAddTr
 | `DisplaySections` (`FormattingSection`, `PaymentTypeSection`, `OtherSection`, …) | `displaySettings/view/DisplaySections.kt` | Sezioni della schermata Display; `internal` perché usate da `DisplayContent` |
 | `ProfilesSections` (`ActiveProfileHeader`, `ProfileItem`, `ProfileFormDialog`, `ColorSwatch`) | `profiles/view/ProfilesSections.kt` | Componenti Profili; `ProfilesContent` è la parte previewabile di `ProfilesScreen` |
 | `SettingsDataSections` (`DataManagementSection`, `AutoBackupPathSection`, `SecuritySection`, …) | `dataManagement/view/SettingsDataSections.kt` | Sezioni Dati e backup; `SettingsDataContent` in `view/SettingsDataContent.kt` |
+| `FunctionalityCategoryCard` | `functionalitylist/view/FunctionalityCategoryCard.kt` | Card categoria espandibile (chevron animato) per la schermata "App functionality"; sotto-voci solo informative |
 
 Regenerate: `grep -rhoE "^(internal )?fun [A-Z]\w+\(" androidApp/src/main/kotlin/com/antcashmanager/android/ui/components | sort -u`
 

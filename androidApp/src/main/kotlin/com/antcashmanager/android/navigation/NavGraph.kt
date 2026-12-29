@@ -80,19 +80,14 @@ import com.antcashmanager.android.ui.screen.categories.view.CategoriesRoute
 import com.antcashmanager.android.ui.screen.charts.view.ChartsRoute
 import com.antcashmanager.android.ui.screen.home.HomeRoute
 import com.antcashmanager.android.ui.screen.receiptScan.view.ReceiptScanRoute
+import com.antcashmanager.android.ui.screen.functionalitylist.view.FunctionalityListRoute
 import com.antcashmanager.android.ui.screen.secret.SecretAnimationsScreen
 import com.antcashmanager.android.ui.screen.splash.SplashScreen
 import com.antcashmanager.android.ui.screen.transactions.addImport.AddTransactionScreen
 import com.antcashmanager.android.ui.screen.transactions.view.TransactionsRoute
-import com.antcashmanager.android.ui.components.overlay.TutorialTooltipContent
-import com.antcashmanager.android.ui.screen.tutorial.TutorialEvent
-import com.antcashmanager.android.ui.screen.tutorial.TutorialKey
-import com.antcashmanager.android.ui.screen.tutorial.TutorialViewModel
-import com.antcashmanager.android.ui.screen.tutorial.stepKeyFor
-import com.svenjacobs.reveal.Reveal
-import com.svenjacobs.reveal.RevealState
-import com.svenjacobs.reveal.rememberRevealState
-import com.svenjacobs.reveal.revealable
+import com.antcashmanager.android.ui.screen.functionalityPrompt.FunctionalityPromptEvent
+import com.antcashmanager.android.ui.screen.functionalityPrompt.FunctionalityPromptViewModel
+import com.antcashmanager.android.ui.screen.functionalityPrompt.view.FunctionalityPromptDialog
 import com.antcashmanager.android.util.AppExitManager.safeFinish
 import com.antcashmanager.android.util.LocalAmountsMasked
 import com.antcashmanager.android.util.LocalCurrencyFormat
@@ -125,10 +120,10 @@ fun AntCashManagerNavHost() {
     val activeProfile = profilesResult.getOrNull()?.firstOrNull { it.id == activeProfileId }
 
     val navController = rememberNavController()
-    val tutorialViewModel: TutorialViewModel = koinViewModel()
-    val tutorialState by tutorialViewModel.state.collectAsStateWithLifecycle()
+    val functionalityPromptViewModel: FunctionalityPromptViewModel = koinViewModel()
+    val functionalityPromptState by functionalityPromptViewModel.state.collectAsStateWithLifecycle()
     val showCharts = navSettings.showCharts
-    val isTutorialCompleted = navSettings.isTutorialCompleted
+    val hasSeenFunctionalityPrompt = navSettings.hasSeenFunctionalityPrompt
     val maskAmounts = navSettings.maskAmounts
     val analyticsConsent = navSettings.analyticsConsent
 
@@ -146,16 +141,18 @@ fun AntCashManagerNavHost() {
         )
     }
 
-    if (isTutorialCompleted != null) {
+    if (hasSeenFunctionalityPrompt != null) {
         // Mostra il contenuto principale solo dopo che i dati critici sono caricati
         CompositionLocalProvider(
             LocalCurrencyFormat provides currencyFormat,
             LocalAmountsMasked provides maskAmounts,
         ) {
-            // GDPR consent dialog: shown once after tutorial, before any analytics event.
+            // GDPR consent dialog: shown once the functionality prompt has been resolved,
+            // before any analytics event. Gated on the ViewModel's own (synchronous) state
+            // rather than the persisted flag, which lags behind it via the DataStore round-trip.
             // analyticsConsent == null means never asked (loading sentinel = false keeps it
-            // from flashing during first composition while DataStore initialises).
-            if (isTutorialCompleted && analyticsConsent == null) {
+            // from flashing while DataStore initialises).
+            if (functionalityPromptState.isResolved && analyticsConsent == null) {
                 AnalyticsConsentDialog(
                     onAccept = {
                         navSettingsViewModel.emitEvent(NavSettingsEvent.SetAnalyticsConsentEvent(true))
@@ -176,7 +173,7 @@ fun AntCashManagerNavHost() {
                     add(BottomNavItem.Home)
                     if (showCharts) add(BottomNavItem.Charts)
                     add(BottomNavItem.Transactions)
-                    // Categories, Settings e Tutorial solo su tablet (rail navigation)
+                    // Categories e Settings solo su tablet (rail navigation)
                     // Su phone, sono accessibili dalla sidebar laterale
                     if (adaptiveLayoutInfo.preferRailNavigation) {
                         add(BottomNavItem.Categories)
@@ -258,74 +255,26 @@ fun AntCashManagerNavHost() {
                 }
             }
 
-            val revealState = rememberRevealState()
-
-            // Track previous value to distinguish first-launch (null→false) from replay (true→false)
-            var prevTutorialCompleted by remember { mutableStateOf<Boolean?>(null) }
-            LaunchedEffect(isTutorialCompleted) {
-                when {
-                    isTutorialCompleted == false && prevTutorialCompleted == null -> {
-                        // First launch or upgrade: apply upgrade safeguard in TutorialViewModel
-                        tutorialViewModel.emitEvent(TutorialEvent.StartTutorial)
-                    }
-                    isTutorialCompleted == false && prevTutorialCompleted == true -> {
-                        // Manual replay from Settings: bypass safeguard, navigate to Home first
-                        navController.navigateToHome()
-                        kotlinx.coroutines.delay(300L)
-                        tutorialViewModel.emitEvent(TutorialEvent.ForceStartTutorial)
-                    }
-                }
-                prevTutorialCompleted = isTutorialCompleted
-            }
-
-            // Drive reveal spotlight based on tutorial step.
-            // Retries with 50 ms back-off (up to 1 s) because a revealable key may not yet be
-            // registered when the composable hosting it hasn't been laid out.
-            // If the key is still missing after all retries (e.g. CHARTS_NAV when charts are off,
-            // or CATEGORIES_NAV on phones where it's not in the bottom bar), auto-skip that step.
-            LaunchedEffect(tutorialState.currentStep, tutorialState.isActive) {
-                val key = stepKeyFor(tutorialState.currentStep, adaptiveLayoutInfo.preferRailNavigation)
-                if (tutorialState.isActive && key != null) {
-                    var attempts = 0
-                    while (attempts < 20) {
-                        try {
-                            revealState.reveal(key)
-                            break
-                        } catch (_: IllegalArgumentException) {
-                            attempts++
-                            kotlinx.coroutines.delay(50L)
-                        }
-                    }
-                    if (attempts >= 20) {
-                        // Key not registered — skip this step gracefully
-                        if (tutorialState.isFinishing) {
-                            tutorialViewModel.emitEvent(TutorialEvent.CompleteTutorial)
-                        } else {
-                            tutorialViewModel.emitEvent(TutorialEvent.NextStep)
-                        }
-                    }
-                } else {
-                    revealState.hide()
+            // First launch (or upgrade): ask once whether to show the app functionality list.
+            // Replay from Settings navigates straight to the list, so this never fires again for it.
+            LaunchedEffect(hasSeenFunctionalityPrompt) {
+                if (hasSeenFunctionalityPrompt == false) {
+                    functionalityPromptViewModel.emitEvent(FunctionalityPromptEvent.CheckPrompt)
                 }
             }
 
-            // Intercept back press during tutorial
-            BackHandler(enabled = tutorialState.isActive) {
-                tutorialViewModel.emitEvent(TutorialEvent.PreviousStep)
+            if (functionalityPromptState.shouldShowPrompt) {
+                FunctionalityPromptDialog(
+                    onAccept = {
+                        functionalityPromptViewModel.emitEvent(FunctionalityPromptEvent.Accept)
+                        navController.navigateToAppFunctionality()
+                    },
+                    onDismiss = {
+                        functionalityPromptViewModel.emitEvent(FunctionalityPromptEvent.Dismiss)
+                    },
+                )
             }
 
-            Reveal(
-                revealState = revealState,
-                onRevealableClick = {},
-                onOverlayClick = {},
-                overlayContent = { key ->
-                    TutorialTooltipContent(
-                        key = key as? TutorialKey,
-                        state = tutorialState,
-                        onEvent = tutorialViewModel::emitEvent,
-                    )
-                },
-            ) {
             Box(modifier = Modifier.fillMaxSize()) {
                 AntScreenScaffold(
                     showTopBar = false,
@@ -355,7 +304,6 @@ fun AntCashManagerNavHost() {
                                     visibleNavItems.forEach { item ->
                                         val isSelected =
                                             currentDestination?.hierarchy?.any { it.route == item.route } == true
-                                        val tutorialKey = navItemToTutorialKey(item)
                                         NavigationBarItem(
                                             selected = isSelected,
                                             onClick = {
@@ -366,10 +314,7 @@ fun AntCashManagerNavHost() {
                                                 analyticsManager.logEvent("sidebar_navigation_clicked", params)
                                                 navController.navigateToBottomTab(item.route)
                                             },
-                                            modifier = if (tutorialKey != null)
-                                                Modifier.testTag("nav_${item.route}").revealable(tutorialKey, state = revealState)
-                                            else
-                                                Modifier.testTag("nav_${item.route}"),
+                                            modifier = Modifier.testTag("nav_${item.route}"),
                                             icon = {
                                                 Icon(
                                                     item.icon,
@@ -404,7 +349,6 @@ fun AntCashManagerNavHost() {
                             LocalScreenHeaderConfigCallback provides { config ->
                                 screenHeaderConfig = config
                             },
-                            LocalRevealState provides revealState,
                         ) {
                             NavHost(
                                 navController = navController,
@@ -482,6 +426,9 @@ fun AntCashManagerNavHost() {
                                 }
                                 composable(AppRoute.SecretRoute.Animations.route) {
                                     SecretAnimationsScreen(navController = navController)
+                                }
+                                composable(AppRoute.FunctionalityRoute.List.route) {
+                                    FunctionalityListRoute(navController = navController)
                                 }
                             }
                         }
@@ -634,7 +581,6 @@ fun AntCashManagerNavHost() {
                                                 containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
                                             ) {
                                                 visibleNavItems.forEach { item ->
-                                                    val tutorialKey = navItemToTutorialKey(item)
                                                     NavigationRailItem(
                                                         selected =
                                                             currentDestination?.hierarchy?.any {
@@ -648,7 +594,6 @@ fun AntCashManagerNavHost() {
                                                             analyticsManager.logEvent("sidebar_navigation_clicked", params)
                                                             navController.navigateToBottomTab(item.route)
                                                         },
-                                                        modifier = if (tutorialKey != null) Modifier.revealable(tutorialKey, state = revealState) else Modifier,
                                                         icon = {
                                                             Icon(
                                                                 imageVector = item.icon,
@@ -716,8 +661,7 @@ fun AntCashManagerNavHost() {
                                                             isSidebarOpen = !isSidebarOpen
                                                         },
                                                         modifier = Modifier.size(48.dp)
-                                                            .testTag("sidebar_toggle")
-                                                            .revealable(TutorialKey.SIDEBAR_TOGGLE, state = revealState),
+                                                            .testTag("sidebar_toggle"),
                                                     ) {
                                                         Icon(
                                                             imageVector = Icons.Default.Menu,
@@ -893,6 +837,10 @@ fun AntCashManagerNavHost() {
                             navController.navigateToSecretAnimations()
                             isSidebarOpen = false
                         },
+                        onFunctionalityListClick = {
+                            navController.navigateToAppFunctionality()
+                            isSidebarOpen = false
+                        },
                         modifier = Modifier.padding(top = 8.dp, bottom = 8.dp),
                     )
                 }
@@ -931,23 +879,11 @@ fun AntCashManagerNavHost() {
                 )
             }
         }
-        } // end Reveal
     } else {
         // Mostra il splash screen mentre i dati critici vengono caricati
         SplashScreen()
     }
 }
-
-/** Provides the tutorial [RevealState] to child composables without prop drilling. */
-val LocalRevealState = androidx.compose.runtime.compositionLocalOf<RevealState?> { null }
-
-private fun navItemToTutorialKey(item: BottomNavItem): TutorialKey? =
-    when (item) {
-        BottomNavItem.Charts       -> TutorialKey.CHARTS_NAV
-        BottomNavItem.Transactions -> TutorialKey.TRANSACTIONS_NAV
-        BottomNavItem.Categories   -> TutorialKey.CATEGORIES_NAV
-        else                       -> null
-    }
 
 private tailrec fun Context.findActivity(): Activity? =
     when (this) {

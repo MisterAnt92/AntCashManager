@@ -1,7 +1,7 @@
 # AntCashManager — App Spec
 
-## Versione corrente: v1.9.5  
-_Aggiornato: 2026-12-28_
+## Versione corrente: v1.9.6  
+_Aggiornato: 2026-12-29_
 
 ---
 
@@ -29,6 +29,8 @@ Seguire questo ciclo per ogni nuova feature:
 - `[DONE]` Material You (dynamic color), multi-tema (light/dark/system), accessibilità
 - `[DONE]` Foldable support (split-pane Home/Transactions/Categories) + tablet grid layouts
 - `[DONE]` Widget per saldo rapido
+- `[DONE]` "App functionality": elenco informativo delle funzioni dell'app per categoria, raggiunto dalla sidebar (`ui/screen/functionalitylist/`)
+- `[DONE]` Rimosso il tutorial Reveal-spotlight; al primo avvio (o per chi aggiorna senza transazioni) una dialog one-shot chiede se visualizzare "App functionality" (`ui/screen/functionalityPrompt/`, flag `has_seen_functionality_prompt`)
 - `[DONE]` Trick natalizio (1–31 dicembre): overlay casuale ad ogni avvio a freddo tra neve bianca, cristalli di ghiaccio rotanti, regalo che si apre e Babbo Natale che attraversa con il sacco dei doni; cappellino di Babbo Natale su una lettera di alcuni `AppText` senza cifre (40% sui titoli, 10% sul resto); a dicembre il dialog dei ringraziamenti (card Versione nelle Impostazioni, Home, drawer) riproduce una variante casuale all'apertura
 
 ---
@@ -88,7 +90,7 @@ Seguire questo ciclo per ogni nuova feature:
 - Bottom tabs (tablet/foldable rail): Home · Charts (opt) · Transactions · Categories · Settings
 - Phone: Categories + Settings accessibili via LeftSidebar (hamburger menu)
 - Sub-screens (nessun top/bottom bar): AddTransaction, ReceiptScan, Display, DataManagement, Profiles
-- Tutorial: overlay Reveal spotlight (non route), gestito da TutorialViewModel in NavGraph.kt
+- Functionality prompt: dialog one-shot al primo avvio (non route), gestita da FunctionalityPromptViewModel in NavGraph.kt; rimanda a FunctionalityRoute.List
 - TransactionDetails: dialog inline (non route separata), usato da Home e Transactions
 - Back: `safePopBackStack()` — BackHandler priority: sidebar close > exit dialog > popBackStack
 - Deep links registrati: home, transactions, categories

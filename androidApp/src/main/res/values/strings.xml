@@ -531,26 +531,14 @@
     <string name="settings_transaction_icon_display_none">None</string>
     <string name="dialog_choose_transaction_icon_display">Choose icon display type</string>
 
-    <!-- Tutorial -->
-    <string name="settings_tutorial">Tutorial</string>
-    <string name="settings_show_tutorial">Show Tutorial</string>
-    <string name="settings_show_tutorial_subtitle">Re-watch the initial app tutorial</string>
-    <string name="tutorial_transactions_title">Home</string>
-    <string name="tutorial_transactions_desc">Here you can view all your transactions and share your financial summary.</string>
-    <string name="tutorial_charts_title">Charts &amp; Insights</string>
-    <string name="tutorial_charts_desc">Visualize your spending habits with interactive charts. See where your money goes!</string>
-    <string name="tutorial_add_transaction_title">Add Transactions</string>
-    <string name="tutorial_add_transaction_desc">Tap here to quickly record a new income or expense.</string>
-    <string name="tutorial_categories_title">Categories</string>
-    <string name="tutorial_categories_desc">Organize your transactions with custom categories, icons, and colors.</string>
-    <string name="tutorial_sidebar_title">Menu &amp; Categories</string>
-    <string name="tutorial_sidebar_desc">Tap the menu icon to access Categories, Settings, and more from the sidebar.</string>
-    <string name="tutorial_finish_title">You\'re all set!</string>
-    <string name="tutorial_finish_desc">Start your financial journey with AntCashManager today. Happy saving!</string>
-    <string name="tutorial_next">Next</string>
-    <string name="tutorial_skip">Skip</string>
-    <string name="tutorial_finish">Got it!</string>
-    <string name="tutorial_progress_cd">Tutorial step %1$d of %2$d</string>
+    <!-- Functionality prompt -->
+    <string name="settings_view_functionality">View App Functionality</string>
+    <string name="settings_view_functionality_subtitle">See everything the app can do</string>
+    <string name="functionality_prompt_title">Discover the app\'s features</string>
+    <string name="functionality_prompt_message">Want to take a quick look at what the app can do?</string>
+    <string name="functionality_prompt_accept">Yes, show me</string>
+    <string name="functionality_prompt_dismiss">No, thanks</string>
+    <string name="common_skip">Skip</string>
 
     <string name="settings_about">Information</string>
 
@@ -778,4 +766,76 @@
     <string name="nav_icon_toggle_navigation_desc">Toggle navigation</string>
     <string name="categories_color_option_desc">Color option %1$d</string>
     <string name="date_range_start_desc">Edit start date: %1$s</string>
+
+    <!-- App functionality -->
+    <string name="sidebar_app_functionality">App functionality</string>
+    <string name="functionality_list_title">App functionality</string>
+    <string name="functionality_category_transactions">Transactions</string>
+    <string name="functionality_category_categories">Categories</string>
+    <string name="functionality_category_statistics">Statistics</string>
+    <string name="functionality_category_profiles">Profiles</string>
+    <string name="functionality_category_backup_security">Backup &amp; security</string>
+    <string name="functionality_category_personalization">Personalization</string>
+    <string name="functionality_category_widget">Widget</string>
+    <string name="functionality_item_add_edit_transaction_title">Add, edit, delete</string>
+    <string name="functionality_item_add_edit_transaction_desc">Record income and expenses with amount, category, payee, location and notes</string>
+    <string name="functionality_item_recurring_title">Recurring transactions</string>
+    <string name="functionality_item_recurring_desc">Automate transactions that repeat on a schedule</string>
+    <string name="functionality_item_meal_vouchers_title">Meal vouchers</string>
+    <string name="functionality_item_meal_vouchers_desc">Track voucher value and any difference paid in cash or card</string>
+    <string name="functionality_item_tags_title">Tags</string>
+    <string name="functionality_item_tags_desc">Label transactions with free-form tags to find them later</string>
+    <string name="functionality_item_receipt_scan_title">Receipt scan</string>
+    <string name="functionality_item_receipt_scan_desc">Capture a receipt and fill the transaction automatically with OCR</string>
+    <string name="functionality_item_encrypted_search_title">Encrypted search</string>
+    <string name="functionality_item_encrypted_search_desc">Search notes and payees without exposing them while encryption is on</string>
+    <string name="functionality_item_custom_categories_title">Custom categories</string>
+    <string name="functionality_item_custom_categories_desc">Create your own categories alongside the built-in ones</string>
+    <string name="functionality_item_hide_categories_title">Hide categories</string>
+    <string name="functionality_item_hide_categories_desc">Keep unused categories out of your lists without deleting them</string>
+    <string name="functionality_item_reorder_categories_title">Reorder categories</string>
+    <string name="functionality_item_reorder_categories_desc">Arrange categories in the order you use them most</string>
+    <string name="functionality_item_category_budget_title">Budget per category</string>
+    <string name="functionality_item_category_budget_desc">Set a monthly limit per category and track progress</string>
+    <string name="functionality_item_charts_title">Income &amp; expense charts</string>
+    <string name="functionality_item_charts_desc">Visualize spending and income over time</string>
+    <string name="functionality_item_period_comparison_title">Period comparison</string>
+    <string name="functionality_item_period_comparison_desc">See the trend versus the previous period, with percentage change</string>
+    <string name="functionality_item_spending_forecast_title">Spending forecast</string>
+    <string name="functionality_item_spending_forecast_desc">Estimate your month-end spending from the current trend</string>
+    <string name="functionality_item_savings_rate_title">Savings rate</string>
+    <string name="functionality_item_savings_rate_desc">Track how much of your income you are saving</string>
+    <string name="functionality_item_multi_profile_title">Multiple profiles</string>
+    <string name="functionality_item_multi_profile_desc">Keep separate finances for different people, each with its own avatar and color</string>
+    <string name="functionality_item_shared_transactions_title">Shared transactions</string>
+    <string name="functionality_item_shared_transactions_desc">Share selected transactions across profiles</string>
+    <string name="functionality_item_local_backup_title">Local backup &amp; restore</string>
+    <string name="functionality_item_local_backup_desc">Save and restore your data to a file on this device</string>
+    <string name="functionality_item_google_drive_backup_title">Google Drive backup</string>
+    <string name="functionality_item_google_drive_backup_desc">Automatic backups to your Google Drive on a schedule you choose</string>
+    <string name="functionality_item_encryption_title">Encryption</string>
+    <string name="functionality_item_encryption_desc">Protect notes and payees with on-device encryption</string>
+    <string name="functionality_item_mask_amounts_title">Hide amounts</string>
+    <string name="functionality_item_mask_amounts_desc">Mask numeric values on screen for privacy</string>
+    <string name="functionality_item_themes_title">Themes</string>
+    <string name="functionality_item_themes_desc">Choose light, dark, system or the Anna color theme</string>
+    <string name="functionality_item_dynamic_colors_title">Dynamic colors</string>
+    <string name="functionality_item_dynamic_colors_desc">Match the app palette to your device wallpaper (Material You)</string>
+    <string name="functionality_item_language_title">Language</string>
+    <string name="functionality_item_language_desc">Use the app in any of 13 supported languages</string>
+    <string name="functionality_item_accessibility_title">Accessibility</string>
+    <string name="functionality_item_accessibility_desc">Larger text and reduced motion for easier reading</string>
+    <string name="functionality_item_balance_widget_title">Balance widget</string>
+    <string name="functionality_item_balance_widget_desc">See your balance at a glance from the home screen</string>
+
+    <!-- App functionality - intro & examples -->
+    <string name="functionality_list_intro_title">AntCashManager</string>
+    <string name="functionality_list_intro_desc">A free app to manage your household expenses, all stored locally on your device.</string>
+    <string name="functionality_example_transactions">Example: you pay with an 8€ meal voucher plus 2€ in cash — the difference is recorded automatically.</string>
+    <string name="functionality_example_categories">Example: set a 150€/month limit for &quot;Groceries&quot; and get a warning if you go over it.</string>
+    <string name="functionality_example_statistics">Example: in November you spent 12% less than in October.</string>
+    <string name="functionality_example_profiles">Example: you and your partner each have your own profile, but share the household expenses.</string>
+    <string name="functionality_example_backup_security">Example: you switch phones and get all your transactions back by restoring the Google Drive backup.</string>
+    <string name="functionality_example_personalization">Example: switch to dark theme in the evening, nothing else to change.</string>
+    <string name="functionality_example_widget">Example: check this month\'s balance without even opening the app.</string>
 </resources>

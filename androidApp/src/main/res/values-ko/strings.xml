@@ -507,26 +507,14 @@
     <string name="settings_transaction_icon_display_none">없음</string>
     <string name="dialog_choose_transaction_icon_display">아이콘 표시 유형 선택</string>
 
-    <!-- Tutorial -->
-    <string name="settings_tutorial">튜토리얼</string>
-    <string name="settings_show_tutorial">튜토리얼 보기</string>
-    <string name="settings_show_tutorial_subtitle">초기 앱 튜토리얼 다시 보기</string>
-    <string name="tutorial_transactions_title">홈</string>
-    <string name="tutorial_transactions_desc">여기에서 모든 거래 내역을 확인하고 재무 요약을 공유할 수 있습니다.</string>
-    <string name="tutorial_charts_title">차트 및 인사이트</string>
-    <string name="tutorial_charts_desc">대화형 차트로 지출 습관을 시각화하세요. 돈이 어디로 가는지 확인하세요!</string>
-    <string name="tutorial_add_transaction_title">거래 추가</string>
-    <string name="tutorial_add_transaction_desc">새 수입이나 지출을 빠르게 기록하려면 여기를 탭하세요.</string>
-    <string name="tutorial_categories_title">카테고리</string>
-    <string name="tutorial_categories_desc">맞춤형 카테고리, 아이콘, 색상으로 거래를 정리하세요.</string>
-    <string name="tutorial_sidebar_title">메뉴 및 카테고리</string>
-    <string name="tutorial_sidebar_desc">메뉴 아이콘을 탭하여 사이드바에서 카테고리, 설정 등에 접근하세요.</string>
-    <string name="tutorial_finish_title">준비가 끝났습니다!</string>
-    <string name="tutorial_finish_desc">오늘부터 AntCashManager와 함께 재정 여정을 시작하세요. 즐거운 저축 되세요!</string>
-    <string name="tutorial_next">다음</string>
-    <string name="tutorial_skip">건너뛰기</string>
-    <string name="tutorial_finish">확인!</string>
-    <string name="tutorial_progress_cd">튜토리��� %1$d단계 / %2$d단계</string>
+    <!-- Functionality prompt -->
+    <string name="settings_view_functionality">앱 기능 보기</string>
+    <string name="settings_view_functionality_subtitle">앱으로 할 수 있는 모든 것을 확인하세요</string>
+    <string name="functionality_prompt_title">앱 기능을 살펴보세요</string>
+    <string name="functionality_prompt_message">앱으로 무엇을 할 수 있는지 간단히 살펴보시겠어요?</string>
+    <string name="functionality_prompt_accept">네, 보여주세요</string>
+    <string name="functionality_prompt_dismiss">아니요, 괜찮아요</string>
+    <string name="common_skip">건너뛰기</string>
 
     <string name="settings_about">Information</string>
 
@@ -774,4 +762,76 @@
     <string name="nav_icon_toggle_navigation_desc">탐색 전환</string>
     <string name="categories_color_option_desc">색상 옵션 %1$d</string>
     <string name="date_range_start_desc">시작 날짜 편집: %1$s</string>
+
+    <!-- App functionality -->
+    <string name="sidebar_app_functionality">앱 기능</string>
+    <string name="functionality_list_title">앱 기능</string>
+    <string name="functionality_category_transactions">거래</string>
+    <string name="functionality_category_categories">카테고리</string>
+    <string name="functionality_category_statistics">통계</string>
+    <string name="functionality_category_profiles">프로필</string>
+    <string name="functionality_category_backup_security">백업 및 보안</string>
+    <string name="functionality_category_personalization">개인화</string>
+    <string name="functionality_category_widget">위젯</string>
+    <string name="functionality_item_add_edit_transaction_title">추가, 수정, 삭제</string>
+    <string name="functionality_item_add_edit_transaction_desc">금액, 카테고리, 수취인, 위치, 메모와 함께 수입과 지출을 기록</string>
+    <string name="functionality_item_recurring_title">반복 거래</string>
+    <string name="functionality_item_recurring_desc">정기적으로 반복되는 거래를 자동화</string>
+    <string name="functionality_item_meal_vouchers_title">식권</string>
+    <string name="functionality_item_meal_vouchers_desc">식권 가치와 현금·카드로 지불한 차액을 추적</string>
+    <string name="functionality_item_tags_title">태그</string>
+    <string name="functionality_item_tags_desc">자유 태그로 거래를 표시해 나중에 쉽게 찾기</string>
+    <string name="functionality_item_receipt_scan_title">영수증 스캔</string>
+    <string name="functionality_item_receipt_scan_desc">영수증을 촬영하면 OCR로 거래가 자동 입력됨</string>
+    <string name="functionality_item_encrypted_search_title">암호화 검색</string>
+    <string name="functionality_item_encrypted_search_desc">암호화가 켜져 있을 때 메모와 수취인을 노출하지 않고 검색</string>
+    <string name="functionality_item_custom_categories_title">사용자 지정 카테고리</string>
+    <string name="functionality_item_custom_categories_desc">기본 카테고리 외에 나만의 카테고리 만들기</string>
+    <string name="functionality_item_hide_categories_title">카테고리 숨기기</string>
+    <string name="functionality_item_hide_categories_desc">사용하지 않는 카테고리를 삭제하지 않고 목록에서 숨기기</string>
+    <string name="functionality_item_reorder_categories_title">카테고리 순서 변경</string>
+    <string name="functionality_item_reorder_categories_desc">가장 많이 쓰는 순서대로 카테고리 정렬</string>
+    <string name="functionality_item_category_budget_title">카테고리별 예산</string>
+    <string name="functionality_item_category_budget_desc">카테고리별 월간 한도를 설정하고 진행 상황 확인</string>
+    <string name="functionality_item_charts_title">수입/지출 차트</string>
+    <string name="functionality_item_charts_desc">시간에 따른 지출과 수입을 시각화</string>
+    <string name="functionality_item_period_comparison_title">기간 비교</string>
+    <string name="functionality_item_period_comparison_desc">이전 기간과 비교한 추세를 퍼센트 변화로 확인</string>
+    <string name="functionality_item_spending_forecast_title">지출 예측</string>
+    <string name="functionality_item_spending_forecast_desc">현재 추세로 월말 지출을 예측</string>
+    <string name="functionality_item_savings_rate_title">저축률</string>
+    <string name="functionality_item_savings_rate_desc">수입 중 얼마를 저축하고 있는지 확인</string>
+    <string name="functionality_item_multi_profile_title">다중 프로필</string>
+    <string name="functionality_item_multi_profile_desc">여러 사람의 재정을 각각 아바타와 색상으로 분리 관리</string>
+    <string name="functionality_item_shared_transactions_title">공유 거래</string>
+    <string name="functionality_item_shared_transactions_desc">선택한 거래를 프로필 간에 공유</string>
+    <string name="functionality_item_local_backup_title">로컬 백업</string>
+    <string name="functionality_item_local_backup_desc">이 기기의 파일로 데이터를 저장하고 복원</string>
+    <string name="functionality_item_google_drive_backup_title">Google 드라이브 백업</string>
+    <string name="functionality_item_google_drive_backup_desc">선택한 주기로 Google 드라이브에 자동 백업</string>
+    <string name="functionality_item_encryption_title">암호화</string>
+    <string name="functionality_item_encryption_desc">기기 내 암호화로 메모와 수취인 보호</string>
+    <string name="functionality_item_mask_amounts_title">금액 숨기기</string>
+    <string name="functionality_item_mask_amounts_desc">개인정보 보호를 위해 화면의 숫자 값을 마스킹</string>
+    <string name="functionality_item_themes_title">테마</string>
+    <string name="functionality_item_themes_desc">라이트, 다크, 시스템 또는 Anna 테마 선택</string>
+    <string name="functionality_item_dynamic_colors_title">다이내믹 컬러</string>
+    <string name="functionality_item_dynamic_colors_desc">기기 배경화면에 맞춰 앱 색상 적용(Material You)</string>
+    <string name="functionality_item_language_title">언어</string>
+    <string name="functionality_item_language_desc">지원되는 13개 언어 중 하나로 앱 사용</string>
+    <string name="functionality_item_accessibility_title">접근성</string>
+    <string name="functionality_item_accessibility_desc">더 큰 텍스트와 줄어든 애니메이션으로 읽기 쉽게</string>
+    <string name="functionality_item_balance_widget_title">잔액 위젯</string>
+    <string name="functionality_item_balance_widget_desc">홈 화면에서 한눈에 잔액 확인</string>
+
+    <!-- App functionality - intro & examples -->
+    <string name="functionality_list_intro_title">AntCashManager</string>
+    <string name="functionality_list_intro_desc">가계 지출을 관리하는 무료 앱으로, 모든 데이터는 기기에 로컬로 저장됩니다.</string>
+    <string name="functionality_example_transactions">예: 8€ 식권과 현금 2€로 결제하면 차액이 자동으로 기록됩니다.</string>
+    <string name="functionality_example_categories">예: &quot;장보기&quot;에 월 150€ 한도를 설정하면 초과 시 알림을 받습니다.</string>
+    <string name="functionality_example_statistics">예: 11월에는 10월보다 지출이 12% 줄었습니다.</string>
+    <string name="functionality_example_profiles">예: 당신과 파트너가 각자 프로필을 가지면서도 가계 지출은 함께 관리합니다.</string>
+    <string name="functionality_example_backup_security">예: 휴대폰을 바꿔도 Google 드라이브 백업을 복원하면 모든 거래가 그대로 돌아옵니다.</string>
+    <string name="functionality_example_personalization">예: 저녁에는 다크 테마로 전환하기만 하면 됩니다.</string>
+    <string name="functionality_example_widget">예: 앱을 열지 않고도 이번 달 잔액을 한눈에 확인합니다.</string>
 </resources>

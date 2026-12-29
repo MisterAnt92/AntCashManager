@@ -282,12 +282,12 @@ internal fun SettingsContent(
                 )
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 AppCard(
-                    title = stringResource(R.string.settings_show_tutorial),
-                    subtitle = stringResource(R.string.settings_show_tutorial_subtitle),
+                    title = stringResource(R.string.settings_view_functionality),
+                    subtitle = stringResource(R.string.settings_view_functionality_subtitle),
                     leadingIcon = Icons.Default.PlayArrow,
                     iconBackgroundColor = MaterialTheme.colorScheme.primaryContainer,
                     iconTint = MaterialTheme.colorScheme.onPrimaryContainer,
-                    onClick = { onEvent(SettingEvent.SetTutorialCompletedEvent(false)) },
+                    onClick = { navController?.navigate(AppRoute.FunctionalityRoute.List.route) },
                 )
                 AppCard(
                     title = stringResource(R.string.settings_send_feedback),

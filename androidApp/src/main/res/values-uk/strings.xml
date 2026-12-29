@@ -509,26 +509,14 @@
     <string name="settings_transaction_icon_display_none">Немає</string>
     <string name="dialog_choose_transaction_icon_display">Виберіть тип відображення значка</string>
 
-    <!-- Tutorial -->
-    <string name="settings_tutorial">Навчання</string>
-    <string name="settings_show_tutorial">Показати навчання</string>
-    <string name="settings_show_tutorial_subtitle">Переглянути початкове навчання заново</string>
-    <string name="tutorial_transactions_title">Головна</string>
-    <string name="tutorial_transactions_desc">Тут ви можете переглядати всі транзакції та ділитися фінансовою зведеною інформацією.</string>
-    <string name="tutorial_charts_title">Графіки та аналітика</string>
-    <string name="tutorial_charts_desc">Візуалізуйте свої звички за допомогою інтерактивних графіків. Подивіться, куди йдуть ваші гроші!</string>
-    <string name="tutorial_add_transaction_title">Додати транзакцію</string>
-    <string name="tutorial_add_transaction_desc">Натисніть тут, щоб швидко зафіксувати новий дохід або витрату.</string>
-    <string name="tutorial_categories_title">Категорії</string>
-    <string name="tutorial_categories_desc">Організовуйте транзакції за допомогою власних категорій, значків та кольорів.</string>
-    <string name="tutorial_sidebar_title">Меню та категорії</string>
-    <string name="tutorial_sidebar_desc">Торкніться іконки меню, щоб отримати доступ до Категорій, Налаштувань та іншого з бічної панелі.</string>
-    <string name="tutorial_finish_title">Все готово!</string>
-    <string name="tutorial_finish_desc">Почніть свій фінансовий шлях з AntCashManager вже сьогодні. Вдалих накопичень!</string>
-    <string name="tutorial_next">Далі</string>
-    <string name="tutorial_skip">Пропустити</string>
-    <string name="tutorial_finish">Зрозуміло!</string>
-    <string name="tutorial_progress_cd">Крок навчання %1$d з %2$d</string>
+    <!-- Functionality prompt -->
+    <string name="settings_view_functionality">Переглянути функції додатка</string>
+    <string name="settings_view_functionality_subtitle">Дізнайтеся, що вміє застосунок</string>
+    <string name="functionality_prompt_title">Дізнайтеся можливості застосунку</string>
+    <string name="functionality_prompt_message">Хочете швидко переглянути, що вміє застосунок?</string>
+    <string name="functionality_prompt_accept">Так, покажіть</string>
+    <string name="functionality_prompt_dismiss">Ні, дякую</string>
+    <string name="common_skip">Пропустити</string>
 
     <string name="settings_about">Information</string>
 
@@ -776,4 +764,76 @@
     <string name="nav_icon_toggle_navigation_desc">Перемкнути навігацію</string>
     <string name="categories_color_option_desc">Варіант кольору %1$d</string>
     <string name="date_range_start_desc">Змінити дату початку: %1$s</string>
+
+    <!-- App functionality -->
+    <string name="sidebar_app_functionality">Функції застосунку</string>
+    <string name="functionality_list_title">Функції застосунку</string>
+    <string name="functionality_category_transactions">Транзакції</string>
+    <string name="functionality_category_categories">Категорії</string>
+    <string name="functionality_category_statistics">Статистика</string>
+    <string name="functionality_category_profiles">Профілі</string>
+    <string name="functionality_category_backup_security">Резервне копіювання та безпека</string>
+    <string name="functionality_category_personalization">Персоналізація</string>
+    <string name="functionality_category_widget">Віджет</string>
+    <string name="functionality_item_add_edit_transaction_title">Додавання, редагування, видалення</string>
+    <string name="functionality_item_add_edit_transaction_desc">Записуйте доходи й витрати із сумою, категорією, отримувачем, місцем і нотатками</string>
+    <string name="functionality_item_recurring_title">Повторювані транзакції</string>
+    <string name="functionality_item_recurring_desc">Автоматизуйте транзакції, що повторюються за розкладом</string>
+    <string name="functionality_item_meal_vouchers_title">Талони на харчування</string>
+    <string name="functionality_item_meal_vouchers_desc">Відстежуйте номінал талона та різницю, сплачену готівкою чи карткою</string>
+    <string name="functionality_item_tags_title">Теги</string>
+    <string name="functionality_item_tags_desc">Позначайте транзакції довільними тегами, щоб легко знаходити їх пізніше</string>
+    <string name="functionality_item_receipt_scan_title">Сканування чека</string>
+    <string name="functionality_item_receipt_scan_desc">Сфотографуйте чек — транзакція заповниться автоматично за допомогою OCR</string>
+    <string name="functionality_item_encrypted_search_title">Зашифрований пошук</string>
+    <string name="functionality_item_encrypted_search_desc">Шукайте нотатки й отримувачів, не розкриваючи їх, доки шифрування увімкнене</string>
+    <string name="functionality_item_custom_categories_title">Власні категорії</string>
+    <string name="functionality_item_custom_categories_desc">Створюйте власні категорії поряд із стандартними</string>
+    <string name="functionality_item_hide_categories_title">Приховування категорій</string>
+    <string name="functionality_item_hide_categories_desc">Приховуйте невикористовувані категорії зі списків, не видаляючи їх</string>
+    <string name="functionality_item_reorder_categories_title">Зміна порядку категорій</string>
+    <string name="functionality_item_reorder_categories_desc">Розташуйте категорії в порядку, який використовуєте найчастіше</string>
+    <string name="functionality_item_category_budget_title">Бюджет за категорією</string>
+    <string name="functionality_item_category_budget_desc">Встановіть місячний ліміт для кожної категорії та відстежуйте прогрес</string>
+    <string name="functionality_item_charts_title">Графіки доходів і витрат</string>
+    <string name="functionality_item_charts_desc">Візуалізуйте динаміку витрат і доходів у часі</string>
+    <string name="functionality_item_period_comparison_title">Порівняння періодів</string>
+    <string name="functionality_item_period_comparison_desc">Дивіться тренд відносно попереднього періоду у відсотках</string>
+    <string name="functionality_item_spending_forecast_title">Прогноз витрат</string>
+    <string name="functionality_item_spending_forecast_desc">Оцініть витрати на кінець місяця за поточним трендом</string>
+    <string name="functionality_item_savings_rate_title">Норма заощаджень</string>
+    <string name="functionality_item_savings_rate_desc">Відстежуйте, яку частку доходу ви заощаджуєте</string>
+    <string name="functionality_item_multi_profile_title">Кілька профілів</string>
+    <string name="functionality_item_multi_profile_desc">Розділяйте фінанси різних людей, кожен із власним аватаром і кольором</string>
+    <string name="functionality_item_shared_transactions_title">Спільні транзакції</string>
+    <string name="functionality_item_shared_transactions_desc">Діліться вибраними транзакціями між профілями</string>
+    <string name="functionality_item_local_backup_title">Локальне резервне копіювання</string>
+    <string name="functionality_item_local_backup_desc">Зберігайте й відновлюйте дані у файл на цьому пристрої</string>
+    <string name="functionality_item_google_drive_backup_title">Резервне копіювання в Google Drive</string>
+    <string name="functionality_item_google_drive_backup_desc">Автоматичне резервне копіювання в Google Drive з обраною частотою</string>
+    <string name="functionality_item_encryption_title">Шифрування</string>
+    <string name="functionality_item_encryption_desc">Захищайте нотатки й отримувачів шифруванням на пристрої</string>
+    <string name="functionality_item_mask_amounts_title">Приховування сум</string>
+    <string name="functionality_item_mask_amounts_desc">Маскуйте числові значення на екрані для конфіденційності</string>
+    <string name="functionality_item_themes_title">Теми</string>
+    <string name="functionality_item_themes_desc">Оберіть світлу, темну, системну тему або тему Anna</string>
+    <string name="functionality_item_dynamic_colors_title">Динамічні кольори</string>
+    <string name="functionality_item_dynamic_colors_desc">Підлаштуйте палітру застосунку під шпалери пристрою (Material You)</string>
+    <string name="functionality_item_language_title">Мова</string>
+    <string name="functionality_item_language_desc">Використовуйте застосунок однією з 13 підтримуваних мов</string>
+    <string name="functionality_item_accessibility_title">Доступність</string>
+    <string name="functionality_item_accessibility_desc">Більший текст і менше анімації для зручнішого читання</string>
+    <string name="functionality_item_balance_widget_title">Віджет балансу</string>
+    <string name="functionality_item_balance_widget_desc">Дивіться баланс одним поглядом з головного екрана</string>
+
+    <!-- App functionality - intro & examples -->
+    <string name="functionality_list_intro_title">AntCashManager</string>
+    <string name="functionality_list_intro_desc">Безкоштовний застосунок для обліку домашніх витрат — усе зберігається локально на вашому пристрої.</string>
+    <string name="functionality_example_transactions">Приклад: ви платите талоном на харчування 8€ плюс 2€ готівкою — різниця записується автоматично.</string>
+    <string name="functionality_example_categories">Приклад: ви встановлюєте ліміт 150€/міс для категорії «Продукти» і отримуєте попередження при перевищенні.</string>
+    <string name="functionality_example_statistics">Приклад: у листопаді ви витратили на 12% менше, ніж у жовтні.</string>
+    <string name="functionality_example_profiles">Приклад: у вас і у партнера свої окремі профілі, але спільні домашні витрати.</string>
+    <string name="functionality_example_backup_security">Приклад: ви міняєте телефон і повертаєте всі транзакції, відновивши резервну копію з Google Drive.</string>
+    <string name="functionality_example_personalization">Приклад: увечері перемикаєтесь на темну тему — і більше нічого міняти не потрібно.</string>
+    <string name="functionality_example_widget">Приклад: ви бачите залишок за місяць, навіть не відкриваючи застосунок.</string>
 </resources>

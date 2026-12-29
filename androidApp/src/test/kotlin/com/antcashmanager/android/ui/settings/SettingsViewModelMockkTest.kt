@@ -53,7 +53,6 @@ class SettingsViewModelMockkTest : BaseUnitTest() {
     private lateinit var setThousandsSeparatorUseCase: SetSettingUseCase<String>
     private lateinit var getShowTransactionNotesUseCase: GetSettingUseCase<Boolean>
     private lateinit var getTransactionDisplayTypeUseCase: GetSettingUseCase<String>
-    private lateinit var setTutorialCompletedUseCase: SetSettingUseCase<Boolean>
     private lateinit var setTransactionDisplayTypeUseCase: SetSettingUseCase<String>
     private lateinit var resetAllPreferencesUseCase: ResetAllPreferencesUseCase
     private lateinit var deleteAllTransactionsUseCase: DeleteAllTransactionsUseCase
@@ -101,7 +100,6 @@ class SettingsViewModelMockkTest : BaseUnitTest() {
         setLanguageUseCase = mockk()
 
         // Other setters/actions
-        setTutorialCompletedUseCase = mockk()
         resetAllPreferencesUseCase = mockk()
         deleteAllTransactionsUseCase = mockk()
         insertTransactionUseCase = mockk()
@@ -133,7 +131,6 @@ class SettingsViewModelMockkTest : BaseUnitTest() {
         coEvery { setDecimalDigitsUseCase(any()) } returns Result.success(Unit)
         coEvery { setDecimalSeparatorUseCase(any()) } returns Result.success(Unit)
         coEvery { setThousandsSeparatorUseCase(any()) } returns Result.success(Unit)
-        coEvery { setTutorialCompletedUseCase(any()) } returns Result.success(Unit)
         coEvery { setTransactionDisplayTypeUseCase(any()) } returns Result.success(Unit)
         coEvery { resetAllPreferencesUseCase() } returns Result.success(Unit)
         coEvery { deleteAllTransactionsUseCase() } returns Result.success(Unit)
@@ -240,7 +237,6 @@ class SettingsViewModelMockkTest : BaseUnitTest() {
         every { settingsUseCasesProvider.getShowTransactionNotes } returns getShowTransactionNotesUseCase
         every { settingsUseCasesProvider.getTransactionDisplayType } returns getTransactionDisplayTypeUseCase
         every { settingsUseCasesProvider.setTransactionDisplayType } returns setTransactionDisplayTypeUseCase
-        every { settingsUseCasesProvider.setTutorialCompleted } returns setTutorialCompletedUseCase
         every { settingsUseCasesProvider.resetAllPreferences } returns resetAllPreferencesUseCase
 
         val widgetUpdateNotifier: WidgetUpdateNotifier = mockk(relaxed = true)

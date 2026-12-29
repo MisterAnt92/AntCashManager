@@ -56,9 +56,6 @@ All composable building blocks used across screens. Organized by semantic purpos
 - **`navigation/`** - Navigation components (1 file)
   - `NavigationRailCustom.kt`
 
-- **`overlay/`** - Overlay components (1 file)
-  - `TutorialOverlay.kt`
-
 - **`selection/`** - Selection UI (1 file)
   - `AppSelectionItemCard.kt`
 

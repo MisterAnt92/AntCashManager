@@ -20,12 +20,12 @@ import org.junit.runner.RunWith
  *
  * Uses TestTag selectors for stability (not affected by UI text changes).
  *
- * **Tutorial Handling**:
- * Extends [BaseInstrumentationTest] which automatically disables the tutorial overlay
- * by mocking SettingsRepository. This ensures navigation buttons are always accessible.
+ * **Functionality Prompt Handling**:
+ * Extends [BaseInstrumentationTest] which automatically disables the one-time functionality
+ * prompt dialog by mocking SettingsRepository. This ensures navigation buttons are always accessible.
  *
  * **Benefits of Using BaseInstrumentationTest**:
- * - Tutorial automatically disabled
+ * - Functionality prompt dialog automatically disabled
  * - SettingsRepository mocked with sensible defaults
  * - Common helper methods (getString, getActivity)
  * - Centralized test infrastructure

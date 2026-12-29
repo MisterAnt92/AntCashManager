@@ -18,7 +18,7 @@ import com.antcashmanager.android.R
 import com.antcashmanager.android.ui.theme.AntCashManagerTheme
 
 /**
- * SplashScreen - Placeholder mostrato all'avvio finché `isTutorialCompleted` non è caricato dal DataStore.
+ * SplashScreen - Placeholder mostrato all'avvio finché `hasSeenFunctionalityPrompt` non è caricato dal DataStore.
  *
  * Solo l'icona (stessa dell'OS splash, per una transizione continua) su sfondo del tema:
  * nessuno spinner, così appena il flag è pronto compare direttamente lo skeleton della schermata.

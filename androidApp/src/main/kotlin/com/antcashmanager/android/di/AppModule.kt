@@ -16,6 +16,7 @@ import com.antcashmanager.android.data.repository.AndroidFeedbackRepository
 import com.antcashmanager.android.navigation.NavSettingsViewModel
 import com.antcashmanager.android.ui.screen.categories.CategoriesViewModel
 import com.antcashmanager.android.ui.screen.charts.ChartsViewModel
+import com.antcashmanager.android.ui.screen.functionalitylist.FunctionalityListViewModel
 import com.antcashmanager.android.ui.screen.home.HomeViewModel
 import com.antcashmanager.android.ui.screen.home.transactionDetail.TransactionDetailsViewModel
 import com.antcashmanager.android.ui.screen.receiptScan.ReceiptScanViewModel
@@ -25,7 +26,7 @@ import com.antcashmanager.android.ui.screen.settings.displaySettings.DisplayView
 import com.antcashmanager.android.ui.screen.settings.profiles.ProfilesViewModel
 import com.antcashmanager.android.ui.screen.transactions.TransactionsViewModel
 import com.antcashmanager.android.ui.screen.transactions.addImport.AddTransactionViewModel
-import com.antcashmanager.android.ui.screen.tutorial.TutorialViewModel
+import com.antcashmanager.android.ui.screen.functionalityPrompt.FunctionalityPromptViewModel
 import com.antcashmanager.android.ui.theme.ThemeViewModel
 import com.antcashmanager.android.ui.widget.GlanceWidgetUpdateNotifier
 import com.antcashmanager.android.util.ProfilePhotoStorage
@@ -150,6 +151,7 @@ val useCaseModule =
  */
 val presentationModule =
     module {
+        viewModel { FunctionalityListViewModel() }
         viewModel {
             HomeViewModel(
                 getTransactionsUseCase = get(),
@@ -282,8 +284,9 @@ val presentationModule =
         viewModelOf(::TransactionDetailsViewModel)
         viewModelOf(::ThemeViewModel)
         viewModel {
-            TutorialViewModel(
-                setTutorialCompletedUseCase = SetSettingUseCase<Boolean>(setter = get<SettingsRepository>()::setIsTutorialCompleted),
+            FunctionalityPromptViewModel(
+                setHasSeenFunctionalityPromptUseCase =
+                    SetSettingUseCase<Boolean>(setter = get<SettingsRepository>()::setHasSeenFunctionalityPrompt),
                 getTransactionsUseCase = get(),
                 analyticsManager = get(),
             )

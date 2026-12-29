@@ -121,7 +121,7 @@ public class SettingsRepositoryImpl(
     private val googleDriveFolderIdKey = stringPreferencesKey("google_drive_folder_id")
     private val googleDriveUserEmailKey = stringPreferencesKey("google_drive_user_email")
     private val mealVoucherValueKey = doublePreferencesKey("meal_voucher_value")
-    private val isTutorialCompletedKey = booleanPreferencesKey("is_tutorial_completed")
+    private val hasSeenFunctionalityPromptKey = booleanPreferencesKey("has_seen_functionality_prompt")
 
     // ── Date filter helpers ───────────────────────────────────────────────────
 
@@ -368,11 +368,11 @@ public class SettingsRepositoryImpl(
         profileStore(pid).edit { it[transactionsTransactionDisplayTypeKey] = displayType.name }
     }
 
-    override fun getIsTutorialCompleted(): Flow<Boolean> =
-        deviceStore.data.map { it[isTutorialCompletedKey] ?: false }
+    override fun getHasSeenFunctionalityPrompt(): Flow<Boolean> =
+        deviceStore.data.map { it[hasSeenFunctionalityPromptKey] ?: false }
 
-    override suspend fun setIsTutorialCompleted(completed: Boolean) {
-        deviceStore.edit { it[isTutorialCompletedKey] = completed }
+    override suspend fun setHasSeenFunctionalityPrompt(seen: Boolean) {
+        deviceStore.edit { it[hasSeenFunctionalityPromptKey] = seen }
     }
 
     override fun getCategorySortOrderInitialized(): Flow<Boolean> =

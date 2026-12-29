@@ -12,14 +12,14 @@ import org.junit.runner.RunWith
  * Base class for all Compose UI instrumentation tests.
  *
  * Provides centralized infrastructure for screen and navigation testing:
- * - Disables tutorial overlay automatically (via collectAsState initial value)
+ * - Disables the one-time functionality prompt dialog automatically (via collectAsState initial value)
  * - Provides common helper methods
  * - Handles test lifecycle and cleanup
  *
- * **Tutorial Handling**:
- * NavGraph uses `collectAsState(initial = true)` for tutorial completion, which means
- * the tutorial overlay is disabled by default in tests. This ensures navigation buttons
- * and UI elements are always accessible without interference.
+ * **Functionality Prompt Handling**:
+ * NavGraph uses `collectAsState(initial = true)` for the functionality-prompt-seen flag, which
+ * means the dialog is disabled by default in tests. This ensures navigation buttons and UI
+ * elements are always accessible without interference.
  *
  * **Usage**:
  * ```kotlin
@@ -34,7 +34,7 @@ import org.junit.runner.RunWith
  *             }
  *         }
  *
- *         // Tutorial is automatically disabled
+ *         // Functionality prompt dialog is automatically disabled
  *         // All navigation buttons are accessible
  *     }
  * }
@@ -44,7 +44,7 @@ import org.junit.runner.RunWith
  * - Simpler: Leverages existing `collectAsState(initial = true)` in NavGraph
  * - Robust: Works with Koin injection without extra setup
  * - Less Brittle: Doesn't depend on mocking infrastructure
- * - Automatic: Tutorial disabled without test setup code
+ * - Automatic: Dialog disabled without test setup code
  */
 @RunWith(AndroidJUnit4::class)
 abstract class BaseInstrumentationTest {

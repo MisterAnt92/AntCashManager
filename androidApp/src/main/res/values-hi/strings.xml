@@ -504,26 +504,14 @@
     <string name="settings_transaction_icon_display_none">कोई नहीं</string>
     <string name="dialog_choose_transaction_icon_display">आइकन डिस्प्ल�� प्रकार चुनें</string>
 
-    <!-- Tutorial -->
-    <string name="settings_tutorial">ट्यूटोरियल</string>
-    <string name="settings_show_tutorial">ट्यूटोरियल दिखाएं</string>
-    <string name="settings_show_tutorial_subtitle">प्रारंभिक ऐप ट्यूटोरियल को फिर से देखें</string>
-    <string name="tutorial_transactions_title">होम</string>
-    <string name="tutorial_transactions_desc">यहाँ आप अपनी सभी लेनदेन देख सकते हैं और वित्तीय सारांश साझा कर सकते हैं।</string>
-    <string name="tutorial_charts_title">चार्ट और अंतर्दृष्टि</string>
-    <string name="tutorial_charts_desc">इंटरैक्टिव चार्ट के साथ अपनी खर्च करने की आदतों की कल्पना करें। देखें आपका पैसा कहाँ जाता है!</string>
-    <string name="tutorial_add_transaction_title">लेनदेन जोड़ें</string>
-    <string name="tutorial_add_transaction_desc">नई आय या व्यय जल्दी दर्ज करने के लिए यहाँ टैप करें।</string>
-    <string name="tutorial_categories_title">श्रेणियां</string>
-    <string name="tutorial_categories_desc">कस्टम श्रेणियों, आइकन और रंगों के साथ अपने लेनदेन व्यवस्थित करें।</string>
-    <string name="tutorial_sidebar_title">मेनू और श्रेणियां</string>
-    <string name="tutorial_sidebar_desc">साइडबार से श्रेणियां, सेटिंग और अन्य सुविधाओं तक पहुंचने के लिए मेनू आइकन पर टैप करें।</string>
-    <string name="tutorial_finish_title">आप पूरी तरह तैयार हैं!</string>
-    <string name="tutorial_finish_desc">आज ही AntCashManager के साथ अपनी वित्तीय यात्रा शुरू करें। खुश बचत!</string>
-    <string name="tutorial_next">अगला</string>
-    <string name="tutorial_skip">छोड़ें</string>
-    <string name="tutorial_finish">समझ गया!</string>
-    <string name="tutorial_progress_cd">ट्यूटोरियल चरण %1$d का %2$d</string>
+    <!-- Functionality prompt -->
+    <string name="settings_view_functionality">ऐप की सुविधाएं देखें</string>
+    <string name="settings_view_functionality_subtitle">जानें ऐप क्या-क्या कर सकता है</string>
+    <string name="functionality_prompt_title">ऐप की सुविधाएं जानें</string>
+    <string name="functionality_prompt_message">क्या आप देखना चाहेंगे कि ऐप क्या-क्या कर सकता है?</string>
+    <string name="functionality_prompt_accept">हां, दिखाएं</string>
+    <string name="functionality_prompt_dismiss">नहीं, धन्यवाद</string>
+    <string name="common_skip">छोड़ें</string>
 
     <string name="settings_about">Information</string>
 
@@ -771,4 +759,76 @@
     <string name="nav_icon_toggle_navigation_desc">नेविगेशन टॉगल करें</string>
     <string name="categories_color_option_desc">रंग विकल्प %1$d</string>
     <string name="date_range_start_desc">आरंभ तिथि संपादित करें: %1$s</string>
+
+    <!-- App functionality -->
+    <string name="sidebar_app_functionality">ऐप सुविधाएं</string>
+    <string name="functionality_list_title">ऐप सुविधाएं</string>
+    <string name="functionality_category_transactions">लेन-देन</string>
+    <string name="functionality_category_categories">श्रेणियां</string>
+    <string name="functionality_category_statistics">आंकड़े</string>
+    <string name="functionality_category_profiles">प्रोफ़ाइल</string>
+    <string name="functionality_category_backup_security">बैकअप और सुरक्षा</string>
+    <string name="functionality_category_personalization">वैयक्तिकरण</string>
+    <string name="functionality_category_widget">विजेट</string>
+    <string name="functionality_item_add_edit_transaction_title">जोड़ें, संपादित करें, हटाएं</string>
+    <string name="functionality_item_add_edit_transaction_desc">राशि, श्रेणी, प्राप्तकर्ता, स्थान और नोट के साथ आय और व्यय दर्ज करें</string>
+    <string name="functionality_item_recurring_title">आवर्ती लेन-देन</string>
+    <string name="functionality_item_recurring_desc">नियमित अंतराल पर दोहराए जाने वाले लेन-देन को स्वचालित करें</string>
+    <string name="functionality_item_meal_vouchers_title">भोजन वाउचर</string>
+    <string name="functionality_item_meal_vouchers_desc">वाउचर मूल्य और नकद या कार्ड से भुगतान किए गए अंतर को ट्रैक करें</string>
+    <string name="functionality_item_tags_title">टैग</string>
+    <string name="functionality_item_tags_desc">बाद में ढूंढने के लिए लेन-देन पर मुफ्त टैग लगाएं</string>
+    <string name="functionality_item_receipt_scan_title">रसीद स्कैन</string>
+    <string name="functionality_item_receipt_scan_desc">रसीद की फोटो लें और OCR से लेन-देन अपने आप भरें</string>
+    <string name="functionality_item_encrypted_search_title">एन्क्रिप्टेड खोज</string>
+    <string name="functionality_item_encrypted_search_desc">एन्क्रिप्शन चालू होने पर नोट और प्राप्तकर्ताओं को बिना उजागर किए खोजें</string>
+    <string name="functionality_item_custom_categories_title">कस्टम श्रेणियां</string>
+    <string name="functionality_item_custom_categories_desc">पूर्वनिर्धारित श्रेणियों के साथ अपनी खुद की श्रेणियां बनाएं</string>
+    <string name="functionality_item_hide_categories_title">श्रेणियां छिपाएं</string>
+    <string name="functionality_item_hide_categories_desc">अनुपयोगी श्रेणियों को सूचियों से हटाए बिना छिपाएं</string>
+    <string name="functionality_item_reorder_categories_title">श्रेणियां पुनः क्रमबद्ध करें</string>
+    <string name="functionality_item_reorder_categories_desc">श्रेणियों को उस क्रम में रखें जिसमें आप सबसे ज़्यादा उपयोग करते हैं</string>
+    <string name="functionality_item_category_budget_title">श्रेणी के अनुसार बजट</string>
+    <string name="functionality_item_category_budget_desc">हर श्रेणी के लिए मासिक सीमा तय करें और प्रगति देखें</string>
+    <string name="functionality_item_charts_title">आय-व्यय चार्ट</string>
+    <string name="functionality_item_charts_desc">समय के साथ खर्च और आय को देखें</string>
+    <string name="functionality_item_period_comparison_title">अवधि तुलना</string>
+    <string name="functionality_item_period_comparison_desc">पिछली अवधि की तुलना में प्रवृत्ति और प्रतिशत बदलाव देखें</string>
+    <string name="functionality_item_spending_forecast_title">खर्च का अनुमान</string>
+    <string name="functionality_item_spending_forecast_desc">मौजूदा रुझान के आधार पर महीने के अंत के खर्च का अनुमान लगाएं</string>
+    <string name="functionality_item_savings_rate_title">बचत दर</string>
+    <string name="functionality_item_savings_rate_desc">देखें कि आप अपनी आय का कितना हिस्सा बचा रहे हैं</string>
+    <string name="functionality_item_multi_profile_title">कई प्रोफ़ाइल</string>
+    <string name="functionality_item_multi_profile_desc">अलग-अलग लोगों के वित्त को अलग रखें, हर एक का अपना अवतार और रंग</string>
+    <string name="functionality_item_shared_transactions_title">साझा लेन-देन</string>
+    <string name="functionality_item_shared_transactions_desc">चुने हुए लेन-देन को प्रोफ़ाइलों के बीच साझा करें</string>
+    <string name="functionality_item_local_backup_title">स्थानीय बैकअप</string>
+    <string name="functionality_item_local_backup_desc">इस डिवाइस की एक फ़ाइल में अपना डेटा सेव और रीस्टोर करें</string>
+    <string name="functionality_item_google_drive_backup_title">Google Drive बैकअप</string>
+    <string name="functionality_item_google_drive_backup_desc">आपकी चुनी हुई आवृत्ति पर Google Drive पर स्वचालित बैकअप</string>
+    <string name="functionality_item_encryption_title">एन्क्रिप्शन</string>
+    <string name="functionality_item_encryption_desc">नोट और प्राप्तकर्ताओं को डिवाइस पर एन्क्रिप्शन से सुरक्षित करें</string>
+    <string name="functionality_item_mask_amounts_title">राशि छिपाएं</string>
+    <string name="functionality_item_mask_amounts_desc">गोपनीयता के लिए स्क्रीन पर अंकों को छिपाएं</string>
+    <string name="functionality_item_themes_title">थीम</string>
+    <string name="functionality_item_themes_desc">लाइट, डार्क, सिस्टम या एना थीम चुनें</string>
+    <string name="functionality_item_dynamic_colors_title">डायनामिक रंग</string>
+    <string name="functionality_item_dynamic_colors_desc">ऐप का रंग डिवाइस के वॉलपेपर से मिलाएं (Material You)</string>
+    <string name="functionality_item_language_title">भाषा</string>
+    <string name="functionality_item_language_desc">13 समर्थित भाषाओं में से किसी में ऐप का उपयोग करें</string>
+    <string name="functionality_item_accessibility_title">सुलभता</string>
+    <string name="functionality_item_accessibility_desc">आसानी से पढ़ने के लिए बड़ा टेक्स्ट और कम एनिमेशन</string>
+    <string name="functionality_item_balance_widget_title">बैलेंस विजेट</string>
+    <string name="functionality_item_balance_widget_desc">होम स्क्रीन से एक नज़र में अपना बैलेंस देखें</string>
+
+    <!-- App functionality - intro & examples -->
+    <string name="functionality_list_intro_title">AntCashManager</string>
+    <string name="functionality_list_intro_desc">घर के खर्च प्रबंधित करने के लिए एक मुफ्त ऐप, सब कुछ आपके डिवाइस पर स्थानीय रूप से सेव होता है।</string>
+    <string name="functionality_example_transactions">उदाहरण: आप 8€ के भोजन वाउचर और 2€ नकद से भुगतान करते हैं — अंतर अपने आप दर्ज हो जाता है।</string>
+    <string name="functionality_example_categories">उदाहरण: आप &quot;किराना&quot; के लिए 150€/माह की सीमा तय करते हैं और सीमा पार होने पर चेतावनी मिलती है।</string>
+    <string name="functionality_example_statistics">उदाहरण: नवंबर में आपने अक्टूबर की तुलना में 12% कम खर्च किया।</string>
+    <string name="functionality_example_profiles">उदाहरण: आप और आपके साथी की अपनी अलग प्रोफ़ाइल है, लेकिन घर के खर्च साझा करते हैं।</string>
+    <string name="functionality_example_backup_security">उदाहरण: आप फ़ोन बदलते हैं और Google Drive बैकअप रीस्टोर करके सभी लेन-देन वापस पा लेते हैं।</string>
+    <string name="functionality_example_personalization">उदाहरण: शाम को डार्क थीम पर स्विच करें, और कुछ बदलने की ज़रूरत नहीं।</string>
+    <string name="functionality_example_widget">उदाहरण: ऐप खोले बिना भी इस महीने का बैलेंस देखें।</string>
 </resources>

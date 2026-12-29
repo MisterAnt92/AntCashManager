@@ -104,10 +104,10 @@ public interface SettingsRepository {
 
     public suspend fun setTransactionsTransactionDisplayType(displayType: TransactionDisplayType): Unit
 
-    // ── Onboarding / Tutorial ──
-    public fun getIsTutorialCompleted(): Flow<Boolean>
+    // ── Onboarding / Functionality prompt ──
+    public fun getHasSeenFunctionalityPrompt(): Flow<Boolean>
 
-    public suspend fun setIsTutorialCompleted(completed: Boolean): Unit
+    public suspend fun setHasSeenFunctionalityPrompt(seen: Boolean): Unit
 
     // ── Analytics Consent (GDPR) ──
     /** Returns null = never asked, true = granted, false = denied. */

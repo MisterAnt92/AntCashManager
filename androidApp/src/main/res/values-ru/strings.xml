@@ -507,26 +507,14 @@
     <string name="settings_transaction_icon_display_none">Нет</string>
     <string name="dialog_choose_transaction_icon_display">Тип отображения значка</string>
 
-    <!-- Tutorial -->
-    <string name="settings_tutorial">Обучение</string>
-    <string name="settings_show_tutorial">Показать обучение</string>
-    <string name="settings_show_tutorial_subtitle">Просмотреть начальное обучение заново</string>
-    <string name="tutorial_transactions_title">Главная</string>
-    <string name="tutorial_transactions_desc">Здесь вы можете просматривать все транзакции и делиться финансовой сводкой.</string>
-    <string name="tutorial_charts_title">Графики и аналитика</string>
-    <string name="tutorial_charts_desc">Визуализируйте свои привычки с помощью интерактивных графиков. Посмотрите, куда уходят деньги!</string>
-    <string name="tutorial_add_transaction_title">Добавить транзакцию</string>
-    <string name="tutorial_add_transaction_desc">Нажмите здесь, чтобы быстро записать новый доход или расход.</string>
-    <string name="tutorial_categories_title">Категории</string>
-    <string name="tutorial_categories_desc">Организуйте транзакции с помощью собственных категорий, значков и цветов.</string>
-    <string name="tutorial_sidebar_title">Меню и категории</string>
-    <string name="tutorial_sidebar_desc">Нажмите на иконку меню, чтобы открыть Категории, Настройки и другие функции из боковой панели.</string>
-    <string name="tutorial_finish_title">Все готово!</string>
-    <string name="tutorial_finish_desc">Начните свой финансовый путь с AntCashManager сегодня. Удачных накоплений!</string>
-    <string name="tutorial_next">Далее</string>
-    <string name="tutorial_skip">Пропустить</string>
-    <string name="tutorial_finish">Понятно!</string>
-    <string name="tutorial_progress_cd">Шаг обучения %1$d из %2$d</string>
+    <!-- Functionality prompt -->
+    <string name="settings_view_functionality">Посмотреть функции приложения</string>
+    <string name="settings_view_functionality_subtitle">Узнайте, что умеет приложение</string>
+    <string name="functionality_prompt_title">Узнайте возможности приложения</string>
+    <string name="functionality_prompt_message">Хотите быстро посмотреть, что умеет приложение?</string>
+    <string name="functionality_prompt_accept">Да, покажите</string>
+    <string name="functionality_prompt_dismiss">Нет, спасибо</string>
+    <string name="common_skip">Пропустить</string>
 
     <string name="settings_about">Information</string>
 
@@ -774,4 +762,76 @@
     <string name="nav_icon_toggle_navigation_desc">Переключить навигацию</string>
     <string name="categories_color_option_desc">Вариант цвета %1$d</string>
     <string name="date_range_start_desc">Изменить дату начала: %1$s</string>
+
+    <!-- App functionality -->
+    <string name="sidebar_app_functionality">Функции приложения</string>
+    <string name="functionality_list_title">Функции приложения</string>
+    <string name="functionality_category_transactions">Транзакции</string>
+    <string name="functionality_category_categories">Категории</string>
+    <string name="functionality_category_statistics">Статистика</string>
+    <string name="functionality_category_profiles">Профили</string>
+    <string name="functionality_category_backup_security">Резервное копирование и безопасность</string>
+    <string name="functionality_category_personalization">Персонализация</string>
+    <string name="functionality_category_widget">Виджет</string>
+    <string name="functionality_item_add_edit_transaction_title">Добавление, изменение, удаление</string>
+    <string name="functionality_item_add_edit_transaction_desc">Записывайте доходы и расходы с суммой, категорией, получателем, местом и заметками</string>
+    <string name="functionality_item_recurring_title">Повторяющиеся транзакции</string>
+    <string name="functionality_item_recurring_desc">Автоматизируйте транзакции, повторяющиеся по расписанию</string>
+    <string name="functionality_item_meal_vouchers_title">Талоны на питание</string>
+    <string name="functionality_item_meal_vouchers_desc">Отслеживайте номинал талона и разницу, оплаченную наличными или картой</string>
+    <string name="functionality_item_tags_title">Теги</string>
+    <string name="functionality_item_tags_desc">Помечайте транзакции произвольными тегами, чтобы находить их позже</string>
+    <string name="functionality_item_receipt_scan_title">Сканирование чека</string>
+    <string name="functionality_item_receipt_scan_desc">Сфотографируйте чек — транзакция заполнится автоматически с помощью OCR</string>
+    <string name="functionality_item_encrypted_search_title">Зашифрованный поиск</string>
+    <string name="functionality_item_encrypted_search_desc">Ищите заметки и получателей, не раскрывая их, пока включено шифрование</string>
+    <string name="functionality_item_custom_categories_title">Настраиваемые категории</string>
+    <string name="functionality_item_custom_categories_desc">Создавайте собственные категории помимо стандартных</string>
+    <string name="functionality_item_hide_categories_title">Скрытие категорий</string>
+    <string name="functionality_item_hide_categories_desc">Скрывайте неиспользуемые категории из списков, не удаляя их</string>
+    <string name="functionality_item_reorder_categories_title">Изменение порядка категорий</string>
+    <string name="functionality_item_reorder_categories_desc">Расположите категории в порядке частоты использования</string>
+    <string name="functionality_item_category_budget_title">Бюджет по категории</string>
+    <string name="functionality_item_category_budget_desc">Задайте месячный лимит для каждой категории и отслеживайте прогресс</string>
+    <string name="functionality_item_charts_title">Графики доходов и расходов</string>
+    <string name="functionality_item_charts_desc">Визуализируйте динамику расходов и доходов во времени</string>
+    <string name="functionality_item_period_comparison_title">Сравнение периодов</string>
+    <string name="functionality_item_period_comparison_desc">Смотрите тренд относительно предыдущего периода в процентах</string>
+    <string name="functionality_item_spending_forecast_title">Прогноз расходов</string>
+    <string name="functionality_item_spending_forecast_desc">Оцените расходы на конец месяца по текущему тренду</string>
+    <string name="functionality_item_savings_rate_title">Норма сбережений</string>
+    <string name="functionality_item_savings_rate_desc">Отслеживайте, какую долю дохода вы сберегаете</string>
+    <string name="functionality_item_multi_profile_title">Несколько профилей</string>
+    <string name="functionality_item_multi_profile_desc">Разделяйте финансы разных людей, у каждого свой аватар и цвет</string>
+    <string name="functionality_item_shared_transactions_title">Общие транзакции</string>
+    <string name="functionality_item_shared_transactions_desc">Делитесь выбранными транзакциями между профилями</string>
+    <string name="functionality_item_local_backup_title">Локальное резервное копирование</string>
+    <string name="functionality_item_local_backup_desc">Сохраняйте и восстанавливайте данные в файл на этом устройстве</string>
+    <string name="functionality_item_google_drive_backup_title">Резервное копирование в Google Drive</string>
+    <string name="functionality_item_google_drive_backup_desc">Автоматическое резервное копирование в Google Drive с выбранной частотой</string>
+    <string name="functionality_item_encryption_title">Шифрование</string>
+    <string name="functionality_item_encryption_desc">Защищайте заметки и получателей шифрованием на устройстве</string>
+    <string name="functionality_item_mask_amounts_title">Скрытие сумм</string>
+    <string name="functionality_item_mask_amounts_desc">Маскируйте числовые значения на экране для конфиденциальности</string>
+    <string name="functionality_item_themes_title">Темы</string>
+    <string name="functionality_item_themes_desc">Выберите светлую, тёмную, системную тему или тему Anna</string>
+    <string name="functionality_item_dynamic_colors_title">Динамические цвета</string>
+    <string name="functionality_item_dynamic_colors_desc">Подстройте палитру приложения под обои устройства (Material You)</string>
+    <string name="functionality_item_language_title">Язык</string>
+    <string name="functionality_item_language_desc">Используйте приложение на одном из 13 поддерживаемых языков</string>
+    <string name="functionality_item_accessibility_title">Доступность</string>
+    <string name="functionality_item_accessibility_desc">Крупнее текст и меньше анимации для удобного чтения</string>
+    <string name="functionality_item_balance_widget_title">Виджет баланса</string>
+    <string name="functionality_item_balance_widget_desc">Смотрите баланс одним взглядом с главного экрана</string>
+
+    <!-- App functionality - intro & examples -->
+    <string name="functionality_list_intro_title">AntCashManager</string>
+    <string name="functionality_list_intro_desc">Бесплатное приложение для учёта домашних расходов — всё хранится локально на вашем устройстве.</string>
+    <string name="functionality_example_transactions">Пример: вы платите талоном на питание 8€ плюс 2€ наличными — разница записывается автоматически.</string>
+    <string name="functionality_example_categories">Пример: вы задаёте лимит 150€/мес для категории «Продукты» и получаете предупреждение при превышении.</string>
+    <string name="functionality_example_statistics">Пример: в ноябре вы потратили на 12% меньше, чем в октябре.</string>
+    <string name="functionality_example_profiles">Пример: у вас и у партнёра свои отдельные профили, но общие домашние расходы.</string>
+    <string name="functionality_example_backup_security">Пример: вы меняете телефон и возвращаете все транзакции, восстановив резервную копию из Google Drive.</string>
+    <string name="functionality_example_personalization">Пример: вечером переключаетесь на тёмную тему — и больше ничего менять не нужно.</string>
+    <string name="functionality_example_widget">Пример: вы видите баланс за месяц, даже не открывая приложение.</string>
 </resources>

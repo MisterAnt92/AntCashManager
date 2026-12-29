@@ -507,26 +507,14 @@
     <string name="settings_transaction_icon_display_none">なし</string>
     <string name="dialog_choose_transaction_icon_display">アイコンの表示形式を選択</string>
 
-    <!-- Tutorial -->
-    <string name="settings_tutorial">チュートリアル</string>
-    <string name="settings_show_tutorial">チュートリアルを表示</string>
-    <string name="settings_show_tutorial_subtitle">初期チュートリア���をもう一度見ます</string>
-    <string name="tutorial_transactions_title">ホーム</string>
-    <string name="tutorial_transactions_desc">すべての取引を確認し、財務サマリーを共有できます。</string>
-    <string name="tutorial_charts_title">グラフとインサイト</string>
-    <string name="tutorial_charts_desc">インタラクティブなグラフで支出の癖を可視化します。お金の行き先を確認しましょう！</string>
-    <string name="tutorial_add_transaction_title">取引を追加</string>
-    <string name="tutorial_add_transaction_desc">新しい収入や支出をすばやく記録するには、ここをタップしてください。</string>
-    <string name="tutorial_categories_title">カテゴリ</string>
-    <string name="tutorial_categories_desc">カスタムカテゴリ、アイコン、色を使用して取引を整理します。</string>
-    <string name="tutorial_sidebar_title">メニューとカテゴリ</string>
-    <string name="tutorial_sidebar_desc">メニューアイコンをタップして、サイドバーからカテゴリ、設定などにアクセスしてください。</string>
-    <string name="tutorial_finish_title">準備完了です！</string>
-    <string name="tutorial_finish_desc">今日からAntCashManagerで家計管理を始めましょう。節約を楽しんで！</string>
-    <string name="tutorial_next">次へ</string>
-    <string name="tutorial_skip">スキップ</string>
-    <string name="tutorial_finish">了解！</string>
-    <string name="tutorial_progress_cd">チュートリアル ステップ %1$d / %2$d</string>
+    <!-- Functionality prompt -->
+    <string name="settings_view_functionality">アプリの機能を見る</string>
+    <string name="settings_view_functionality_subtitle">アプリでできることをすべて確認</string>
+    <string name="functionality_prompt_title">アプリの機能を見てみましょう</string>
+    <string name="functionality_prompt_message">アプリでできることを少し見てみますか?</string>
+    <string name="functionality_prompt_accept">はい、見る</string>
+    <string name="functionality_prompt_dismiss">いいえ、結構です</string>
+    <string name="common_skip">スキップ</string>
 
     <string name="settings_about">Information</string>
 
@@ -774,4 +762,76 @@
     <string name="nav_icon_toggle_navigation_desc">ナビゲーションを切り替え</string>
     <string name="categories_color_option_desc">色オプション %1$d</string>
     <string name="date_range_start_desc">開始日を編集: %1$s</string>
+
+    <!-- App functionality -->
+    <string name="sidebar_app_functionality">アプリの機能</string>
+    <string name="functionality_list_title">アプリの機能</string>
+    <string name="functionality_category_transactions">取引</string>
+    <string name="functionality_category_categories">カテゴリー</string>
+    <string name="functionality_category_statistics">統計</string>
+    <string name="functionality_category_profiles">プロフィール</string>
+    <string name="functionality_category_backup_security">バックアップとセキュリティ</string>
+    <string name="functionality_category_personalization">カスタマイズ</string>
+    <string name="functionality_category_widget">ウィジェット</string>
+    <string name="functionality_item_add_edit_transaction_title">追加・編集・削除</string>
+    <string name="functionality_item_add_edit_transaction_desc">金額、カテゴリー、支払先、場所、メモ付きで収入と支出を記録</string>
+    <string name="functionality_item_recurring_title">繰り返し取引</string>
+    <string name="functionality_item_recurring_desc">一定の間隔で繰り返される取引を自動化</string>
+    <string name="functionality_item_meal_vouchers_title">食事券</string>
+    <string name="functionality_item_meal_vouchers_desc">券の額面と現金・カードで支払った差額を記録</string>
+    <string name="functionality_item_tags_title">タグ</string>
+    <string name="functionality_item_tags_desc">自由なタグを付けて取引を後で見つけやすくする</string>
+    <string name="functionality_item_receipt_scan_title">レシートスキャン</string>
+    <string name="functionality_item_receipt_scan_desc">レシートを撮影しOCRで取引を自動入力</string>
+    <string name="functionality_item_encrypted_search_title">暗号化検索</string>
+    <string name="functionality_item_encrypted_search_desc">暗号化が有効な間もメモや支払先を公開せずに検索</string>
+    <string name="functionality_item_custom_categories_title">カスタムカテゴリー</string>
+    <string name="functionality_item_custom_categories_desc">既定のカテゴリーに加えて独自のカテゴリーを作成</string>
+    <string name="functionality_item_hide_categories_title">カテゴリーを非表示</string>
+    <string name="functionality_item_hide_categories_desc">使わないカテゴリーを削除せずに一覧から隠す</string>
+    <string name="functionality_item_reorder_categories_title">カテゴリーの並べ替え</string>
+    <string name="functionality_item_reorder_categories_desc">よく使う順にカテゴリーを並べ替え</string>
+    <string name="functionality_item_category_budget_title">カテゴリー別予算</string>
+    <string name="functionality_item_category_budget_desc">カテゴリーごとに月間上限を設定し進捗を確認</string>
+    <string name="functionality_item_charts_title">収支グラフ</string>
+    <string name="functionality_item_charts_desc">時系列で支出と収入を可視化</string>
+    <string name="functionality_item_period_comparison_title">期間比較</string>
+    <string name="functionality_item_period_comparison_desc">前期間との傾向を%の変化で確認</string>
+    <string name="functionality_item_spending_forecast_title">支出予測</string>
+    <string name="functionality_item_spending_forecast_desc">現在の傾向から月末の支出を予測</string>
+    <string name="functionality_item_savings_rate_title">貯蓄率</string>
+    <string name="functionality_item_savings_rate_desc">収入のうちどれだけ貯蓄できているかを確認</string>
+    <string name="functionality_item_multi_profile_title">複数プロフィール</string>
+    <string name="functionality_item_multi_profile_desc">複数の人の家計を分けて管理、各自アバターと色を設定</string>
+    <string name="functionality_item_shared_transactions_title">共有取引</string>
+    <string name="functionality_item_shared_transactions_desc">選んだ取引をプロフィール間で共有</string>
+    <string name="functionality_item_local_backup_title">ローカルバックアップ</string>
+    <string name="functionality_item_local_backup_desc">この端末のファイルにデータを保存・復元</string>
+    <string name="functionality_item_google_drive_backup_title">Google Driveバックアップ</string>
+    <string name="functionality_item_google_drive_backup_desc">選んだ頻度でGoogle Driveに自動バックアップ</string>
+    <string name="functionality_item_encryption_title">暗号化</string>
+    <string name="functionality_item_encryption_desc">端末上の暗号化でメモと支払先を保護</string>
+    <string name="functionality_item_mask_amounts_title">金額を隠す</string>
+    <string name="functionality_item_mask_amounts_desc">プライバシーのため画面上の数値をマスク</string>
+    <string name="functionality_item_themes_title">テーマ</string>
+    <string name="functionality_item_themes_desc">ライト、ダーク、システム、またはAnnaテーマを選択</string>
+    <string name="functionality_item_dynamic_colors_title">ダイナミックカラー</string>
+    <string name="functionality_item_dynamic_colors_desc">端末の壁紙にアプリの配色を合わせる（Material You）</string>
+    <string name="functionality_item_language_title">言語</string>
+    <string name="functionality_item_language_desc">対応する13言語のいずれかでアプリを使用</string>
+    <string name="functionality_item_accessibility_title">アクセシビリティ</string>
+    <string name="functionality_item_accessibility_desc">文字を大きくし、アニメーションを減らして読みやすく</string>
+    <string name="functionality_item_balance_widget_title">残高ウィジェット</string>
+    <string name="functionality_item_balance_widget_desc">ホーム画面から一目で残高を確認</string>
+
+    <!-- App functionality - intro & examples -->
+    <string name="functionality_list_intro_title">AntCashManager</string>
+    <string name="functionality_list_intro_desc">家計を管理するための無料アプリ。すべてお使いの端末にローカルで保存されます。</string>
+    <string name="functionality_example_transactions">例：8€の食事券と現金2€で支払うと、差額が自動的に記録されます。</string>
+    <string name="functionality_example_categories">例：「食料品」に月150€の上限を設定すると、超えたときに警告が表示されます。</string>
+    <string name="functionality_example_statistics">例：11月は10月より支出が12%少なかった。</string>
+    <string name="functionality_example_profiles">例：あなたとパートナーがそれぞれ自分のプロフィールを持ちながら、家計を共有できます。</string>
+    <string name="functionality_example_backup_security">例：機種変更してもGoogle Driveのバックアップを復元すればすべての取引が戻ってきます。</string>
+    <string name="functionality_example_personalization">例：夜はダークテーマに切り替えるだけ、他は何もしなくていい。</string>
+    <string name="functionality_example_widget">例：アプリを開かなくても今月の残高が一目でわかります。</string>
 </resources>

@@ -93,6 +93,13 @@ sealed class AppRoute(
         object Animations : SecretRoute("secret_animations")
     }
 
+    // App functionality overview, reached from the sidebar (not a bottom/settings destination)
+    sealed class FunctionalityRoute(
+        route: String,
+    ) : AppRoute(route) {
+        object List : FunctionalityRoute("app_functionality")
+    }
+
     companion object {
         fun isSettingsRoute(route: String?): Boolean =
             when (route) {
@@ -119,7 +126,8 @@ sealed class AppRoute(
                 route == SettingsRoute.Display.route ||
                 route == SettingsRoute.DataManagement.route ||
                 route == SettingsRoute.Profiles.route ||
-                route == SecretRoute.Animations.route)
+                route == SecretRoute.Animations.route ||
+                route == FunctionalityRoute.List.route)
         }
     }
 }

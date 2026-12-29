@@ -229,7 +229,8 @@ public val sharedUseCaseModule: Module =
                         SetSettingUseCase<String>(
                             setter = { repo.setTransactionDisplayType(TransactionDisplayType.valueOf(it)) },
                         ),
-                    setTutorialCompleted = SetSettingUseCase<Boolean>(setter = { repo.setIsTutorialCompleted(it) }),
+                    setHasSeenFunctionalityPrompt =
+                        SetSettingUseCase<Boolean>(setter = { repo.setHasSeenFunctionalityPrompt(it) }),
                     resetAllPreferences = ResetAllPreferencesUseCase(settingsRepository = repo),
                 )
             }

@@ -41,7 +41,7 @@ open class FakeSettingsRepository : SettingsRepository {
     val showQuickInsightsCard = MutableStateFlow(true)
     val transactionDisplayType = MutableStateFlow(TransactionDisplayType.TREND)
     val transactionsTransactionDisplayType = MutableStateFlow(TransactionDisplayType.TREND)
-    val isTutorialCompleted = MutableStateFlow(false)
+    val hasSeenFunctionalityPrompt = MutableStateFlow(false)
     val categorySortOrderInitialized = MutableStateFlow(false)
     val dataEncryptionEnabled = MutableStateFlow(false)
     val lastBackupTimestamp = MutableStateFlow<Long?>(null)
@@ -212,10 +212,10 @@ open class FakeSettingsRepository : SettingsRepository {
         transactionsTransactionDisplayType.value = displayType
     }
 
-    override fun getIsTutorialCompleted(): Flow<Boolean> = isTutorialCompleted
+    override fun getHasSeenFunctionalityPrompt(): Flow<Boolean> = hasSeenFunctionalityPrompt
 
-    override suspend fun setIsTutorialCompleted(completed: Boolean) {
-        isTutorialCompleted.value = completed
+    override suspend fun setHasSeenFunctionalityPrompt(seen: Boolean) {
+        hasSeenFunctionalityPrompt.value = seen
     }
 
     val analyticsConsent = MutableStateFlow<Boolean?>(null)

@@ -67,7 +67,6 @@ class SettingsViewModel(
     private val getShowTransactionNotesUseCase get() = settingsUseCases.getShowTransactionNotes
     private val getTransactionDisplayTypeUseCase get() = settingsUseCases.getTransactionDisplayType
     private val setTransactionDisplayTypeUseCase get() = settingsUseCases.setTransactionDisplayType
-    private val setTutorialCompletedUseCase get() = settingsUseCases.setTutorialCompleted
     private val resetAllPreferencesUseCase get() = settingsUseCases.resetAllPreferences
 
     private var setThemeJob: Job? = null
@@ -93,7 +92,6 @@ class SettingsViewModel(
             is SettingEvent.SetDecimalSeparatorEvent -> setDecimalSeparator(event.separator)
             is SettingEvent.SetThousandsSeparatorEvent -> setThousandsSeparator(event.separator)
             is SettingEvent.SetTransactionDisplayTypeEvent -> setTransactionDisplayType(event.displayType)
-            is SettingEvent.SetTutorialCompletedEvent -> setIsTutorialCompleted(event.completed)
             is SettingEvent.ResetAllPreferencesEvent -> resetAllPreferences()
             SettingEvent.ImportDebugDataEvent -> importDebugData()
             is SettingEvent.SendFeedbackEmailEvent -> sendFeedbackEmail(event.emailBody)
@@ -440,12 +438,6 @@ class SettingsViewModel(
             action = { setTransactionDisplayTypeUseCase(displayType.name) },
         )
     }
-
-    private fun setIsTutorialCompleted(completed: Boolean) =
-        updatePreference(
-            logMsg = "Setting tutorial completed: $completed",
-            action = { setTutorialCompletedUseCase(completed) },
-        )
 
     private fun setAnalyticsConsent(granted: Boolean) {
         viewModelScope.launch {

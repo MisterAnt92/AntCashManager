@@ -57,7 +57,7 @@ class HomeViewModelMockkTest : BaseUnitTest() {
         every { settingsRepository.getShowQuickInsightsCard() } returns flowOf(false)
         every { settingsRepository.getReduceMotion() } returns flowOf(false)
         every { settingsRepository.getTransactionDisplayType() } returns flowOf(TransactionDisplayType.TREND)
-        every { settingsRepository.getIsTutorialCompleted() } returns flowOf(false)
+        every { settingsRepository.getHasSeenFunctionalityPrompt() } returns flowOf(false)
         every { settingsRepository.getMealVoucherValue() } returns flowOf(0.0)
 
         every { getTransactionsUseCase() } returns flowOf(Result.success(emptyList()))

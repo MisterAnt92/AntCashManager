@@ -46,10 +46,7 @@ import com.antcashmanager.android.ui.screen.home.HomeState
 import com.antcashmanager.android.ui.screen.home.event.HomeEvent
 import com.antcashmanager.android.ui.screen.home.model.HomeTopCardType
 import androidx.compose.foundation.layout.Box
-import com.antcashmanager.android.navigation.LocalRevealState
-import com.antcashmanager.android.ui.screen.tutorial.TutorialKey
 import com.antcashmanager.android.ui.theme.AntCashManagerTheme
-import com.svenjacobs.reveal.revealable
 import kotlinx.coroutines.launch
 import kotlin.math.abs
 
@@ -71,19 +68,13 @@ fun HomeListPane(
     onAddTransaction: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
 ) {
-    val revealState = LocalRevealState.current
     val coroutineScope = rememberCoroutineScope()
     val showScrollToTop by remember {
         derivedStateOf { listState.firstVisibleItemIndex > HomeConstant.SCROLL_TO_TOP_ITEM_THRESHOLD }
     }
 
     Scaffold(
-        modifier = if (revealState != null) {
-            modifier.fillMaxSize().testTag(HOME_SCREEN_TAG)
-                .revealable(TutorialKey.HOME_TRANSACTIONS, state = revealState)
-        } else {
-            modifier.fillMaxSize().testTag(HOME_SCREEN_TAG)
-        },
+        modifier = modifier.fillMaxSize().testTag(HOME_SCREEN_TAG),
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         floatingActionButton = {
             AnimatedVisibility(

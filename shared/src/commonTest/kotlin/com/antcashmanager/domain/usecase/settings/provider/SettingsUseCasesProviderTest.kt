@@ -41,7 +41,7 @@ class SettingsUseCasesProviderTest : BaseUseCaseTest() {
             setThousandsSeparator = mockk<SetSettingUseCase<String>>(relaxed = true),
             getTransactionDisplayType = mockk<GetSettingUseCase<String>>(relaxed = true),
             setTransactionDisplayType = mockk<SetSettingUseCase<String>>(relaxed = true),
-            setTutorialCompleted = mockk<SetSettingUseCase<Boolean>>(relaxed = true),
+            setHasSeenFunctionalityPrompt = mockk<SetSettingUseCase<Boolean>>(relaxed = true),
             resetAllPreferences = ResetAllPreferencesUseCase(settingsRepository, testDispatcher),
         )
 
@@ -72,7 +72,7 @@ class SettingsUseCasesProviderTest : BaseUseCaseTest() {
             setThousandsSeparator = mockk<SetSettingUseCase<String>>(relaxed = true),
             getTransactionDisplayType = mockk<GetSettingUseCase<String>>(relaxed = true),
             setTransactionDisplayType = mockk<SetSettingUseCase<String>>(relaxed = true),
-            setTutorialCompleted = mockk<SetSettingUseCase<Boolean>>(relaxed = true),
+            setHasSeenFunctionalityPrompt = mockk<SetSettingUseCase<Boolean>>(relaxed = true),
             resetAllPreferences = ResetAllPreferencesUseCase(settingsRepository, testDispatcher),
         )
 

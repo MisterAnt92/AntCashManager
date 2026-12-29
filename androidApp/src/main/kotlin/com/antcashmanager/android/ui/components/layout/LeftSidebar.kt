@@ -2,6 +2,7 @@ package com.antcashmanager.android.ui.components.layout
 
 import android.content.res.Configuration
 import android.os.SystemClock
+import androidx.annotation.StringRes
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -27,6 +28,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.Image
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Apps
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.ui.res.painterResource
 import androidx.compose.material3.HorizontalDivider
@@ -39,6 +41,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
@@ -47,6 +50,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.antcashmanager.android.BuildConfig
 import com.antcashmanager.android.R
+import com.antcashmanager.android.navigation.AppRoute
 import com.antcashmanager.android.navigation.BottomNavItem
 import com.antcashmanager.android.ui.components.profile.ProfileAvatar
 import com.antcashmanager.android.ui.components.text.AppText
@@ -73,6 +77,7 @@ fun LeftSidebar(
     modifier: Modifier = Modifier,
     onHeaderClick: () -> Unit = {},
     onSecretUnlocked: () -> Unit = {},
+    onFunctionalityListClick: () -> Unit = {},
 ) {
     Surface(
         modifier = modifier
@@ -107,9 +112,23 @@ fun LeftSidebar(
             ) {
                 items(visibleNavItems) { item ->
                     SidebarMenuItem(
-                        item = item,
+                        icon = item.icon,
+                        titleResId = item.titleResId,
                         isSelected = selectedRoute == item.route,
                         onClick = { onNavigate(item.route) },
+                    )
+                }
+
+                item {
+                    HorizontalDivider(
+                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f),
+                    )
+                    SidebarMenuItem(
+                        icon = Icons.Filled.Apps,
+                        titleResId = R.string.sidebar_app_functionality,
+                        isSelected = selectedRoute == AppRoute.FunctionalityRoute.List.route,
+                        onClick = onFunctionalityListClick,
                     )
                 }
             }
@@ -284,7 +303,8 @@ private fun ProfileSidebarHeader(
  */
 @Composable
 private fun SidebarMenuItem(
-    item: BottomNavItem,
+    icon: ImageVector,
+    @StringRes titleResId: Int,
     isSelected: Boolean,
     onClick: () -> Unit,
 ) {
@@ -324,14 +344,14 @@ private fun SidebarMenuItem(
         )
         Spacer(modifier = Modifier.width(14.dp))
         Icon(
-            imageVector = item.icon,
-            contentDescription = stringResource(item.titleResId),
+            imageVector = icon,
+            contentDescription = stringResource(titleResId),
             modifier = Modifier.size(22.dp),
             tint = contentColor.value,
         )
         Spacer(modifier = Modifier.width(14.dp))
         AppText(
-            text = stringResource(item.titleResId),
+            text = stringResource(titleResId),
             style = MaterialTheme.typography.bodyMedium,
             fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,
             color = contentColor.value,

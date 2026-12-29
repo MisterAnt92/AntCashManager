@@ -267,14 +267,14 @@ class SettingsPreferencesUseCasesMockkTest {
     // ──────────────────────────────────────────────────────────────────────────
 
     @Test
-    fun setTutorialCompletedUseCase_shouldPassBooleanToRepository() =
+    fun setHasSeenFunctionalityPromptUseCase_shouldPassBooleanToRepository() =
         runTest {
-            coEvery { settingsRepository.setIsTutorialCompleted(any()) } returns Unit
-            val useCase = SetSettingUseCase<Boolean>(setter = settingsRepository::setIsTutorialCompleted)
+            coEvery { settingsRepository.setHasSeenFunctionalityPrompt(any()) } returns Unit
+            val useCase = SetSettingUseCase<Boolean>(setter = settingsRepository::setHasSeenFunctionalityPrompt)
 
             useCase(true)
 
-            coVerify { settingsRepository.setIsTutorialCompleted(true) }
+            coVerify { settingsRepository.setHasSeenFunctionalityPrompt(true) }
         }
 
     @Test

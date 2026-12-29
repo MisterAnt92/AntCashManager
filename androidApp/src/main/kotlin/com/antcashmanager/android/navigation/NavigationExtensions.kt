@@ -70,6 +70,13 @@ fun NavController.navigateToSecretAnimations() {
     }
 }
 
+/** Opens the "App functionality" overview (reached from the sidebar). */
+fun NavController.navigateToAppFunctionality() {
+    navigate(AppRoute.FunctionalityRoute.List.route) {
+        launchSingleTop = true
+    }
+}
+
 /**
  * Extension function per popolare il back stack in modo sicuro.
  *

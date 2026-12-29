@@ -91,7 +91,7 @@ fun AntSplashScreen(
                     .align(Alignment.BottomCenter)
                     .padding(bottom = 48.dp),
         ) {
-            AppText(text = stringResource(R.string.tutorial_skip))
+            AppText(text = stringResource(R.string.common_skip))
         }
     }
 

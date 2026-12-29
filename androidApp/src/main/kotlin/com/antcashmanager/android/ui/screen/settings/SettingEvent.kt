@@ -61,10 +61,6 @@ sealed class SettingEvent : UIEvent() {
         val displayType: TransactionDisplayType,
     ) : SettingEvent()
 
-    data class SetTutorialCompletedEvent(
-        val completed: Boolean,
-    ) : SettingEvent()
-
     // Utilities
     data object ResetAllPreferencesEvent : SettingEvent()
 

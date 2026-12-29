@@ -154,13 +154,10 @@ object AnalyticsConstants {
         const val PROFILE_UPDATED = "profile_updated"
         const val PROFILE_SHARE_TRANSACTIONS_TOGGLED = "profile_share_transactions_toggled"
 
-        // Tutorial
-        const val TUTORIAL_REPLAY_REQUESTED = "tutorial_replay_requested"
-        const val TUTORIAL_STARTED = "tutorial_started"
-        const val TUTORIAL_STEP_COMPLETED = "tutorial_step_completed"
-        const val TUTORIAL_STEP_SKIPPED = "tutorial_step_skipped"
-        const val TUTORIAL_COMPLETED = "tutorial_completed"
-        const val TUTORIAL_STEP_HELP_OPENED = "tutorial_step_help_opened"
+        // Functionality prompt
+        const val FUNCTIONALITY_PROMPT_SHOWN = "functionality_prompt_shown"
+        const val FUNCTIONALITY_PROMPT_ACCEPTED = "functionality_prompt_accepted"
+        const val FUNCTIONALITY_PROMPT_DISMISSED = "functionality_prompt_dismissed"
 
         // Performance / session / lifecycle
         const val TRANSACTION_FORM_SUBMIT_LATENCY = "transaction_form_submit_latency"
@@ -293,7 +290,6 @@ object AnalyticsConstants {
             Events.LANGUAGE_CHANGED,
             Events.CURRENCY_FORMAT_CHANGED,
             Events.FEEDBACK_EMAIL_SENT,
-            Events.TUTORIAL_REPLAY_REQUESTED,
             Events.DECIMAL_DIGITS_CHANGED,
             Events.DECIMAL_SEPARATOR_CHANGED,
             Events.THOUSANDS_SEPARATOR_CHANGED,
@@ -339,11 +335,9 @@ object AnalyticsConstants {
             Events.CATEGORIES_LIST_ITEM_CLICKED,
             Events.CHART_ITEM_CLICKED,
             Events.EASTER_EGG_ANIMATION_OPENED,
-            Events.TUTORIAL_STARTED,
-            Events.TUTORIAL_STEP_COMPLETED,
-            Events.TUTORIAL_STEP_SKIPPED,
-            Events.TUTORIAL_COMPLETED,
-            Events.TUTORIAL_STEP_HELP_OPENED,
+            Events.FUNCTIONALITY_PROMPT_SHOWN,
+            Events.FUNCTIONALITY_PROMPT_ACCEPTED,
+            Events.FUNCTIONALITY_PROMPT_DISMISSED,
             Events.CATEGORY_TYPE_DISTRIBUTION,
             Events.MEAL_VOUCHER_DETAILS_UPDATED,
             Events.RECURRING_INTERVAL_SELECTED,

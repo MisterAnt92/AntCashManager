@@ -71,6 +71,6 @@ public data class SettingsUseCasesProvider(
     val getTransactionDisplayType: GetSettingUseCase<String>,
     val setTransactionDisplayType: SetSettingUseCase<String>,
     // Other settings
-    val setTutorialCompleted: SetSettingUseCase<Boolean>,
+    val setHasSeenFunctionalityPrompt: SetSettingUseCase<Boolean>,
     val resetAllPreferences: ResetAllPreferencesUseCase,
 )

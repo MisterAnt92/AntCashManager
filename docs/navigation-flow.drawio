@@ -266,6 +266,14 @@
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
 
+        <mxCell id="functionality" value="FunctionalityListScreen&#xa;route: app_functionality&#xa;isSubScreen=true&#xa;(voce &quot;App functionality&quot; nel drawer)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="900" y="680" width="220" height="60" as="geometry" />
+        </mxCell>
+
+        <mxCell id="e-home-functionality" value="navigateToAppFunctionality()" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;endFill=1;dashed=1;" edge="1" source="home" target="functionality" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
       </root>
     </mxGraphModel>
   </diagram>
