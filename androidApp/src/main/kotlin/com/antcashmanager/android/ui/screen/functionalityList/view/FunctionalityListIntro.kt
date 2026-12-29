@@ -1,4 +1,4 @@
-package com.antcashmanager.android.ui.screen.functionalitylist.view
+package com.antcashmanager.android.ui.screen.functionalityList.view
 
 import android.content.res.Configuration
 import androidx.compose.foundation.Image

@@ -1,4 +1,4 @@
-package com.antcashmanager.android.ui.screen.functionalitylist
+package com.antcashmanager.android.ui.screen.functionalityList
 
 import com.antcashmanager.architecture.UIEvent
 

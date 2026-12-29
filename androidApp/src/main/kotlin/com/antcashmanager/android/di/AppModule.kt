@@ -16,7 +16,7 @@ import com.antcashmanager.android.data.repository.AndroidFeedbackRepository
 import com.antcashmanager.android.navigation.NavSettingsViewModel
 import com.antcashmanager.android.ui.screen.categories.CategoriesViewModel
 import com.antcashmanager.android.ui.screen.charts.ChartsViewModel
-import com.antcashmanager.android.ui.screen.functionalitylist.FunctionalityListViewModel
+import com.antcashmanager.android.ui.screen.functionalityList.FunctionalityListViewModel
 import com.antcashmanager.android.ui.screen.home.HomeViewModel
 import com.antcashmanager.android.ui.screen.home.transactionDetail.TransactionDetailsViewModel
 import com.antcashmanager.android.ui.screen.receiptScan.ReceiptScanViewModel
@@ -32,12 +32,9 @@ import com.antcashmanager.android.ui.widget.GlanceWidgetUpdateNotifier
 import com.antcashmanager.android.util.ProfilePhotoStorage
 import com.antcashmanager.android.work.AutoBackupScheduler
 import com.antcashmanager.domain.model.SavedDateFilter
-import com.antcashmanager.domain.repository.CategoryRepository
 import com.antcashmanager.domain.repository.DebugDataRepository
 import com.antcashmanager.domain.repository.FeedbackRepository
 import com.antcashmanager.domain.repository.SettingsRepository
-import com.antcashmanager.domain.repository.TransactionRepository
-import com.antcashmanager.domain.security.LocalDataCipher
 import com.antcashmanager.domain.service.ReceiptOcrService
 import com.antcashmanager.domain.service.WidgetUpdateNotifier
 import com.antcashmanager.domain.usecase.category.GetCategoriesUseCase

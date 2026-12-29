@@ -17,7 +17,6 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
@@ -80,7 +79,7 @@ import com.antcashmanager.android.ui.screen.categories.view.CategoriesRoute
 import com.antcashmanager.android.ui.screen.charts.view.ChartsRoute
 import com.antcashmanager.android.ui.screen.home.HomeRoute
 import com.antcashmanager.android.ui.screen.receiptScan.view.ReceiptScanRoute
-import com.antcashmanager.android.ui.screen.functionalitylist.view.FunctionalityListRoute
+import com.antcashmanager.android.ui.screen.functionalityList.view.FunctionalityListRoute
 import com.antcashmanager.android.ui.screen.secret.SecretAnimationsScreen
 import com.antcashmanager.android.ui.screen.splash.SplashScreen
 import com.antcashmanager.android.ui.screen.transactions.addImport.AddTransactionScreen
@@ -147,22 +146,6 @@ fun AntCashManagerNavHost() {
             LocalCurrencyFormat provides currencyFormat,
             LocalAmountsMasked provides maskAmounts,
         ) {
-            // GDPR consent dialog: shown once the functionality prompt has been resolved,
-            // before any analytics event. Gated on the ViewModel's own (synchronous) state
-            // rather than the persisted flag, which lags behind it via the DataStore round-trip.
-            // analyticsConsent == null means never asked (loading sentinel = false keeps it
-            // from flashing while DataStore initialises).
-            if (functionalityPromptState.isResolved && analyticsConsent == null) {
-                AnalyticsConsentDialog(
-                    onAccept = {
-                        navSettingsViewModel.emitEvent(NavSettingsEvent.SetAnalyticsConsentEvent(true))
-                    },
-                    onDecline = {
-                        navSettingsViewModel.emitEvent(NavSettingsEvent.SetAnalyticsConsentEvent(false))
-                    },
-                )
-            }
-
             // FASE 1: Get display features from CompositionLocal and pass to adaptive layout
             val displayFeatures = LocalDisplayFeatures.current
             val adaptiveLayoutInfo = rememberAdaptiveLayoutInfo(displayFeatures = displayFeatures)
@@ -195,6 +178,24 @@ fun AntCashManagerNavHost() {
 
             val navBackStackEntry by navController.currentBackStackEntryAsState()
             val currentDestination = navBackStackEntry?.destination
+
+            // GDPR consent dialog: shown only on Home, once the functionality prompt has been
+            // resolved, before any analytics event. Gated on the ViewModel's own (synchronous)
+            // state rather than the persisted flag, which lags behind it via the DataStore
+            // round-trip. analyticsConsent == null means never asked (loading sentinel = false
+            // keeps it from flashing while DataStore initialises).
+            val isOnHome = currentDestination?.route == AppRoute.BottomRoute.Home.route
+            if (isOnHome && functionalityPromptState.isResolved && analyticsConsent == null) {
+                AnalyticsConsentDialog(
+                    onAccept = {
+                        navSettingsViewModel.emitEvent(NavSettingsEvent.SetAnalyticsConsentEvent(true))
+                    },
+                    onDecline = {
+                        navSettingsViewModel.emitEvent(NavSettingsEvent.SetAnalyticsConsentEvent(false))
+                    },
+                )
+            }
+
             val context = LocalContext.current
             var showExitDialog by rememberSaveable { mutableStateOf(false) }
             // CRITICAL FIX: Capture context at the moment exit dialog is shown to prevent

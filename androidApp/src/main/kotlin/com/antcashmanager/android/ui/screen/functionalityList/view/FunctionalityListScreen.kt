@@ -1,4 +1,4 @@
-package com.antcashmanager.android.ui.screen.functionalitylist.view
+package com.antcashmanager.android.ui.screen.functionalityList.view
 
 import android.content.res.Configuration
 import androidx.compose.foundation.layout.Arrangement
@@ -26,14 +26,14 @@ import androidx.navigation.compose.rememberNavController
 import com.antcashmanager.android.R
 import com.antcashmanager.android.navigation.safePopBackStack
 import com.antcashmanager.android.ui.components.text.AppText
-import com.antcashmanager.android.ui.screen.functionalitylist.FunctionalityListConstant
-import com.antcashmanager.android.ui.screen.functionalitylist.FunctionalityListEvent
-import com.antcashmanager.android.ui.screen.functionalitylist.FunctionalityListState
-import com.antcashmanager.android.ui.screen.functionalitylist.FunctionalityListViewModel
+import com.antcashmanager.android.ui.screen.functionalityList.FunctionalityListConstant
+import com.antcashmanager.android.ui.screen.functionalityList.FunctionalityListEvent
+import com.antcashmanager.android.ui.screen.functionalityList.FunctionalityListState
+import com.antcashmanager.android.ui.screen.functionalityList.FunctionalityListViewModel
 import com.antcashmanager.android.ui.theme.AntCashManagerTheme
 import org.koin.androidx.compose.koinViewModel
 
-/** Route: ottiene [com.antcashmanager.android.ui.screen.functionalitylist.FunctionalityListViewModel] da Koin e inoltra lo state a [FunctionalityListScreen]. */
+/** Route: ottiene [com.antcashmanager.android.ui.screen.functionalityList.FunctionalityListViewModel] da Koin e inoltra lo state a [FunctionalityListScreen]. */
 @Composable
 fun FunctionalityListRoute(navController: NavController) {
     val viewModel: FunctionalityListViewModel = koinViewModel()
