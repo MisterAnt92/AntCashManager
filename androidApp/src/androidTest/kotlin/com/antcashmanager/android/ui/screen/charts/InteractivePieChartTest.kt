@@ -10,7 +10,7 @@ import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeUp
 import androidx.compose.ui.unit.dp
 import com.antcashmanager.android.ui.screen.charts.view.InteractivePieChart
-import com.antcashmanager.android.ui.theme.AntCashManagerTheme
+import com.antcashmanager.compose.theme.AntCashManagerTheme
 import com.antcashmanager.android.test.base.BaseInstrumentationTest
 import org.junit.Test
 

@@ -1,25 +1,21 @@
-@file:Suppress("LocalVariableName")
-
-package com.antcashmanager.android.ui.components.button
+package com.antcashmanager.android.ui.components.actions
 
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.performClick
-import com.antcashmanager.android.BaseComposeUnitTest
-import org.junit.Ignore
+import com.antcashmanager.android.test.base.BaseInstrumentationTest
+import com.antcashmanager.compose.actions.ReorderButtons
 import org.junit.Test
 
 /**
- * Unit tests per [ReorderButtons] component.
+ * Instrumentation tests per [ReorderButtons] component.
  *
  * Testa:
  * - Stato enabled/disabled dei pulsanti
  * - Callback execution su click
- * - Tint dinamico (non testabile direttamente, ma verifichiamo enabled state che lo controlla)
  */
-@Ignore("Compose UI test - requires androidTest")
-class ReorderButtonsTest : BaseComposeUnitTest() {
+class ReorderButtonsTest : BaseInstrumentationTest() {
     private val testUpDescription = "Test Move Up"
     private val testDownDescription = "Test Move Down"
 
@@ -152,7 +148,6 @@ class ReorderButtonsTest : BaseComposeUnitTest() {
             )
         }
 
-        // Tentare di cliccare pulsanti disabilitati (non dovrebbe funzionare)
         composeTestRule
             .onNodeWithContentDescription(testUpDescription)
             .performClick()

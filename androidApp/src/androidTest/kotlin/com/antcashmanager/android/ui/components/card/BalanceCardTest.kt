@@ -3,7 +3,7 @@ package com.antcashmanager.android.ui.components.card
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.onNodeWithText
 import com.antcashmanager.android.ui.screen.home.view.BalanceCard
-import com.antcashmanager.android.ui.theme.AntCashManagerTheme
+import com.antcashmanager.compose.theme.AntCashManagerTheme
 import com.antcashmanager.android.test.base.BaseInstrumentationTest
 import org.junit.Test
 import com.antcashmanager.domain.model.PaymentType

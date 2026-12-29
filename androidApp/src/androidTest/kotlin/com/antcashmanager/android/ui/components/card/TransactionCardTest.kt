@@ -3,7 +3,7 @@
 package com.antcashmanager.android.ui.components.card
 
 import com.antcashmanager.android.test.base.BaseInstrumentationTest
-import com.antcashmanager.android.ui.theme.AntCashManagerTheme
+import com.antcashmanager.compose.theme.AntCashManagerTheme
 import org.junit.Test
 
 /**

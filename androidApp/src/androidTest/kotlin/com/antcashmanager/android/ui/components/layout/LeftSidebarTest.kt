@@ -2,7 +2,7 @@
 
 package com.antcashmanager.android.ui.components.layout
 
-import com.antcashmanager.android.ui.theme.AntCashManagerTheme
+import com.antcashmanager.compose.theme.AntCashManagerTheme
 import com.antcashmanager.android.test.base.BaseInstrumentationTest
 import org.junit.Test
 

@@ -5,22 +5,26 @@ import com.antcashmanager.android.BaseUnitTest
 import com.antcashmanager.android.analytics.AnalyticsManager
 import com.antcashmanager.android.analytics.tracker.ErrorTracker
 import com.antcashmanager.android.analytics.tracker.PerformanceTracker
-import com.antcashmanager.android.testutil.FakeCategoryRepository
-import com.antcashmanager.android.testutil.FakeSettingsRepository
-import com.antcashmanager.android.testutil.FakeTransactionRepository
 import com.antcashmanager.android.ui.screen.receiptScan.ReceiptScanEvent
 import com.antcashmanager.android.ui.screen.receiptScan.ReceiptScanStep
 import com.antcashmanager.android.ui.screen.receiptScan.ReceiptScanViewModel
 import com.antcashmanager.domain.model.Category
 import com.antcashmanager.domain.model.PaymentType
+import com.antcashmanager.domain.model.TransactionSuggestions
+import com.antcashmanager.domain.repository.CategoryRepository
+import com.antcashmanager.domain.repository.SettingsRepository
+import com.antcashmanager.domain.repository.TransactionRepository
 import com.antcashmanager.domain.service.ReceiptOcrService
 import com.antcashmanager.domain.usecase.category.GetCategoriesUseCase
 import com.antcashmanager.domain.usecase.receipt.CreateTransactionFromReceiptUseCase
 import com.antcashmanager.domain.usecase.receipt.ScanReceiptUseCase
 import com.antcashmanager.domain.usecase.transaction.GetTransactionSuggestionsUseCase
+import io.mockk.coEvery
+import io.mockk.every
 import io.mockk.mockk
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.advanceUntilIdle
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -39,8 +43,10 @@ import org.junit.Test
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 class ReceiptScanViewModelTest : BaseUnitTest() {
-    private lateinit var fakeTxRepo: FakeTransactionRepository
-    private lateinit var fakeCatRepo: FakeCategoryRepository
+    private lateinit var transactionsFlow: MutableStateFlow<List<com.antcashmanager.domain.model.Transaction>>
+    private lateinit var transactionRepository: TransactionRepository
+    private lateinit var categoryRepository: CategoryRepository
+    private lateinit var settingsRepository: SettingsRepository
     private lateinit var analyticsManager: AnalyticsManager
     private lateinit var performanceTracker: PerformanceTracker
     private lateinit var errorTracker: ErrorTracker
@@ -51,26 +57,42 @@ class ReceiptScanViewModelTest : BaseUnitTest() {
 
     @Before
     fun setup() {
-        fakeTxRepo = FakeTransactionRepository()
-        fakeCatRepo = FakeCategoryRepository(listOf(expenseCategory, incomeCategory))
+        transactionsFlow = MutableStateFlow(emptyList())
+        transactionRepository = mockk()
+        categoryRepository = mockk()
+        settingsRepository = mockk(relaxed = true)
         analyticsManager = mockk(relaxed = true)
         performanceTracker = mockk(relaxed = true)
         errorTracker = mockk(relaxed = true)
-        val fakeOcrService = FakeTestOcrService()
+
+        every { transactionRepository.getAllTransactions() } returns transactionsFlow
+        coEvery { transactionRepository.insertTransaction(any()) } answers {
+            val transaction = firstArg<com.antcashmanager.domain.model.Transaction>()
+            val id = if (transaction.id != 0L) transaction.id else (transactionsFlow.value.maxOfOrNull { it.id } ?: 0L) + 1
+            transactionsFlow.value = transactionsFlow.value + transaction.copy(id = id)
+            id
+        }
+        coEvery { transactionRepository.getSuggestions(any()) } returns TransactionSuggestions()
+        every { categoryRepository.getAllCategories() } returns MutableStateFlow(listOf(expenseCategory, incomeCategory))
+        every { settingsRepository.getSuggestionsEnabled() } returns MutableStateFlow(true)
+        every { settingsRepository.getSuggestionsClearedAt() } returns MutableStateFlow(null)
+
+        val fakeOcrService = mockk<ReceiptOcrService>()
+        coEvery { fakeOcrService.extractText(any()) } returns Result.success("TOTALE 68,90\nIVA 22% 12,40")
         val scanUseCase = ScanReceiptUseCase(fakeOcrService)
         viewModel =
             ReceiptScanViewModel(
                 scanReceiptUseCase = scanUseCase,
                 createTransactionUseCase =
                     CreateTransactionFromReceiptUseCase(
-                        fakeTxRepo,
+                        transactionRepository,
                         testDispatcher,
                     ),
-                getCategoriesUseCase = GetCategoriesUseCase(fakeCatRepo, testDispatcher),
+                getCategoriesUseCase = GetCategoriesUseCase(categoryRepository, testDispatcher),
                 getTransactionSuggestionsUseCase =
                     GetTransactionSuggestionsUseCase(
-                        fakeTxRepo,
-                        FakeSettingsRepository(),
+                        transactionRepository,
+                        settingsRepository,
                         testDispatcher,
                     ),
                 analyticsManager = analyticsManager,
@@ -257,11 +279,4 @@ class ReceiptScanViewModelTest : BaseUnitTest() {
             advanceUntilIdle()
             assertNull(viewModel.state.value.error)
         }
-}
-
-// ── Fake OCR Service ────────────────────────────────────────────────────────
-
-private class FakeTestOcrService : ReceiptOcrService {
-    override suspend fun extractText(imageBytes: ByteArray): Result<String> =
-        Result.success("TOTALE 68,90\nIVA 22% 12,40")
 }

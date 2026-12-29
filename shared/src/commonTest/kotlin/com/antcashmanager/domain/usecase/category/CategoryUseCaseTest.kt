@@ -1,7 +1,12 @@
 package com.antcashmanager.domain.usecase.category
 
 import com.antcashmanager.domain.model.Category
-import com.antcashmanager.testutil.FakeCategoryRepository
+import com.antcashmanager.domain.repository.CategoryRepository
+import io.mockk.coEvery
+import io.mockk.coVerify
+import io.mockk.every
+import io.mockk.mockk
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import kotlin.test.assertEquals
@@ -10,7 +15,8 @@ import kotlin.test.BeforeTest
 import kotlin.test.Test
 
 class CategoryUseCaseTest {
-    private lateinit var fakeRepo: FakeCategoryRepository
+    private lateinit var categoryRepository: CategoryRepository
+    private lateinit var categoriesFlow: MutableStateFlow<List<Category>>
     private lateinit var getCategoriesUseCase: GetCategoriesUseCase
     private lateinit var insertCategoryUseCase: InsertCategoryUseCase
     private lateinit var deleteCategoryUseCase: DeleteCategoryUseCase
@@ -18,19 +24,23 @@ class CategoryUseCaseTest {
 
     @BeforeTest
     fun setup() {
-        fakeRepo = FakeCategoryRepository()
-        getCategoriesUseCase = GetCategoriesUseCase(fakeRepo)
-        insertCategoryUseCase = InsertCategoryUseCase(fakeRepo)
-        deleteCategoryUseCase = DeleteCategoryUseCase(fakeRepo)
-        updateCategoryUseCase = UpdateCategoryUseCase(fakeRepo)
+        categoriesFlow = MutableStateFlow(emptyList())
+        categoryRepository = mockk()
+        every { categoryRepository.getAllCategories() } returns categoriesFlow
+        getCategoriesUseCase = GetCategoriesUseCase(categoryRepository)
+        insertCategoryUseCase = InsertCategoryUseCase(categoryRepository)
+        deleteCategoryUseCase = DeleteCategoryUseCase(categoryRepository)
+        updateCategoryUseCase = UpdateCategoryUseCase(categoryRepository)
     }
 
     @Test
     fun getCategoriesUseCaseReturnsAllCategories() =
         runTest {
             val category = Category(id = 1, name = "Food", icon = "category", color = 0xFFE57373)
-            fakeRepo.categories.value = listOf(category)
+            categoriesFlow.value = listOf(category)
+
             val result = getCategoriesUseCase().first().getOrThrow()
+
             assertEquals(1, result.size)
             assertEquals("Food", result.first().name)
         }
@@ -39,28 +49,42 @@ class CategoryUseCaseTest {
     fun insertCategoryUseCaseAddsCategory() =
         runTest {
             val category = Category(name = "Transport", icon = "bus", color = 0xFF4FC3F7)
-            insertCategoryUseCase(category)
-            val result = getCategoriesUseCase().first().getOrThrow()
-            assertEquals(1, result.size)
+            coEvery { categoryRepository.insertCategory(category) } returns 1L
+
+            val id = insertCategoryUseCase(category).getOrThrow()
+
+            assertEquals(1L, id)
+            coVerify(exactly = 1) { categoryRepository.insertCategory(category) }
         }
 
     @Test
     fun deleteCategoryUseCaseRemovesCategory() =
         runTest {
             val category = Category(id = 1, name = "Food", icon = "category", color = 0xFFE57373)
-            fakeRepo.categories.value = listOf(category)
-            deleteCategoryUseCase(category)
-            val result = getCategoriesUseCase().first().getOrThrow()
-            assertTrue(result.isEmpty())
+            coEvery { categoryRepository.deleteCategory(category) } returns Unit
+
+            deleteCategoryUseCase(category).getOrThrow()
+
+            coVerify(exactly = 1) { categoryRepository.deleteCategory(category) }
         }
 
     @Test
     fun updateCategoryUseCaseUpdatesCategory() =
         runTest {
             val category = Category(id = 1, name = "Food", icon = "category", color = 0xFFE57373)
-            fakeRepo.categories.value = listOf(category)
-            updateCategoryUseCase(category.copy(name = "Groceries"))
+            val updated = category.copy(name = "Groceries")
+            coEvery { categoryRepository.updateCategory(updated) } returns Unit
+
+            updateCategoryUseCase(updated).getOrThrow()
+
+            coVerify(exactly = 1) { categoryRepository.updateCategory(updated) }
+        }
+
+    @Test
+    fun getCategoriesUseCaseReturnsEmptyList_whenNoCategoriesStored() =
+        runTest {
             val result = getCategoriesUseCase().first().getOrThrow()
-            assertEquals("Groceries", result.first().name)
+
+            assertTrue(result.isEmpty())
         }
 }

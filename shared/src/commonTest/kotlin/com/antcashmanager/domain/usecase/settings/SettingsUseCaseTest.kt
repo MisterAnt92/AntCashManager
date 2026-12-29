@@ -3,10 +3,10 @@ package com.antcashmanager.domain.usecase.settings
 import com.antcashmanager.domain.model.AppLanguage
 import com.antcashmanager.domain.model.AppTheme
 import com.antcashmanager.domain.repository.SettingsRepository
-import com.antcashmanager.testutil.FakeSettingsRepository
 import io.mockk.coEvery
 import io.mockk.every
 import io.mockk.mockk
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.test.runTest
@@ -16,13 +16,15 @@ import kotlin.test.BeforeTest
 import kotlin.test.Test
 
 class GetThemeUseCaseTest {
-    private lateinit var fakeRepo: FakeSettingsRepository
+    private lateinit var themeFlow: MutableStateFlow<AppTheme>
     private lateinit var useCase: GetSettingUseCase<AppTheme>
 
     @BeforeTest
     fun setup() {
-        fakeRepo = FakeSettingsRepository()
-        useCase = GetSettingUseCase<AppTheme>(getter = fakeRepo::getTheme)
+        themeFlow = MutableStateFlow(AppTheme.SYSTEM)
+        val settingsRepository = mockk<SettingsRepository>()
+        every { settingsRepository.getTheme() } returns themeFlow
+        useCase = GetSettingUseCase(getter = settingsRepository::getTheme)
     }
 
     @Test
@@ -35,7 +37,7 @@ class GetThemeUseCaseTest {
     @Test
     fun invokeReturnsDARKAfterSettingDarkTheme() =
         runTest {
-            fakeRepo.setTheme(AppTheme.DARK)
+            themeFlow.value = AppTheme.DARK
 
             val theme = useCase().first().getOrThrow()
             assertEquals(AppTheme.DARK, theme)
@@ -44,7 +46,7 @@ class GetThemeUseCaseTest {
     @Test
     fun invokeReturnsLIGHTAfterSettingLightTheme() =
         runTest {
-            fakeRepo.setTheme(AppTheme.LIGHT)
+            themeFlow.value = AppTheme.LIGHT
 
             val theme = useCase().first().getOrThrow()
             assertEquals(AppTheme.LIGHT, theme)
@@ -52,15 +54,18 @@ class GetThemeUseCaseTest {
 }
 
 class SetThemeUseCaseTest {
-    private lateinit var fakeRepo: FakeSettingsRepository
+    private lateinit var themeFlow: MutableStateFlow<AppTheme>
     private lateinit var setThemeUseCase: SetSettingUseCase<AppTheme>
     private lateinit var getThemeUseCase: GetSettingUseCase<AppTheme>
 
     @BeforeTest
     fun setup() {
-        fakeRepo = FakeSettingsRepository()
-        setThemeUseCase = SetSettingUseCase<AppTheme>(setter = fakeRepo::setTheme)
-        getThemeUseCase = GetSettingUseCase<AppTheme>(getter = fakeRepo::getTheme)
+        themeFlow = MutableStateFlow(AppTheme.SYSTEM)
+        val settingsRepository = mockk<SettingsRepository>()
+        every { settingsRepository.getTheme() } returns themeFlow
+        coEvery { settingsRepository.setTheme(any()) } answers { themeFlow.value = firstArg() }
+        setThemeUseCase = SetSettingUseCase(setter = settingsRepository::setTheme)
+        getThemeUseCase = GetSettingUseCase(getter = settingsRepository::getTheme)
     }
 
     @Test
@@ -93,13 +98,15 @@ class SetThemeUseCaseTest {
 }
 
 class GetLanguageUseCaseTest {
-    private lateinit var fakeRepo: FakeSettingsRepository
+    private lateinit var languageFlow: MutableStateFlow<AppLanguage>
     private lateinit var useCase: GetSettingUseCase<AppLanguage>
 
     @BeforeTest
     fun setup() {
-        fakeRepo = FakeSettingsRepository()
-        useCase = GetSettingUseCase<AppLanguage>(getter = fakeRepo::getLanguage)
+        languageFlow = MutableStateFlow(AppLanguage.SYSTEM)
+        val settingsRepository = mockk<SettingsRepository>()
+        every { settingsRepository.getLanguage() } returns languageFlow
+        useCase = GetSettingUseCase(getter = settingsRepository::getLanguage)
     }
 
     @Test
@@ -112,7 +119,7 @@ class GetLanguageUseCaseTest {
     @Test
     fun invoke_shouldReturnItalian_whenLanguageIsSetToItalian() =
         runTest {
-            fakeRepo.setLanguage(AppLanguage.ITALIAN)
+            languageFlow.value = AppLanguage.ITALIAN
 
             val language = useCase().first().getOrThrow()
             assertEquals(AppLanguage.ITALIAN, language)
@@ -131,15 +138,18 @@ class GetLanguageUseCaseTest {
 }
 
 class SetLanguageUseCaseTest {
-    private lateinit var fakeRepo: FakeSettingsRepository
+    private lateinit var languageFlow: MutableStateFlow<AppLanguage>
     private lateinit var setLanguageUseCase: SetSettingUseCase<AppLanguage>
     private lateinit var getLanguageUseCase: GetSettingUseCase<AppLanguage>
 
     @BeforeTest
     fun setup() {
-        fakeRepo = FakeSettingsRepository()
-        setLanguageUseCase = SetSettingUseCase<AppLanguage>(setter = fakeRepo::setLanguage)
-        getLanguageUseCase = GetSettingUseCase<AppLanguage>(getter = fakeRepo::getLanguage)
+        languageFlow = MutableStateFlow(AppLanguage.SYSTEM)
+        val settingsRepository = mockk<SettingsRepository>()
+        every { settingsRepository.getLanguage() } returns languageFlow
+        coEvery { settingsRepository.setLanguage(any()) } answers { languageFlow.value = firstArg() }
+        setLanguageUseCase = SetSettingUseCase(setter = settingsRepository::setLanguage)
+        getLanguageUseCase = GetSettingUseCase(getter = settingsRepository::getLanguage)
     }
 
     @Test

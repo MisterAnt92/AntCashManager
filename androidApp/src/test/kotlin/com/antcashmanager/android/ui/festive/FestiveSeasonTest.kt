@@ -1,5 +1,9 @@
 package com.antcashmanager.android.ui.festive
 
+import com.antcashmanager.compose.decorative.FESTIVE_HAT_PROBABILITY_PERCENT
+import com.antcashmanager.compose.decorative.FESTIVE_HAT_TITLE_PROBABILITY_PERCENT
+import com.antcashmanager.compose.decorative.festiveHatLetterIndex
+import com.antcashmanager.compose.decorative.isFestiveSeason
 import java.time.LocalDate
 import kotlin.random.Random
 import org.junit.Assert.assertEquals

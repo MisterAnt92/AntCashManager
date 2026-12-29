@@ -2,11 +2,11 @@ package com.antcashmanager.domain.usecase.transaction
 
 import com.antcashmanager.domain.model.Transaction
 import com.antcashmanager.domain.model.TransactionType
-import com.antcashmanager.testutil.FakeTransactionRepository
+import com.antcashmanager.domain.repository.TransactionRepository
+import io.mockk.coEvery
+import io.mockk.coVerify
+import io.mockk.mockk
 import kotlinx.coroutines.test.runTest
-import kotlin.test.assertEquals
-import kotlin.test.assertFalse
-import kotlin.test.assertTrue
 import kotlin.test.Test
 
 class DeleteTransactionUseCaseTest {
@@ -23,12 +23,13 @@ class DeleteTransactionUseCaseTest {
     @Test
     fun invokeDeletesTransactionFromRepository() =
         runTest {
-            val fakeRepo = FakeTransactionRepository(listOf(sampleTransaction))
-            val useCase = DeleteTransactionUseCase(fakeRepo)
+            val transactionRepository = mockk<TransactionRepository>()
+            coEvery { transactionRepository.deleteTransaction(sampleTransaction) } returns Unit
+            val useCase = DeleteTransactionUseCase(transactionRepository)
 
             useCase(sampleTransaction)
 
-            assertTrue(fakeRepo.transactions.value.isEmpty())
+            coVerify(exactly = 1) { transactionRepository.deleteTransaction(sampleTransaction) }
         }
 
     @Test
@@ -43,13 +44,13 @@ class DeleteTransactionUseCaseTest {
                     type = TransactionType.INCOME,
                     timestamp = 2000L,
                 )
-            val fakeRepo = FakeTransactionRepository(listOf(sampleTransaction, otherTransaction))
-            val useCase = DeleteTransactionUseCase(fakeRepo)
+            val transactionRepository = mockk<TransactionRepository>()
+            coEvery { transactionRepository.deleteTransaction(sampleTransaction) } returns Unit
+            val useCase = DeleteTransactionUseCase(transactionRepository)
 
             useCase(sampleTransaction)
 
-            assertEquals(1, fakeRepo.transactions.value.size)
-            assertFalse(fakeRepo.transactions.value.contains(sampleTransaction))
-            assertTrue(fakeRepo.transactions.value.contains(otherTransaction))
+            coVerify(exactly = 1) { transactionRepository.deleteTransaction(sampleTransaction) }
+            coVerify(exactly = 0) { transactionRepository.deleteTransaction(otherTransaction) }
         }
 }

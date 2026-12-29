@@ -9,9 +9,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.onNodeWithText
 import com.antcashmanager.android.ui.screen.charts.view.QuickStatsCard
 import com.antcashmanager.android.ui.screen.charts.view.WeekdayExpenseCard
-import com.antcashmanager.android.ui.theme.AntCashManagerTheme
+import com.antcashmanager.compose.theme.AntCashManagerTheme
 import com.antcashmanager.android.test.base.BaseInstrumentationTest
-import com.antcashmanager.android.util.LocalCurrencyFormat
+import com.antcashmanager.compose.locals.LocalCurrencyFormat
 import com.antcashmanager.domain.model.CurrencyFormat
 import org.junit.Test
 

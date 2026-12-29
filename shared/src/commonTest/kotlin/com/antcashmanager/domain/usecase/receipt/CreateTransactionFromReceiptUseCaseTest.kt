@@ -2,10 +2,16 @@ package com.antcashmanager.domain.usecase.receipt
 
 import com.antcashmanager.domain.model.PaymentType
 import com.antcashmanager.domain.model.ReceiptData
+import com.antcashmanager.domain.model.Transaction
 import com.antcashmanager.domain.model.TransactionType
-import com.antcashmanager.testutil.FakeTransactionRepository
+import com.antcashmanager.domain.repository.TransactionRepository
+import io.mockk.CapturingSlot
+import io.mockk.coEvery
+import io.mockk.mockk
+import io.mockk.slot
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -19,7 +25,8 @@ import kotlin.test.Test
 @OptIn(ExperimentalCoroutinesApi::class)
 class CreateTransactionFromReceiptUseCaseTest {
     private val testDispatcher = StandardTestDispatcher()
-    private lateinit var fakeRepo: FakeTransactionRepository
+    private lateinit var transactionRepository: TransactionRepository
+    private lateinit var insertedTransaction: CapturingSlot<Transaction>
     private lateinit var useCase: CreateTransactionFromReceiptUseCase
 
     private val sampleReceipt =
@@ -45,10 +52,12 @@ class CreateTransactionFromReceiptUseCaseTest {
 
     @BeforeTest
     fun setup() {
-        fakeRepo = FakeTransactionRepository()
+        insertedTransaction = slot()
+        transactionRepository = mockk()
+        coEvery { transactionRepository.insertTransaction(capture(insertedTransaction)) } returns 1L
         useCase =
             CreateTransactionFromReceiptUseCase(
-                fakeRepo,
+                transactionRepository,
                 UnconfinedTestDispatcher(testDispatcher.scheduler),
             )
     }
@@ -69,8 +78,7 @@ class CreateTransactionFromReceiptUseCaseTest {
         runTest(testDispatcher) {
             useCase(sampleParams)
 
-            val saved = fakeRepo.transactions.value.first()
-            assertEquals(TransactionType.EXPENSE, saved.type)
+            assertEquals(TransactionType.EXPENSE, insertedTransaction.captured.type)
         }
 
     @Test
@@ -78,8 +86,7 @@ class CreateTransactionFromReceiptUseCaseTest {
         runTest(testDispatcher) {
             useCase(sampleParams)
 
-            val saved = fakeRepo.transactions.value.first()
-            assertEquals(68.90, saved.amount, 0.001)
+            assertEquals(68.90, insertedTransaction.captured.amount, 0.001)
         }
 
     @Test
@@ -87,8 +94,7 @@ class CreateTransactionFromReceiptUseCaseTest {
         runTest(testDispatcher) {
             useCase(sampleParams)
 
-            val saved = fakeRepo.transactions.value.first()
-            assertEquals("Alimentari", saved.category)
+            assertEquals("Alimentari", insertedTransaction.captured.category)
         }
 
     // ── Tipo pagamento ───────────────────────────────────────────────────────
@@ -101,8 +107,7 @@ class CreateTransactionFromReceiptUseCaseTest {
 
             useCase(params)
 
-            val saved = fakeRepo.transactions.value.first()
-            assertEquals(PaymentType.CASH, saved.paymentType)
+            assertEquals(PaymentType.CASH, insertedTransaction.captured.paymentType)
         }
 
     @Test
@@ -113,22 +118,15 @@ class CreateTransactionFromReceiptUseCaseTest {
 
             useCase(params)
 
-            val saved = fakeRepo.transactions.value.first()
-            assertEquals(PaymentType.MEAL_VOUCHERS, saved.paymentType)
+            assertEquals(PaymentType.MEAL_VOUCHERS, insertedTransaction.captured.paymentType)
         }
 
     @Test
     fun invoke_shouldAlwaysBeExpense_regardlessOfPaymentType() =
         runTest(testDispatcher) {
             for (pt in PaymentType.entries) {
-                fakeRepo.transactions.value = emptyList()
                 useCase(sampleParams.copy(paymentType = pt))
-                assertEquals(
-                    TransactionType.EXPENSE,
-                    fakeRepo.transactions.value
-                        .first()
-                        .type,
-                )
+                assertEquals(TransactionType.EXPENSE, insertedTransaction.captured.type)
             }
         }
 
@@ -139,10 +137,10 @@ class CreateTransactionFromReceiptUseCaseTest {
         runTest(testDispatcher) {
             useCase(sampleParams)
 
-            val saved = fakeRepo.transactions.value.first()
-            assertTrue(saved.notes.contains("IVA"))
-            assertTrue(saved.notes.contains("22%"))
-            assertTrue(saved.notes.contains("12"))
+            val notes = insertedTransaction.captured.notes
+            assertTrue(notes.contains("IVA"))
+            assertTrue(notes.contains("22%"))
+            assertTrue(notes.contains("12"))
         }
 
     @Test
@@ -153,8 +151,7 @@ class CreateTransactionFromReceiptUseCaseTest {
 
             useCase(params)
 
-            val saved = fakeRepo.transactions.value.first()
-            assertTrue(saved.notes.isBlank())
+            assertTrue(insertedTransaction.captured.notes.isBlank())
         }
 
     // ── Titolo fallback ──────────────────────────────────────────────────────
@@ -166,8 +163,7 @@ class CreateTransactionFromReceiptUseCaseTest {
 
             useCase(params)
 
-            val saved = fakeRepo.transactions.value.first()
-            assertEquals("Esselunga S.p.A.", saved.title)
+            assertEquals("Esselunga S.p.A.", insertedTransaction.captured.title)
         }
 
     @Test
@@ -178,8 +174,7 @@ class CreateTransactionFromReceiptUseCaseTest {
 
             useCase(params)
 
-            val saved = fakeRepo.transactions.value.first()
-            assertEquals("Scontrino", saved.title)
+            assertEquals("Scontrino", insertedTransaction.captured.title)
         }
 
     // ── Error Handling ───────────────────────────────────────────────────────
@@ -187,7 +182,7 @@ class CreateTransactionFromReceiptUseCaseTest {
     @Test
     fun invoke_shouldReturnFailure_whenRepositoryThrows() =
         runTest(testDispatcher) {
-            fakeRepo.errorToThrow = RuntimeException("DB error")
+            coEvery { transactionRepository.insertTransaction(any()) } throws RuntimeException("DB error")
 
             val result = useCase(sampleParams)
 
@@ -199,14 +194,16 @@ class CreateTransactionFromReceiptUseCaseTest {
     @Test
     fun invoke_shouldBeCancellable_beforeCompletion() =
         runTest(testDispatcher) {
-            fakeRepo.operationDelayMs = 10_000L
-            val cancellableUseCase = CreateTransactionFromReceiptUseCase(fakeRepo, testDispatcher)
+            coEvery { transactionRepository.insertTransaction(any()) } coAnswers {
+                delay(10_000L)
+                1L
+            }
+            val cancellableUseCase = CreateTransactionFromReceiptUseCase(transactionRepository, testDispatcher)
 
             val job: Job = launch { cancellableUseCase(sampleParams) }
             job.cancel()
             advanceUntilIdle()
 
             assertTrue(job.isCancelled)
-            assertTrue(fakeRepo.transactions.value.isEmpty())
         }
 }

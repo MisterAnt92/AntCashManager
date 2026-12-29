@@ -3,14 +3,18 @@ package com.antcashmanager.android.ui.settingsDisplay
 import com.antcashmanager.android.BaseUnitTest
 import com.antcashmanager.android.analytics.AnalyticsManager
 import com.antcashmanager.android.analytics.tracker.EngagementTracker
-import com.antcashmanager.android.testutil.FakeSettingsRepository
+import com.antcashmanager.android.domain.usecase.widget.NotifyWidgetsTransactionsChangedUseCase
+import com.antcashmanager.android.ui.screen.settings.displaySettings.DisplayConstant
 import com.antcashmanager.android.ui.screen.settings.displaySettings.DisplayEvent
 import com.antcashmanager.android.ui.screen.settings.displaySettings.DisplayViewModel
 import com.antcashmanager.domain.model.TransactionDisplayType
+import com.antcashmanager.domain.repository.SettingsRepository
 import com.antcashmanager.domain.service.WidgetUpdateNotifier
-import com.antcashmanager.android.domain.usecase.widget.NotifyWidgetsTransactionsChangedUseCase
+import io.mockk.coEvery
+import io.mockk.every
 import io.mockk.mockk
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
@@ -22,21 +26,119 @@ import org.junit.Test
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class DisplayViewModelTest : BaseUnitTest() {
-    private lateinit var fakeSettingsRepo: FakeSettingsRepository
-    private lateinit var fakeWidgetUpdateNotifier: FakeWidgetUpdateNotifier
+    private lateinit var currencySymbolFlow: MutableStateFlow<String>
+    private lateinit var decimalDigitsFlow: MutableStateFlow<Int>
+    private lateinit var decimalSeparatorFlow: MutableStateFlow<String>
+    private lateinit var thousandsSeparatorFlow: MutableStateFlow<String>
+    private lateinit var mealVoucherValueFlow: MutableStateFlow<Double>
+    private lateinit var showChartsFlow: MutableStateFlow<Boolean>
+    private lateinit var chartsZoomEnabledFlow: MutableStateFlow<Boolean>
+    private lateinit var dateFormatFlow: MutableStateFlow<String>
+    private lateinit var showTransactionNotesFlow: MutableStateFlow<Boolean>
+    private lateinit var maskAmountsFlow: MutableStateFlow<Boolean>
+    private lateinit var showPaymentTypeBreakdownFlow: MutableStateFlow<Boolean>
+    private lateinit var showQuickInsightsCardFlow: MutableStateFlow<Boolean>
+    private lateinit var defaultPaymentTypeFlow: MutableStateFlow<String>
+    private lateinit var transactionDisplayTypeFlow: MutableStateFlow<TransactionDisplayType>
+    private lateinit var transactionsTransactionDisplayTypeFlow: MutableStateFlow<TransactionDisplayType>
+    private lateinit var widgetBackgroundColorFlow: MutableStateFlow<Long>
+    private lateinit var widgetOpacityFlow: MutableStateFlow<Int>
+    private lateinit var useDynamicColorFlow: MutableStateFlow<Boolean>
+    private lateinit var settingsRepository: SettingsRepository
+    private lateinit var widgetUpdateNotifier: WidgetUpdateNotifier
+    private var widgetNotifyCount = 0
     private lateinit var analyticsManager: AnalyticsManager
     private lateinit var engagementTracker: EngagementTracker
     private lateinit var viewModel: DisplayViewModel
 
     @Before
     fun setup() {
-        fakeSettingsRepo = FakeSettingsRepository()
-        fakeWidgetUpdateNotifier = FakeWidgetUpdateNotifier()
+        currencySymbolFlow = MutableStateFlow(DisplayConstant.DEFAULT_CURRENCY_SYMBOL)
+        decimalDigitsFlow = MutableStateFlow(DisplayConstant.DEFAULT_DECIMAL_DIGITS)
+        decimalSeparatorFlow = MutableStateFlow(DisplayConstant.DEFAULT_DECIMAL_SEPARATOR)
+        thousandsSeparatorFlow = MutableStateFlow(DisplayConstant.DEFAULT_THOUSANDS_SEPARATOR)
+        mealVoucherValueFlow = MutableStateFlow(DisplayConstant.DEFAULT_MEAL_VOUCHER_VALUE)
+        showChartsFlow = MutableStateFlow(DisplayConstant.DEFAULT_SHOW_CHARTS_SECTION)
+        chartsZoomEnabledFlow = MutableStateFlow(DisplayConstant.DEFAULT_SHOW_CHARTS_ZOOM)
+        dateFormatFlow = MutableStateFlow(DisplayConstant.DEFAULT_DATE_FORMAT)
+        showTransactionNotesFlow = MutableStateFlow(DisplayConstant.DEFAULT_SHOW_TRANSACTION_NOTES)
+        maskAmountsFlow = MutableStateFlow(DisplayConstant.DEFAULT_MASK_AMOUNTS)
+        showPaymentTypeBreakdownFlow = MutableStateFlow(DisplayConstant.DEFAULT_SHOW_PAYMENT_BREAKDOWN)
+        showQuickInsightsCardFlow = MutableStateFlow(DisplayConstant.DEFAULT_SHOW_QUICK_INSIGHTS_CARD)
+        defaultPaymentTypeFlow = MutableStateFlow(DisplayConstant.DEFAULT_PAYMENT_TYPE)
+        transactionDisplayTypeFlow = MutableStateFlow(DisplayConstant.DEFAULT_TRANSACTION_DISPLAY_TYPE)
+        transactionsTransactionDisplayTypeFlow = MutableStateFlow(DisplayConstant.DEFAULT_TRANSACTION_DISPLAY_TYPE)
+        widgetBackgroundColorFlow = MutableStateFlow(DisplayConstant.DEFAULT_WIDGET_BACKGROUND_COLOR)
+        widgetOpacityFlow = MutableStateFlow(DisplayConstant.DEFAULT_WIDGET_OPACITY)
+        useDynamicColorFlow = MutableStateFlow(DisplayConstant.DEFAULT_USE_DYNAMIC_COLOR)
+
+        settingsRepository = mockk(relaxed = true)
+        every { settingsRepository.getCurrencySymbol() } returns currencySymbolFlow
+        every { settingsRepository.getDecimalDigits() } returns decimalDigitsFlow
+        every { settingsRepository.getDecimalSeparator() } returns decimalSeparatorFlow
+        every { settingsRepository.getThousandsSeparator() } returns thousandsSeparatorFlow
+        every { settingsRepository.getMealVoucherValue() } returns mealVoucherValueFlow
+        every { settingsRepository.getShowCharts() } returns showChartsFlow
+        every { settingsRepository.getChartsZoomEnabled() } returns chartsZoomEnabledFlow
+        every { settingsRepository.getDateFormat() } returns dateFormatFlow
+        every { settingsRepository.getShowTransactionNotes() } returns showTransactionNotesFlow
+        every { settingsRepository.getMaskAmounts() } returns maskAmountsFlow
+        every { settingsRepository.getShowPaymentTypeBreakdown() } returns showPaymentTypeBreakdownFlow
+        every { settingsRepository.getShowQuickInsightsCard() } returns showQuickInsightsCardFlow
+        every { settingsRepository.getDefaultPaymentType() } returns defaultPaymentTypeFlow
+        every { settingsRepository.getTransactionDisplayType() } returns transactionDisplayTypeFlow
+        every { settingsRepository.getTransactionsTransactionDisplayType() } returns transactionsTransactionDisplayTypeFlow
+        every { settingsRepository.getWidgetBackgroundColor() } returns widgetBackgroundColorFlow
+        every { settingsRepository.getWidgetOpacity() } returns widgetOpacityFlow
+        every { settingsRepository.getUseDynamicColor() } returns useDynamicColorFlow
+
+        coEvery { settingsRepository.setCurrencySymbol(any()) } answers { currencySymbolFlow.value = firstArg() }
+        coEvery { settingsRepository.setDecimalDigits(any()) } answers { decimalDigitsFlow.value = firstArg() }
+        coEvery { settingsRepository.setDecimalSeparator(any()) } answers { decimalSeparatorFlow.value = firstArg() }
+        coEvery { settingsRepository.setThousandsSeparator(any()) } answers { thousandsSeparatorFlow.value = firstArg() }
+        coEvery { settingsRepository.setMealVoucherValue(any()) } answers { mealVoucherValueFlow.value = firstArg() }
+        coEvery { settingsRepository.setShowCharts(any()) } answers { showChartsFlow.value = firstArg() }
+        coEvery { settingsRepository.setChartsZoomEnabled(any()) } answers { chartsZoomEnabledFlow.value = firstArg() }
+        coEvery { settingsRepository.setDateFormat(any()) } answers { dateFormatFlow.value = firstArg() }
+        coEvery { settingsRepository.setShowTransactionNotes(any()) } answers { showTransactionNotesFlow.value = firstArg() }
+        coEvery { settingsRepository.setMaskAmounts(any()) } answers { maskAmountsFlow.value = firstArg() }
+        coEvery { settingsRepository.setShowPaymentTypeBreakdown(any()) } answers { showPaymentTypeBreakdownFlow.value = firstArg() }
+        coEvery { settingsRepository.setShowQuickInsightsCard(any()) } answers { showQuickInsightsCardFlow.value = firstArg() }
+        coEvery { settingsRepository.setDefaultPaymentType(any()) } answers { defaultPaymentTypeFlow.value = firstArg() }
+        coEvery { settingsRepository.setTransactionDisplayType(any()) } answers { transactionDisplayTypeFlow.value = firstArg() }
+        coEvery { settingsRepository.setTransactionsTransactionDisplayType(any()) } answers { transactionsTransactionDisplayTypeFlow.value = firstArg() }
+        coEvery { settingsRepository.setWidgetBackgroundColor(any()) } answers { widgetBackgroundColorFlow.value = firstArg() }
+        coEvery { settingsRepository.setWidgetOpacity(any()) } answers { widgetOpacityFlow.value = firstArg() }
+        coEvery { settingsRepository.setUseDynamicColor(any()) } answers { useDynamicColorFlow.value = firstArg() }
+        coEvery { settingsRepository.resetAllPreferences() } answers {
+            currencySymbolFlow.value = DisplayConstant.DEFAULT_CURRENCY_SYMBOL
+            decimalDigitsFlow.value = DisplayConstant.DEFAULT_DECIMAL_DIGITS
+            decimalSeparatorFlow.value = DisplayConstant.DEFAULT_DECIMAL_SEPARATOR
+            thousandsSeparatorFlow.value = DisplayConstant.DEFAULT_THOUSANDS_SEPARATOR
+            mealVoucherValueFlow.value = DisplayConstant.DEFAULT_MEAL_VOUCHER_VALUE
+            showChartsFlow.value = DisplayConstant.DEFAULT_SHOW_CHARTS_SECTION
+            chartsZoomEnabledFlow.value = DisplayConstant.DEFAULT_SHOW_CHARTS_ZOOM
+            dateFormatFlow.value = DisplayConstant.DEFAULT_DATE_FORMAT
+            showTransactionNotesFlow.value = DisplayConstant.DEFAULT_SHOW_TRANSACTION_NOTES
+            maskAmountsFlow.value = DisplayConstant.DEFAULT_MASK_AMOUNTS
+            showPaymentTypeBreakdownFlow.value = DisplayConstant.DEFAULT_SHOW_PAYMENT_BREAKDOWN
+            showQuickInsightsCardFlow.value = DisplayConstant.DEFAULT_SHOW_QUICK_INSIGHTS_CARD
+            defaultPaymentTypeFlow.value = DisplayConstant.DEFAULT_PAYMENT_TYPE
+            transactionDisplayTypeFlow.value = DisplayConstant.DEFAULT_TRANSACTION_DISPLAY_TYPE
+            transactionsTransactionDisplayTypeFlow.value = DisplayConstant.DEFAULT_TRANSACTION_DISPLAY_TYPE
+            widgetBackgroundColorFlow.value = DisplayConstant.DEFAULT_WIDGET_BACKGROUND_COLOR
+            widgetOpacityFlow.value = DisplayConstant.DEFAULT_WIDGET_OPACITY
+            useDynamicColorFlow.value = DisplayConstant.DEFAULT_USE_DYNAMIC_COLOR
+        }
+
+        widgetNotifyCount = 0
+        widgetUpdateNotifier = mockk()
+        coEvery { widgetUpdateNotifier.notifyTransactionsChanged() } answers { widgetNotifyCount++ }
         analyticsManager = mockk(relaxed = true)
         engagementTracker = mockk(relaxed = true)
         viewModel = DisplayViewModel(
-            fakeSettingsRepo,
-            NotifyWidgetsTransactionsChangedUseCase(fakeWidgetUpdateNotifier, testDispatcher),
+            settingsRepository,
+            NotifyWidgetsTransactionsChangedUseCase(widgetUpdateNotifier, testDispatcher),
             analyticsManager,
             engagementTracker,
         )
@@ -437,7 +539,7 @@ class DisplayViewModelTest : BaseUnitTest() {
             advanceUntilIdle()
 
             assertEquals(0xFF212121L, viewModel.state.value.widgetBackgroundColor)
-            assertEquals(1, fakeWidgetUpdateNotifier.notifyCount)
+            assertEquals(1, widgetNotifyCount)
             collectJob.cancel()
         }
 
@@ -452,7 +554,7 @@ class DisplayViewModelTest : BaseUnitTest() {
             advanceUntilIdle()
 
             assertEquals(40, viewModel.state.value.widgetOpacity)
-            assertEquals(1, fakeWidgetUpdateNotifier.notifyCount)
+            assertEquals(1, widgetNotifyCount)
             collectJob.cancel()
         }
 
@@ -483,13 +585,4 @@ class DisplayViewModelTest : BaseUnitTest() {
             assertEquals(0, viewModel.state.value.widgetOpacity)
             collectJob.cancel()
         }
-}
-
-private class FakeWidgetUpdateNotifier : WidgetUpdateNotifier {
-    var notifyCount = 0
-        private set
-
-    override suspend fun notifyTransactionsChanged() {
-        notifyCount++
-    }
 }

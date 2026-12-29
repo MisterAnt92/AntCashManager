@@ -1,9 +1,13 @@
 package com.antcashmanager.android.ui.theme
 
 import com.antcashmanager.android.BaseUnitTest
-import com.antcashmanager.android.testutil.FakeSettingsRepository
 import com.antcashmanager.domain.model.AppTheme
+import com.antcashmanager.domain.repository.SettingsRepository
+import io.mockk.coEvery
+import io.mockk.every
+import io.mockk.mockk
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
@@ -13,13 +17,20 @@ import org.junit.Test
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class ThemeViewModelTest : BaseUnitTest() {
-    private lateinit var fakeRepo: FakeSettingsRepository
+    private lateinit var themeFlow: MutableStateFlow<AppTheme>
+    private lateinit var settingsRepository: SettingsRepository
     private lateinit var viewModel: ThemeViewModel
 
     @Before
     fun setup() {
-        fakeRepo = FakeSettingsRepository()
-        viewModel = ThemeViewModel(fakeRepo)
+        themeFlow = MutableStateFlow(AppTheme.SYSTEM)
+        settingsRepository = mockk(relaxed = true)
+        every { settingsRepository.getTheme() } returns themeFlow
+        every { settingsRepository.getHighContrast() } returns MutableStateFlow(false)
+        every { settingsRepository.getLargeText() } returns MutableStateFlow(false)
+        every { settingsRepository.getReduceMotion() } returns MutableStateFlow(false)
+        coEvery { settingsRepository.setTheme(any()) } answers { themeFlow.value = firstArg() }
+        viewModel = ThemeViewModel(settingsRepository)
     }
 
     @Test
@@ -41,7 +52,7 @@ class ThemeViewModelTest : BaseUnitTest() {
             viewModel.emitEvent(ThemeEvent.SetThemeEvent(AppTheme.DARK))
             advanceUntilIdle()
 
-            assertEquals(AppTheme.DARK, fakeRepo.theme.value)
+            assertEquals(AppTheme.DARK, themeFlow.value)
         }
 
     @Test

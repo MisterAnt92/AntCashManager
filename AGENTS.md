@@ -135,13 +135,12 @@ ui/screen/<feature>/
 | Scope | Source set | Base class / helpers |
 |---|---|---|
 | ViewModel, Android host | `androidApp/src/test/kotlin` | `BaseUnitTest` → `runViewModelTest { }`, `testDispatcher`, `advanceUntilIdle()` |
-| Compose component | `androidApp/src/test/kotlin` | `BaseComposeUnitTest` → `composeTestRule` (`junit4.v2`), extends `BaseUnitTest` |
-| UseCase / domain | `shared/src/commonTest/kotlin` | `BaseUseCaseTest` → `runUnitTest { }`; `TestDataBuilder`; `Fake*Repository` in `testutil/` |
+| UseCase / domain | `shared/src/commonTest/kotlin` | `BaseUseCaseTest` → `runUnitTest { }`; `TestDataBuilder` |
 | UseCase / domain (shared) | `shared/src/commonTest/kotlin` | `BaseUseCaseTest` → `runUnitTest { }`, `kotlin.test`, MockK |
 | Repository / data | `shared/src/androidHostTest/kotlin` | JUnit4 + MockK |
-| Instrumentation | `androidApp/src/androidTest/kotlin` | `AndroidJUnit4`, `createAndroidComposeRule`; Robolectric allowed here only |
+| Instrumentation (incl. Compose component) | `androidApp/src/androidTest/kotlin` | `AndroidJUnit4`, `createAndroidComposeRule`; Robolectric allowed here only |
 
-- **MockK only** (`mockk`, `every`, `coEvery`, `coVerify`). Mockito/PowerMock/EasyMock forbidden. Fakes from `testutil/` when stateful/Flow behaviour is clearer.
+- **MockK only** (`mockk`, `every`, `coEvery`, `coVerify`). Mockito/PowerMock/EasyMock forbidden. No Fake repository/service classes anywhere: mock the repository/service directly, backing reactive getters with a locally-held `MutableStateFlow` where stateful behaviour is needed.
 - Never `Dispatchers.setMain`, `StandardTestDispatcher()`, or `runTest` by hand in `androidApp` tests — the base classes do it.
 - No Robolectric, Room, DataStore, `Context`, file I/O in `src/test`.
 - Naming: `method_shouldExpectedBehavior_whenCondition`, **no backticks**. Keep the original intent when updating a test.

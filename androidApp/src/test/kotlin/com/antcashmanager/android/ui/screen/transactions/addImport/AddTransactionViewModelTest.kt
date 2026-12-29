@@ -4,15 +4,15 @@ import com.antcashmanager.android.BaseUnitTest
 import com.antcashmanager.android.analytics.AnalyticsManager
 import com.antcashmanager.android.analytics.tracker.ErrorTracker
 import com.antcashmanager.android.analytics.tracker.PerformanceTracker
-import com.antcashmanager.android.testutil.FakeCategoryRepository
-import com.antcashmanager.android.testutil.FakeSettingsRepository
-import com.antcashmanager.android.testutil.FakeTransactionRepository
 import com.antcashmanager.android.ui.screen.transactions.addImport.event.AddTransactionEvent
 import com.antcashmanager.domain.model.Category
 import com.antcashmanager.domain.model.PaymentType
 import com.antcashmanager.domain.model.Transaction
 import com.antcashmanager.domain.model.TransactionSuggestions
 import com.antcashmanager.domain.model.TransactionType
+import com.antcashmanager.domain.repository.CategoryRepository
+import com.antcashmanager.domain.repository.SettingsRepository
+import com.antcashmanager.domain.repository.TransactionRepository
 import com.antcashmanager.domain.usecase.category.GetCategoriesUseCase
 import com.antcashmanager.domain.usecase.settings.GetSettingUseCase
 import com.antcashmanager.domain.usecase.transaction.DeleteTransactionUseCase
@@ -20,8 +20,11 @@ import com.antcashmanager.domain.usecase.transaction.GetTransactionByIdUseCase
 import com.antcashmanager.domain.usecase.transaction.GetTransactionSuggestionsUseCase
 import com.antcashmanager.domain.usecase.transaction.InsertTransactionUseCase
 import com.antcashmanager.domain.usecase.transaction.UpdateTransactionUseCase
+import io.mockk.coEvery
+import io.mockk.every
 import io.mockk.mockk
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -42,9 +45,13 @@ import org.junit.Test
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 class AddTransactionViewModelTest : BaseUnitTest() {
-    private lateinit var transactionRepository: FakeTransactionRepositoryWithCannedSuggestions
-    private lateinit var categoryRepository: FakeCategoryRepository
-    private lateinit var settingsRepository: FakeSettingsRepository
+    private lateinit var transactionsFlow: MutableStateFlow<List<Transaction>>
+    private lateinit var categoriesFlow: MutableStateFlow<List<Category>>
+    private lateinit var mealVoucherValueFlow: MutableStateFlow<Double>
+    private var errorToThrow: Throwable? = null
+    private lateinit var transactionRepository: TransactionRepository
+    private lateinit var categoryRepository: CategoryRepository
+    private lateinit var settingsRepository: SettingsRepository
     private lateinit var analyticsManager: AnalyticsManager
     private lateinit var performanceTracker: PerformanceTracker
     private lateinit var errorTracker: ErrorTracker
@@ -74,13 +81,53 @@ class AddTransactionViewModelTest : BaseUnitTest() {
 
     @Before
     fun setup() {
-        transactionRepository =
-            FakeTransactionRepositoryWithCannedSuggestions(listOf(mockTransaction))
-        categoryRepository = FakeCategoryRepository(mockCategories)
-        settingsRepository = FakeSettingsRepository()
+        errorToThrow = null
+        transactionsFlow = MutableStateFlow(listOf(mockTransaction))
+        categoriesFlow = MutableStateFlow(mockCategories)
+        mealVoucherValueFlow = MutableStateFlow(5.29)
+        transactionRepository = mockk()
+        categoryRepository = mockk()
+        settingsRepository = mockk(relaxed = true)
         analyticsManager = mockk(relaxed = true)
         performanceTracker = mockk(relaxed = true)
         errorTracker = mockk(relaxed = true)
+
+        every { transactionRepository.getAllTransactions() } returns transactionsFlow
+        coEvery { transactionRepository.getTransactionById(any()) } answers { transactionsFlow.value.find { it.id == firstArg<Long>() } }
+        coEvery { transactionRepository.insertTransaction(any()) } answers {
+            errorToThrow?.let { throw it }
+            val transaction = firstArg<Transaction>()
+            val id = if (transaction.id != 0L) transaction.id else (transactionsFlow.value.maxOfOrNull { it.id } ?: 0L) + 1
+            transactionsFlow.value = transactionsFlow.value + transaction.copy(id = id)
+            id
+        }
+        coEvery { transactionRepository.updateTransaction(any()) } answers {
+            errorToThrow?.let { throw it }
+            val updated = firstArg<Transaction>()
+            transactionsFlow.value = transactionsFlow.value.map { if (it.id == updated.id) updated else it }
+        }
+        coEvery { transactionRepository.deleteTransaction(any()) } answers {
+            errorToThrow?.let { throw it }
+            val toDelete = firstArg<Transaction>()
+            transactionsFlow.value = transactionsFlow.value.filterNot { it.id == toDelete.id }
+        }
+        // Suggerimenti fissi, indipendenti dal contenuto reale delle transazioni seminate nel test.
+        coEvery { transactionRepository.getSuggestions(any()) } returns
+            TransactionSuggestions(
+                titles = listOf("Spesa", "Carburante", "Ristorante"),
+                payees = listOf("Supermercato", "Stazione"),
+                notes = listOf("Cena con amici", "Spesa mensile"),
+                locations = listOf("Milano", "Roma"),
+                tags = listOf("Food", "Transport", "Shopping"),
+            )
+
+        every { categoryRepository.getAllCategories() } returns categoriesFlow
+        coEvery { categoryRepository.insertCategory(any()) } returns 1L
+
+        every { settingsRepository.getMealVoucherValue() } returns mealVoucherValueFlow
+        coEvery { settingsRepository.setMealVoucherValue(any()) } answers { mealVoucherValueFlow.value = firstArg() }
+        every { settingsRepository.getSuggestionsEnabled() } returns MutableStateFlow(true)
+        every { settingsRepository.getSuggestionsClearedAt() } returns MutableStateFlow(null)
     }
 
     // ── Creazione nuova transazione ──
@@ -601,7 +648,7 @@ class AddTransactionViewModelTest : BaseUnitTest() {
     @Test
     fun confirmDelete_shouldSetDeleteError_whenDeleteTransactionUseCaseFails() =
         runViewModelTest {
-            transactionRepository.errorToThrow = IllegalStateException("delete failed")
+            errorToThrow = IllegalStateException("delete failed")
             viewModel = createViewModel(transactionId = 1L)
             advanceUntilLoaded()
 
@@ -668,7 +715,7 @@ class AddTransactionViewModelTest : BaseUnitTest() {
     @Test
     fun submit_shouldSetSaveError_whenInsertTransactionUseCaseFails() =
         runViewModelTest {
-            transactionRepository.errorToThrow = IllegalStateException("insert failed")
+            errorToThrow = IllegalStateException("insert failed")
             viewModel = createViewModel()
             testDispatcher.scheduler.advanceUntilIdle()
 
@@ -688,7 +735,7 @@ class AddTransactionViewModelTest : BaseUnitTest() {
         runViewModelTest {
             viewModel = createViewModel(transactionId = 1L)
             advanceUntilLoaded()
-            transactionRepository.errorToThrow = IllegalStateException("update failed")
+            errorToThrow = IllegalStateException("update failed")
 
             viewModel.emitEvent(AddTransactionEvent.UpdateTitleEvent("Updated Title"))
             viewModel.emitEvent(AddTransactionEvent.SubmitEvent)
@@ -725,7 +772,7 @@ class AddTransactionViewModelTest : BaseUnitTest() {
 
             // L'importo persistito deve essere il valore calcolato (3 * 5.29 = 15.87)
             // Positivo perché INCOME, non negato
-            val saved = transactionRepository.transactions.value.first { it.title == "Pranzo" }
+            val saved = transactionsFlow.value.first { it.title == "Pranzo" }
             assertEquals("Amount should be 15.87 (positive for INCOME)", 15.87, saved.amount, 0.001)
             assertEquals("Voucher count should be 3", 3, saved.mealVoucherCount)
         }
@@ -743,8 +790,8 @@ class AddTransactionViewModelTest : BaseUnitTest() {
                     paymentType = PaymentType.MEAL_VOUCHERS,
                     mealVoucherCount = 3,
                 )
-            transactionRepository.transactions.value =
-                transactionRepository.transactions.value + existingMealVoucherTransaction
+            transactionsFlow.value =
+                transactionsFlow.value + existingMealVoucherTransaction
             viewModel = createViewModel(transactionId = 2L)
             advanceUntilLoaded()
 
@@ -759,7 +806,7 @@ class AddTransactionViewModelTest : BaseUnitTest() {
 
             // Ri-salvando senza modifiche, l'importo persistito deve restare invariato:
             // l'importo è calcolato dai voucher (3 * 5.29 = 15.87)
-            val saved = transactionRepository.transactions.value.first { it.id == 2L }
+            val saved = transactionsFlow.value.first { it.id == 2L }
             assertEquals(15.87, saved.amount, 0.001)
             assertEquals(3, saved.mealVoucherCount)
         }
@@ -853,7 +900,7 @@ class AddTransactionViewModelTest : BaseUnitTest() {
             assertTrue("Form should be valid", viewModel.state.value.isFormValid)
 
             // Simula cancellazione della categoria dal repository
-            categoryRepository.removeCategory(mockCategories[0].id)
+            categoriesFlow.value = categoriesFlow.value.filterNot { it.id == mockCategories[0].id }
 
             // Prova a salvare
             viewModel.emitEvent(AddTransactionEvent.SubmitEvent)
@@ -879,8 +926,8 @@ class AddTransactionViewModelTest : BaseUnitTest() {
                     id = 99L,
                     category = "DeletedCategory",
                 )
-            transactionRepository.transactions.value =
-                transactionRepository.transactions.value + transactionWithMissingCategory
+            transactionsFlow.value =
+                transactionsFlow.value + transactionWithMissingCategory
 
             viewModel = createViewModel(transactionId = 99L)
             advanceUntilLoaded()
@@ -893,7 +940,7 @@ class AddTransactionViewModelTest : BaseUnitTest() {
     @Test
     fun submit_shouldShowError_whenInsertTransactionFails() =
         runViewModelTest {
-            transactionRepository.errorToThrow = Exception("Network error: connection timeout")
+            errorToThrow = Exception("Network error: connection timeout")
             viewModel = createViewModel()
             testDispatcher.scheduler.advanceUntilIdle()
 
@@ -919,9 +966,9 @@ class AddTransactionViewModelTest : BaseUnitTest() {
     @Test
     fun submit_shouldShowError_whenUpdateTransactionFails() =
         runViewModelTest {
-            transactionRepository.errorToThrow = Exception("Database error: write failed")
+            errorToThrow = Exception("Database error: write failed")
             val existingTransaction = mockTransaction.copy(id = 1L)
-            transactionRepository.transactions.value = listOf(existingTransaction)
+            transactionsFlow.value = listOf(existingTransaction)
             viewModel = createViewModel(transactionId = 1L)
             advanceUntilLoaded()
 
@@ -945,9 +992,9 @@ class AddTransactionViewModelTest : BaseUnitTest() {
     @Test
     fun confirmDelete_shouldShowError_whenDeleteFails() =
         runViewModelTest {
-            transactionRepository.errorToThrow = Exception("Database error: delete failed")
+            errorToThrow = Exception("Database error: delete failed")
             val transaction = mockTransaction.copy(id = 1L)
-            transactionRepository.transactions.value = listOf(transaction)
+            transactionsFlow.value = listOf(transaction)
             viewModel = createViewModel(transactionId = 1L)
             advanceUntilLoaded()
 
@@ -1536,21 +1583,4 @@ class AddTransactionViewModelTest : BaseUnitTest() {
             transactionId = transactionId,
         )
     }
-}
-
-/**
- * Estende il fake condiviso con suggerimenti fissi, indipendenti dal contenuto
- * reale delle transazioni seminate nel test.
- */
-private class FakeTransactionRepositoryWithCannedSuggestions(
-    initialTransactions: List<Transaction>,
-) : FakeTransactionRepository(initialTransactions) {
-    override suspend fun getSuggestions(since: Long): TransactionSuggestions =
-        TransactionSuggestions(
-            titles = listOf("Spesa", "Carburante", "Ristorante"),
-            payees = listOf("Supermercato", "Stazione"),
-            notes = listOf("Cena con amici", "Spesa mensile"),
-            locations = listOf("Milano", "Roma"),
-            tags = listOf("Food", "Transport", "Shopping"),
-        )
 }

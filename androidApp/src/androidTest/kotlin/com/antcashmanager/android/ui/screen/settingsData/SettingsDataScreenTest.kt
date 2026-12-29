@@ -11,7 +11,7 @@ import com.antcashmanager.android.R
 import com.antcashmanager.android.test.base.BaseInstrumentationTest
 import com.antcashmanager.android.ui.screen.settings.dataManagement.SettingsDataState
 import com.antcashmanager.android.ui.screen.settings.dataManagement.view.SettingsDataContent
-import com.antcashmanager.android.ui.theme.AntCashManagerTheme
+import com.antcashmanager.compose.theme.AntCashManagerTheme
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.junit.runner.RunWith

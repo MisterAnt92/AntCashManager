@@ -5,13 +5,14 @@ import com.antcashmanager.android.BaseUnitTest
 import com.antcashmanager.android.analytics.AnalyticsManager
 import com.antcashmanager.android.analytics.tracker.ErrorTracker
 import com.antcashmanager.android.analytics.tracker.PerformanceTracker
-import com.antcashmanager.android.testutil.FakeCategoryRepository
-import com.antcashmanager.android.testutil.FakeSettingsRepository
-import com.antcashmanager.android.testutil.FakeTransactionRepository
 import com.antcashmanager.android.ui.screen.transactions.addImport.event.AddTransactionEvent
 import com.antcashmanager.domain.model.Category
 import com.antcashmanager.domain.model.Transaction
+import com.antcashmanager.domain.model.TransactionSuggestions
 import com.antcashmanager.domain.model.TransactionType
+import com.antcashmanager.domain.repository.CategoryRepository
+import com.antcashmanager.domain.repository.SettingsRepository
+import com.antcashmanager.domain.repository.TransactionRepository
 import com.antcashmanager.domain.usecase.category.GetCategoriesUseCase
 import com.antcashmanager.domain.usecase.settings.GetSettingUseCase
 import com.antcashmanager.domain.usecase.transaction.DeleteTransactionUseCase
@@ -19,8 +20,11 @@ import com.antcashmanager.domain.usecase.transaction.GetTransactionByIdUseCase
 import com.antcashmanager.domain.usecase.transaction.GetTransactionSuggestionsUseCase
 import com.antcashmanager.domain.usecase.transaction.InsertTransactionUseCase
 import com.antcashmanager.domain.usecase.transaction.UpdateTransactionUseCase
+import io.mockk.coEvery
+import io.mockk.every
 import io.mockk.mockk
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -41,9 +45,12 @@ import org.junit.Test
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 class AddTransactionIntegrationTest : BaseUnitTest() {
-    private lateinit var categoryRepository: FakeCategoryRepository
-    private lateinit var settingsRepository: FakeSettingsRepository
-    private lateinit var transactionRepository: FakeTransactionRepository
+    private lateinit var transactionsFlow: MutableStateFlow<List<Transaction>>
+    private lateinit var categoriesFlow: MutableStateFlow<List<Category>>
+    private lateinit var mealVoucherValueFlow: MutableStateFlow<Double>
+    private lateinit var categoryRepository: CategoryRepository
+    private lateinit var settingsRepository: SettingsRepository
+    private lateinit var transactionRepository: TransactionRepository
     private lateinit var analyticsManager: AnalyticsManager
     private lateinit var performanceTracker: PerformanceTracker
     private lateinit var errorTracker: ErrorTracker
@@ -58,9 +65,36 @@ class AddTransactionIntegrationTest : BaseUnitTest() {
 
     @Before
     fun setup() {
-        categoryRepository = FakeCategoryRepository(mockCategories)
-        settingsRepository = FakeSettingsRepository()
-        transactionRepository = FakeTransactionRepository(emptyList())
+        transactionsFlow = MutableStateFlow(emptyList())
+        categoriesFlow = MutableStateFlow(mockCategories)
+        mealVoucherValueFlow = MutableStateFlow(5.29)
+        categoryRepository = mockk()
+        settingsRepository = mockk(relaxed = true)
+        transactionRepository = mockk()
+
+        every { categoryRepository.getAllCategories() } returns categoriesFlow
+        every { settingsRepository.getMealVoucherValue() } returns mealVoucherValueFlow
+        coEvery { settingsRepository.setMealVoucherValue(any()) } answers { mealVoucherValueFlow.value = firstArg() }
+        every { settingsRepository.getSuggestionsEnabled() } returns MutableStateFlow(true)
+        every { settingsRepository.getSuggestionsClearedAt() } returns MutableStateFlow(null)
+
+        every { transactionRepository.getAllTransactions() } returns transactionsFlow
+        coEvery { transactionRepository.getTransactionById(any()) } answers { transactionsFlow.value.find { it.id == firstArg<Long>() } }
+        coEvery { transactionRepository.insertTransaction(any()) } answers {
+            val transaction = firstArg<Transaction>()
+            val id = if (transaction.id != 0L) transaction.id else (transactionsFlow.value.maxOfOrNull { it.id } ?: 0L) + 1
+            transactionsFlow.value = transactionsFlow.value + transaction.copy(id = id)
+            id
+        }
+        coEvery { transactionRepository.updateTransaction(any()) } answers {
+            val updated = firstArg<Transaction>()
+            transactionsFlow.value = transactionsFlow.value.map { if (it.id == updated.id) updated else it }
+        }
+        coEvery { transactionRepository.deleteTransaction(any()) } answers {
+            val toDelete = firstArg<Transaction>()
+            transactionsFlow.value = transactionsFlow.value.filterNot { it.id == toDelete.id }
+        }
+        coEvery { transactionRepository.getSuggestions(any()) } returns TransactionSuggestions()
 
         // Mock AnalyticsManager with relaxed mode (all methods return Unit by default)
         analyticsManager = mockk(relaxed = true)

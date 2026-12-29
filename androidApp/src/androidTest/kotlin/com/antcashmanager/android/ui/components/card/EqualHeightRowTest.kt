@@ -8,7 +8,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.platform.testTag
 import com.antcashmanager.android.test.base.BaseInstrumentationTest
-import com.antcashmanager.android.ui.theme.AntCashManagerTheme
+import com.antcashmanager.compose.surfaces.EqualHeightRow
+import com.antcashmanager.compose.surfaces.equalHeightCell
+import com.antcashmanager.compose.theme.AntCashManagerTheme
 import org.junit.Assert.assertEquals
 import org.junit.Test
 

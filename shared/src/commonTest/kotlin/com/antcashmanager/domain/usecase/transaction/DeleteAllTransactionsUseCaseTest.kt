@@ -1,16 +1,16 @@
 package com.antcashmanager.domain.usecase.transaction
 
-import com.antcashmanager.domain.model.Transaction
-import com.antcashmanager.domain.model.TransactionType
-import com.antcashmanager.testutil.FakeTransactionRepository
+import com.antcashmanager.domain.repository.TransactionRepository
+import io.mockk.coEvery
+import io.mockk.coVerify
+import io.mockk.mockk
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
-import kotlin.test.assertEquals
-import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -21,22 +21,13 @@ import kotlin.test.Test
 @OptIn(ExperimentalCoroutinesApi::class)
 class DeleteAllTransactionsUseCaseTest {
     private val testDispatcher = StandardTestDispatcher()
-    private lateinit var fakeRepo: FakeTransactionRepository
+    private lateinit var transactionRepository: TransactionRepository
     private lateinit var useCase: DeleteAllTransactionsUseCase
-
-    private val sampleTransaction =
-        Transaction(
-            id = 1L,
-            title = "Spesa",
-            amount = 10.0,
-            category = "Cibo",
-            type = TransactionType.EXPENSE,
-        )
 
     @BeforeTest
     fun setup() {
-        fakeRepo = FakeTransactionRepository()
-        useCase = DeleteAllTransactionsUseCase(fakeRepo, testDispatcher)
+        transactionRepository = mockk()
+        useCase = DeleteAllTransactionsUseCase(transactionRepository, testDispatcher)
     }
 
     // ── Happy Path ───────────────────────────────────────────────────────────
@@ -44,22 +35,25 @@ class DeleteAllTransactionsUseCaseTest {
     @Test
     fun invokeDeletesAllTransactions() =
         runTest(testDispatcher) {
-            fakeRepo.transactions.value = listOf(sampleTransaction)
+            coEvery { transactionRepository.deleteAllTransactions() } returns Unit
 
-            useCase()
+            val result = useCase()
 
-            assertTrue(fakeRepo.transactions.value.isEmpty())
+            assertTrue(result.isSuccess)
+            coVerify(exactly = 1) { transactionRepository.deleteAllTransactions() }
         }
 
     @Test
     fun invokeIsIdempotentOnEmptyRepository() =
         runTest(testDispatcher) {
+            coEvery { transactionRepository.deleteAllTransactions() } returns Unit
+
             val first = useCase()
             val second = useCase()
 
             assertTrue(first.isSuccess)
             assertTrue(second.isSuccess)
-            assertTrue(fakeRepo.transactions.value.isEmpty())
+            coVerify(exactly = 2) { transactionRepository.deleteAllTransactions() }
         }
 
     // ── Error Handling ───────────────────────────────────────────────────────
@@ -67,7 +61,7 @@ class DeleteAllTransactionsUseCaseTest {
     @Test
     fun invokeReturnsFailureResultWhenRepositoryThrows() =
         runTest(testDispatcher) {
-            fakeRepo.errorToThrow = RuntimeException("DB error")
+            coEvery { transactionRepository.deleteAllTransactions() } throws RuntimeException("DB error")
 
             val result = useCase()
 
@@ -80,15 +74,12 @@ class DeleteAllTransactionsUseCaseTest {
     @Test
     fun invoke_shouldBeCancellable() =
         runTest(testDispatcher) {
-            fakeRepo.transactions.value = listOf(sampleTransaction)
-            fakeRepo.operationDelayMs = 10_000L
+            coEvery { transactionRepository.deleteAllTransactions() } coAnswers { delay(10_000L) }
 
             val job: Job = launch { useCase() }
             job.cancel()
             advanceUntilIdle()
 
             assertTrue(job.isCancelled)
-            assertEquals(1, fakeRepo.transactions.value.size)
-            assertFalse(fakeRepo.transactions.value.isEmpty())
         }
 }

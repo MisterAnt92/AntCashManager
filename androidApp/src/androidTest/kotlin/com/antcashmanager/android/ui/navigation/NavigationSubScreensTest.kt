@@ -15,7 +15,7 @@ import com.antcashmanager.android.test.base.BaseInstrumentationTest
 import com.antcashmanager.android.test.helpers.completeOnboardingPreferences
 import com.antcashmanager.android.test.helpers.openSidebarItem
 import com.antcashmanager.android.test.helpers.waitForTag
-import com.antcashmanager.android.ui.theme.AntCashManagerTheme
+import com.antcashmanager.compose.theme.AntCashManagerTheme
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith

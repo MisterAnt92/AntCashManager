@@ -6,7 +6,7 @@ import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.antcashmanager.android.navigation.AntCashManagerNavHost
 import com.antcashmanager.android.test.base.BaseInstrumentationTest
-import com.antcashmanager.android.ui.theme.AntCashManagerTheme
+import com.antcashmanager.compose.theme.AntCashManagerTheme
 import org.junit.Test
 import org.junit.runner.RunWith
 

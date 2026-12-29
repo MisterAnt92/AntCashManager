@@ -10,7 +10,7 @@ import androidx.compose.ui.test.onNodeWithText
 import com.antcashmanager.android.ui.screen.charts.ChartDetailsData
 import com.antcashmanager.android.ui.screen.charts.TrendDirection
 import com.antcashmanager.android.ui.screen.charts.view.ChartsDetailsBottomSheet
-import com.antcashmanager.android.ui.theme.AntCashManagerTheme
+import com.antcashmanager.compose.theme.AntCashManagerTheme
 import com.antcashmanager.android.test.base.BaseInstrumentationTest
 import org.junit.Test
 

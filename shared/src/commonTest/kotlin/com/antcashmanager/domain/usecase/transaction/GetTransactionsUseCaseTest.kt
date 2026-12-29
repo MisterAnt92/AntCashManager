@@ -2,8 +2,11 @@ package com.antcashmanager.domain.usecase.transaction
 
 import com.antcashmanager.domain.model.Transaction
 import com.antcashmanager.domain.model.TransactionType
-import com.antcashmanager.testutil.FakeTransactionRepository
+import com.antcashmanager.domain.repository.TransactionRepository
+import io.mockk.every
+import io.mockk.mockk
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -21,6 +24,7 @@ import kotlin.test.Test
 @OptIn(ExperimentalCoroutinesApi::class)
 class GetTransactionsUseCaseTest {
     private val testDispatcher = StandardTestDispatcher()
+    private lateinit var transactionsFlow: MutableStateFlow<List<Transaction>>
     private lateinit var useCase: GetTransactionsUseCase
 
     private val sampleTransactions =
@@ -43,12 +47,21 @@ class GetTransactionsUseCaseTest {
             ),
         )
 
+    private fun repositoryBackedBy(flow: MutableStateFlow<List<Transaction>>): TransactionRepository {
+        val repository = mockk<TransactionRepository>()
+        every { repository.getAllTransactions() } returns flow
+        return repository
+    }
+
     @BeforeTest
     fun setup() {
-        val repository = FakeTransactionRepository(sampleTransactions)
+        transactionsFlow = MutableStateFlow(sampleTransactions)
         // UnconfinedTestDispatcher: emissione immediata senza advanceUntilIdle
         useCase =
-            GetTransactionsUseCase(repository, UnconfinedTestDispatcher(testDispatcher.scheduler))
+            GetTransactionsUseCase(
+                repositoryBackedBy(transactionsFlow),
+                UnconfinedTestDispatcher(testDispatcher.scheduler),
+            )
     }
 
     // ── Happy Path ───────────────────────────────────────────────────────────
@@ -66,9 +79,11 @@ class GetTransactionsUseCaseTest {
     @Test
     fun invokeReturnsEmptyListWhenRepositoryHasNoTransactions() =
         runTest {
-            val emptyRepo = FakeTransactionRepository()
             val emptyUseCase =
-                GetTransactionsUseCase(emptyRepo, UnconfinedTestDispatcher(testDispatcher.scheduler))
+                GetTransactionsUseCase(
+                    repositoryBackedBy(MutableStateFlow(emptyList())),
+                    UnconfinedTestDispatcher(testDispatcher.scheduler),
+                )
 
             val result = emptyUseCase().first().getOrThrow()
 
@@ -89,10 +104,10 @@ class GetTransactionsUseCaseTest {
     @Test
     fun invokeReflectsRepositoryUpdatesReactively() =
         runTest(testDispatcher) {
-            val reactiveRepo = FakeTransactionRepository()
+            val reactiveFlow = MutableStateFlow<List<Transaction>>(emptyList())
             val reactiveUseCase =
                 GetTransactionsUseCase(
-                    reactiveRepo,
+                    repositoryBackedBy(reactiveFlow),
                     UnconfinedTestDispatcher(testDispatcher.scheduler),
                 )
             val collected = mutableListOf<List<Transaction>>()
@@ -101,7 +116,7 @@ class GetTransactionsUseCaseTest {
             advanceUntilIdle()
 
             // Aggiorna il repository
-            reactiveRepo.transactions.value = sampleTransactions
+            reactiveFlow.value = sampleTransactions
             advanceUntilIdle()
 
             assertEquals(2, collected.size)
@@ -115,8 +130,8 @@ class GetTransactionsUseCaseTest {
     @Test
     fun invokeWithStandardTestDispatcherRequiresAdvanceUntilIdle() =
         runTest(testDispatcher) {
-            val repository = FakeTransactionRepository(sampleTransactions)
-            val standardUseCase = GetTransactionsUseCase(repository, testDispatcher)
+            val standardUseCase =
+                GetTransactionsUseCase(repositoryBackedBy(MutableStateFlow(sampleTransactions)), testDispatcher)
             var result: List<Transaction> = emptyList()
 
             val job = launch { standardUseCase().collect { result = it.getOrThrow() } }
@@ -131,8 +146,8 @@ class GetTransactionsUseCaseTest {
     @Test
     fun flowCollection_shouldBeCancellable() =
         runTest(testDispatcher) {
-            val repository = FakeTransactionRepository(sampleTransactions)
-            val cancellableUseCase = GetTransactionsUseCase(repository, testDispatcher)
+            val cancellableUseCase =
+                GetTransactionsUseCase(repositoryBackedBy(MutableStateFlow(sampleTransactions)), testDispatcher)
 
             val job = launch { cancellableUseCase().collect { } }
             job.cancel()
