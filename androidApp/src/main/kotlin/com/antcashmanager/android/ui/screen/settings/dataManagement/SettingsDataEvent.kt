@@ -122,4 +122,6 @@ sealed class SettingsDataEvent : UIEvent() {
     data object LogResetPreferencesConfirmedEvent : SettingsDataEvent()
 
     data object LogDeleteSuggestionsConfirmedEvent : SettingsDataEvent()
+
+    data object LogAiImportSectionOpenedEvent : SettingsDataEvent()
 }

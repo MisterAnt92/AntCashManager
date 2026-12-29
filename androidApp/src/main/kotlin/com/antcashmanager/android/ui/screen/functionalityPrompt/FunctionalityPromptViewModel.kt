@@ -1,6 +1,7 @@
 package com.antcashmanager.android.ui.screen.functionalityPrompt
 
 import androidx.lifecycle.viewModelScope
+import com.antcashmanager.android.analytics.AnalyticsConstants.Events
 import com.antcashmanager.android.analytics.AnalyticsManager
 import com.antcashmanager.android.ui.base.AndroidBaseViewModel
 import com.antcashmanager.domain.usecase.settings.SetSettingUseCase
@@ -49,13 +50,13 @@ class FunctionalityPromptViewModel(
                 return@launch
             }
             _state.update { it.copy(shouldShowPrompt = true) }
-            analyticsManager.logEvent("functionality_prompt_shown")
+            analyticsManager.logEvent(Events.FUNCTIONALITY_PROMPT_SHOWN)
         }
     }
 
     private fun accept() {
         viewModelScope.launch(dispatcher) {
-            analyticsManager.logEvent("functionality_prompt_accepted")
+            analyticsManager.logEvent(Events.FUNCTIONALITY_PROMPT_ACCEPTED)
             setHasSeenFunctionalityPromptUseCase(true)
             _state.update { it.copy(shouldShowPrompt = false, isResolved = true) }
         }
@@ -63,7 +64,7 @@ class FunctionalityPromptViewModel(
 
     private fun dismiss() {
         viewModelScope.launch(dispatcher) {
-            analyticsManager.logEvent("functionality_prompt_dismissed")
+            analyticsManager.logEvent(Events.FUNCTIONALITY_PROMPT_DISMISSED)
             setHasSeenFunctionalityPromptUseCase(true)
             _state.update { it.copy(shouldShowPrompt = false, isResolved = true) }
         }

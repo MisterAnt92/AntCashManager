@@ -158,6 +158,7 @@ class DisplayViewModel(
         -> "transaction_display_type_changed"
         is DisplayEvent.SetWidgetBackgroundColorEvent -> "widget_background_color_changed"
         is DisplayEvent.SetWidgetOpacityEvent -> "widget_opacity_changed"
+        is DisplayEvent.SetUseDynamicColorEvent -> "dynamic_color_toggled"
         else -> null
     }
 

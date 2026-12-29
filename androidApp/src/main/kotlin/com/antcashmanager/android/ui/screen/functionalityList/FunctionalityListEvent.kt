@@ -6,4 +6,7 @@ import com.antcashmanager.architecture.UIEvent
 internal sealed class FunctionalityListEvent : UIEvent() {
     /** Espande o richiude la categoria [categoryId]. */
     data class ToggleCategory(val categoryId: String) : FunctionalityListEvent()
+
+    /** La schermata è stata aperta (da sidebar o dal prompt one-time): traccia l'analytics. */
+    data object Opened : FunctionalityListEvent()
 }

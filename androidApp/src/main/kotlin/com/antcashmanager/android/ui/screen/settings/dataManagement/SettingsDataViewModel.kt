@@ -109,6 +109,7 @@ class SettingsDataViewModel(
             is SettingsDataEvent.LogDeleteAllDataConfirmedEvent -> analyticsManager.logEvent(Events.DELETE_ALL_DATA_CONFIRMED)
             is SettingsDataEvent.LogResetPreferencesConfirmedEvent -> analyticsManager.logEvent(Events.RESET_PREFERENCES_CONFIRMED)
             is SettingsDataEvent.LogDeleteSuggestionsConfirmedEvent -> analyticsManager.logEvent(Events.DELETE_SUGGESTIONS_CONFIRMED)
+            is SettingsDataEvent.LogAiImportSectionOpenedEvent -> analyticsManager.logEvent(Events.AI_IMPORT_SCREEN_OPENED)
         }
     }
 

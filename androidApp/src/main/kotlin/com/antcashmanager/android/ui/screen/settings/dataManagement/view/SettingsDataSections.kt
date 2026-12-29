@@ -259,7 +259,10 @@ internal fun SuggestionsSection(
  * l'utente può scaricare il file di struttura dati da fornire a un assistente AI esterno.
  */
 @Composable
-internal fun AiImportSection(onNavigateToImportWithAI: () -> Unit) {
+internal fun AiImportSection(
+    onNavigateToImportWithAI: () -> Unit,
+    onLogAiImportOpened: () -> Unit = {},
+) {
     AppCardSectionHeader(title = stringResource(R.string.settings_data_ai_import_title))
     VerticalSpacer(SpacingSize.XS)
     AppCard(
@@ -268,7 +271,10 @@ internal fun AiImportSection(onNavigateToImportWithAI: () -> Unit) {
         leadingIcon = Icons.Default.AutoAwesome,
         iconBackgroundColor = MaterialTheme.colorScheme.secondaryContainer,
         iconTint = MaterialTheme.colorScheme.onSecondaryContainer,
-        onClick = onNavigateToImportWithAI,
+        onClick = {
+            onLogAiImportOpened()
+            onNavigateToImportWithAI()
+        },
     )
 }
 

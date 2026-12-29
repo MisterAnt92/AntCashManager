@@ -15,6 +15,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -38,6 +39,10 @@ import org.koin.androidx.compose.koinViewModel
 fun FunctionalityListRoute(navController: NavController) {
     val viewModel: FunctionalityListViewModel = koinViewModel()
     val state by viewModel.state.collectAsStateWithLifecycle()
+
+    LaunchedEffect(Unit) {
+        viewModel.emitEvent(FunctionalityListEvent.Opened)
+    }
 
     FunctionalityListScreen(state = state, onEvent = viewModel::emitEvent, navController = navController)
 }

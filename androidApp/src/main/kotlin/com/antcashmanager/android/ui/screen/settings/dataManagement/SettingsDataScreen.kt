@@ -94,6 +94,7 @@ internal fun SettingsDataScreen(
         onDismissGoogleSignInDialog = { onEvent(SettingsDataEvent.DismissGoogleSignInDialogEvent) },
         onNavigateBack = { navController.safePopBackStack() },
         onNavigateToImportWithAI = { navController.navigateToImportWithAI() },
+        onLogAiImportOpened = { onEvent(SettingsDataEvent.LogAiImportSectionOpenedEvent) },
         onEvent = onEvent,
     )
 }

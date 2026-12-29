@@ -101,6 +101,7 @@ internal fun SettingsDataContent(
     onDismissGoogleSignInDialog: () -> Unit = {},
     onNavigateBack: () -> Unit = {},
     onNavigateToImportWithAI: () -> Unit = {},
+    onLogAiImportOpened: () -> Unit = {},
     onEvent: (SettingsDataEvent) -> Unit = {},
 ) {
     val context = LocalContext.current
@@ -391,7 +392,7 @@ internal fun SettingsDataContent(
                 }
 
                 item {
-                    AiImportSection(onNavigateToImportWithAI = onNavigateToImportWithAI)
+                    AiImportSection(onNavigateToImportWithAI = onNavigateToImportWithAI, onLogAiImportOpened = onLogAiImportOpened)
                 }
             }
         } else {
@@ -471,7 +472,7 @@ internal fun SettingsDataContent(
                         onSuggestionsEnabledChange = handleSuggestionsEnabledChange,
                         onShowDeleteSuggestionsDialog = onShowDeleteSuggestionsDialog,
                     )
-                    AiImportSection(onNavigateToImportWithAI = onNavigateToImportWithAI)
+                    AiImportSection(onNavigateToImportWithAI = onNavigateToImportWithAI, onLogAiImportOpened = onLogAiImportOpened)
                 }
             }
         }

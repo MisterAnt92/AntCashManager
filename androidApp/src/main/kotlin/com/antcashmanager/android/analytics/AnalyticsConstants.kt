@@ -71,6 +71,8 @@ object AnalyticsConstants {
         const val AI_IMPORT_SCREEN_OPENED = "ai_import_screen_opened"
         const val AI_IMPORT_STRUCTURE_DOWNLOADED = "ai_import_structure_downloaded"
         const val AI_IMPORT_STRUCTURE_DOWNLOAD_ERROR = "ai_import_structure_download_error"
+        const val DYNAMIC_COLOR_TOGGLED = "dynamic_color_toggled"
+        const val FUNCTIONALITY_LIST_OPENED = "functionality_list_opened"
 
         // Categories
         const val CATEGORY_CREATED = "category_created"
@@ -270,6 +272,13 @@ object AnalyticsConstants {
             Events.AI_IMPORT_SCREEN_OPENED,
             Events.AI_IMPORT_STRUCTURE_DOWNLOADED,
             Events.AI_IMPORT_STRUCTURE_DOWNLOAD_ERROR,
+            Events.AUTO_BACKUP_FOLDER_SELECTED,
+            Events.NOTIFICATION_PERMISSION_GRANTED,
+            Events.BACKUP_FILE_READ_CHARSET_ERROR,
+            Events.HOME_TRANSACTION_CLICKED,
+            Events.DEFAULT_PAYMENT_TYPE_CHANGED,
+            Events.DYNAMIC_COLOR_TOGGLED,
+            Events.FUNCTIONALITY_LIST_OPENED,
             Events.CATEGORY_CREATED,
             Events.CATEGORY_DELETED,
             Events.CATEGORIES_REORDERED,

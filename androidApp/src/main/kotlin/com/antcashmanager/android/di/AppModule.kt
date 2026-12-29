@@ -150,7 +150,7 @@ val useCaseModule =
  */
 val presentationModule =
     module {
-        viewModel { FunctionalityListViewModel() }
+        viewModel { FunctionalityListViewModel(analyticsManager = get()) }
         viewModel {
             HomeViewModel(
                 getTransactionsUseCase = get(),
