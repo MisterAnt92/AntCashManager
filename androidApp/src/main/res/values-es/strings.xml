@@ -257,6 +257,12 @@
     <string name="settings_suggestions_enable_subtitle">Sugiere t\u00edtulos, beneficiarios, notas, lugares y etiquetas del historial de transacciones</string>
     <string name="settings_suggestions_delete_all">Eliminar todas las sugerencias</string>
     <string name="settings_suggestions_delete_all_subtitle">Olvida las sugerencias generadas por transacciones anteriores</string>
+    <string name="settings_data_ai_import_title">Importar datos con IA</string>
+    <string name="settings_data_ai_import_subtitle">Convierte datos de otras apps con la ayuda de la IA</string>
+    <string name="import_ai_description">Descarga el archivo que describe la estructura de datos de AntCashManager y entr\u00e9gaselo a un asistente de IA junto con los datos que quieras importar (de otra app, Excel u otro formato). La IA generar\u00e1 un archivo compatible que luego podr\u00e1s importar desde \"Restaurar copia de seguridad\".</string>
+    <string name="import_ai_download_button">Descargar estructura de la base de datos</string>
+    <string name="import_ai_save_success">Archivo guardado correctamente</string>
+    <string name="import_ai_save_error">Error al guardar: %1$s</string>
     <string name="settings_delete_all">Eliminar todos los datos</string>
     <string name="settings_delete_all_subtitle">Eliminar permanentemente todas las transacciones y categor\u00edas</string>
     <string name="settings_backup">Copia de seguridad</string>

@@ -272,6 +272,12 @@
     <string name="settings_suggestions_enable_subtitle">履歴からタイトル、支払先、メモ、場所、タグを提案します</string>
     <string name="settings_suggestions_delete_all">すべてのサジェストを削除</string>
     <string name="settings_suggestions_delete_all_subtitle">過去の取引から構築された提案を消去します</string>
+    <string name="settings_data_ai_import_title">AIでデータをインポート</string>
+    <string name="settings_data_ai_import_subtitle">AIの助けを借りて他のアプリからデータを変換</string>
+    <string name="import_ai_description">AntCashManagerのデータ構造を記述したファイルをダウンロードし、インポートしたいデータ(他のアプリ、Excel、その他の形式)と一緒にAIアシスタントに渡してください。AIが互換性のあるファイルを生成し、後で「バックアップを復元」からインポートできます。</string>
+    <string name="import_ai_download_button">データベース構造をダウンロード</string>
+    <string name="import_ai_save_success">ファイルが正常に保存されました</string>
+    <string name="import_ai_save_error">保存中にエラーが発生しました: %1$s</string>
     <string name="settings_delete_all">すべてのデータを削除</string>
     <string name="settings_delete_all_subtitle">すべての取引とカテゴリを完全に削除します</string>
     <string name="settings_backup">データのバックアップ</string>

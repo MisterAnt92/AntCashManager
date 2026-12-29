@@ -309,6 +309,12 @@
     <string name="settings_suggestions_enable_subtitle">Suggerisce titoli, beneficiari, note, luoghi e tag dallo storico delle transazioni</string>
     <string name="settings_suggestions_delete_all">Elimina tutti i suggerimenti</string>
     <string name="settings_suggestions_delete_all_subtitle">Dimentica i suggerimenti costruiti dalle transazioni passate</string>
+    <string name="settings_data_ai_import_title">Importa dati con AI</string>
+    <string name="settings_data_ai_import_subtitle">Converti dati da altre app con l\'aiuto dell\'AI</string>
+    <string name="import_ai_description">Scarica il file che descrive la struttura dati di AntCashManager, poi forniscilo a un assistente AI insieme ai dati da importare (da un\'altra app, Excel o altro formato). L\'AI genererà un file compatibile, che potrai importare da \"Ripristina backup\".</string>
+    <string name="import_ai_download_button">Scarica struttura database</string>
+    <string name="import_ai_save_success">File salvato correttamente</string>
+    <string name="import_ai_save_error">Errore durante il salvataggio: %1$s</string>
     <string name="settings_delete_all">Elimina tutti i dati</string>
     <string name="settings_delete_all_subtitle">Rimuovi permanentemente tutte le transazioni e categorie</string>
     <string name="settings_backup">Backup Dati</string>

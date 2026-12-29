@@ -272,6 +272,12 @@
     <string name="settings_suggestions_enable_subtitle">거래 내역에서 제목, 거래처, 메모, 위치 및 태그 제안</string>
     <string name="settings_suggestions_delete_all">모든 제안 삭제</string>
     <string name="settings_suggestions_delete_all_subtitle">과거 거래를 기반으로 생성된 제안 삭제</string>
+    <string name="settings_data_ai_import_title">AI로 데이터 가져오기</string>
+    <string name="settings_data_ai_import_subtitle">AI의 도움으로 다른 앱의 데이터 변환</string>
+    <string name="import_ai_description">AntCashManager의 데이터 구조를 설명하는 파일을 다운로드한 다음, 가져오려는 데이터(다른 앱, Excel 또는 다른 형식)와 함께 AI 어시스턴트에게 제공하세요. AI가 호환되는 파일을 생성하면 \"백업 복원\"에서 가져올 수 있습니다.</string>
+    <string name="import_ai_download_button">데이터베이스 구조 다운로드</string>
+    <string name="import_ai_save_success">파일이 성공적으로 저장되었습니다</string>
+    <string name="import_ai_save_error">저장 중 오류 발생: %1$s</string>
     <string name="settings_delete_all">모든 데이터 삭제</string>
     <string name="settings_delete_all_subtitle">모든 거래 내역과 카테고리를 영구적으로 삭제</string>
     <string name="settings_backup">데이터 백업</string>

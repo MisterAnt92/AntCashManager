@@ -12,6 +12,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
+import com.antcashmanager.android.navigation.navigateToImportWithAI
 import com.antcashmanager.android.navigation.safePopBackStack
 import com.antcashmanager.android.ui.screen.settings.dataManagement.view.SettingsDataContent
 import org.koin.androidx.compose.koinViewModel
@@ -92,6 +93,7 @@ internal fun SettingsDataScreen(
         onGoogleSignOutClick = { onEvent(SettingsDataEvent.SignOutFromGoogleEvent) },
         onDismissGoogleSignInDialog = { onEvent(SettingsDataEvent.DismissGoogleSignInDialogEvent) },
         onNavigateBack = { navController.safePopBackStack() },
+        onNavigateToImportWithAI = { navController.navigateToImportWithAI() },
         onEvent = onEvent,
     )
 }

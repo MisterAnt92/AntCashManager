@@ -4,6 +4,7 @@ import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.navigation
 import androidx.navigation.NavHostController
+import com.antcashmanager.android.ui.screen.importWithAI.ImportWithAIRoute
 import com.antcashmanager.android.ui.screen.settings.dataManagement.SettingsDataRoute
 import com.antcashmanager.android.ui.screen.settings.displaySettings.DisplayRoute
 import com.antcashmanager.android.ui.screen.settings.profiles.ProfilesRoute
@@ -27,6 +28,9 @@ navigation(
     }
     composable(AppRoute.SettingsRoute.DataManagement.route) {
         SettingsDataRoute(navController = navController)
+    }
+    composable(AppRoute.SettingsRoute.ImportWithAI.route) {
+        ImportWithAIRoute(navController = navController)
     }
     composable(AppRoute.SettingsRoute.Profiles.route) {
         ProfilesRoute(

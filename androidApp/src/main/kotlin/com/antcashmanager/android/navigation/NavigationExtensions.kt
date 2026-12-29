@@ -169,6 +169,18 @@ fun NavController.navigateToDataManagement() {
 }
 
 /**
+ * Type-safe navigation to "Importa dati con AI" screen.
+ *
+ * **Uso:**
+ * ```kotlin
+ * navController.navigateToImportWithAI()
+ * ```
+ */
+fun NavController.navigateToImportWithAI() {
+    navigateToSettings(AppRoute.SettingsRoute.ImportWithAI.route)
+}
+
+/**
  * Type-safe navigation to Receipt Scan screen.
  *
  * **Uso:**

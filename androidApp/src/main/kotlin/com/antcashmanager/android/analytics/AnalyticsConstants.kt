@@ -68,6 +68,9 @@ object AnalyticsConstants {
         const val GOOGLE_DRIVE_SIGNED_OUT = "google_drive_signed_out"
         const val NOTIFICATION_PERMISSION_GRANTED = "notification_permission_granted"
         const val APP_AUTO_BACKUP_EXECUTED = "app_auto_backup_executed"
+        const val AI_IMPORT_SCREEN_OPENED = "ai_import_screen_opened"
+        const val AI_IMPORT_STRUCTURE_DOWNLOADED = "ai_import_structure_downloaded"
+        const val AI_IMPORT_STRUCTURE_DOWNLOAD_ERROR = "ai_import_structure_download_error"
 
         // Categories
         const val CATEGORY_CREATED = "category_created"
@@ -264,6 +267,9 @@ object AnalyticsConstants {
             Events.DELETE_ALL_DATA_CONFIRMED,
             Events.RESET_PREFERENCES_CONFIRMED,
             Events.DELETE_SUGGESTIONS_CONFIRMED,
+            Events.AI_IMPORT_SCREEN_OPENED,
+            Events.AI_IMPORT_STRUCTURE_DOWNLOADED,
+            Events.AI_IMPORT_STRUCTURE_DOWNLOAD_ERROR,
             Events.CATEGORY_CREATED,
             Events.CATEGORY_DELETED,
             Events.CATEGORIES_REORDERED,

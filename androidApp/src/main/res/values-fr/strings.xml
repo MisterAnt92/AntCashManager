@@ -258,6 +258,12 @@
     <string name="settings_suggestions_enable_subtitle">Sugg\u00e8re titres, b\u00e9n\u00e9ficiaires, notes, lieux et tags \u00e0 partir de l\'historique des transactions</string>
     <string name="settings_suggestions_delete_all">Supprimer toutes les suggestions</string>
     <string name="settings_suggestions_delete_all_subtitle">Oublie les suggestions construites \u00e0 partir des transactions pass\u00e9es</string>
+    <string name="settings_data_ai_import_title">Importer des donn\u00e9es avec l\'IA</string>
+    <string name="settings_data_ai_import_subtitle">Convertissez des donn\u00e9es d\'autres applications gr\u00e2ce \u00e0 l\'IA</string>
+    <string name="import_ai_description">T\u00e9l\u00e9chargez le fichier d\u00e9crivant la structure des donn\u00e9es d\'AntCashManager, puis fournissez-le \u00e0 un assistant IA avec les donn\u00e9es \u00e0 importer (d\'une autre application, Excel ou un autre format). L\'IA g\u00e9n\u00e8rera un fichier compatible, que vous pourrez ensuite importer depuis \u00ab Restaurer une sauvegarde \u00bb.</string>
+    <string name="import_ai_download_button">T\u00e9l\u00e9charger la structure de la base de donn\u00e9es</string>
+    <string name="import_ai_save_success">Fichier enregistr\u00e9 avec succ\u00e8s</string>
+    <string name="import_ai_save_error">Erreur lors de l\'enregistrement : %1$s</string>
     <string name="settings_delete_all">Supprimer toutes les donn\u00e9es</string>
     <string name="settings_delete_all_subtitle">Supprimer d\u00e9finitivement toutes les transactions et cat\u00e9gories</string>
     <string name="settings_backup">Sauvegarder les donn\u00e9es</string>

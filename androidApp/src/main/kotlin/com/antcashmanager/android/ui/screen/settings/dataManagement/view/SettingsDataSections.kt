@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Backup
 import androidx.compose.material.icons.filled.CloudUpload
 import androidx.compose.material.icons.filled.Delete
@@ -251,6 +252,24 @@ internal fun SuggestionsSection(
             onClick = onShowDeleteSuggestionsDialog,
         )
     }
+}
+
+/**
+ * Sezione "Importa dati con AI": una singola card che apre la schermata dedicata, dove
+ * l'utente può scaricare il file di struttura dati da fornire a un assistente AI esterno.
+ */
+@Composable
+internal fun AiImportSection(onNavigateToImportWithAI: () -> Unit) {
+    AppCardSectionHeader(title = stringResource(R.string.settings_data_ai_import_title))
+    VerticalSpacer(SpacingSize.XS)
+    AppCard(
+        title = stringResource(R.string.settings_data_ai_import_title),
+        subtitle = stringResource(R.string.settings_data_ai_import_subtitle),
+        leadingIcon = Icons.Default.AutoAwesome,
+        iconBackgroundColor = MaterialTheme.colorScheme.secondaryContainer,
+        iconTint = MaterialTheme.colorScheme.onSecondaryContainer,
+        onClick = onNavigateToImportWithAI,
+    )
 }
 
 @Composable
@@ -532,6 +551,30 @@ private fun SuggestionsSectionLargeTextPreview() {
             onSuggestionsEnabledChange = {},
             onShowDeleteSuggestionsDialog = {},
         )
+    }
+}
+
+@Preview(showBackground = true, name = "AiImportSection - Light")
+@Composable
+private fun AiImportSectionLightPreview() {
+    AntCashManagerTheme(dynamicColor = false) {
+        AiImportSection(onNavigateToImportWithAI = {})
+    }
+}
+
+@Preview(showBackground = true, name = "AiImportSection - Dark", uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Composable
+private fun AiImportSectionDarkPreview() {
+    AntCashManagerTheme(darkTheme = true, dynamicColor = false) {
+        AiImportSection(onNavigateToImportWithAI = {})
+    }
+}
+
+@Preview(showBackground = true, name = "AiImportSection - 2x", fontScale = 2.0f)
+@Composable
+private fun AiImportSectionLargeTextPreview() {
+    AntCashManagerTheme(dynamicColor = false) {
+        AiImportSection(onNavigateToImportWithAI = {})
     }
 }
 

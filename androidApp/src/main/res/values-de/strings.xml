@@ -272,6 +272,12 @@
     <string name="settings_suggestions_enable_subtitle">Schl\u00e4gt Titel, Zahlungsempf\u00e4nger, Notizen, Orte und Tags aus dem Transaktionsverlauf vor</string>
     <string name="settings_suggestions_delete_all">Alle Vorschl\u00e4ge l\u00f6schen</string>
     <string name="settings_suggestions_delete_all_subtitle">Vergisst die aus fr\u00fcheren Transaktionen erstellten Vorschl\u00e4ge</string>
+    <string name="settings_data_ai_import_title">Daten mit KI importieren</string>
+    <string name="settings_data_ai_import_subtitle">Daten aus anderen Apps mit Hilfe von KI konvertieren</string>
+    <string name="import_ai_description">Lade die Datei herunter, die die Datenstruktur von AntCashManager beschreibt, und gib sie zusammen mit den zu importierenden Daten (aus einer anderen App, Excel oder einem anderen Format) an einen KI-Assistenten. Die KI erstellt eine kompatible Datei, die du dann \u00fcber \"Backup wiederherstellen\" importieren kannst.</string>
+    <string name="import_ai_download_button">Datenbankstruktur herunterladen</string>
+    <string name="import_ai_save_success">Datei erfolgreich gespeichert</string>
+    <string name="import_ai_save_error">Fehler beim Speichern: %1$s</string>
     <string name="settings_delete_all">Alle Daten l\u00f6schen</string>
     <string name="settings_delete_all_subtitle">Alle Transaktionen und Kategorien dauerhaft entfernen</string>
     <string name="settings_backup">Daten sichern</string>

@@ -1,6 +1,6 @@
 # AntCashManager — App Spec
 
-## Versione corrente: v1.9.6  
+## Versione corrente: v1.9.7  
 _Aggiornato: 2026-12-29_
 
 ---
@@ -67,6 +67,7 @@ Seguire questo ciclo per ogni nuova feature:
 - `[DONE]` Encrypted search (load-decrypt-filter in-memory quando encryption ON)
 - `[DONE]` Database Room v9→v10 migration
 - `[DONE]` Database migration v15→v16 (category_budgets table)
+- `[DONE]` "Importa dati con AI": sezione in Gestione Dati che scarica un file JSON con la struttura dati (campi, istruzioni, esempi) da fornire a un assistente AI esterno, che genera un file importabile da "Ripristina backup"
 
 ---
 

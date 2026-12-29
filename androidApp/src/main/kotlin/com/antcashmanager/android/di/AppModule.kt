@@ -21,6 +21,7 @@ import com.antcashmanager.android.ui.screen.home.HomeViewModel
 import com.antcashmanager.android.ui.screen.home.transactionDetail.TransactionDetailsViewModel
 import com.antcashmanager.android.ui.screen.receiptScan.ReceiptScanViewModel
 import com.antcashmanager.android.ui.screen.settings.SettingsViewModel
+import com.antcashmanager.android.ui.screen.importWithAI.ImportWithAIViewModel
 import com.antcashmanager.android.ui.screen.settings.dataManagement.SettingsDataViewModel
 import com.antcashmanager.android.ui.screen.settings.displaySettings.DisplayViewModel
 import com.antcashmanager.android.ui.screen.settings.profiles.ProfilesViewModel
@@ -41,6 +42,7 @@ import com.antcashmanager.domain.usecase.category.GetCategoriesUseCase
 import com.antcashmanager.domain.usecase.settings.GetSettingUseCase
 import com.antcashmanager.domain.usecase.settings.SetSettingUseCase
 import com.antcashmanager.android.domain.usecase.backup.CreateBackupUseCase
+import com.antcashmanager.android.domain.usecase.backup.GenerateImportStructureTemplateUseCase
 import com.antcashmanager.android.domain.usecase.backup.RestoreBackupUseCase
 import com.antcashmanager.android.domain.usecase.drive.AuthorizeDriveUseCase
 import com.antcashmanager.android.domain.usecase.drive.CompleteDriveConsentUseCase
@@ -264,6 +266,13 @@ val presentationModule =
                 cancelAutoBackupUseCase = get(),
                 performanceTracker = get<PerformanceTracker>(),
                 errorTracker = get<ErrorTracker>(),
+                analyticsManager = get(),
+            )
+        }
+        factory { GenerateImportStructureTemplateUseCase() }
+        viewModel {
+            ImportWithAIViewModel(
+                generateImportStructureTemplateUseCase = get(),
                 analyticsManager = get(),
             )
         }

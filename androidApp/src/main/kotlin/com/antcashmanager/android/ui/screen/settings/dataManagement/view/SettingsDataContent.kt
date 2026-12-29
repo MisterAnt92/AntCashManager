@@ -100,6 +100,7 @@ internal fun SettingsDataContent(
     onGoogleSignOutClick: () -> Unit = {},
     onDismissGoogleSignInDialog: () -> Unit = {},
     onNavigateBack: () -> Unit = {},
+    onNavigateToImportWithAI: () -> Unit = {},
     onEvent: (SettingsDataEvent) -> Unit = {},
 ) {
     val context = LocalContext.current
@@ -388,6 +389,10 @@ internal fun SettingsDataContent(
                         onShowDeleteSuggestionsDialog = onShowDeleteSuggestionsDialog,
                     )
                 }
+
+                item {
+                    AiImportSection(onNavigateToImportWithAI = onNavigateToImportWithAI)
+                }
             }
         } else {
             Row(
@@ -466,6 +471,7 @@ internal fun SettingsDataContent(
                         onSuggestionsEnabledChange = handleSuggestionsEnabledChange,
                         onShowDeleteSuggestionsDialog = onShowDeleteSuggestionsDialog,
                     )
+                    AiImportSection(onNavigateToImportWithAI = onNavigateToImportWithAI)
                 }
             }
         }

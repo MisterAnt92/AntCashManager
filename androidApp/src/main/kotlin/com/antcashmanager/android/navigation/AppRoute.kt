@@ -55,6 +55,8 @@ sealed class AppRoute(
 
         object Profiles : SettingsRoute("profiles")
 
+        object ImportWithAI : SettingsRoute("settings_import_with_ai")
+
         object Graph : SettingsRoute("settings_graph")
     }
 
@@ -107,6 +109,7 @@ sealed class AppRoute(
                 SettingsRoute.Display.route,
                 SettingsRoute.DataManagement.route,
                 SettingsRoute.Profiles.route,
+                SettingsRoute.ImportWithAI.route,
                     -> true
 
                 else -> false
@@ -126,6 +129,7 @@ sealed class AppRoute(
                 route == SettingsRoute.Display.route ||
                 route == SettingsRoute.DataManagement.route ||
                 route == SettingsRoute.Profiles.route ||
+                route == SettingsRoute.ImportWithAI.route ||
                 route == SecretRoute.Animations.route ||
                 route == FunctionalityRoute.List.route)
         }

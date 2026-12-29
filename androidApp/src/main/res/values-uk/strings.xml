@@ -274,6 +274,12 @@
     <string name="settings_suggestions_enable_subtitle">Пропонувати назви, платників, нотатки, місця та теги з історії транзакцій</string>
     <string name="settings_suggestions_delete_all">Видалити всі пропозиції</string>
     <string name="settings_suggestions_delete_all_subtitle">Забути пропозиції, створені на основі минулих транзакцій</string>
+    <string name="settings_data_ai_import_title">Імпорт даних за допомогою ШІ</string>
+    <string name="settings_data_ai_import_subtitle">Перетворюйте дані з інших застосунків за допомогою ШІ</string>
+    <string name="import_ai_description">Завантажте файл з описом структури даних AntCashManager і надайте його разом із даними для імпорту (з іншого застосунку, Excel чи іншого формату) асистенту ШІ. ШІ створить сумісний файл, який потім можна буде імпортувати через \"Відновити резервну копію\".</string>
+    <string name="import_ai_download_button">Завантажити структуру бази даних</string>
+    <string name="import_ai_save_success">Файл успішно збережено</string>
+    <string name="import_ai_save_error">Помилка під час збереження: %1$s</string>
     <string name="settings_delete_all">Видалити всі дані</string>
     <string name="settings_delete_all_subtitle">Назавжди видалити всі транзакції та категорії</string>
     <string name="settings_backup">Резервне копіювання</string>

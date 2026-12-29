@@ -272,6 +272,12 @@
     <string name="settings_suggestions_enable_subtitle">从您的交易历史中建议标题、收款人、备注、地点和标签</string>
     <string name="settings_suggestions_delete_all">删除所有建议</string>
     <string name="settings_suggestions_delete_all_subtitle">忘记从过去交易中构建的建议</string>
+    <string name="settings_data_ai_import_title">使用AI导入数据</string>
+    <string name="settings_data_ai_import_subtitle">借助AI转换其他应用的数据</string>
+    <string name="import_ai_description">下载描述AntCashManager数据结构的文件,然后将其与要导入的数据(来自其他应用、Excel或其他格式)一起提供给AI助手。AI将生成兼容的文件,之后可以通过\"恢复备份\"导入。</string>
+    <string name="import_ai_download_button">下载数据库结构</string>
+    <string name="import_ai_save_success">文件保存成功</string>
+    <string name="import_ai_save_error">保存时出错:%1$s</string>
     <string name="settings_delete_all">删除所有数据</string>
     <string name="settings_delete_all_subtitle">永久删除所有交易和分类</string>
     <string name="settings_backup">备份数据</string>
