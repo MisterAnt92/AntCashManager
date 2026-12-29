@@ -13,6 +13,7 @@ import com.antcashmanager.domain.repository.CategoryRepository
 import com.antcashmanager.domain.repository.SettingsRepository
 import com.antcashmanager.domain.security.LocalDataCipher
 import com.antcashmanager.domain.usecase.category.EnsureDefaultCategoriesUseCase
+import com.antcashmanager.domain.usecase.transaction.SyncTransactionCategoriesUseCase
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
@@ -79,6 +80,7 @@ class AntCashManagerApp : Application() {
             get<ProfileManager>().initialize()
             get<EnsureDefaultCategoriesUseCase>()()
             ensureCategorySortOrderInitialized()
+            reconcileLegacyCategoryNames()
         }
     }
 
@@ -118,4 +120,42 @@ class AntCashManagerApp : Application() {
         Logger.d(tag = "AntCashManagerApp") { "Category sort order backfilled" }
     }
 
+    /**
+     * Backfill one-shot: riassegna alle categorie attuali le transazioni che referenziano
+     * ancora nomi di categoria pre-esistenti a un vecchio rename dei default (es. backup
+     * importati da versioni precedenti, o rename mai propagati prima dell'introduzione di
+     * [SyncTransactionCategoriesUseCase]). Senza questo passaggio quelle transazioni restano
+     * "orfane": compaiono come categoria fantasma a sé nei Grafici invece di essere accorpate
+     * a quella corrente.
+     */
+    private suspend fun reconcileLegacyCategoryNames() {
+        val settingsRepository: SettingsRepository = get()
+        if (settingsRepository.getLegacyCategoryNamesReconciled().first()) return
+
+        val categoryRepository: CategoryRepository = get()
+        val syncTransactionCategoriesUseCase: SyncTransactionCategoriesUseCase = get()
+        val categories = categoryRepository.getAllCategories().first()
+
+        LEGACY_CATEGORY_RENAMES.forEach { (oldName, newName) ->
+            val targetCategory = categories.find { it.name == newName && it.type == "EXPENSE" }
+            if (targetCategory != null) {
+                syncTransactionCategoriesUseCase(
+                    SyncTransactionCategoriesUseCase.Params(oldName, targetCategory),
+                )
+            }
+        }
+
+        settingsRepository.setLegacyCategoryNamesReconciled(true)
+        Logger.d(tag = "AntCashManagerApp") { "Legacy category names reconciled" }
+    }
+
+    private companion object {
+        /** Vecchio nome EXPENSE -> nome default corrente, per [reconcileLegacyCategoryNames]. */
+        val LEGACY_CATEGORY_RENAMES =
+            listOf(
+                "Divertimento & Spettacolo" to "Divertimento",
+                "Pranzi / Cenette fuori" to "Pranzi/Cene fuori",
+                "Pranzi/Cenette fuori" to "Pranzi/Cene fuori",
+            )
+    }
 }

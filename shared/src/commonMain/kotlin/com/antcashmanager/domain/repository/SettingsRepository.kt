@@ -129,6 +129,15 @@ public interface SettingsRepository {
 
     public suspend fun setCategorySortOrderInitialized(initialized: Boolean): Unit
 
+    /**
+     * Flag one-shot: indica se la riconciliazione delle categorie orfane ereditate da vecchi
+     * rename dei nomi di default (es. "Divertimento & Spettacolo" -> "Divertimento") è già
+     * stata eseguita. Stato locale del device, non incluso in [resetAllPreferences] né nel backup.
+     */
+    public fun getLegacyCategoryNamesReconciled(): Flow<Boolean>
+
+    public suspend fun setLegacyCategoryNamesReconciled(reconciled: Boolean): Unit
+
     // ── Security ──
     public fun getDataEncryptionEnabled(): Flow<Boolean>
 

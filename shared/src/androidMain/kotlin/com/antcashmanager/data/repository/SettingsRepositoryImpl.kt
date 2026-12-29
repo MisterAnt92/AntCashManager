@@ -104,6 +104,8 @@ public class SettingsRepositoryImpl(
     private val defaultPaymentTypeKey = stringPreferencesKey("default_payment_type")
     private val categorySortOrderInitializedKey =
         booleanPreferencesKey("category_sort_order_initialized")
+    private val legacyCategoryNamesReconciledKey =
+        booleanPreferencesKey("legacy_category_names_reconciled")
 
     // ── Device-global preference keys ─────────────────────────────────────────
 
@@ -392,6 +394,15 @@ public class SettingsRepositoryImpl(
 
     override suspend fun setCategorySortOrderInitialized(initialized: Boolean) {
         profileStore(pid).edit { it[categorySortOrderInitializedKey] = initialized }
+    }
+
+    override fun getLegacyCategoryNamesReconciled(): Flow<Boolean> =
+        activeProfileStore.flatMapLatest {
+            it.data.map { p -> p[legacyCategoryNamesReconciledKey] ?: false }
+        }
+
+    override suspend fun setLegacyCategoryNamesReconciled(reconciled: Boolean) {
+        profileStore(pid).edit { it[legacyCategoryNamesReconciledKey] = reconciled }
     }
 
     override fun getSuggestionsEnabled(): Flow<Boolean> =
