@@ -9,6 +9,8 @@ import com.antcashmanager.android.ui.base.AndroidBaseViewModel
 import com.antcashmanager.domain.model.Category
 import com.antcashmanager.domain.model.CategoryBudget
 import com.antcashmanager.domain.model.OrphanCategory
+import com.antcashmanager.domain.model.Transaction
+import com.antcashmanager.domain.model.TransactionType
 import com.antcashmanager.domain.usecase.category.DeleteCategoryBudgetUseCase
 import com.antcashmanager.domain.usecase.category.DeleteCategoryUseCase
 import com.antcashmanager.domain.usecase.category.FindOrphanCategoriesUseCase
@@ -24,6 +26,8 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import java.util.Calendar
+import kotlin.math.abs
 
 class CategoriesViewModel(
     private val getCategoriesUseCase: GetCategoriesUseCase,
@@ -98,6 +102,10 @@ class CategoriesViewModel(
                                 ),
                             ).getOrElse { emptyList() }
                         updated = updated.copy(orphanCategories = orphans)
+                        updated = updated.copy(
+                            categoryExpenseTotals =
+                                computeCurrentMonthExpenseTotals(categoriesForOrphanCheck, transactionsForOrphanCheck),
+                        )
                     }
                     _state.update { updated.copy(isLoading = false) }
                 }
@@ -138,6 +146,34 @@ class CategoriesViewModel(
             }
             _state.update { it.copy(reassigningOrphan = null) }
         }
+    }
+
+    /**
+     * Totale speso (valore assoluto) nel mese corrente per categoria di spesa, usato dalle
+     * progress bar del budget in [CategoriesContent]. [Transaction.category] è una stringa
+     * (non un FK), quindi va risolta alla categoria corrispondente per nome+tipo, come già fa
+     * [FindOrphanCategoriesUseCase].
+     */
+    private fun computeCurrentMonthExpenseTotals(
+        categories: List<Category>,
+        transactions: List<Transaction>,
+    ): Map<Long, Double> {
+        val categoryByNameAndType = categories.associateBy { it.name to it.type }
+        val startOfMonth =
+            Calendar.getInstance().apply {
+                set(Calendar.DAY_OF_MONTH, 1)
+                set(Calendar.HOUR_OF_DAY, 0)
+                set(Calendar.MINUTE, 0)
+                set(Calendar.SECOND, 0)
+                set(Calendar.MILLISECOND, 0)
+            }.timeInMillis
+
+        return transactions
+            .asSequence()
+            .filter { it.type == TransactionType.EXPENSE && it.timestamp >= startOfMonth }
+            .mapNotNull { transaction -> categoryByNameAndType[transaction.category to transaction.type.name]?.id?.to(transaction.amount) }
+            .groupBy({ it.first }, { abs(it.second) })
+            .mapValues { (_, amounts) -> amounts.sum() }
     }
 
     private fun logCategoryItemClicked(categoryName: String, index: Int) {

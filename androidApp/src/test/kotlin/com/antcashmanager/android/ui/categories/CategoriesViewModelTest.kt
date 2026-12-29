@@ -6,6 +6,9 @@ import com.antcashmanager.android.ui.screen.categories.CategoriesViewModel
 import com.antcashmanager.android.ui.screen.categories.CategoryEvent
 import com.antcashmanager.domain.exception.CategoryException
 import com.antcashmanager.domain.model.Category
+import com.antcashmanager.domain.model.PaymentType
+import com.antcashmanager.domain.model.Transaction
+import com.antcashmanager.domain.model.TransactionType
 import com.antcashmanager.domain.usecase.category.DeleteCategoryBudgetUseCase
 import com.antcashmanager.domain.usecase.category.DeleteCategoryUseCase
 import com.antcashmanager.domain.usecase.category.FindOrphanCategoriesUseCase
@@ -331,6 +334,69 @@ class CategoriesViewModelTest : BaseUnitTest() {
                     .name,
             )
         }
+
+    // ── BUDGET PROGRESS (categoryExpenseTotals) ─────────────────────────────
+
+    private fun expenseTransaction(category: String, amount: Double) =
+        Transaction(
+            title = "x",
+            amount = amount,
+            category = category,
+            type = TransactionType.EXPENSE,
+            timestamp = System.currentTimeMillis(),
+            paymentType = PaymentType.CASH,
+        )
+
+    @Test
+    fun state_shouldSumCurrentMonthExpenses_perCategory_forBudgetProgress() =
+        runViewModelTest {
+            val food = Category(id = 1, name = "Cibo", type = "EXPENSE")
+            every { getCategoriesUseCase() } returns flowOf(Result.success(listOf(food)))
+            every { getTransactionsUseCase() } returns
+                flowOf(
+                    Result.success(
+                        listOf(
+                            expenseTransaction("Cibo", -10.0),
+                            expenseTransaction("Cibo", -15.0),
+                        ),
+                    ),
+                )
+            val viewModel = buildViewModel()
+
+            advanceUntilIdle()
+
+            assertEquals(25.0, viewModel.state.value.categoryExpenseTotals.getValue(1), 0.001)
+        }
+
+    @Test
+    fun state_shouldExcludeOlderMonths_fromCategoryExpenseTotals() =
+        runViewModelTest {
+            val food = Category(id = 1, name = "Cibo", type = "EXPENSE")
+            every { getCategoriesUseCase() } returns flowOf(Result.success(listOf(food)))
+            val lastMonth = expenseTransaction("Cibo", -50.0).copy(timestamp = daysAgoMillis(45))
+            every { getTransactionsUseCase() } returns flowOf(Result.success(listOf(lastMonth)))
+            val viewModel = buildViewModel()
+
+            advanceUntilIdle()
+
+            assertEquals(null, viewModel.state.value.categoryExpenseTotals[1])
+        }
+
+    @Test
+    fun state_shouldExcludeIncomeTransactions_fromCategoryExpenseTotals() =
+        runViewModelTest {
+            val salary = Category(id = 1, name = "Stipendio", type = "INCOME")
+            every { getCategoriesUseCase() } returns flowOf(Result.success(listOf(salary)))
+            val income = expenseTransaction("Stipendio", 1000.0).copy(type = TransactionType.INCOME)
+            every { getTransactionsUseCase() } returns flowOf(Result.success(listOf(income)))
+            val viewModel = buildViewModel()
+
+            advanceUntilIdle()
+
+            assertEquals(null, viewModel.state.value.categoryExpenseTotals[1])
+        }
+
+    private fun daysAgoMillis(days: Int): Long = System.currentTimeMillis() - days * 24 * 60 * 60 * 1000L
 
     // ── SORT ORDER & VISIBILITY ─────────────────────────────────────────────
 
