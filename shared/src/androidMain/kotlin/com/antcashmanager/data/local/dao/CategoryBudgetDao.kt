@@ -17,4 +17,7 @@ public interface CategoryBudgetDao {
 
     @Query("DELETE FROM category_budgets WHERE categoryId = :categoryId")
     public suspend fun deleteById(categoryId: Long)
+
+    @Query("DELETE FROM category_budgets")
+    public suspend fun deleteAll()
 }

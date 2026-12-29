@@ -290,25 +290,45 @@ internal fun CategoriesScreen(
     }
 
     Box {
-        CategoriesContent(
-            state = state,
-            onAddCategory = { name, icon, color, type ->
-                onEvent(CategoryEvent.AddCategoryEvent(name, icon, color, type))
-            },
-            onUpdateCategory = { category ->
-                onEvent(CategoryEvent.UpdateCategoryEvent(category))
-            },
-            onDeleteCategory = { category ->
-                onEvent(CategoryEvent.DeleteCategoryEvent(category))
-            },
-            onSetCategoryHidden = { category, hidden ->
-                onEvent(CategoryEvent.SetCategoryHiddenEvent(category, hidden))
-            },
-            onReorderCategories = { categories ->
-                onEvent(CategoryEvent.ReorderCategoriesEvent(categories))
-            },
-            onEvent = onEvent,
-        )
+        Column {
+            OrphanCategoriesBanner(
+                orphanCategories = state.orphanCategories,
+                onReassignClick = { orphan ->
+                    onEvent(CategoryEvent.ShowReassignOrphanCategoryEvent(orphan))
+                },
+            )
+            CategoriesContent(
+                state = state,
+                onAddCategory = { name, icon, color, type ->
+                    onEvent(CategoryEvent.AddCategoryEvent(name, icon, color, type))
+                },
+                onUpdateCategory = { category ->
+                    onEvent(CategoryEvent.UpdateCategoryEvent(category))
+                },
+                onDeleteCategory = { category ->
+                    onEvent(CategoryEvent.DeleteCategoryEvent(category))
+                },
+                onSetCategoryHidden = { category, hidden ->
+                    onEvent(CategoryEvent.SetCategoryHiddenEvent(category, hidden))
+                },
+                onReorderCategories = { categories ->
+                    onEvent(CategoryEvent.ReorderCategoriesEvent(categories))
+                },
+                onEvent = onEvent,
+                modifier = Modifier.weight(1f),
+            )
+        }
+
+        state.reassigningOrphan?.let { orphan ->
+            ReassignOrphanCategoryDialog(
+                orphan = orphan,
+                categories = state.categories,
+                onSelectCategory = { targetCategory ->
+                    onEvent(CategoryEvent.ReassignOrphanCategoryEvent(orphan, targetCategory))
+                },
+                onDismiss = { onEvent(CategoryEvent.ShowReassignOrphanCategoryEvent(null)) },
+            )
+        }
 
         SnackbarHost(
             hostState = snackbarHostState,

@@ -8,14 +8,17 @@ import com.antcashmanager.android.analytics.AnalyticsManager
 import com.antcashmanager.android.ui.base.AndroidBaseViewModel
 import com.antcashmanager.domain.model.Category
 import com.antcashmanager.domain.model.CategoryBudget
+import com.antcashmanager.domain.model.OrphanCategory
 import com.antcashmanager.domain.usecase.category.DeleteCategoryBudgetUseCase
 import com.antcashmanager.domain.usecase.category.DeleteCategoryUseCase
+import com.antcashmanager.domain.usecase.category.FindOrphanCategoriesUseCase
 import com.antcashmanager.domain.usecase.category.GetCategoryBudgetsUseCase
 import com.antcashmanager.domain.usecase.category.GetCategoriesUseCase
 import com.antcashmanager.domain.usecase.category.InsertCategoryUseCase
 import com.antcashmanager.domain.usecase.category.RestoreDefaultCategoriesUseCase
 import com.antcashmanager.domain.usecase.category.SetCategoryBudgetUseCase
 import com.antcashmanager.domain.usecase.category.UpdateCategoryUseCase
+import com.antcashmanager.domain.usecase.transaction.GetTransactionsUseCase
 import com.antcashmanager.domain.usecase.transaction.SyncTransactionCategoriesUseCase
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.combine
@@ -33,6 +36,8 @@ class CategoriesViewModel(
     private val getCategoryBudgetsUseCase: GetCategoryBudgetsUseCase,
     private val setCategoryBudgetUseCase: SetCategoryBudgetUseCase,
     private val deleteCategoryBudgetUseCase: DeleteCategoryBudgetUseCase,
+    private val getTransactionsUseCase: GetTransactionsUseCase,
+    private val findOrphanCategoriesUseCase: FindOrphanCategoriesUseCase,
 ) : AndroidBaseViewModel<CategoryEvent, CategoriesState>(CategoriesState()) {
 
     init {
@@ -40,8 +45,9 @@ class CategoriesViewModel(
             combine(
                 getCategoriesUseCase(),
                 getCategoryBudgetsUseCase(),
-            ) { catsResult, budgetsResult -> catsResult to budgetsResult }
-                .collect { (catsResult, budgetsResult) ->
+                getTransactionsUseCase(),
+            ) { catsResult, budgetsResult, transactionsResult -> Triple(catsResult, budgetsResult, transactionsResult) }
+                .collect { (catsResult, budgetsResult, transactionsResult) ->
                     var updated = _state.value
                     catsResult
                         .onSuccess { cats ->
@@ -77,6 +83,22 @@ class CategoriesViewModel(
                             if (error is CancellationException) throw error
                             logError("Error loading budgets: ${error.message}", error)
                         }
+                    transactionsResult.onFailure { error ->
+                        if (error is CancellationException) throw error
+                        logError("Error loading transactions: ${error.message}", error)
+                    }
+                    val categoriesForOrphanCheck = catsResult.getOrNull()
+                    val transactionsForOrphanCheck = transactionsResult.getOrNull()
+                    if (categoriesForOrphanCheck != null && transactionsForOrphanCheck != null) {
+                        val orphans =
+                            findOrphanCategoriesUseCase(
+                                FindOrphanCategoriesUseCase.Params(
+                                    transactions = transactionsForOrphanCheck,
+                                    categories = categoriesForOrphanCheck,
+                                ),
+                            ).getOrElse { emptyList() }
+                        updated = updated.copy(orphanCategories = orphans)
+                    }
                     _state.update { updated.copy(isLoading = false) }
                 }
         }
@@ -97,6 +119,24 @@ class CategoriesViewModel(
             is CategoryEvent.OpenBudgetDialogEvent -> _state.update { it.copy(editingBudgetCategoryId = event.categoryId) }
             is CategoryEvent.SetBudgetEvent -> setBudget(event.categoryId, event.monthlyLimit)
             is CategoryEvent.DeleteBudgetEvent -> deleteBudget(event.categoryId)
+            is CategoryEvent.ShowReassignOrphanCategoryEvent ->
+                _state.update { it.copy(reassigningOrphan = event.orphan) }
+            is CategoryEvent.ReassignOrphanCategoryEvent -> reassignOrphanCategory(event.orphan, event.targetCategory)
+        }
+    }
+
+    private fun reassignOrphanCategory(
+        orphan: OrphanCategory,
+        targetCategory: Category,
+    ) {
+        logDebug("Reassigning orphan category: ${orphan.name} -> ${targetCategory.name}")
+        viewModelScope.launch {
+            syncTransactionCategoriesUseCase(
+                SyncTransactionCategoriesUseCase.Params(orphan.name, targetCategory),
+            ).handleError { errorState ->
+                _state.update { it.copy(errorState = errorState) }
+            }
+            _state.update { it.copy(reassigningOrphan = null) }
         }
     }
 

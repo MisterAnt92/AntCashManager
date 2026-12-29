@@ -17,6 +17,7 @@ data class BackupData(
     val transactions: List<TransactionBackup> = emptyList(),
     val categories: List<CategoryBackup> = emptyList(),
     val settings: SettingsBackup? = null,
+    val budgets: List<CategoryBudgetBackup> = emptyList(),
 )
 
 /**
@@ -58,6 +59,20 @@ data class CategoryBackup(
     val isDefault: Boolean = false,
     val sortOrder: Int = 0,
     val isHidden: Boolean = false,
+)
+
+/**
+ * Serializable representation of a CategoryBudget for backup purposes.
+ *
+ * Denormalizzato per nome+tipo categoria (non per `categoryId`): al restore le categorie
+ * ottengono id nuovi generati da Room, quindi il budget va risolto per nome+tipo dopo aver
+ * ripristinato le categorie, esattamente come [TransactionBackup.category].
+ */
+@Serializable
+data class CategoryBudgetBackup(
+    val categoryName: String,
+    val categoryType: String,
+    val monthlyLimit: Double,
 )
 
 /**

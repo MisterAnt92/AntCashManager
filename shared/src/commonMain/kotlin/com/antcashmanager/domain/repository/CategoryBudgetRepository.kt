@@ -9,4 +9,6 @@ public interface CategoryBudgetRepository {
     public suspend fun setBudget(budget: CategoryBudget)
 
     public suspend fun deleteBudget(categoryId: Long)
+
+    public suspend fun deleteAllBudgets()
 }

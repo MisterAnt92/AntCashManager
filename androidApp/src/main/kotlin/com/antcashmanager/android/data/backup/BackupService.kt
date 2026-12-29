@@ -6,10 +6,12 @@ import com.antcashmanager.domain.model.AppLanguage
 import com.antcashmanager.domain.model.AppTheme
 import com.antcashmanager.domain.model.BackupDestination
 import com.antcashmanager.domain.model.Category
+import com.antcashmanager.domain.model.CategoryBudget
 import com.antcashmanager.domain.model.PaymentType
 import com.antcashmanager.domain.model.Transaction
 import com.antcashmanager.domain.model.TransactionDisplayType
 import com.antcashmanager.domain.model.TransactionType
+import com.antcashmanager.domain.repository.CategoryBudgetRepository
 import com.antcashmanager.domain.repository.CategoryRepository
 import com.antcashmanager.domain.repository.SettingsRepository
 import com.antcashmanager.domain.repository.TransactionRepository
@@ -36,6 +38,7 @@ class BackupService(
     private val transactionRepository: TransactionRepository,
     private val categoryRepository: CategoryRepository,
     private val settingsRepository: SettingsRepository,
+    private val categoryBudgetRepository: CategoryBudgetRepository,
     private val widgetUpdateNotifier: WidgetUpdateNotifier = NoOpWidgetUpdateNotifier,
 ) {
     private val json =
@@ -55,12 +58,14 @@ class BackupService(
 
                 val transactions = transactionRepository.getAllTransactions().first()
                 val categories = categoryRepository.getAllCategories().first()
+                val budgets = categoryBudgetRepository.getBudgets().first()
 
                 val backupData =
                     BackupData(
                         transactions = transactions.map { it.toBackup() },
                         categories = categories.map { it.toBackup() },
                         settings = buildSettingsBackup(),
+                        budgets = budgets.mapNotNull { it.toBackup(categories) },
                     )
 
                 val jsonString = json.encodeToString(backupData)
@@ -124,6 +129,7 @@ class BackupService(
 
             val existingTransactionsSnapshot = transactionRepository.getAllTransactions().first()
             val existingCategoriesSnapshot = categoryRepository.getAllCategories().first()
+            val existingBudgetsSnapshot = categoryBudgetRepository.getBudgets().first()
 
             try {
                 Logger.d(tag = "BackupService") { "Restoring backup..." }
@@ -161,6 +167,33 @@ class BackupService(
                     }
                 }
 
+                // Restore category budgets (after categories, so names resolve to the new ids)
+                categoryBudgetRepository.deleteAllBudgets()
+                val restoredCategories = categoryRepository.getAllCategories().first()
+                var budgetsRestored = 0
+                for (budgetBackup in backupData.budgets) {
+                    val category =
+                        restoredCategories.find {
+                            it.name == budgetBackup.categoryName && it.type == budgetBackup.categoryType
+                        }
+                    if (category == null) {
+                        Logger.w(
+                            tag = "BackupService",
+                        ) { "Skipping budget for missing category: ${budgetBackup.categoryName}" }
+                        continue
+                    }
+                    try {
+                        categoryBudgetRepository.setBudget(
+                            CategoryBudget(categoryId = category.id, monthlyLimit = budgetBackup.monthlyLimit),
+                        )
+                        budgetsRestored++
+                    } catch (e: CancellationException) {
+                        throw e
+                    } catch (e: Exception) {
+                        Logger.w(tag = "BackupService") { "Failed to restore budget for: ${budgetBackup.categoryName}" }
+                    }
+                }
+
                 // Apply settings BEFORE restoring transactions
                 // CRITICAL: Encryption status must be applied first so rows are inserted with correct encryption state
                 backupData.settings?.let {
@@ -186,12 +219,14 @@ class BackupService(
                 }
 
                 Logger.d(tag = "BackupService") {
-                    "Restore completed: $transactionsRestored transactions, $categoriesRestored categories"
+                    "Restore completed: $transactionsRestored transactions, " +
+                        "$categoriesRestored categories, $budgetsRestored budgets"
                 }
                 Result.success(
                     RestoreResult(
                         transactionsRestored = transactionsRestored,
                         categoriesRestored = categoriesRestored,
+                        budgetsRestored = budgetsRestored,
                     ),
                 )
             } catch (e: CancellationException) {
@@ -212,6 +247,8 @@ class BackupService(
                             it,
                         )
                     }
+                    categoryBudgetRepository.deleteAllBudgets()
+                    existingBudgetsSnapshot.forEach { categoryBudgetRepository.setBudget(it) }
                 }.onFailure { rollbackError ->
                     Logger.e(
                         tag = "BackupService",
@@ -266,12 +303,23 @@ class BackupService(
                         }.getOrNull()
                 }
 
+        val budgets =
+            root["budgets"]?.jsonArray.orEmpty().mapNotNull { element ->
+                runCatching { json.decodeFromJsonElement<CategoryBudgetBackup>(element) }
+                    .onFailure {
+                        Logger.w(
+                            tag = "BackupService",
+                        ) { "Skipping unreadable budget entry: ${it.message}" }
+                    }.getOrNull()
+            }
+
         return BackupData(
             version = version,
             timestamp = timestamp,
             transactions = transactions,
             categories = categories,
             settings = settings,
+            budgets = budgets,
         )
     }
 
@@ -454,6 +502,19 @@ class BackupService(
             isHidden = isHidden,
         )
 
+    private fun CategoryBudget.toBackup(categories: List<Category>): CategoryBudgetBackup? {
+        val category = categories.find { it.id == categoryId }
+        if (category == null) {
+            Logger.w(tag = "BackupService") { "Skipping budget for missing category id: $categoryId" }
+            return null
+        }
+        return CategoryBudgetBackup(
+            categoryName = category.name,
+            categoryType = category.type,
+            monthlyLimit = monthlyLimit,
+        )
+    }
+
     private fun CategoryBackup.toCategory() =
         Category(
             id = 0, // Let Room auto-generate new IDs
@@ -478,4 +539,5 @@ class BackupService(
 data class RestoreResult(
     val transactionsRestored: Int,
     val categoriesRestored: Int,
+    val budgetsRestored: Int = 0,
 )

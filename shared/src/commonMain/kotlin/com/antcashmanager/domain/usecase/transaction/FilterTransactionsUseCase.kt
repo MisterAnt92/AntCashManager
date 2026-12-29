@@ -12,7 +12,7 @@ import kotlin.math.abs
  *
  * Filters applied:
  * - Date range (always applied)
- * - Search query (case-insensitive, matches title or amount)
+ * - Search query (case-insensitive, matches title, amount, notes, tags, location or payee)
  * - Category name (exact match)
  * - Transaction type (INCOME/EXPENSE)
  * - Payment type (ELECTRONIC/CASH/MEAL_VOUCHERS)
@@ -53,6 +53,10 @@ public class FilterTransactionsUseCase(
                 } else {
                     val absAmount = abs(transaction.amount)
                     transaction.title.contains(rawQuery, ignoreCase = true) ||
+                        transaction.notes.contains(rawQuery, ignoreCase = true) ||
+                        transaction.tags.contains(rawQuery, ignoreCase = true) ||
+                        transaction.location.contains(rawQuery, ignoreCase = true) ||
+                        transaction.payee.contains(rawQuery, ignoreCase = true) ||
                         transaction.amount.toString().contains(normalizedQuery) ||
                         absAmount.toString().contains(normalizedQuery) ||
                         (

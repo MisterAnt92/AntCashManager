@@ -4,6 +4,7 @@ import com.antcashmanager.architecture.ErrorState
 import com.antcashmanager.architecture.UIState
 import com.antcashmanager.domain.model.Category
 import com.antcashmanager.domain.model.CategoryBudget
+import com.antcashmanager.domain.model.OrphanCategory
 
 /**
  * Stato UI per la schermata delle categorie.
@@ -33,4 +34,8 @@ data class CategoriesState(
     val editingBudgetCategoryId: Long? = null,
     /** Absolute expense total (positive) per category for the current period. */
     val categoryExpenseTotals: Map<Long, Double> = emptyMap(),
+    /** Nomi di categoria usati da transazioni ma assenti dall'elenco categorie attuale. */
+    val orphanCategories: List<OrphanCategory> = emptyList(),
+    /** Categoria orfana attualmente in fase di riassegnazione, null = dialog chiuso. */
+    val reassigningOrphan: OrphanCategory? = null,
 ) : UIState()

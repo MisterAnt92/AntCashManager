@@ -33,6 +33,7 @@ import com.antcashmanager.android.ui.theme.ThemeViewModel
 import com.antcashmanager.android.ui.widget.GlanceWidgetUpdateNotifier
 import com.antcashmanager.android.util.ProfilePhotoStorage
 import com.antcashmanager.android.work.AutoBackupScheduler
+import com.antcashmanager.android.work.RecurringTransactionsScheduler
 import com.antcashmanager.domain.model.SavedDateFilter
 import com.antcashmanager.domain.repository.DebugDataRepository
 import com.antcashmanager.domain.repository.FeedbackRepository
@@ -43,6 +44,7 @@ import com.antcashmanager.domain.usecase.category.GetCategoriesUseCase
 import com.antcashmanager.domain.usecase.settings.GetSettingUseCase
 import com.antcashmanager.domain.usecase.settings.SetSettingUseCase
 import com.antcashmanager.android.domain.usecase.backup.CreateBackupUseCase
+import com.antcashmanager.android.domain.usecase.transaction.GenerateDueRecurringTransactionsUseCase
 import com.antcashmanager.android.domain.usecase.backup.GenerateImportStructureTemplateUseCase
 import com.antcashmanager.android.domain.usecase.backup.RestoreBackupUseCase
 import com.antcashmanager.android.domain.usecase.drive.AuthorizeDriveUseCase
@@ -85,6 +87,7 @@ val dataModule =
         single<WidgetUpdateNotifier> { GlanceWidgetUpdateNotifier(androidApplication()) }
         single { ProfilePhotoStorage(androidApplication()) }
         single { AutoBackupScheduler(androidApplication()) }
+        single { RecurringTransactionsScheduler(androidApplication()) }
         single { AnalyticsManager(androidApplication()) }
         single<FeedbackRepository> { AndroidFeedbackRepository(androidApplication()) }
         single<DebugDataRepository> {
@@ -110,6 +113,7 @@ val dataModule =
                 transactionRepository = get(),
                 categoryRepository = get(),
                 settingsRepository = get(),
+                categoryBudgetRepository = get(),
                 widgetUpdateNotifier = get(),
             )
         }
@@ -130,6 +134,7 @@ val useCaseModule =
         factory { ScheduleAutoBackupUseCase(autoBackupScheduler = get()) }
         factory { CancelAutoBackupUseCase(autoBackupScheduler = get()) }
         factory { CreateBackupUseCase(backupService = get()) }
+        factory { GenerateDueRecurringTransactionsUseCase(transactionRepository = get()) }
         factory { RestoreBackupUseCase(backupService = get()) }
         factory { IsDriveAvailableUseCase(driveBackupGateway = get()) }
         factory { IsDriveConnectedUseCase(driveBackupGateway = get()) }
@@ -193,6 +198,8 @@ val presentationModule =
                 getCategoryBudgetsUseCase = get(),
                 setCategoryBudgetUseCase = get(),
                 deleteCategoryBudgetUseCase = get(),
+                getTransactionsUseCase = get(),
+                findOrphanCategoriesUseCase = get(),
             )
         }
         viewModel {

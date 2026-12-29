@@ -25,4 +25,8 @@ public class CategoryBudgetRepositoryImpl(
     override suspend fun deleteBudget(categoryId: Long) {
         dao.deleteById(categoryId)
     }
+
+    override suspend fun deleteAllBudgets() {
+        dao.deleteAll()
+    }
 }

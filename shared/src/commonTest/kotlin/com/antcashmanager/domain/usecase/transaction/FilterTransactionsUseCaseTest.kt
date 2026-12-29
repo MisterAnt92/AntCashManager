@@ -19,6 +19,10 @@ class FilterTransactionsUseCaseTest {
         type: TransactionType,
         timestamp: Long,
         paymentType: PaymentType,
+        notes: String = "",
+        tags: String = "",
+        location: String = "",
+        payee: String = "",
     ) = Transaction(
         id = id,
         title = title,
@@ -27,6 +31,10 @@ class FilterTransactionsUseCaseTest {
         type = type,
         timestamp = timestamp,
         paymentType = paymentType,
+        notes = notes,
+        tags = tags,
+        location = location,
+        payee = payee,
     )
 
     private val sampleTransactions =
@@ -66,6 +74,10 @@ class FilterTransactionsUseCaseTest {
                 type = TransactionType.EXPENSE,
                 timestamp = 4000L,
                 paymentType = PaymentType.MEAL_VOUCHERS,
+                notes = "Pizza with colleagues",
+                tags = "pizza, lunch",
+                location = "Trattoria da Mario",
+                payee = "Mario Rossi",
             ),
             createTransaction(
                 id = 5,
@@ -174,6 +186,86 @@ class FilterTransactionsUseCaseTest {
 
             assertEquals(1, result.size)
             assertEquals("Groceries", result[0].title)
+        }
+
+    @Test
+    fun searchMatchesNotes() =
+        runTest {
+            val params =
+                FilterTransactionsUseCase.Params(
+                    transactions = sampleTransactions,
+                    filterParams =
+                        TransactionFilterParams(
+                            searchQuery = "colleagues",
+                            dateFrom = 0L,
+                            dateTo = Long.MAX_VALUE,
+                        ),
+                )
+
+            val result = useCase(params).getOrThrow()
+
+            assertEquals(1, result.size)
+            assertEquals("Restaurant Lunch", result[0].title)
+        }
+
+    @Test
+    fun searchMatchesTags() =
+        runTest {
+            val params =
+                FilterTransactionsUseCase.Params(
+                    transactions = sampleTransactions,
+                    filterParams =
+                        TransactionFilterParams(
+                            searchQuery = "pizza",
+                            dateFrom = 0L,
+                            dateTo = Long.MAX_VALUE,
+                        ),
+                )
+
+            val result = useCase(params).getOrThrow()
+
+            assertEquals(1, result.size)
+            assertEquals("Restaurant Lunch", result[0].title)
+        }
+
+    @Test
+    fun searchMatchesLocation() =
+        runTest {
+            val params =
+                FilterTransactionsUseCase.Params(
+                    transactions = sampleTransactions,
+                    filterParams =
+                        TransactionFilterParams(
+                            searchQuery = "trattoria",
+                            dateFrom = 0L,
+                            dateTo = Long.MAX_VALUE,
+                        ),
+                )
+
+            val result = useCase(params).getOrThrow()
+
+            assertEquals(1, result.size)
+            assertEquals("Restaurant Lunch", result[0].title)
+        }
+
+    @Test
+    fun searchMatchesPayee() =
+        runTest {
+            val params =
+                FilterTransactionsUseCase.Params(
+                    transactions = sampleTransactions,
+                    filterParams =
+                        TransactionFilterParams(
+                            searchQuery = "mario rossi",
+                            dateFrom = 0L,
+                            dateTo = Long.MAX_VALUE,
+                        ),
+                )
+
+            val result = useCase(params).getOrThrow()
+
+            assertEquals(1, result.size)
+            assertEquals("Restaurant Lunch", result[0].title)
         }
 
     @Test

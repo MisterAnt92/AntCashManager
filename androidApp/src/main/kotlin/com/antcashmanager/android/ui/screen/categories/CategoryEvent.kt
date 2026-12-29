@@ -3,6 +3,7 @@ package com.antcashmanager.android.ui.screen.categories
 import com.antcashmanager.architecture.UIEvent
 
 import com.antcashmanager.domain.model.Category
+import com.antcashmanager.domain.model.OrphanCategory
 
 /**
  * UDF Pattern: Events for Categories screen.
@@ -55,4 +56,13 @@ sealed class CategoryEvent : UIEvent() {
 
     /** Remove an existing budget for the given category. */
     data class DeleteBudgetEvent(val categoryId: Long) : CategoryEvent()
+
+    /** Open (orphan != null) or close (null) il dialog di riassegnazione categoria orfana. */
+    data class ShowReassignOrphanCategoryEvent(val orphan: OrphanCategory?) : CategoryEvent()
+
+    /** Riassegna tutte le transazioni dell'[orphan] alla [targetCategory]. */
+    data class ReassignOrphanCategoryEvent(
+        val orphan: OrphanCategory,
+        val targetCategory: Category,
+    ) : CategoryEvent()
 }

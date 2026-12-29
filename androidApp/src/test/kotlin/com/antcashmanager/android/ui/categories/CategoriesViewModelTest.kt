@@ -8,12 +8,14 @@ import com.antcashmanager.domain.exception.CategoryException
 import com.antcashmanager.domain.model.Category
 import com.antcashmanager.domain.usecase.category.DeleteCategoryBudgetUseCase
 import com.antcashmanager.domain.usecase.category.DeleteCategoryUseCase
+import com.antcashmanager.domain.usecase.category.FindOrphanCategoriesUseCase
 import com.antcashmanager.domain.usecase.category.GetCategoryBudgetsUseCase
 import com.antcashmanager.domain.usecase.category.SetCategoryBudgetUseCase
 import com.antcashmanager.domain.usecase.category.GetCategoriesUseCase
 import com.antcashmanager.domain.usecase.category.InsertCategoryUseCase
 import com.antcashmanager.domain.usecase.category.RestoreDefaultCategoriesUseCase
 import com.antcashmanager.domain.usecase.category.UpdateCategoryUseCase
+import com.antcashmanager.domain.usecase.transaction.GetTransactionsUseCase
 import com.antcashmanager.domain.usecase.transaction.SyncTransactionCategoriesUseCase
 import io.mockk.coEvery
 import io.mockk.coVerify
@@ -38,6 +40,8 @@ class CategoriesViewModelTest : BaseUnitTest() {
     private lateinit var getCategoryBudgetsUseCase: GetCategoryBudgetsUseCase
     private lateinit var setCategoryBudgetUseCase: SetCategoryBudgetUseCase
     private lateinit var deleteCategoryBudgetUseCase: DeleteCategoryBudgetUseCase
+    private lateinit var getTransactionsUseCase: GetTransactionsUseCase
+    private lateinit var findOrphanCategoriesUseCase: FindOrphanCategoriesUseCase
     private lateinit var analyticsManager: AnalyticsManager
 
     @Before
@@ -51,11 +55,15 @@ class CategoriesViewModelTest : BaseUnitTest() {
         getCategoryBudgetsUseCase = mockk()
         setCategoryBudgetUseCase = mockk()
         deleteCategoryBudgetUseCase = mockk()
+        getTransactionsUseCase = mockk()
+        findOrphanCategoriesUseCase = mockk()
         analyticsManager = mockk(relaxed = true)
 
         every { getCategoryBudgetsUseCase() } returns flowOf(Result.success(emptyList()))
         coEvery { setCategoryBudgetUseCase(any()) } returns Result.success(Unit)
         coEvery { deleteCategoryBudgetUseCase(any()) } returns Result.success(Unit)
+        every { getTransactionsUseCase() } returns flowOf(Result.success(emptyList()))
+        coEvery { findOrphanCategoriesUseCase(any()) } returns Result.success(emptyList())
 
         every { getCategoriesUseCase() } returns flowOf(Result.success(emptyList()))
         coEvery { insertCategoryUseCase(any()) } returns Result.success(1L)
@@ -597,6 +605,8 @@ class CategoriesViewModelTest : BaseUnitTest() {
             getCategoryBudgetsUseCase = getCategoryBudgetsUseCase,
             setCategoryBudgetUseCase = setCategoryBudgetUseCase,
             deleteCategoryBudgetUseCase = deleteCategoryBudgetUseCase,
+            getTransactionsUseCase = getTransactionsUseCase,
+            findOrphanCategoriesUseCase = findOrphanCategoriesUseCase,
             analyticsManager = analyticsManager,
         )
 }

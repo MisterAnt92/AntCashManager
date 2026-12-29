@@ -7,6 +7,7 @@ import com.antcashmanager.android.analytics.AnalyticsManager
 import com.antcashmanager.android.data.migrateSettingsFromLegacyDataStore
 import com.antcashmanager.android.di.appModules
 import com.antcashmanager.android.work.AutoBackupNotifier
+import com.antcashmanager.android.work.RecurringTransactionsScheduler
 import com.antcashmanager.domain.manager.ProfileManager
 import com.antcashmanager.domain.repository.CategoryRepository
 import com.antcashmanager.domain.repository.SettingsRepository
@@ -58,6 +59,10 @@ class AntCashManagerApp : Application() {
             val consent = get<SettingsRepository>().getAnalyticsConsent().first()
             get<AnalyticsManager>().applyConsent(consent == true)
         }
+
+        // Non è una feature opt-in come il backup automatico: va schedulata una sola volta
+        // all'avvio con policy KEEP (vedi RecurringTransactionsScheduler).
+        get<RecurringTransactionsScheduler>().schedule()
 
         appScope.launch {
             // Crea il notification channel per i fallimenti del backup automatico

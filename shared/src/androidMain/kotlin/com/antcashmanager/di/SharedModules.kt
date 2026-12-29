@@ -25,6 +25,7 @@ import com.antcashmanager.domain.usecase.category.DeleteAllCategoriesUseCase
 import com.antcashmanager.domain.usecase.category.DeleteCategoryBudgetUseCase
 import com.antcashmanager.domain.usecase.category.DeleteCategoryUseCase
 import com.antcashmanager.domain.usecase.category.EnsureDefaultCategoriesUseCase
+import com.antcashmanager.domain.usecase.category.FindOrphanCategoriesUseCase
 import com.antcashmanager.domain.usecase.category.GetCategoriesUseCase
 import com.antcashmanager.domain.usecase.category.GetCategoryBudgetsUseCase
 import com.antcashmanager.domain.usecase.category.InsertCategoryUseCase
@@ -147,6 +148,7 @@ public val sharedUseCaseModule: Module =
             factory { EnsureDefaultCategoriesUseCase(categoryRepository = get()) }
             factory { RestoreDefaultCategoriesUseCase(categoryRepository = get()) }
             factory { GetCategoryBudgetsUseCase(repository = get()) }
+            factory { FindOrphanCategoriesUseCase() }
             factory { SetCategoryBudgetUseCase(repository = get()) }
             factory { DeleteCategoryBudgetUseCase(repository = get()) }
 

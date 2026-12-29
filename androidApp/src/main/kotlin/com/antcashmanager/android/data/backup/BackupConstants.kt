@@ -22,6 +22,10 @@ object BackupConstants {
      * autoBackupFolderUri, googleDriveFolderId, googleDriveUserEmail). I token di
      * autenticazione Google (authToken, refreshToken) NON sono salvati per sicurezza.
      * Nuovo backup v4 è retrocompatibile: v3 backup resta leggibile (nuovi campi usano default).
+     *
+     * v5: aggiunge i budget mensili per categoria (`budgets`), denormalizzati per nome+tipo
+     * categoria così sopravvivono alla rigenerazione degli id categoria in restore. Nuovo
+     * backup v5 è retrocompatibile: v4 backup resta leggibile (`budgets` usa il default vuoto).
      */
-    const val CURRENT_VERSION = 4
+    const val CURRENT_VERSION = 5
 }
